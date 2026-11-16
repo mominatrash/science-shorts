@@ -1,0 +1,72 @@
+{
+  "id": "ep13_yawn1",
+  "number": 13,
+  "slug": "yawn1",
+  "title": "ليش التثاؤب معدي",
+  "topic": "ليش التثاؤب معدي",
+  "mode": "classic",
+  "created": 1794321287664,
+  "stages": {
+    "script": {
+      "status": "approved",
+      "updated": 1794321287684,
+      "note": "من ملف صوت جاهز: السكربت بينطلع من الصوت بمرحلة الكابشن"
+    },
+    "voice": {
+      "status": "approved",
+      "updated": 1794321287684
+    },
+    "transcribe": {
+      "status": "approved",
+      "jobId": "mwaskgvf-1",
+      "note": "",
+      "updated": 1794321372512
+    },
+    "align": {
+      "status": "approved",
+      "jobId": "mwasmj27-2",
+      "note": "",
+      "updated": 1794321702963
+    },
+    "design": {
+      "status": "approved",
+      "jobId": "mwastesm-3",
+      "note": "",
+      "updated": 1794323062225
+    },
+    "stills": {
+      "status": "approved",
+      "jobId": "mwatmhkr-4",
+      "note": "",
+      "updated": 1794323140275
+    },
+    "mix": {
+      "status": "approved",
+      "jobId": "mwato97s-5",
+      "note": "",
+      "updated": 1794323149803
+    },
+    "render": {
+      "status": "review",
+      "jobId": "mwatqm9y-1",
+      "note": "",
+      "updated": 1794323449798
+    },
+    "cover": {
+      "status": "todo"
+    },
+    "post": {
+      "status": "todo"
+    }
+  },
+  "comments": [],
+  "scenes": [],
+  "sessions": {
+    "fromAudio": "21914159-f45b-4cbd-a375-c406bd174781",
+    "design": "68bfe6a7-e3b8-4e24-ac36-c88581b40192"
+  },
+  "overrides": {},
+  "duration": 55.52,
+  "fromAudio": true,
+  "cost": 6.675418835000001
+}

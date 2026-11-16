@@ -1,0 +1,14 @@
+{
+  "name": "Blender",
+  "description": "Blender بالأساس لمشاهد واقعية، وRemotion للكابشن والتركيب. ريندر أطول.",
+  "engine": "blender",
+  "onlineAssets": true,
+  "reference": "HybridTest",
+  "instructions": "ابنِ المشاهد الأساسية بسكربتات Blender (bpy) بـtools/blender/، EEVEE بـ30fps، خلفية شفافة، وركّبها بـRemotion مع الكابشن. التزم بحدود الوقت بإعدادات Blender.",
+  "overrides": {
+    "blender": {
+      "maxShots": 8,
+      "maxShotSec": 12
+    }
+  }
+}

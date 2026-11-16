@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {"name": "shorts-app", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "app", "run", "dev"], "port": 4400},
+    {"name": "social-reports", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "4410", "--bind", "127.0.0.1", "--directory", "tools/social/reports"], "port": 4410}
+  ]
+}

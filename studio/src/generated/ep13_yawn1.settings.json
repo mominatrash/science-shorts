@@ -1,0 +1,152 @@
+{
+  "mode": {
+    "id": "classic",
+    "name": "الأساسي",
+    "description": "نفس حلقاتك السابقة بالزبط: three.js بالكامل، خلفية الهوية الغامقة، نفس الكابشن والانتقالات والجودة.",
+    "engine": "three",
+    "onlineAssets": false,
+    "reference": "FlyEpisode",
+    "instructions": "اتبع البرومبت الأساسي (PROMPT_new_episode.md) حرفياً. ابنِ على FlyEpisode و scenes/fly و three/common.tsx. نفس الهوية والإضاءة والمؤثرات بالزبط متل الحلقات السابقة.",
+    "overrides": {}
+  },
+  "brand": {
+    "bg0": "#26364f",
+    "bg1": "#151f30",
+    "bg2": "#0a0f18",
+    "orange": "#ff8a3d",
+    "cyan": "#5ad1ff",
+    "red": "#ff4d5e",
+    "font": "Cairo.ttf",
+    "world": "gradient",
+    "hdri": "",
+    "noFlash": true
+  },
+  "captions": {
+    "top": 330,
+    "size": 78,
+    "weight": 800,
+    "blur": true,
+    "pop": true,
+    "style": "soft",
+    "englishDigits": true
+  },
+  "camera": {
+    "dof": true,
+    "bokeh": 3,
+    "focusRange": 2.5,
+    "motionBlur": "off",
+    "mbSamples": 5,
+    "mbShutter": 180,
+    "shake": 22,
+    "bloom": 0.9,
+    "vignette": 0.55,
+    "ao": 0,
+    "transition": "zoomBlur"
+  },
+  "script": {
+    "dialect": "عامّي بلهجة سعودية بيضاء، طبيعي متل الحكي. بدّل الكلمات السعودية القحّة بكلمات مفهومة لكل العرب. الكلمات العامة (ليش، عشان، مو، تطيح، شوية، بس، يعني، طيب) بتضل.",
+    "minWords": 120,
+    "maxWords": 150,
+    "targetWords": "130-145",
+    "wordsPerSec": 2,
+    "banned": [
+      "السالفة"
+    ],
+    "replace": [
+      [
+        "مرة",
+        "جداً"
+      ],
+      [
+        "تبي",
+        "تحتاج"
+      ],
+      [
+        "تدري",
+        "تعرف"
+      ],
+      [
+        "سوّى",
+        "كوّن"
+      ],
+      [
+        "خشم",
+        "أنف"
+      ],
+      [
+        "ماء",
+        "موية"
+      ],
+      [
+        "في لسانك",
+        "بلسانك"
+      ],
+      [
+        "إجريها",
+        "رجليها"
+      ]
+    ],
+    "rules": "البداية بسؤال بيشد من أول ثانيتين مع وعد بجواب بيصدم. اسم بطل الحلقة بأول كلمتين. فجوة فضول والجواب بعد 5-15 ثانية. شدّة بالنص حوالي الثانية 30-45. لحظة تجربة أو مشاركة إذا بيسمح الموضوع. معلومة 'لازم أبعتها لحدا' قبل النهاية. النهاية بتلف للبداية (لوب). ما في 'تابعنا' ولا طلب مشاركة بالصوت. كل رقم من مصدر موثوق، و'حوالي' للأرقام التقريبية.",
+    "ideas": "15-20 فكرة متنوعة: ليش / كيف / ماذا لو / أسئلة نص الليل. كل فكرة بسطر مع المعلومة الصادمة. رشّح أقوى خمسة. ابعد عن المستهلك وعن الطيارات والبحر والسفن. ما في أي معلومة مش متأكد منها."
+  },
+  "voice": {
+    "source": "gemini",
+    "voice": "Puck",
+    "ttsModel": "gemini-2.5-pro-preview-tts",
+    "style": "Male narrator, white Saudi dialect, warm and conversational. High energy and curious, like telling a friend a surprising fact. Short punchy sentences, sharp pauses at every \"…\", stress every number and the key words. Slight rise on questions.",
+    "pronunciation": "Pronounce ض as the true Arabic \"ḍād\" (a stop, like in news Arabic), never as ظ. Pronounce ق as \"q\", not \"g\".",
+    "whisperModel": "medium",
+    "suspect": [
+      [
+        "ولجوا",
+        "ق انلفظت گ (ولقوا)"
+      ]
+    ]
+  },
+  "sfx": {
+    "enabled": true,
+    "gainDb": -22,
+    "music": false,
+    "loudness": -14
+  },
+  "render": {
+    "fps": 60,
+    "width": 1080,
+    "height": 1920,
+    "crf": 16,
+    "concurrency": 3,
+    "timeoutMs": 120000,
+    "cleanTemp": true,
+    "previewMaxMB": 14
+  },
+  "blender": {
+    "exe": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe",
+    "engine": "BLENDER_EEVEE",
+    "fps": 30,
+    "samples": 32,
+    "maxShots": 3,
+    "maxShotSec": 6
+  },
+  "claude": {
+    "exe": "claude",
+    "permission": "acceptEdits",
+    "modelScript": "",
+    "modelDesign": "",
+    "modelRoutine": "",
+    "freshSessionPerStage": true
+  },
+  "stages": {
+    "approveScript": true,
+    "approveVoice": true,
+    "approveScenes": true,
+    "approveFinal": true,
+    "cover": true,
+    "postCaption": true
+  },
+  "publish": {
+    "hashtags": "3-5",
+    "options": 3,
+    "handle": "",
+    "rules": "أول سطر فيه الكلمات اللي الناس بتدوّر عليها. سؤال بالآخر بيجيب تعليقات. هاشتاغات عربية. مسموح سطر واحد طبيعي بيدعو للإرسال. كل معلومة لازم تكون نفسها اللي بالفيديو."
+  }
+}

@@ -1,0 +1,12 @@
+[2026-11-14T00:06:06] b6e3bc approved for 2026-11-20T19:00
+[2026-11-14T00:06:15] b6e3bc cancelled
+[2026-11-14T00:06:19] b6e3bc run skipped: status cancelled
+[2026-11-14T11:07:05] ed6245 cancelled
+[2026-11-14T11:11:02] 22a656 approved for 2026-11-14T11:18
+[2026-11-14T11:22:23] 22a656 failed: ts\studio\out\ep20_tingling_60fps_v4.mp4  (103.8 MB)
+cover   : C:\Users\HP\Desktop\Projects\science-shorts\studio\out\ep20_tingling_cover.png (sent via a temporary link)
+caption : ليش رجلك تنمّل لما تقعد عليها؟ 🦵⚡
+القعدة بتضغط على عصب قريب من الجلد، وبتعصر العروق الصغيرة اللي بتغذيه. العصب ما بيوصله…
+cover link open
+container 17926601175281754 created, uploading…
+Instagram API error: HTTP 400: {"debug_info":{"retriable":false,"type":"ProcessingFailedError","message":"Request processing failed"}}

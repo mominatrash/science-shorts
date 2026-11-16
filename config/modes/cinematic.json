@@ -1,0 +1,21 @@
+{
+  "name": "سينمائي",
+  "description": "عالم حقيقي (ضو ستارة أو طاولة عالِم)، عمق قوي، نقل تركيز، وmotion blur بالحركات السريعة.",
+  "engine": "three",
+  "onlineAssets": true,
+  "reference": "DepthTest",
+  "instructions": "ابنِ على DepthTest و LookTest: طبقات (أمامية/موضوع/خلفية)، rack focus مربوط بالكلام، CameraMotionBlur بس وقت الحركات السريعة.",
+  "overrides": {
+    "brand": {
+      "world": "blinds"
+    },
+    "camera": {
+      "focusRange": 0.2,
+      "bokeh": 7,
+      "motionBlur": "fast",
+      "ao": 1.6,
+      "vignette": 0.38,
+      "bloom": 0.5
+    }
+  }
+}

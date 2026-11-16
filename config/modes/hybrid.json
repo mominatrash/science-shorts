@@ -1,0 +1,13 @@
+{
+  "name": "الهجين",
+  "description": "three.js للمشاهد، مع موديلات وخامات حقيقية من Poly Haven، ولقطات Blender قصيرة للإنسان والتشريح.",
+  "engine": "hybrid",
+  "onlineAssets": true,
+  "reference": "HybridTest",
+  "instructions": "استعمل three/assets.tsx (HdriEnv, PBRTable, Prop) وأصول Poly Haven عبر tools/polyhaven.py (CC0 بس). لقطات الإنسان/التشريح بـBlender عبر tools/blender/ (EEVEE، PNG شفاف)، بحد أقصى حسب إعدادات Blender. باقي القواعد من البرومبت الأساسي.",
+  "overrides": {
+    "brand": {
+      "hdri": "brown_photostudio_02"
+    }
+  }
+}

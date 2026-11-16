@@ -1,0 +1,9 @@
+{
+  "name": "الأساسي",
+  "description": "نفس حلقاتك السابقة بالزبط: three.js بالكامل، خلفية الهوية الغامقة، نفس الكابشن والانتقالات والجودة.",
+  "engine": "three",
+  "onlineAssets": false,
+  "reference": "FlyEpisode",
+  "instructions": "اتبع البرومبت الأساسي (PROMPT_new_episode.md) حرفياً. ابنِ على FlyEpisode و scenes/fly و three/common.tsx. نفس الهوية والإضاءة والمؤثرات بالزبط متل الحلقات السابقة.",
+  "overrides": {}
+}

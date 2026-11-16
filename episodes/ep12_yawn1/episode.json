@@ -1,0 +1,45 @@
+{
+  "id": "ep12_yawn1",
+  "number": 12,
+  "slug": "yawn1",
+  "title": "ليش التثاؤب معدي",
+  "topic": "ليش التثاؤب معدي",
+  "mode": "classic",
+  "created": 1794320845657,
+  "stages": {
+    "script": {
+      "status": "todo"
+    },
+    "voice": {
+      "status": "todo"
+    },
+    "transcribe": {
+      "status": "todo"
+    },
+    "align": {
+      "status": "todo"
+    },
+    "design": {
+      "status": "todo"
+    },
+    "stills": {
+      "status": "todo"
+    },
+    "mix": {
+      "status": "todo"
+    },
+    "render": {
+      "status": "todo"
+    },
+    "cover": {
+      "status": "todo"
+    },
+    "post": {
+      "status": "todo"
+    }
+  },
+  "comments": [],
+  "scenes": [],
+  "sessions": {},
+  "overrides": {}
+}

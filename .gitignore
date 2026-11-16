@@ -1,0 +1,59 @@
+# --- dependencies ---
+node_modules/
+
+# --- render output / stills ---
+studio/out/
+out/
+out_blender/
+**/renders/
+**/stills/
+*.blend1
+
+# --- large video ---
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+
+# --- python / ML caches ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.cache/
+**/whisper_models/
+**/huggingface/
+*.pt
+*.bin
+*.safetensors
+*.ckpt
+
+# --- secrets ---
+.env
+.env.*
+!.env.example
+tools/.gemini_key
+tools/.instagram_token
+*.key
+*.pem
+*_token
+*.token
+secrets*.json
+credentials*.json
+
+# --- logs / misc ---
+*.log
+.DS_Store
+Thumbs.db
+.remotion/
+
+# Blender frame sequence (render output, only used by HybridTest)
+studio/public/hybrid/head/
+
+# Old-episode audio (vo/mix/takes) — new episodes generate their own; SFX are synthesized by tools/mix.py
+*.wav
+# Unused 2k HDRs (code only uses brown_photostudio_02_1k.hdr)
+studio/public/assets/*_2k.hdr
+studio/public/assets/brown_photostudio_05_1k.hdr
