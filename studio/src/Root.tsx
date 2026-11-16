@@ -22,6 +22,8 @@ import {HandTest} from './scenes/fly/HandTest';
 import {FlyCover} from './scenes/fly/FlyCover';
 import {FlyEpisode, FLY_FRAMES} from './FlyEpisode';
 import {ThermosEpisode, THERMOS_FRAMES} from './ThermosEpisode';
+import {SeaEpisode, SEA_FRAMES, SEA_FRAMES_30} from './SeaEpisode';
+import {SeaCover} from './scenes/sea/SeaCover';
 import {ChatEpisode, CHAT_FRAMES} from './ChatEpisode';
 import {AcEpisode, AC_FRAMES} from './AcEpisode';
 import {AcCover} from './scenes/ac/AcCover';
@@ -130,6 +132,9 @@ export const Root: React.FC = () => (
     <Composition id="CoffeeTest" component={CoffeeTest} durationInFrames={3} fps={FPS} width={W} height={H} />
     <Composition id="CoffeeCover" component={CoffeeCover} durationInFrames={1} fps={FPS} width={W} height={H} />
     <Composition id="CoffeeEpisode" component={CoffeeEpisode} durationInFrames={COFFEE_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="SeaEpisode" component={SeaEpisode} durationInFrames={SEA_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="SeaCover" component={SeaCover} durationInFrames={1} fps={FPS} width={W} height={H} />
+    <Composition id="SeaEpisode30" component={SeaEpisode} durationInFrames={SEA_FRAMES_30} fps={30} width={W} height={H} />
     <Composition id="ThermosEpisode" component={ThermosEpisode} durationInFrames={THERMOS_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="FlyEpisode" component={FlyEpisode} durationInFrames={FLY_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="FlyCover" component={FlyCover} durationInFrames={1} fps={FPS} width={W} height={H} />
