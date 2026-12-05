@@ -14,13 +14,13 @@ export type Cam = {x: number; y: number; z: number; tx: number; ty: number; tz: 
  * كاميرا محكومة بالفريم. offsetY بيزيح مركز الصورة لتحت (عشان الكابشن فوق)،
  * يعني نقطة الهدف بتطلع على ارتفاع ~1180px بدل منتصف الشاشة.
  */
-export const CamRig: React.FC<{cam: Cam; offsetY?: number; sx?: number; sy?: number}> = ({cam, offsetY = 220, sx = 0, sy = 0}) => {
+export const CamRig: React.FC<{cam: Cam; offsetY?: number; sx?: number; sy?: number; near?: number; far?: number}> = ({cam, offsetY = 220, sx = 0, sy = 0, near = 0.05, far = 400}) => {
   const {camera, size} = useThree();
   useLayoutEffect(() => {
     const c = camera as THREE.PerspectiveCamera;
     c.fov = cam.fov;
-    c.near = 0.05;
-    c.far = 400;
+    c.near = near;
+    c.far = far;
     c.position.set(cam.x, cam.y, cam.z);
     c.up.set(0, 1, 0);
     c.lookAt(cam.tx, cam.ty, cam.tz);

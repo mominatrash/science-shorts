@@ -22,6 +22,9 @@ import {HandTest} from './scenes/fly/HandTest';
 import {FlyCover} from './scenes/fly/FlyCover';
 import {FlyEpisode, FLY_FRAMES} from './FlyEpisode';
 import {ThermosEpisode, THERMOS_FRAMES} from './ThermosEpisode';
+import {PaperEpisode, PAPER_FRAMES} from './PaperEpisode';
+import {StudentSheet} from './scenes/paper/StudentSheet';
+import {PaperCover} from './scenes/paper/PaperCover';
 import {ChatEpisode, CHAT_FRAMES} from './ChatEpisode';
 import {AcEpisode, AC_FRAMES} from './AcEpisode';
 import {AcCover} from './scenes/ac/AcCover';
@@ -130,6 +133,9 @@ export const Root: React.FC = () => (
     <Composition id="CoffeeTest" component={CoffeeTest} durationInFrames={3} fps={FPS} width={W} height={H} />
     <Composition id="CoffeeCover" component={CoffeeCover} durationInFrames={1} fps={FPS} width={W} height={H} />
     <Composition id="CoffeeEpisode" component={CoffeeEpisode} durationInFrames={COFFEE_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="PaperCover" component={PaperCover} durationInFrames={1} fps={FPS} width={W} height={H} />
+    <Composition id="StudentSheet" component={StudentSheet} durationInFrames={1} fps={FPS} width={W} height={H} />
+    <Composition id="PaperEpisode" component={PaperEpisode} durationInFrames={PAPER_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="ThermosEpisode" component={ThermosEpisode} durationInFrames={THERMOS_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="FlyEpisode" component={FlyEpisode} durationInFrames={FLY_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="FlyCover" component={FlyCover} durationInFrames={1} fps={FPS} width={W} height={H} />

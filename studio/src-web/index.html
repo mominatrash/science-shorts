@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ريندر حلقة الورقة</title>
+<style>
+  @font-face { font-family: 'Cairo'; src: url('fonts/Cairo.ttf'); font-weight: 200 1000; }
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0f1626; color: #e8edf6; font-family: Cairo, -apple-system, system-ui, sans-serif; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: max(22px, env(safe-area-inset-top)) 18px max(60px, env(safe-area-inset-bottom)); }
+  h1 { font-size: 22px; margin: 6px 0 2px; }
+  .ver { color: #8fa0c0; font-size: 13px; margin-bottom: 14px; }
+  label { display: block; font-size: 14px; color: #9fb0cf; margin: 10px 0 6px; }
+  select { width: 100%; font-size: 16px; padding: 12px; border-radius: 12px; background: #19233a; color: #fff; border: 1px solid #2c3a5c; font-family: inherit; }
+  .go { width: 100%; margin-top: 14px; padding: 15px; font-size: 18px; font-weight: 800; border: 0; border-radius: 14px; background: #ff8a3d; color: #111; font-family: inherit; }
+  .go.sec { background: #26355a; color: #e8edf6; font-size: 15px; padding: 12px; }
+  .go:disabled { opacity: .45; }
+  .panel { margin-top: 18px; background: #151f35; border: 1px solid #26355a; border-radius: 14px; padding: 14px; }
+  .pct { font-size: 34px; font-weight: 800; color: #5ad1ff; direction: ltr; text-align: right; }
+  .bar { height: 8px; background: #26355a; border-radius: 8px; overflow: hidden; margin: 8px 0 12px; }
+  .bar div { height: 100%; background: linear-gradient(90deg, #5ad1ff, #ff8a3d); }
+  .chunks { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0 10px; direction: ltr; }
+  .chunks i { width: 22px; height: 10px; border-radius: 3px; background: #26355a; }
+  .chunks i.ok { background: #5ad1ff; } .chunks i.cur { background: #ff8a3d; }
+  .row { display: flex; justify-content: space-between; font-size: 14px; padding: 5px 0; border-top: 1px solid #1f2b47; }
+  .row span { color: #9fb0cf; } .row b { direction: ltr; }
+  .hint { color: #9fb0cf; font-size: 14px; line-height: 1.7; }
+  .err { color: #ff4d5e; font-size: 14px; word-break: break-word; }
+  video { width: 100%; margin-top: 16px; border-radius: 12px; background: #000; }
+</style>
+<script>window.__assetBase = new URL('.', location.href).href;</script>
+</head>
+<body>
+<div id="root"></div>
+<script src="app.js?v=8"></script>
+</body>
+</html>
