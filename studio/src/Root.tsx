@@ -1,3 +1,10 @@
+import {CarrotEpisode, CARROT_FRAMES} from './CarrotEpisode';
+import {CarrotCover} from './CarrotCover';
+import {ToonPlaneTest} from './ToonPlaneTest';
+import {CloudEpisode, CLOUD_FRAMES} from './CloudEpisode';
+import {SixtyEpisode, SIXTY_FRAMES} from './SixtyEpisode';
+import {HandTest27} from './scenes/sixty/HandTest';
+import {SixtyCover} from './scenes/sixty/SixtyCover';
 import React from 'react';
 import {YawnEpisode, YawnCover, FRAMES as YAWN_FRAMES} from './YawnEpisode';
 import {Composition} from 'remotion';
@@ -22,6 +29,13 @@ import {HandTest} from './scenes/fly/HandTest';
 import {FlyCover} from './scenes/fly/FlyCover';
 import {FlyEpisode, FLY_FRAMES} from './FlyEpisode';
 import {ThermosEpisode, THERMOS_FRAMES} from './ThermosEpisode';
+import {SeaEpisode, SEA_FRAMES, SEA_FRAMES_30} from './SeaEpisode';
+import {SeaCover} from './scenes/sea/SeaCover';
+import {NoseEpisode, NOSE_FRAMES} from './NoseEpisode';
+import {RootCanalEpisode, ROOT_FRAMES} from './RootCanalEpisode';
+import {ToothCover} from './scenes/tooth/ToothCover';
+import {NoseCover} from './scenes/nose/NoseCover';
+import {CloudCover} from './scenes/cloud/CloudCover';
 import {ChatEpisode, CHAT_FRAMES} from './ChatEpisode';
 import {AcEpisode, AC_FRAMES} from './AcEpisode';
 import {AcCover} from './scenes/ac/AcCover';
@@ -72,9 +86,21 @@ import {TingleInk, TINGLE_INK_FRAMES} from './scenes/tingle/ink/TingleInk';
 import {ToonYawnEpisode, TOON_YAWN_FRAMES} from './ToonYawnEpisode';
 import {ToonCover} from './scenes/toon/ToonCover';
 import {PainHookTest, PAIN_HOOK_TEST_FRAMES} from './scenes/painkiller/PainHookTest';
+import {CrumpleTest} from './scenes/crumple/CrumpleTest';
+import {CrumpleEpisode, CRUMPLE_FRAMES, CR_FPS} from './CrumpleEpisode';
+import {CrumpleCover} from './CrumpleCover';
+import {CarPreview, WheelPreview, WheelStreet} from './scenes/crumple/WheelPreview';
+import {FigPreview} from './scenes/crumple/FigPreview';
 
 export const Root: React.FC = () => (
   <>
+    <Composition id="CarrotEpisode" component={CarrotEpisode} durationInFrames={CARROT_FRAMES} fps={60} width={1080} height={1920} />
+    <Composition id="CarrotCover" component={CarrotCover} durationInFrames={1} fps={60} width={1080} height={1920} />
+    <Composition id="ToonPlaneTest" component={ToonPlaneTest} durationInFrames={480} fps={FPS} width={W} height={H} />
+    <Composition id="HandTest27" component={HandTest27} durationInFrames={12} fps={FPS} width={W} height={H} />
+    <Composition id="SixtyCover" component={SixtyCover} durationInFrames={3} fps={FPS} width={W} height={H} />
+    <Composition id="SixtyEpisode" component={SixtyEpisode} durationInFrames={SIXTY_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="CloudEpisode" component={CloudEpisode} durationInFrames={CLOUD_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="ToonCover" component={ToonCover} durationInFrames={1} fps={FPS} width={W} height={H} />
     <Composition id="ToonYawnEpisode" component={ToonYawnEpisode} durationInFrames={TOON_YAWN_FRAMES} fps={FPS} width={W} height={H} defaultProps={{audio: 'ep19_yawn_toon/mix.wav'}} />
     <Composition id="ToonTest" component={ToonTest} durationInFrames={TOON_TEST_FRAMES} fps={FPS} width={W} height={H} />
@@ -130,6 +156,14 @@ export const Root: React.FC = () => (
     <Composition id="CoffeeTest" component={CoffeeTest} durationInFrames={3} fps={FPS} width={W} height={H} />
     <Composition id="CoffeeCover" component={CoffeeCover} durationInFrames={1} fps={FPS} width={W} height={H} />
     <Composition id="CoffeeEpisode" component={CoffeeEpisode} durationInFrames={COFFEE_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="NoseEpisode" component={NoseEpisode} durationInFrames={NOSE_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="RootCanalEpisode" component={RootCanalEpisode} durationInFrames={ROOT_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="ToothCover" component={ToothCover} durationInFrames={1} fps={FPS} width={W} height={H} />
+    <Composition id="NoseCover" component={NoseCover} durationInFrames={1} fps={FPS} width={W} height={H} />
+    <Composition id="SeaEpisode" component={SeaEpisode} durationInFrames={SEA_FRAMES} fps={FPS} width={W} height={H} />
+    <Composition id="SeaCover" component={SeaCover} durationInFrames={1} fps={FPS} width={W} height={H} />
+    <Composition id="CloudCover" component={CloudCover} durationInFrames={1} fps={FPS} width={W} height={H} />
+    <Composition id="SeaEpisode30" component={SeaEpisode} durationInFrames={SEA_FRAMES_30} fps={30} width={W} height={H} />
     <Composition id="ThermosEpisode" component={ThermosEpisode} durationInFrames={THERMOS_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="FlyEpisode" component={FlyEpisode} durationInFrames={FLY_FRAMES} fps={FPS} width={W} height={H} />
     <Composition id="FlyCover" component={FlyCover} durationInFrames={1} fps={FPS} width={W} height={H} />
@@ -146,5 +180,12 @@ export const Root: React.FC = () => (
     <Composition id="SceneFatigue" component={SceneFatigue} durationInFrames={Math.round(10.4 * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="SceneModern" component={SceneModern} durationInFrames={Math.round(5.4 * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="SceneComet" component={SceneComet} durationInFrames={Math.round(9.167 * FPS)} fps={FPS} width={W} height={H} />
+    <Composition id="CrumpleEpisode" component={CrumpleEpisode} durationInFrames={CRUMPLE_FRAMES} fps={CR_FPS} width={W} height={H} />
+    <Composition id="CrumpleCover" component={CrumpleCover} durationInFrames={1} fps={CR_FPS} width={W} height={H} />
+    <Composition id="FigPreview" component={FigPreview} durationInFrames={1} fps={CR_FPS} width={1440} height={1340} />
+    <Composition id="WheelPreview" component={WheelPreview} durationInFrames={1} fps={CR_FPS} width={W} height={H} />
+    <Composition id="WheelStreet" component={WheelStreet} durationInFrames={1} fps={CR_FPS} width={W} height={H} />
+    <Composition id="CarPreview" component={CarPreview} durationInFrames={3} fps={CR_FPS} width={W} height={H} defaultProps={{view: 0}} />
+    <Composition id="CrumpleTest" component={CrumpleTest} durationInFrames={2} fps={30} width={W} height={H} />
   </>
 );

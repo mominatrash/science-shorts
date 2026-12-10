@@ -82,13 +82,15 @@ def main():
     ap.add_argument("--model", default="gemini-2.5-flash-preview-tts")
     ap.add_argument("--temp", type=float, default=0.7)
     ap.add_argument("--start", type=int, default=1, help="first take number")
+    ap.add_argument("--style-as-system", action="store_true",
+                    help="send style as systemInstruction (newer TTS models may read it aloud otherwise)")
     a = ap.parse_args()
     if a.list_models:
         return list_models()
 
     text = open(a.text, encoding="utf-8").read().strip()
     style = open(a.style, encoding="utf-8").read().strip()
-    prompt = f"{style}\n\nTranscript:\n{text}"
+    prompt = text if a.style_as_system else f"{style}\n\nTranscript:\n{text}"
     os.makedirs(a.out, exist_ok=True)
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
@@ -98,6 +100,8 @@ def main():
             "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": a.voice}}},
         },
     }
+    if a.style_as_system:
+        body["systemInstruction"] = {"parts": [{"text": style}]}
     url = f"{API}/models/{a.model}:generateContent"
     print(f"model={a.model} voice={a.voice} temp={a.temp} takes={a.n}", flush=True)
     for t in range(a.start, a.start + a.n):

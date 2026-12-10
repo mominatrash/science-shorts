@@ -13,7 +13,7 @@ fs.mkdirSync('out/stills', {recursive: true});
 try {
   for (const f of list.split(',').map(Number)) {
     const t0 = Date.now();
-    await renderStill({composition, serveUrl, frame: f, output: `out/stills/${id}_${String(f).padStart(4, '0')}.jpg`, imageFormat: 'jpeg', jpegQuality: 85, chromiumOptions, browserExecutable, inputProps,
+    await renderStill({composition, serveUrl, frame: f, output: `out/stills/${id}_${String(f).padStart(4, '0')}.jpg`, imageFormat: 'jpeg', timeoutInMilliseconds: 120000, jpegQuality: 85, scale: Number(process.env.SCALE || 1), chromiumOptions, browserExecutable, inputProps,
       onBrowserLog: (l) => { if (!l.text.includes('THREE.Clock')) console.log('[browser]', l.type, l.text.slice(0, 300)); }});
     console.log('frame', f, Date.now() - t0, 'ms');
   }

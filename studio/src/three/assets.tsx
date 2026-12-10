@@ -87,15 +87,17 @@ export const PBRTable: React.FC<{dir: string; size?: number; repeat?: number; y?
  * موديل glTF ثابت (من Poly Haven أو غيره): بيتطبّع لارتفاع size، وقاعدته على y=0.
  * axis = البعد اللي بيتطبّع عليه. pre = تدوير الموديل قبل التطبيع (مثلاً لتمديده عالطاولة).
  */
-export const Prop: React.FC<{url: string; size?: number; axis?: 'x' | 'y' | 'z'; pre?: [number, number, number]} & React.ComponentProps<'group'>> = ({url, size = 1, axis = 'y', pre, ...rest}) => {
+/** skip: regex on node names to leave out (a file holding two variants, a loose lid) */
+export const Prop: React.FC<{url: string; size?: number; axis?: 'x' | 'y' | 'z'; pre?: [number, number, number]; skip?: string} & React.ComponentProps<'group'>> = ({url, size = 1, axis = 'y', pre, skip, ...rest}) => {
   const {gltf, hold} = useGLB(staticFile(url));
   const {advance} = useThree();
   const released = useRef(false);
-  const preKey = pre?.join(',') ?? '';
+  const preKey = (pre?.join(',') ?? '') + '|' + (skip ?? '');
   const inst = useMemo(() => {
     if (!gltf) return null;
     const root = new THREE.Group();
     root.add(gltf.scene.clone(true));
+    if (skip) { const re = new RegExp(skip), drop: THREE.Object3D[] = []; root.traverse((o) => { if (o !== root && re.test(o.name)) drop.push(o); }); drop.forEach((o) => o.parent?.remove(o)); }
     if (pre) root.rotation.set(...pre);
     root.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(root);

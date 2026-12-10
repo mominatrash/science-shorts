@@ -1,0 +1,215 @@
+id,section,check,how
+P001,D1,numbers,measured: patterns.py decides
+P002,D1,numbers,measured: patterns.py decides
+R001,D1,rejected,not part of the style: the research rejected it; never hold a video to it
+P003,D1,numbers,measured: patterns.py decides
+P004,D1,numbers,measured: patterns.py decides
+P005,D1,words,Claude reads words.json (the narration with word times)
+P006,D1,words,Claude reads words.json (the narration with word times)
+P007,D1,numbers,measured: patterns.py decides
+P008,D1,words,Claude reads words.json (the narration with word times)
+P009,D1,words,Claude reads words.json (the narration with word times)
+P010,D1,numbers,measured: patterns.py decides
+P011,D1,words,Claude reads words.json (the narration with word times)
+P012,D1,words,Claude reads words.json (the narration with word times)
+P013,D1,numbers,measured: patterns.py decides
+P014,D1,words,Claude reads words.json (the narration with word times)
+P015,D1,numbers,measured: patterns.py decides
+P016,D1,captions,not checked: the skill leaves captions out
+P017,D1,numbers,measured: patterns.py decides
+P018,D1,words,Claude reads words.json (the narration with word times)
+P019,D1,words,Claude reads words.json (the narration with word times)
+P020,D1,words,Claude reads words.json (the narration with word times)
+P021,D1,words,Claude reads words.json (the narration with word times)
+P022,D1,words,Claude reads words.json (the narration with word times)
+R002,D1,rejected,not part of the style: the research rejected it; never hold a video to it
+R003,D1,rejected,not part of the style: the research rejected it; never hold a video to it
+P023,D2,numbers,measured: patterns.py decides
+P024,D2,numbers,measured: patterns.py decides
+P025,D2,numbers,measured: patterns.py decides
+P026,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P027,D2,numbers,measured: patterns.py decides
+P028,D2,stills,Claude looks at stills/ beside frames of the originals
+P029,D2,numbers,measured: patterns.py decides
+P030,D2,numbers,measured: patterns.py decides
+P031,D2,numbers,measured: patterns.py decides
+P032,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P033,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P034,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P035,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P036,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P037,D2,numbers,measured: patterns.py decides
+P038,D2,numbers,measured: patterns.py decides
+P039,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P040,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P041,D2,numbers,measured: patterns.py decides
+P042,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P043,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P044,D2,stills,Claude looks at stills/ beside frames of the originals
+P045,D2,stills,Claude looks at stills/ beside frames of the originals
+P046,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P047,D2,stills,Claude looks at stills/ beside frames of the originals
+P048,D2,stills,Claude looks at stills/ beside frames of the originals
+P049,D2,stills,Claude looks at stills/ beside frames of the originals
+P050,D2,stills,Claude looks at stills/ beside frames of the originals
+P051,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P052,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P053,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P054,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P055,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P056,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P057,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P058,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P059,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+P060,D2,frames,Claude looks at strips/ (8 frames a second of every shot)
+R004,D2,rejected,not part of the style: the research rejected it; never hold a video to it
+R005,D2,rejected,not part of the style: the research rejected it; never hold a video to it
+R006,D2,rejected,not part of the style: the research rejected it; never hold a video to it
+R007,D2,rejected,not part of the style: the research rejected it; never hold a video to it
+R008,D2,rejected,not part of the style: the research rejected it; never hold a video to it
+O001,D2,one video,seen in one video or one case only: not a rule
+R009,D2,rejected,not part of the style: the research rejected it; never hold a video to it
+U001,D2,undeterminable,the research could not decide it: not a rule
+P061,D3,stills,Claude looks at stills/ beside frames of the originals
+P062,D3,stills,Claude looks at stills/ beside frames of the originals
+P063,D3,stills,Claude looks at stills/ beside frames of the originals
+P064,D3,stills,Claude looks at stills/ beside frames of the originals
+P065,D3,stills,Claude looks at stills/ beside frames of the originals
+P066,D3,stills,Claude looks at stills/ beside frames of the originals
+P067,D3,stills,Claude looks at stills/ beside frames of the originals
+P068,D3,stills,Claude looks at stills/ beside frames of the originals
+P069,D3,stills,Claude looks at stills/ beside frames of the originals
+P175,D3,stills,Claude looks at stills/ beside frames of the originals
+P070,D3,stills,Claude looks at stills/ beside frames of the originals
+P071,D3,stills,Claude looks at stills/ beside frames of the originals
+P072,D3,stills,Claude looks at stills/ beside frames of the originals
+P073,D3,stills,Claude looks at stills/ beside frames of the originals
+P074,D3,stills,Claude looks at stills/ beside frames of the originals
+P176,D3,stills,Claude looks at stills/ beside frames of the originals
+P177,D3,stills,Claude looks at stills/ beside frames of the originals
+P178,D3,stills,Claude looks at stills/ beside frames of the originals
+P179,D3,stills,Claude looks at stills/ beside frames of the originals
+P075,D3,stills,Claude looks at stills/ beside frames of the originals
+P180,D3,stills,Claude looks at stills/ beside frames of the originals
+O006,D3,one video,seen in one video or one case only: not a rule
+P076,D4,numbers,measured: patterns.py decides
+P077,D4,frames,Claude looks at strips/ (8 frames a second of every shot)
+P078,D4,numbers,measured: patterns.py decides
+P079,D4,frames,Claude looks at strips/ (8 frames a second of every shot)
+P080,D4,frames,Claude looks at strips/ (8 frames a second of every shot)
+P081,D4,frames,Claude looks at strips/ (8 frames a second of every shot)
+P082,D4,frames,Claude looks at strips/ (8 frames a second of every shot)
+P083,D4,frames,Claude looks at strips/ (8 frames a second of every shot)
+P084,D4,frames,Claude looks at strips/ (8 frames a second of every shot)
+P085,D4,frames,Claude looks at strips/ (8 frames a second of every shot)
+P086,D4,frames,Claude looks at strips/ (8 frames a second of every shot)
+P087,D4,frames,Claude looks at strips/ (8 frames a second of every shot)
+P088,D4,frames,Claude looks at strips/ (8 frames a second of every shot)
+P089,D4,frames,Claude looks at strips/ (8 frames a second of every shot)
+P090,D4,frames,Claude looks at strips/ (8 frames a second of every shot)
+P091,D4,frames,Claude looks at strips/ (8 frames a second of every shot)
+P092,D4,frames,Claude looks at strips/ (8 frames a second of every shot)
+P093,D4,frames,Claude looks at strips/ (8 frames a second of every shot)
+R010,D4,rejected,not part of the style: the research rejected it; never hold a video to it
+P094,D5,frames,Claude looks at strips/ (8 frames a second of every shot)
+P095,D5,stills,Claude looks at stills/ beside frames of the originals
+P096,D5,stills,Claude looks at stills/ beside frames of the originals
+P097,D5,frames,Claude looks at strips/ (8 frames a second of every shot)
+P098,D5,frames,Claude looks at strips/ (8 frames a second of every shot)
+P099,D5,frames,Claude looks at strips/ (8 frames a second of every shot)
+P100,D5,frames,Claude looks at strips/ (8 frames a second of every shot)
+P101,D5,stills,Claude looks at stills/ beside frames of the originals
+P102,D5,stills,Claude looks at stills/ beside frames of the originals
+P103,D5,frames,Claude looks at strips/ (8 frames a second of every shot)
+P104,D5,stills,Claude looks at stills/ beside frames of the originals
+P105,D5,stills,Claude looks at stills/ beside frames of the originals
+P106,D5,frames,Claude looks at strips/ (8 frames a second of every shot)
+P107,D5,frames,Claude looks at strips/ (8 frames a second of every shot)
+P108,D5,frames,Claude looks at strips/ (8 frames a second of every shot)
+P109,D5,stills,Claude looks at stills/ beside frames of the originals
+P110,D5,frames,Claude looks at strips/ (8 frames a second of every shot)
+P111,D5,sound,the maker listens: Claude cannot hear the mix
+R011,D5,rejected,not part of the style: the research rejected it; never hold a video to it
+U002,D5,undeterminable,the research could not decide it: not a rule
+P112,D6,stills,Claude looks at stills/ beside frames of the originals
+P113,D6,stills,Claude looks at stills/ beside frames of the originals
+P114,D6,numbers,measured: patterns.py decides
+P115,D6,captions,not checked: the skill leaves captions out
+P116,D6,captions,not checked: the skill leaves captions out
+P117,D6,captions,not checked: the skill leaves captions out
+P118,D6,captions,not checked: the skill leaves captions out
+P119,D6,stills,Claude looks at stills/ beside frames of the originals
+P120,D6,stills,Claude looks at stills/ beside frames of the originals
+P121,D6,frames,Claude looks at strips/ (8 frames a second of every shot)
+P122,D6,stills,Claude looks at stills/ beside frames of the originals
+P123,D6,frames,Claude looks at strips/ (8 frames a second of every shot)
+P124,D6,frames,Claude looks at strips/ (8 frames a second of every shot)
+R012,D6,rejected,not part of the style: the research rejected it; never hold a video to it
+R013,D6,rejected,not part of the style: the research rejected it; never hold a video to it
+U003,D6,undeterminable,the research could not decide it: not a rule
+P125,D7,numbers,measured: patterns.py decides
+P126,D7,numbers,measured: patterns.py decides
+P127,D7,numbers,measured: patterns.py decides
+P128,D7,numbers,measured: patterns.py decides
+P129,D7,sound,the maker listens: Claude cannot hear the mix
+P130,D7,sound,the maker listens: Claude cannot hear the mix
+P131,D7,sound,the maker listens: Claude cannot hear the mix
+P132,D7,sound,the maker listens: Claude cannot hear the mix
+R014,D7,rejected,not part of the style: the research rejected it; never hold a video to it
+O002,D7,one video,seen in one video or one case only: not a rule
+P133,X,numbers,measured: patterns.py decides
+P134,X,captions,not checked: the skill leaves captions out
+P135,X,sound,the maker listens: Claude cannot hear the mix
+P136,X,numbers,measured: patterns.py decides
+P137,X,captions,not checked: the skill leaves captions out
+P138,X,stills,Claude looks at stills/ beside frames of the originals
+O007,X,one video,seen in one video or one case only: not a rule
+P139,X,frames,Claude looks at strips/ (8 frames a second of every shot)
+P140,X,words,Claude reads words.json (the narration with word times)
+P141,X,numbers,measured: patterns.py decides
+P142,X,numbers,measured: patterns.py decides
+P143,X,captions,not checked: the skill leaves captions out
+P144,X,sound,the maker listens: Claude cannot hear the mix
+P145,X,stills,Claude looks at stills/ beside frames of the originals
+P146,X,stills,Claude looks at stills/ beside frames of the originals
+P147,X,stills,Claude looks at stills/ beside frames of the originals
+P148,X,stills,Claude looks at stills/ beside frames of the originals
+O003,X,one video,seen in one video or one case only: not a rule
+P149,X,context,only if the story ends in an explosion
+P150,X,stills,Claude looks at stills/ beside frames of the originals
+P151,X,frames,Claude looks at strips/ (8 frames a second of every shot)
+P152,X,context,only if the story ends in an explosion
+P153,X,frames,Claude looks at strips/ (8 frames a second of every shot)
+P154,X,stills,Claude looks at stills/ beside frames of the originals
+P155,X,frames,Claude looks at strips/ (8 frames a second of every shot)
+P156,X,frames,Claude looks at strips/ (8 frames a second of every shot)
+P181,X,stills,Claude looks at stills/ beside frames of the originals
+P182,X,stills,Claude looks at stills/ beside frames of the originals
+P157,X,sound,the maker listens: Claude cannot hear the mix
+P158,X,sound,the maker listens: Claude cannot hear the mix
+P159,X,frames,Claude looks at strips/ (8 frames a second of every shot)
+P160,X,sound,the maker listens: Claude cannot hear the mix
+P161,X,frames,Claude looks at strips/ (8 frames a second of every shot)
+P162,X,sound,the maker listens: Claude cannot hear the mix
+P163,X,frames,Claude looks at strips/ (8 frames a second of every shot)
+P164,X,frames,Claude looks at strips/ (8 frames a second of every shot)
+P165,X,stills,Claude looks at stills/ beside frames of the originals
+P166,X,stills,Claude looks at stills/ beside frames of the originals
+P167,X,words,Claude reads words.json (the narration with word times)
+P168,X,frames,Claude looks at strips/ (8 frames a second of every shot)
+P169,X,stills,Claude looks at stills/ beside frames of the originals
+P170,X,stills,Claude looks at stills/ beside frames of the originals
+P171,X,captions,not checked: the skill leaves captions out
+P172,X,frames,Claude looks at strips/ (8 frames a second of every shot)
+P183,X,context,"only for an explainer video (no story, diagrams or text in the scene)"
+P173,X,words,Claude reads words.json (the narration with word times)
+P174,X,words,Claude reads words.json (the narration with word times)
+O004,X,one video,seen in one video or one case only: not a rule
+O005,X,one video,seen in one video or one case only: not a rule
+U004,X,undeterminable,the research could not decide it: not a rule
+R015,X,rejected,not part of the style: the research rejected it; never hold a video to it
+R019,X,rejected,not part of the style: the research rejected it; never hold a video to it
+R016,X,rejected,not part of the style: the research rejected it; never hold a video to it
+U005,X,undeterminable,the research could not decide it: not a rule
+R017,X,rejected,not part of the style: the research rejected it; never hold a video to it
+R018,X,rejected,not part of the style: the research rejected it; never hold a video to it

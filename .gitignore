@@ -57,3 +57,23 @@ studio/public/hybrid/head/
 # Unused 2k HDRs (code only uses brown_photostudio_02_1k.hdr)
 studio/public/assets/*_2k.hdr
 studio/public/assets/brown_photostudio_05_1k.hdr
+
+# --- local Claude settings (never shared) ---
+.claude/settings.local.json
+
+# --- ep33 / Rick's Clips kit: models, sky and voice the episode needs (re-included) ---
+!studio/public/assets/**/*.bin
+!studio/public/assets/palermo_square_2k.hdr
+!studio/public/ep33_crumple/vo.wav
+# the 91 MB tree (not used, too heavy for the first frame)
+studio/public/assets/tree_small_02/
+# the skill's asset copy: in the repo the same files live in studio/public
+.claude/skills/mizwala-episode/kit/ep33_rick_style/public/
+
+# --- Blender trial outputs and bundles (re-creatable, too big for GitHub) ---
+blender_toon/frames/
+blender_toon/renders/
+blender_ep29/renders/
+blender_ep29/mpfb_pack/
+blender_toon/cloud/*.zip
+ep25_cloud_payload.tar.gz

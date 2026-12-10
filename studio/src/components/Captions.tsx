@@ -13,7 +13,7 @@ const EDGE = '0 0 3px #0a0f18cc, 0 2px 4px #0a0f18aa, 0 6px 22px #0a0f1880';
  * كابشن فوق (top 330px)، كل كلمة بتطلع لحظة ما تنقال (توقيت whisper).
  * الكلمات الملونة بتعمل "pop" مع توهج بلونها.
  */
-export const Captions: React.FC<{lines: CapLine[]; t: number; top?: number; blur?: boolean; light?: boolean; colors?: Record<string, string>; size?: number; weight?: number}> = ({lines, t, top = 330, blur = true, light = false, colors, size = 78, weight = 800}) => {
+export const Captions: React.FC<{lines: CapLine[]; t: number; top?: number; blur?: boolean; light?: boolean; colors?: Record<string, string>; size?: number; weight?: number; accentEdge?: string}> = ({lines, t, top = 330, blur = true, light = false, colors, size = 78, weight = 800, accentEdge}) => {
   const col = colors ?? (light ? COL_LIGHT : COL);
   return (
     <div style={{position: 'absolute', left: 60, right: 60, top, height: 420}}>
@@ -36,7 +36,7 @@ export const Captions: React.FC<{lines: CapLine[]; t: number; top?: number; blur
                 // نبضة خفيفة للكلمة اللي عم تنقال هلأ
                 const next = L.words[wi + 1]?.at ?? L.e;
                 const speaking = t >= at && t < next - 0.06 ? 1 : 0;
-                const glow = accent ? (light ? EDGE : `0 0 ${28 * op}px ${col[accent]}99, 0 6px 30px #000a`) : undefined;
+                const glow = accent ? (light ? accentEdge ?? EDGE : `0 0 ${28 * op}px ${col[accent]}99, 0 6px 30px #000a`) : undefined;
                 return (
                   <React.Fragment key={wi}>
                     <span style={{display: 'inline-block', whiteSpace: 'pre', opacity: op,

@@ -8,3 +8,5 @@ Config.setConcurrency(2);
 Config.setCodec('h264');
 Config.setCrf(16);
 Config.setPixelFormat('yuv420p');
+// big scanned models + HDRI load on each tab's first frame
+Config.setDelayRenderTimeoutInMilliseconds(120000);

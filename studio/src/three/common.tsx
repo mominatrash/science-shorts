@@ -2,7 +2,7 @@ import React, {useCallback, useLayoutEffect, useMemo, useRef, useState} from 're
 import * as THREE from 'three';
 import {useThree} from '@react-three/fiber';
 import {Environment, Lightformer} from '@react-three/drei';
-import {Bloom, ChromaticAberration, DepthOfField, EffectComposer, N8AO, ToneMapping, Vignette} from '@react-three/postprocessing';
+import {Bloom, ChromaticAberration, DepthOfField, EffectComposer, HueSaturation, N8AO, ToneMapping, Vignette} from '@react-three/postprocessing';
 import {ToneMappingMode, BlendFunction} from 'postprocessing';
 import {cloudPuff, brandBackground} from './textures';
 import {rng} from '../lib/anim';
@@ -90,15 +90,41 @@ export const CloudField: React.FC<{
 };
 
 /** سلسلة المؤثرات: bloom + عمق ميدان + vignette + تحويل ألوان محايد */
+type DofFx = {
+  cocMaterial: {copyCameraSettings: (c: THREE.Camera) => void; worldFocusRange: number};
+  uniforms: Map<string, THREE.Uniform>; getFragmentShader: () => string; setFragmentShader: (s: string) => void;
+};
+/**
+ * Darken only what the depth of field blurs: the blend shader knows each pixel's near/far circle of confusion,
+ * so scale the colour down by it there (in-focus pixels keep their exposure). Patched into the live effect once.
+ */
+function dimBlur(fx: DofFx, k: number) {
+  let u = fx.uniforms.get('blurDim');
+  if (!u) {
+    u = new THREE.Uniform(k); fx.uniforms.set('blurDim', u);
+    fx.setFragmentShader(fx.getFragmentShader()
+      .replace('uniform float scale;', 'uniform float scale;uniform float blurDim;')
+      .replace('outputColor=result;}', 'float bb=max(cocNearFar.x,cocNearFar.y);result.rgb*=1.0-blurDim*bb;outputColor=result;}'));
+  }
+  u.value = k;
+}
 export const Post: React.FC<{
   focus?: [number, number, number]; bokeh?: number; bloom?: number; aberration?: number; dof?: boolean;
-  /** ظل تلامس ناعم (N8AO). 0 = مطفي */ ao?: number; aoRadius?: number; vignette?: number; bloomThreshold?: number;
+  /** ظل تلامس ناعم (N8AO). 0 = مطفي */ ao?: number; aoRadius?: number; vignette?: number; bloomThreshold?: number; sat?: number;
   /** مدى المنطقة الحادة حوالين نقطة التركيز (وحدات المشهد). أصغر = خلفية وأمامية مضبّشة أكتر */ focusRange?: number;
-}> = ({focusRange = 2.5, focus = [0, 0, 0], bokeh = 3, bloom = 0.9, aberration = 0, dof = true, ao = 0, aoRadius = 0.5, vignette = 0.55, bloomThreshold = 0.85}) => {
+  /** how much darker the out-of-focus areas get (0 = as the effect blends them; the blur alone reads too bright) */ blurDim?: number;
+}> = ({focusRange = 2.5, focus = [0, 0, 0], bokeh = 3, bloom = 0.9, aberration = 0, dof = true, ao = 0, aoRadius = 0.5, vignette = 0.55, bloomThreshold = 0.85, sat = 0, blurDim = 0.22}) => {
   // نحرّك قيمة الانحراف اللوني عن طريق ref (تغيير الـprops بيعيد بناء المؤثر كل فريم)
   const caRef = useRef<{offset: THREE.Vector2} | null>(null);
+  // the focus range changes per frame for focus pulls: set it on the live effect (a new prop rebuilds the effect and leaks GPU memory)
+  const dofRef = useRef<DofFx | null>(null);
+  const {camera} = useThree();
   useLayoutEffect(() => {
     caRef.current?.offset.set(aberration, aberration * 0.6);
+    if (dofRef.current) {
+      dofRef.current.cocMaterial.copyCameraSettings(camera); dofRef.current.cocMaterial.worldFocusRange = focusRange;
+      dimBlur(dofRef.current, (getInputProps() as {blurDim?: number}).blurDim ?? blurDim);
+    }
   });
   // EffectComposer بيجهز نفسه بـuseEffect متأخر؛ وقت الريندر منمسك الفريم لحد ما يجهز
   // ويرسم مرة وحدة على الأقل (وإلا أول فريم بكل تاب بيطلع أسود)
@@ -114,14 +140,15 @@ export const Post: React.FC<{
       continueRender(hold);
     }));
   }, [advance, hold]);
-  const ip = getInputProps() as {nopost?: boolean; fx?: string; ms?: number};
+  const ip = getInputProps() as {nopost?: boolean; fx?: string; ms?: number; blurDim?: number};
   if (ip.nopost) return null;
   const on = (k: string) => !ip.fx || ip.fx.split(',').includes(k);
   const fx: React.ReactElement[] = [];
   if (ao > 0 && on('ao')) fx.push(<N8AO key="ao" aoRadius={aoRadius} distanceFalloff={1} intensity={ao} quality="high" color="#3a2a20" />);
-  if (dof && on('dof')) fx.push(<DepthOfField key="dof" target={focus} focalLength={0.02} bokehScale={bokeh} worldFocusRange={focusRange} />);
+  if (dof && on('dof')) fx.push(<DepthOfField key="dof" ref={dofRef as never} target={focus} focalLength={0.02} bokehScale={bokeh} worldFocusRange={10} />);
   if (on('bloom')) fx.push(<Bloom key="bloom" mipmapBlur intensity={bloom} luminanceThreshold={bloomThreshold} luminanceSmoothing={0.2} radius={0.75} />);
   if (on('ca')) fx.push(<ChromaticAberration key="ca" ref={caRef as never} blendFunction={BlendFunction.NORMAL} radialModulation={false} modulationOffset={0} />);
+  if (sat !== 0) fx.push(<HueSaturation key="sat" saturation={sat} />);
   if (on('vig')) fx.push(<Vignette key="vig" offset={0.32} darkness={vignette} />);
   if (on('tone')) fx.push(<ToneMapping key="tone" mode={ToneMappingMode.NEUTRAL} />);
   return (

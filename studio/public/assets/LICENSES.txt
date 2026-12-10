@@ -11,3 +11,17 @@ brown_photostudio_05 (hdri) - Poly Haven, CC0 - https://polyhaven.com/a/brown_ph
 book_encyclopedia_set_01 (model) - Poly Haven, CC0 - https://polyhaven.com/a/book_encyclopedia_set_01
 potted_plant_02 (model) - Poly Haven, CC0 - https://polyhaven.com/a/potted_plant_02
 desk_lamp_arm_01 (model) - Poly Haven, CC0 - https://polyhaven.com/a/desk_lamp_arm_01
+old_tyre (model) - Poly Haven, CC0 - https://polyhaven.com/a/old_tyre
+metal_toolbox (model) - Poly Haven, CC0 - https://polyhaven.com/a/metal_toolbox
+tool_cart (model) - Poly Haven, CC0 - https://polyhaven.com/a/tool_cart
+barrel_03 (model) - Poly Haven, CC0 - https://polyhaven.com/a/barrel_03
+standing_chalkboard_01 (model) - Poly Haven, CC0 - https://polyhaven.com/a/standing_chalkboard_01
+fire_hydrant (model) - Poly Haven, CC0 - https://polyhaven.com/a/fire_hydrant
+metal_trash_can (model) - Poly Haven, CC0 - https://polyhaven.com/a/metal_trash_can
+wooden_crate_02 (model) - Poly Haven, CC0 - https://polyhaven.com/a/wooden_crate_02
+street_lamp_01 (model) - Poly Haven, CC0 - https://polyhaven.com/a/street_lamp_01
+street_lamp_02 (model) - Poly Haven, CC0 - https://polyhaven.com/a/street_lamp_02
+tree_small_02 (model) - Poly Haven, CC0 - https://polyhaven.com/a/tree_small_02
+modular_street_seating (model) - Poly Haven, CC0 - https://polyhaven.com/a/modular_street_seating
+palermo_square (hdri) - Poly Haven, CC0 - https://polyhaven.com/a/palermo_square
+modular_urban_apartments_facade (model) - Poly Haven, CC0 - https://polyhaven.com/a/modular_urban_apartments_facade
