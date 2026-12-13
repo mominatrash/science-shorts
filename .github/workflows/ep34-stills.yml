@@ -5,6 +5,8 @@ on:
   push:
     branches: [ep34-bridge]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   stills:
     runs-on: ubuntu-latest
@@ -27,6 +29,15 @@ jobs:
         run: |
           sed -i "s/gl: 'angle'/gl: 'swangle'/" scripts/stills.mjs
           node scripts/stills.mjs BridgeEpisode "$(tr -d ' \n' < stills.txt)" 2>&1 | tee out-log.txt
+      - name: Commit stills to the branch
+        run: |
+          mkdir -p previews && rm -f previews/*.jpg
+          cp out/stills/*.jpg previews/ && cp out-log.txt previews/log.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git add previews
+          git commit -m "ep34 preview stills [skip ci]" || exit 0
+          git pull --rebase origin ep34-bridge && git push origin HEAD:ep34-bridge
       - uses: actions/upload-artifact@v4
         if: always()
         with:
