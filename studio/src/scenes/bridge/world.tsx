@@ -80,7 +80,7 @@ function useGround() {
     const iron = new THREE.MeshStandardMaterial({map: tex('rust_coarse_01_diff.jpg', [6, 1]), normalMap: tex('rust_coarse_01_nor_gl.jpg', [6, 1], false), color: '#6a5a52', roughness: 0.7, metalness: 0.55});
     const chain = new THREE.MeshStandardMaterial({map: tex('rust_coarse_01_diff.jpg', [30, 1]), normalMap: tex('rust_coarse_01_nor_gl.jpg', [30, 1], false), color: '#57504e', roughness: 0.6, metalness: 0.7});
     const steel = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [8, 1]), normalMap: tex('metal_plate_nor_gl.jpg', [8, 1], false), roughnessMap: tex('metal_plate_rough.jpg', [8, 1], false), color: '#d6dbe0', metalness: 0.8, roughness: 0.35});
-    const alu = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [2, 14]), normalMap: tex('metal_plate_nor_gl.jpg', [2, 14], false), roughnessMap: tex('metal_plate_rough.jpg', [2, 14], false), color: '#c9ced3', metalness: 0.6, roughness: 0.45});
+    const alu = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [2, 14]), normalMap: tex('metal_plate_nor_gl.jpg', [2, 14], false), roughnessMap: tex('metal_plate_rough.jpg', [2, 14], false), color: '#f4f6f8', metalness: 0.2, roughness: 0.5});
     const pave = new THREE.MeshStandardMaterial({map: tex('concrete_pavement_diff.jpg', [40, 6]), normalMap: tex('concrete_pavement_nor_gl.jpg', [40, 6], false), roughnessMap: tex('concrete_pavement_rough.jpg', [40, 6], false), roughness: 1});
     const wall = new THREE.MeshStandardMaterial({map: tex('concrete_pavement_diff.jpg', [60, 1]), normalMap: tex('concrete_pavement_nor_gl.jpg', [60, 1], false), color: '#d8cbb4', roughness: 1});
     return {grass, dirt, mud, bed, stone, brick, slate, planks, iron, chain, steel, alu, pave, wall};
@@ -111,7 +111,7 @@ export const Land: React.FC<{t: number; m: Mats}> = ({t, m}) => {
         </group>
       ))}
       <mesh material={m.bed} rotation={[-Math.PI / 2, 0, 0]} position={[150, BED, 0]} receiveShadow><planeGeometry args={[760, 24]} /></mesh>
-      <WaterSurface t={t} size={[760, 31]} position={[150, WY, 0]} repeat={60} color="#3d6f86" opacity={0.9} speed={0.012} />
+      <WaterSurface t={t} size={[760, 31]} position={[150, WY, 0]} repeat={60} color="#3f7d96" opacity={1} speed={0.012} env={0.3} clearcoat={0.35} />
       {/* far hills */}
       {[[-60, -150, 60], [40, -170, 80], [150, 160, 70], [-80, 140, 55], [240, -190, 90], [420, 170, 80]].map(([x, z, r], i) => (
         <mesh key={i} material={m.grass} position={[x, -r * 0.72, z]} scale={[1.6, 1, 1]}><sphereGeometry args={[r, 32, 16]} /></mesh>
@@ -261,7 +261,8 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
   bend(girR, (z) => [0, oldDeckY(z, d) + 0.47]);
   const cL = chainPts(-1, d), cR = chainPts(1, d);
   const boltMat = useMemo(() => new THREE.MeshStandardMaterial({color: '#4a403c', metalness: 0.8, roughness: 0.4, emissive: new THREE.Color('#ff3a1a'), emissiveIntensity: 0}), []);
-  boltMat.emissiveIntensity = boltGlow * 3.5;
+  boltMat.emissiveIntensity = boltGlow * 1.6;
+  const nutMat = useMemo(() => new THREE.MeshStandardMaterial({color: '#3a3532', metalness: 0.85, roughness: 0.38}), []);
   const hangerZ = useMemo(() => Array.from({length: 15}, (_, i) => -14 + i * 2), []);
   return (
     <group>
@@ -305,7 +306,16 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
       {!boltGone && (
         <group position={BOLT}>
           <mesh material={boltMat} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.07, 0.07, 1.25, 14]} /></mesh>
-          {[-0.62, 0.62].map((x) => <mesh key={x} material={boltMat} position={[x, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.13, 0.13, 0.09, 6]} /></mesh>)}
+          {[-0.62, 0.62].map((x) => <mesh key={x} material={nutMat} position={[x, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.13, 0.13, 0.09, 6]} /></mesh>)}
+          {/* the chain's last links: iron eye-bars hung on the bolt, so it reads as the pin holding the whole chain */}
+          {[-0.36, -0.12, 0.12, 0.36].map((x) => (
+            <group key={`e${x}`} position={[x, 0, 0]}>
+              <mesh material={m.chain} position={[0, -0.05, 0.55]} rotation={[0.18, 0, 0]} castShadow><boxGeometry args={[0.07, 0.24, 1.1]} /></mesh>
+              <mesh material={m.chain} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.17, 0.17, 0.07, 18]} /></mesh>
+            </group>
+          ))}
+          {/* the crack opening in the pin as it heats */}
+          <mesh position={[0.24, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.074, 0.074, 0.02 + 0.05 * boltGlow, 14]} /><meshBasicMaterial color={new THREE.Color(3, 1.2, 0.3)} toneMapped={false} /></mesh>
         </group>
       )}
     </group>

@@ -161,7 +161,8 @@ function soldiers(t: number, d: OldDeck): Who[] {
         const zEnd = -17.4 - r * 0.7 - hsh(seed * 2);
         if (kW > 0) { z = lerp(land, zEnd, kW); x = lerp(x, x0 * 1.6, kW); }
         const yDeck = z > -HALF ? oldDeckY(z, d) : -9;
-        const y = Math.max(groundY(z), yDeck, BED);
+        // sliding down the broken deck, then standing on the river bed with the water at their knees
+        const y = lerp(Math.max(groundY(z), yDeck, BED), groundY(z), seg(t, SPLASH - 0.1, SPLASH + 0.35));
         const falling = t < SPLASH + 0.5;
         const walking = kW > 0 && kW < 1;
         const wph = ((t - w0) / 0.95) * 2 * Math.PI;
@@ -200,8 +201,8 @@ const DAD: Look = {shirt: '#e3d8bf', shirtDk: '#bfb398', legs: '#5a4636', hair: 
 function swingCast(t: number): Who[] {
   const th = swingTheta(t), seat = swingSeat(th);
   const hi = Math.abs(th) > 0.7;
-  const kid: Who = {pos: [seat[0], seat[1] - 0.58, seat[2] + 0.02], scale: 0.72, look: KID, dir: null,
-    pose: {...REST, L: {a1: 2.2, a2: 0.2}, R: {a1: 2.2, a2: 0.2}, stance: 0.15, lean: -th * 0.35, tilt: -th * 0.25},
+  const kid: Who = {pos: [seat[0], seat[1] + 0.03, seat[2]], scale: 0.72, look: KID, dir: null,
+    pose: {...REST, L: {a1: 2.75, a2: 0.15}, R: {a1: 2.75, a2: 0.15}, stance: 0.1, lean: -th * 0.3, tilt: -th * 0.3},
     face: blink({eyes: hi ? 'closed' : 'open', mouth: hi ? 'laugh' : 'grin', brow: 0.5}, t, 61)};
   // the push lands as the board comes back to him
   const ph = (((t - SW0) / SW_T) % 1 + 1) % 1;
@@ -228,9 +229,9 @@ const crowdLook = (i: number): Look => {
     hat: i % 6 === 3 ? 'cap' : 'none', hatCol: '#c9423a', marks: MARKS[(i * 4) % MARKS.length], stache: i % 7 === 3 ? 'pencil' : undefined, mustache: '#2a1f1c',
     pattern: (['plaid', undefined, 'pin', undefined, 'denim'] as Look['pattern'][])[i % 5], shoe: '#2b1f1a'};
 };
-const CROWD = Array.from({length: 26}, (_, i) => {
+const CROWD = Array.from({length: 64}, (_, i) => {
   const dir = i % 2 ? 1 : -1;
-  return {i, dir, lane: dir * (0.55 + hsh(i * 3) * 0.9), z0: -30 + hsh(i * 11) * 60, v: 0.95 + hsh(i * 5) * 0.3, own: hsh(i * 13) * 2 * Math.PI};
+  return {i, dir, lane: dir * (0.25 + hsh(i * 3) * 1.4), z0: -30 + hsh(i * 11) * 60, v: 0.95 + hsh(i * 5) * 0.3, own: hsh(i * 13) * 2 * Math.PI};
 });
 function crowd(t: number, d: NewDeck): Who[] {
   if (t < LONDON - 0.5 || t > bs(27) + 0.75) return [];
@@ -242,15 +243,15 @@ function crowd(t: number, d: NewDeck): Who[] {
     const S = d.S;
     const x = MX + c.lane + newDeckX(z, d) + 0.05 * Math.sin(ph) * (0.3 + sk);
     const worried = S > 0.2;
-    const lean = -Math.sin(d.ph) * clamp(S * 3, 0, 0.35);
+    const lean = -Math.sin(d.ph) * clamp(S * 4, 0, 0.5);
     const base: Pose = {...REST, stance: 0.15 + S * 1.4, tilt: lean, L: {a1: 0.3 + S * 1.4, a2: 0.2}, R: {a1: 0.3 + S * 1.4, a2: 0.2}};
     const pose = walkPose(ph, 0.85, base);
     const face = blink(worried ? {eyes: 'ring', mouth: c.i % 2 ? 'o' : 'teeth', brow: 0.9, sweat: 0.8} : S > 0.05 ? {eyes: 'open', mouth: 'line', brow: 0.5, look: lean * 2} : {eyes: 'lid', mouth: c.i % 3 ? 'smile' : 'line', brow: 0.2}, t, 80 + c.i);
     return {pos: [x, newDeckY(z), z] as V3, pose, face, look: crowdLook(c.i), dir: [0, c.dir] as [number, number]};
   });
 }
-const ARMY: Look = {shirt: '#6b7350', shirtDk: '#4f5638', legs: '#5d6446', shoe: '#2a2620', hair: 'side', hairCol: '#2a1f1c', hat: 'cap', hatCol: '#59603f', sleeves: 'long', pocket: true};
-const OFFICER: Look = {...ARMY, hat: 'fedora', hatCol: '#4f5638', band: '#7a2a2a', stache: 'pencil', mustache: '#2a1f1c', tie: '#3a3f2a'};
+const ARMY: Look = {shirt: '#6b7350', shirtDk: '#4f5638', legs: '#5d6446', shoe: '#2a2620', hair: 'side', hairCol: '#2a1f1c', hat: 'helmet', hatCol: '#5d6446', sleeves: 'long', pocket: true};
+const OFFICER: Look = {...ARMY, hat: 'cap', hatCol: '#4f5638', band: '#7a2a2a', stache: 'pencil', mustache: '#2a1f1c', tie: '#3a3f2a'};
 function platoon(t: number): Who[] {
   if (t < bs(29)) return [];
   const out: Who[] = [];
@@ -289,11 +290,11 @@ const KEYS: Key[] = [
   K(bs(1), [0.6, 1.3, fz(bs(1)) + 1], 215, 6, 4.4, 40, -0.03), // slide along the column
   K(bs(2) + 0.4, [0, 1, 10], 200, 24, 24, 46), // rise: the iron bridge over the river, the column coming on to it
   K(bs(3) + 0.5, [0, 0.9, fz(bs(3) + 0.5)], 165, 4, 5.5, 42), // down onto the deck: it starts to bounce under their feet
-  K(bs(4) + 0.6, [0, 0.5, 0], 90, 7, 30, 50), // out to the side: the whole span bouncing on its own beat
-  K(bs(6) + 0.3, [1.2, 0.5, fz(bs(6) + 0.3) + 1.5], 70, 3, 3.6, 38, 0.04), // in on the boots and the planks: same beat
+  K(bs(4) + 0.6, [0, 0.2, 3], 58, 24, 22, 50), // up and out to three-quarter: the whole span bouncing on its own beat
+  K(bs(6) + 0.3, [0.1, 0.45, fz(bs(6) + 0.3) + 1.6], 38, 9, 2.7, 40, 0.04), // in on the boots and the planks: same beat
   K(bs(7) + 1.2, [0, 0.7, fz(bs(7) + 1.2) + 2], 115, 14, 13, 44), // back out: each step lands as the deck goes down
-  K(bs(8) + 0.9, [SWING_PIVOT[0] + 0.3, 2.0, SWING_PIVOT[2]], 15, 6, 7.5, 42), // whip over to the swing on the bank
-  K(be(9) + 0.1, [SWING_PIVOT[0] + 0.6, 2.4, SWING_PIVOT[2]], 30, 10, 9.5, 43), // higher every push
+  K(bs(8) + 0.9, [SWING_PIVOT[0] - 0.9, 1.7, SWING_PIVOT[2]], 38, 7, 9.5, 44), // whip over to the swing on the bank
+  K(be(9) + 0.1, [SWING_PIVOT[0] - 0.4, 2.2, SWING_PIVOT[2]], 52, 11, 10.5, 44), // higher every push
   K(bs(10) + 1.0, [0, 0.8, fz(bs(10) + 1.0) + 2.5], 100, 16, 11, 42), // back to the bridge: out of step, the bounce dies
   K(bs(12) + 0.3, [0.6, 0.8, fz(bs(12) + 0.3) + 1.8], 75, 6, 6.5, 40), // in step again
   K(bs(13) + 0.4, [0, 1.1, fz(bs(13) + 0.4) + 2], 150, -3, 5.2, 44, -0.05), // low: they stomp for fun
@@ -312,11 +313,11 @@ const KEYS: Key[] = [
   K(bs(26) + 0.6, [MX, 0.5, 0], 35, 30, 32, 46), // up: it sways more and more
   K(bs(27) + 0.2, [MX, 0, 0], 50, 42, 42, 46), // high: emptied and shut
   K(be(27) + 0.15, [MX, 1, 17.4], 25, 12, 8.5, 42), // down on the barrier
-  K(bs(28) + 0.9, [MX + 1.6, 0.05, 2], 80, 2, 5.5, 44), // under the deck edge: the dampers going in
-  K(be(29), [MX + 1.6, 0.05, -8], 95, 3, 5, 44),
-  K(bs(30) + 0.6, [MX, 1.3, -24.5], 160, 12, 7.5, 42), // up onto the south bank: a platoon at the bridge
-  K(bs(31) + 0.4, [MX, 1.1, -21.5], 125, 8, 8, 42), // the order: break step, and over they go
-  K(BRIDGE_DUR, [MX, 1.1, -20], 135, 9, 9.5, 42), // ease to a still frame
+  K(bs(28) + 0.9, [MX + 1.55, -0.05, 1], 82, 9, 4.4, 44), // beside the deck edge: the dampers going in
+  K(be(29), [MX + 1.55, -0.05, -7], 100, 8, 4.8, 44),
+  K(bs(30) + 0.6, [MX + 0.6, 1.3, -23.5], 120, 10, 7.5, 42), // up onto the south bank: a platoon at the bridge
+  K(bs(31) + 0.4, [MX, 1.2, -19], 158, 13, 9.5, 44), // the order: break step, and over they go
+  K(BRIDGE_DUR, [MX, 1.1, -16.5], 165, 15, 11.5, 45), // ease to a still frame, the bridge ahead of them
 ];
 
 // spline camera (same tooling as ep33's one-shots): centripetal Catmull-Rom through the keys, arc-length paced,
@@ -427,6 +428,8 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
       </Real>
       {!old && <Barrier z={MHALF + 0.6} show={nd.closed} />}
       {!old && <Barrier z={-MHALF - 0.6} show={nd.closed} />}
+      <CloudField count={30} seed={11} area={[460, 12, 50]} center={[150, 48, -125]} size={[24, 50]} opacity={0.9} drift={t * 1.2} />
+      <CloudField count={30} seed={12} area={[460, 12, 50]} center={[150, 52, 125]} size={[24, 50]} opacity={0.9} drift={t * 1.2} />
       {t > bs(17) && t < be(18) + 1 && <CloudField count={46} seed={34} area={[260, 10, 100]} center={[130, 36, 0]} size={[14, 34]} opacity={0.95} drift={t * 2} />}
       {old && <Sparks t={t} t0={BREAK} pos={BOLT} n={36} />}
       {old && <BoltBits t={t} />}
@@ -463,7 +466,8 @@ export const BridgeEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({n
         </ThreeCanvas>
       )}
       {!noCaps && <Captions lines={LINES} t={t} top={300} light colors={{o: '#ff8a2a', c: '#2ec0ff', r: '#ff5468'}}
-        accentEdge="0 0 2px #0a0f18, 0 0 5px #0a0f18ee, 0 2px 6px #0a0f18dd, 0 6px 22px #0a0f1899" />}
+        accentEdge="0 0 2px #0a0f18, 0 0 5px #0a0f18ee, 0 2px 6px #0a0f18dd, 0 6px 22px #0a0f1899"
+        edge="0 0 2px #0a0f18, 0 0 5px #0a0f18dd, 0 2px 6px #0a0f18cc, 0 6px 22px #0a0f1899" />}
       {HAS_VO && <Html5Audio src={staticFile('ep34_bridge/vo.wav')} />}
     </AbsoluteFill>
   );

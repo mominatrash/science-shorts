@@ -247,7 +247,7 @@ const waterNormalTex = (() => {
 })();
 
 /** سطح مي (بحر أو حوض). t بالثواني عشان الأمواج تمشي مع الفريم */
-export const WaterSurface: React.FC<{t: number; size: [number, number]; repeat?: number; color?: string; opacity?: number; position?: [number, number, number]; speed?: number}> = ({t, size, repeat = 12, color = '#0d4f86', opacity = 1, position = [0, 0, 0], speed = 0.02}) => {
+export const WaterSurface: React.FC<{t: number; size: [number, number]; repeat?: number; color?: string; opacity?: number; position?: [number, number, number]; speed?: number; env?: number; clearcoat?: number}> = ({t, size, repeat = 12, color = '#0d4f86', opacity = 1, position = [0, 0, 0], speed = 0.02, env = 1.4, clearcoat = 1}) => {
   const tex = useMemo(() => {
     const a = waterNormalTex().clone();
     a.needsUpdate = true;
@@ -260,7 +260,7 @@ export const WaterSurface: React.FC<{t: number; size: [number, number]; repeat?:
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={position} receiveShadow>
       <planeGeometry args={size} />
-      <meshPhysicalMaterial color={color} roughness={0.12} metalness={0.05} normalMap={tex[0]} normalScale={new THREE.Vector2(0.45, 0.45)} clearcoat={1} clearcoatRoughness={0.1} transparent={opacity < 1} opacity={opacity} envMapIntensity={1.4} />
+      <meshPhysicalMaterial color={color} roughness={0.12} metalness={0.05} normalMap={tex[0]} normalScale={new THREE.Vector2(0.45, 0.45)} clearcoat={clearcoat} clearcoatRoughness={0.1} transparent={opacity < 1} opacity={opacity} envMapIntensity={env} />
     </mesh>
   );
 };
