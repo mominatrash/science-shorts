@@ -6,7 +6,7 @@ import fs from 'node:fs';
 const [id, list, ip] = process.argv.slice(2);
 const inputProps = ip ? JSON.parse(ip) : {};
 const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts')});
-const chromiumOptions = {gl: 'angle'};
+const chromiumOptions = {gl: process.env.REMOTION_GL || 'angle'};
 const browserExecutable = process.env.REMOTION_CHROME;
 const composition = await selectComposition({serveUrl, id, chromiumOptions, browserExecutable, inputProps, inputProps});
 fs.mkdirSync('out/stills', {recursive: true});

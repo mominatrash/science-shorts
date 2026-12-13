@@ -23,21 +23,24 @@ jobs:
           cache-dependency-path: studio/package-lock.json
       - run: npm ci
       - run: npx remotion browser ensure
-      - name: Render stills
+      - name: Render stills, pushing each one to the branch as soon as it is drawn
         env:
           SCALE: '0.5'
+          REMOTION_GL: swangle
         run: |
-          sed -i "s/gl: 'angle'/gl: 'swangle'/" scripts/stills.mjs
-          node scripts/stills.mjs BridgeEpisode "$(tr -d ' \n' < stills.txt)" 2>&1 | tee out-log.txt
-      - name: Commit stills to the branch
-        run: |
-          mkdir -p previews && rm -f previews/*.jpg
-          cp out/stills/*.jpg previews/ && cp out-log.txt previews/log.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
-          git add previews
-          git commit -m "ep34 preview stills [skip ci]" || exit 0
-          git pull --rebase origin ep34-bridge && git push origin HEAD:ep34-bridge
+          mkdir -p previews out/stills
+          push_new() {
+            for f in out/stills/*.jpg; do [ -e "$f" ] || continue; cmp -s "$f" "previews/$(basename "$f")" || cp "$f" previews/; done
+            git add previews
+            git commit -q -m "ep34 preview stills [skip ci]" && git push -q origin HEAD:ep34-bridge || true
+          }
+          node scripts/stills.mjs BridgeEpisode "$(tr -d ' \n' < stills.txt)" > out-log.txt 2>&1 &
+          pid=$!
+          while kill -0 $pid 2>/dev/null; do sleep 10; push_new; done
+          push_new
+          grep -E "^frame|rror" out-log.txt | head -60
       - uses: actions/upload-artifact@v4
         if: always()
         with:
