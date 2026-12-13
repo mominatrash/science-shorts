@@ -1,0 +1,6 @@
+catalog models
+catalog textures
+catalog hdris
+ph kloofendal_48d_partly_cloudy_puresky 4k
+acg Grass004 2K
+acg Grass001 2K

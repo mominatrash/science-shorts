@@ -58,10 +58,13 @@ export type Pose = {
   /** half-kneel 0..1 (Rick's crouch by a wheel): the body drops, the front leg folds with the foot planted ahead,
    *  the back knee goes down to the ground with the toes curled under. Use with side for the profile look. */
   kneel?: number;
+  /** sitting 0..1, seen from the front (ep34: a kid on a swing): the body drops to the seat, the thighs come at the viewer, the shins hang down */
+  sit?: number;
 };
 const KNEEL_DROP = 0.5;
 /** the body's vertical offset: its bob plus the kneel drop */
-export const bobOf = (p: Pose) => p.bob - KNEEL_DROP * (p.kneel ?? 0);
+const SIT_DROP = 0.36;
+export const bobOf = (p: Pose) => p.bob - KNEEL_DROP * (p.kneel ?? 0) - SIT_DROP * (p.sit ?? 0);
 export const REST: Pose = { L: { a1: 0.18, a2: 0.1 }, R: { a1: 0.18, a2: 0.1 }, lean: 0, bob: 0, tilt: 0, stance: 0 };
 
 // figure geometry (metres, feet at y = 0)
@@ -154,7 +157,14 @@ function legs(c: Ctx, p: Pose, look: Look) {
     const kn = Math.max(0, lift - gaitLift);
     let footX = fx, footY = fy, footRot = s * -0.06 * (1 - sb);
     c.beginPath();
-    if (kq <= 0) {
+    const sq = p.sit ?? 0;
+    if (sq > 0 && kq <= 0) {
+      // seated, facing us: a short foreshortened thigh out to the knee, the shin hanging (swinging a little) below it
+      const hy = hy0 - SIT_DROP * sq, kx = s * 0.11, ky = hy - 0.035;
+      footX = kx - s * 0.01 + swing * 0.5; footY = Math.max(0.012, ky - 0.36 * sq - (1 - sq) * (ky - fy));
+      footRot = s * -0.1;
+      c.moveTo(X(hx0), Y(hy)); c.lineTo(X(kx), Y(ky)); c.quadraticCurveTo(X(kx + s * 0.01), Y((ky + footY) / 2), X(footX), Y(footY + 0.03));
+    } else if (kq <= 0) {
       c.moveTo(X(hx0), Y(hy0)); c.quadraticCurveTo(X(s * (0.075 + kn * 1.6) + swing * 0.4), Y(0.42 + gaitLift * 0.6 + kn * 1.5), X(fx + s * kn * 0.3), Y(fy + 0.04));
     } else {
       // half-kneel: the leg on the facing side is the front one (thigh level, shin upright, foot flat ahead),

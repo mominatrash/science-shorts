@@ -1,0 +1,22 @@
+# Downloads the free (CC0) assets listed in studio/assets34.txt and commits them to the ep34-bridge branch.
+name: ep34 assets
+on:
+  push:
+    branches: [ep34-bridge]
+    paths: [studio/assets34.txt, tools/ep34_fetch_assets.py]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/ep34_fetch_assets.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git add studio/public/ep34_bridge studio/previews
+          git commit -m "ep34 assets [skip ci]" || exit 0
+          git pull --rebase origin ep34-bridge && git push origin HEAD:ep34-bridge

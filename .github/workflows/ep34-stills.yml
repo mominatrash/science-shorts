@@ -4,6 +4,7 @@ name: ep34 stills
 on:
   push:
     branches: [ep34-bridge]
+    paths: [studio/stills.txt]
   workflow_dispatch:
 permissions:
   contents: write
