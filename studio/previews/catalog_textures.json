@@ -1,0 +1,14941 @@
+{
+"aerial_asphalt_01": {
+"c": [
+"asphalt",
+"outdoor",
+"floor",
+"road",
+"man made",
+"aerial"
+],
+"t": [
+"road",
+"flat",
+"cracked"
+]
+},
+"aerial_beach_01": {
+"c": [
+"terrain",
+"sand",
+"outdoor",
+"natural",
+"aerial"
+],
+"t": [
+"beach",
+"wavy",
+"costal",
+"ocean",
+"seaside"
+]
+},
+"aerial_beach_02": {
+"c": [
+"terrain",
+"sand",
+"natural",
+"outdoor",
+"aerial"
+],
+"t": [
+"beach",
+"flat",
+"costal",
+"ocean",
+"seaside"
+]
+},
+"aerial_beach_03": {
+"c": [
+"outdoor",
+"terrain",
+"sand",
+"natural",
+"aerial"
+],
+"t": [
+"beach",
+"seaside",
+"sand",
+"trampled",
+"uneven",
+"brown",
+"footprints",
+"costal"
+]
+},
+"aerial_grass_rock": {
+"c": [
+"terrain",
+"rock",
+"outdoor",
+"natural",
+"aerial"
+],
+"t": [
+"moss",
+"grass",
+"cliff",
+"cave",
+"rock face"
+]
+},
+"aerial_ground_rock": {
+"c": [
+"terrain",
+"outdoor",
+"natural",
+"aerial"
+],
+"t": [
+"mud",
+"rocks",
+"stones",
+"dirt",
+"dry"
+]
+},
+"aerial_mud_1": {
+"c": [
+"terrain",
+"road",
+"outdoor",
+"natural",
+"aerial"
+],
+"t": [
+"mud",
+"tracks",
+"tire tracks",
+"wet soil",
+"uneven surface",
+"ruts",
+"surface depressions"
+]
+},
+"aerial_rocks_01": {
+"c": [
+"terrain",
+"outdoor",
+"natural",
+"rock",
+"aerial"
+],
+"t": [
+"rocks",
+"moss",
+"cliff",
+"rock face",
+"cave"
+]
+},
+"aerial_rocks_02": {
+"c": [
+"terrain",
+"outdoor",
+"natural",
+"rock",
+"aerial"
+],
+"t": [
+"rocks",
+"rough",
+"moss",
+"cliff",
+"rock face",
+"cave"
+]
+},
+"aerial_rocks_04": {
+"c": [
+"terrain",
+"outdoor",
+"natural",
+"rock",
+"aerial"
+],
+"t": [
+"rough",
+"rocks",
+"moss",
+"cliff",
+"rock face",
+"cave"
+]
+},
+"aerial_sand": {
+"c": [
+"terrain",
+"sand",
+"outdoor",
+"natural",
+"aerial"
+],
+"t": [
+"sand",
+"costal",
+"seaside",
+"ocean",
+"sea"
+]
+},
+"aerial_wood_snips": {
+"c": [
+"terrain",
+"outdoor",
+"natural",
+"aerial"
+],
+"t": [
+"rough",
+"wood",
+"mud",
+"dirt",
+"wood chips",
+"wood splinters",
+"tire tracks",
+"organic debris"
+]
+},
+"american_walnut_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"american walnut",
+"natural grain",
+"hardwood",
+"grain",
+"natural wood grain",
+"natural wood",
+"gray",
+"wood grain"
+]
+},
+"angli_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"veneer",
+"veneer wood",
+"natural grain",
+"grain",
+"wood",
+"natural wood grain",
+"wood grain",
+"angli"
+]
+},
+"anti_skid_tiles": {
+"c": [
+"floor",
+"man made"
+],
+"t": [
+"antislip",
+"antiskid",
+"tiles",
+"patio",
+"nonslip",
+"grip",
+"slipresistant",
+"durable"
+]
+},
+"anti_slip_concrete": {
+"c": [
+"floor",
+"man made",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"concrete",
+"antislip",
+"outdoor",
+"weathered",
+"exterior",
+"scuffed",
+"chipped"
+]
+},
+"asbestos_sheet": {
+"c": [
+"wall",
+"man made"
+],
+"t": [
+"asbestos",
+"corrugated",
+"dirty",
+"sheet",
+"corrugation",
+"industrial",
+"material",
+"fireresistant"
+]
+},
+"asbestos_sheet_02": {
+"c": [
+"wall",
+"man made"
+],
+"t": [
+"asbestos",
+"sheet",
+"asbestos sheet",
+"corrugated",
+"dirty",
+"fireresistant",
+"building material",
+"durable"
+]
+},
+"ash_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"ash wood",
+"ash",
+"wood",
+"hardwood",
+"veneer",
+"veneer wood",
+"natural grain",
+"natural veneer"
+]
+},
+"asphalt_01": {
+"c": [
+"asphalt",
+"floor",
+"outdoor",
+"road"
+],
+"t": [
+"rough",
+"dirty",
+"asphalt",
+"road",
+"worn"
+]
+},
+"asphalt_02": {
+"c": [
+"terrain",
+"road",
+"man made",
+"outdoor",
+"floor"
+],
+"t": [
+"asphalt",
+"cracked",
+"flat",
+"road",
+"asphalt road",
+"tarmac road",
+"gritty",
+"weathered"
+]
+},
+"asphalt_03": {
+"c": [
+"outdoor",
+"man made",
+"dirty",
+"road",
+"asphalt"
+],
+"t": [
+"rough",
+"worn",
+"dirty",
+"floor",
+"road",
+"asphalt",
+"city",
+"urban"
+]
+},
+"asphalt_04": {
+"c": [
+"man made",
+"outdoor",
+"road"
+],
+"t": [
+"rough",
+"weathered",
+"dry",
+"cracked",
+"discolored",
+"asphalt",
+"road",
+"street"
+]
+},
+"asphalt_05": {
+"c": [
+"floor",
+"asphalt"
+],
+"t": [
+"rough",
+"floor",
+"road",
+"asphalt",
+"coarse",
+"brown",
+"street",
+"roadway"
+]
+},
+"asphalt_06": {
+"c": [
+"asphalt",
+"outdoor",
+"floor",
+"road"
+],
+"t": [
+"rough",
+"dirty",
+"scuffed",
+"driveway texture",
+"sidewalk",
+"hard surface",
+"handmade",
+"raw"
+]
+},
+"asphalt_07": {
+"c": [
+"floor",
+"asphalt",
+"man made",
+"road"
+],
+"t": [
+"rough",
+"weathered",
+"asphalt",
+"chipped",
+"granular",
+"abrasive",
+"road",
+"paving"
+]
+},
+"asphalt_floor": {
+"c": [
+"outdoor",
+"man made",
+"floor",
+"clean",
+"concrete",
+"road",
+"asphalt",
+"plaster-concrete"
+],
+"t": [
+"flat",
+"asphalt",
+"brown",
+"even",
+"dry",
+"smooth",
+"ground"
+]
+},
+"asphalt_pit_lane": {
+"c": [
+"floor",
+"asphalt",
+"road"
+],
+"t": [
+"asphalt",
+"asphalt road",
+"road",
+"roadway",
+"tarmac road",
+"race track",
+"pit lane"
+]
+},
+"asphalt_snow": {
+"c": [
+"outdoor",
+"man made",
+"asphalt",
+"snow"
+],
+"t": [
+"rough",
+"asphalt",
+"road",
+"snow",
+"urban",
+"floor"
+]
+},
+"asphalt_track": {
+"c": [
+"asphalt"
+],
+"t": [
+"track",
+"asphalt",
+"racing",
+"road",
+"speedway",
+"asphalt road",
+"race track",
+"tarmac road"
+]
+},
+"bamboo_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"bamboo",
+"bamboo texture",
+"veneer",
+"natural grain",
+"grain",
+"natural wood grain",
+"wood grain",
+"natural wood"
+]
+},
+"bamboo_wall": {
+"c": [
+"wall",
+"wood",
+"raw wood"
+],
+"t": [
+"wood",
+"raw",
+"bamboo",
+"wood wall",
+"wooden",
+"culm",
+"bamboo culm",
+"bamboo pole"
+]
+},
+"bamboo_wall_02": {
+"c": [
+"wood"
+],
+"t": [
+"wood",
+"raw",
+"bamboo",
+"wood wall",
+"wooden",
+"culm",
+"bamboo culm",
+"bamboo pole"
+]
+},
+"bamboo_wall_03": {
+"c": [
+"wood"
+],
+"t": [
+"wood",
+"raw",
+"bamboo",
+"wood wall",
+"wooden",
+"culm",
+"bamboo culm",
+"bamboo pole"
+]
+},
+"bark_bluegum": {
+"c": [
+"bark",
+"natural"
+],
+"t": [
+"bark",
+"tree",
+"tree bark",
+"tree bark texture",
+"tree trunk",
+"nature",
+"outdoor",
+"bluegum"
+]
+},
+"bark_brown_01": {
+"c": [
+"wood",
+"outdoor",
+"natural",
+"bark"
+],
+"t": [
+"bark",
+"tree",
+"forest",
+"knots",
+"bark grooves",
+"tree bark",
+"tree trunk"
+]
+},
+"bark_brown_02": {
+"c": [
+"wood",
+"outdoor",
+"natural",
+"bark"
+],
+"t": [
+"bark",
+"tree",
+"forest",
+"knots",
+"wooden knots",
+"tree trunk"
+]
+},
+"bark_platanus": {
+"c": [
+"natural",
+"bark"
+],
+"t": [
+"bark",
+"tree bark",
+"natural",
+"bark texture",
+"forestry",
+"tree",
+"tree trunk",
+"tree texture"
+]
+},
+"bark_willow": {
+"c": [
+"outdoor",
+"natural",
+"bark",
+"wood"
+],
+"t": [
+"willow",
+"bark",
+"tree",
+"forest",
+"nature",
+"brown",
+"uneven",
+"sallow"
+]
+},
+"bark_willow_02": {
+"c": [
+"outdoor",
+"natural",
+"wood",
+"raw wood",
+"bark"
+],
+"t": [
+"rough",
+"dry",
+"nature",
+"tree",
+"bark",
+"wood",
+"forest"
+]
+},
+"baseball_playground": {
+"c": [
+"outdoor",
+"terrain",
+"sand"
+],
+"t": [
+"dirt",
+"playground",
+"sand",
+"baseball",
+"ground",
+"brown",
+"dry",
+"trampled"
+]
+},
+"beam_wall_01": {
+"c": [
+"wood",
+"outdoor",
+"man made",
+"wall"
+],
+"t": [
+"wall",
+"stacked",
+"cabin",
+"house",
+"hut",
+"forest"
+]
+},
+"beige_wall_001": {
+"c": [
+"man made",
+"wall",
+"plaster",
+"outdoor",
+"indoor",
+"plaster-concrete"
+],
+"t": [
+"beige",
+"painted",
+"smooth",
+"suburb",
+"house",
+"home"
+]
+},
+"beige_wall_002": {
+"c": [
+"man made",
+"wall",
+"plaster",
+"outdoor",
+"indoor",
+"plaster-concrete"
+],
+"t": [
+"beige",
+"painted",
+"suburb",
+"house",
+"spikey",
+"textured",
+"home"
+]
+},
+"bi_stretch": {
+"c": [
+"fabric",
+"stretchy"
+],
+"t": [
+"yellow",
+"fine",
+"flexible",
+"bi-stretch",
+"polyester",
+"textile ",
+"woven"
+]
+},
+"bicolour_gravel": {
+"c": [
+"floor",
+"gravel"
+],
+"t": [
+"gravel",
+"gravelly",
+"driveway gravel",
+"driveway stones",
+"driveway",
+"garden walkway",
+"stones",
+"garden path gravel"
+]
+},
+"bitumen": {
+"c": [
+"roofing"
+],
+"t": [
+"rough",
+"cracked",
+"cracks",
+"dirty",
+"bitumen",
+"asphalt",
+"roofing material",
+"tar"
+]
+},
+"black_oak_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"raw",
+"wood",
+"oak",
+"natural wood grain",
+"natural grain",
+"grain",
+"gray",
+"wood grain"
+]
+},
+"black_painted_planks": {
+"c": [
+"wood"
+],
+"t": [
+"painted",
+"painted wood",
+"wood",
+"wooden planks",
+"weathered",
+"scratched",
+"worn",
+"grain"
+]
+},
+"black_walnut_veneer_01": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"natural grain",
+"grain",
+"natural wood grain",
+"wood grain",
+"natural wood",
+"fine grain",
+"natural veneer",
+"natural"
+]
+},
+"black_walnut_veneer_02": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"walnut",
+"walnut wood",
+"wood",
+"veneer",
+"natural grain",
+"grain",
+"natural wood",
+"natural wood grain"
+]
+},
+"black_walnut_veneer_03": {
+"c": [
+"raw wood",
+"wood"
+],
+"t": [
+"walnut",
+"walnut wood",
+"natural grain",
+"grain",
+"wood",
+"hardwood",
+"veneer",
+"natural veneer"
+]
+},
+"blue_floor_tiles_01": {
+"c": [
+"floor",
+"man made",
+"outdoor",
+"dirty",
+"brick"
+],
+"t": [
+"floor",
+"moss",
+"damp",
+"wet",
+"bright",
+"walkway",
+"pavement"
+]
+},
+"blue_metal_plate": {
+"c": [
+"metal",
+"industrial"
+],
+"t": [
+"scratched",
+"metal sheet",
+"metal",
+"painted",
+"industrial",
+"scratches",
+"scuffed",
+"steel panel"
+]
+},
+"blue_painted_planks": {
+"c": [
+"wood",
+"wall",
+"man made",
+"dirty"
+],
+"t": [
+"planks",
+"painted",
+"house",
+"wooden",
+"peeling"
+]
+},
+"blue_plaster_wall": {
+"c": [
+"outdoor",
+"wall",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"painted",
+"cracking paint",
+"cracks",
+"bumpy",
+"cracking",
+"plaster",
+"blue"
+]
+},
+"blue_plaster_weathered": {
+"c": [
+"wall",
+"man made",
+"plaster",
+"outdoor"
+],
+"t": [
+"old",
+"weathered",
+"worn",
+"discolored",
+"chipped",
+"damaged",
+"wall",
+"plaster"
+]
+},
+"book_pattern": {
+"c": [
+"fabric",
+"cotton"
+],
+"t": [
+"plain",
+"book",
+"cover",
+"textile ",
+"olive",
+"olive green",
+"woven"
+]
+},
+"box_profile_metal_sheet": {
+"c": [
+"wall",
+"outdoor",
+"roofing"
+],
+"t": [
+"sheet",
+"metal sheet",
+"box profile",
+"industrial",
+"corrugated",
+"steel",
+"red",
+"roofing material"
+]
+},
+"brick_4": {
+"c": [
+"wall",
+"man made",
+"dirty",
+"outdoor",
+"brick"
+],
+"t": [
+"red",
+"moss",
+"urban",
+"city",
+"damp",
+"wet"
+]
+},
+"brick_crosswalk": {
+"c": [
+"floor",
+"brick"
+],
+"t": [
+"brick",
+"bricks",
+"multicoloured",
+"pedestrian crossing ",
+"crosswalk",
+"street",
+"sidewalk",
+"urban"
+]
+},
+"brick_floor": {
+"c": [
+"floor",
+"man made",
+"dirty",
+"outdoor",
+"brick"
+],
+"t": [
+"herringbone",
+"diagonal",
+"brick",
+"paving",
+"repeat pattern",
+"aged"
+]
+},
+"brick_floor_003": {
+"c": [
+"floor",
+"brick",
+"man made",
+"outdoor",
+"indoor",
+"clean",
+"wall"
+],
+"t": [
+"brown",
+"floor",
+"pavement"
+]
+},
+"brick_floor_02": {
+"c": [
+"floor",
+"man made"
+],
+"t": [
+"weathered",
+"worn",
+"brick",
+"bricks",
+"red brick",
+"outdoor",
+"weatherbeaten",
+"exterior"
+]
+},
+"brick_floor_04": {
+"c": [
+"outdoor",
+"wall",
+"brick",
+"dirty",
+"man made"
+],
+"t": [
+"dark",
+"weathered",
+"scratched",
+"dirty",
+"smooth",
+"rough",
+"grout",
+"staggered"
+]
+},
+"brick_gravel": {
+"c": [
+"outdoor",
+"gravel",
+"brick"
+],
+"t": [
+"rough",
+"uneven",
+"brick",
+"gravel",
+"broken pieces",
+"rubble",
+"fragmented",
+"crushed"
+]
+},
+"brick_moss_001": {
+"c": [
+"outdoor",
+"floor",
+"man made",
+"brick",
+"road"
+],
+"t": [
+"moss",
+"pavement",
+"dirty",
+"discolored",
+"damp",
+"pattern"
+]
+},
+"brick_pavement": {
+"c": [
+"brick",
+"cobblestone",
+"dirty",
+"man made",
+"road"
+],
+"t": [
+"brick",
+"pavement",
+"sidewalk",
+"bricks",
+"red brick",
+"interlocking bricks",
+"pavement patterned",
+"patterned"
+]
+},
+"brick_pavement_02": {
+"c": [
+"floor",
+"man made",
+"brick"
+],
+"t": [
+"old",
+"rough",
+"brick",
+"bricks",
+"pavement",
+"gray",
+"outdoor flooring",
+"urban"
+]
+},
+"brick_pavement_03": {
+"c": [
+"floor",
+"brick",
+"man made"
+],
+"t": [
+"rough",
+"uneven",
+"brick",
+"bricks",
+"pavement",
+"paving",
+"interlocking bricks",
+"pavement patterned"
+]
+},
+"brick_pavement_04": {
+"c": [
+"outdoor",
+"man made",
+"floor"
+],
+"t": [
+"rough",
+"brick",
+"bricks",
+"pavement",
+"exterior",
+"rough  ",
+"outdoor walkway"
+]
+},
+"brick_villa_floor": {
+"c": [
+"floor",
+"man made",
+"outdoor"
+],
+"t": [
+"rough",
+"brick",
+"bricks",
+"interlocking bricks",
+"pattern",
+"patterned",
+"floor",
+"outdoor flooring"
+]
+},
+"brick_wall_001": {
+"c": [
+"brick",
+"man made",
+"outdoor",
+"indoor",
+"clean",
+"wall"
+],
+"t": [
+"red",
+"rough",
+"industrial",
+"plain",
+"baked"
+]
+},
+"brick_wall_003": {
+"c": [
+"brick",
+"wall",
+"man made",
+"outdoor",
+"indoor",
+"clean"
+],
+"t": [
+"wall",
+"modern",
+"pavement"
+]
+},
+"brick_wall_005": {
+"c": [
+"man made",
+"wall",
+"brick"
+],
+"t": [
+"rough",
+"uneven",
+"wall",
+"chipped",
+"damaged",
+"concrete",
+"brick",
+"bricks"
+]
+},
+"brick_wall_006": {
+"c": [
+"outdoor",
+"man made",
+"wall",
+"brick"
+],
+"t": [
+"rough",
+"wall",
+"chipped",
+"worn",
+"cracked",
+"discolored",
+"dry",
+"red"
+]
+},
+"brick_wall_02": {
+"c": [
+"wall",
+"brick",
+"outdoor",
+"man made"
+],
+"t": [
+"weathered",
+"cracked",
+"concrete",
+"scratched",
+"brick",
+"bricks",
+"wall",
+"exterior"
+]
+},
+"brick_wall_04": {
+"c": [
+"outdoor",
+"man made",
+"wall",
+"brick",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"uneven",
+"wall",
+"chipped",
+"damaged",
+"rock",
+"rocks",
+"concrete"
+]
+},
+"brick_wall_07": {
+"c": [
+"wall",
+"brick",
+"man made"
+],
+"t": [
+"rough",
+"old",
+"brick",
+"bricks",
+"walling",
+"coarse",
+"outdoors",
+"outdoor"
+]
+},
+"brick_wall_08": {
+"c": [
+"brick",
+"wall",
+"outdoor",
+"man made"
+],
+"t": [
+"rough",
+"mortar",
+"raw",
+"grey",
+"coarse"
+]
+},
+"brick_wall_09": {
+"c": [
+"wall",
+"man made",
+"brick"
+],
+"t": [
+"rough",
+"wall",
+"exterior",
+"outdoor",
+"brick",
+"red brick",
+"construction",
+"building"
+]
+},
+"brick_wall_10": {
+"c": [
+"wall",
+"brick"
+],
+"t": [
+"brick",
+"bricks",
+"wall",
+"brick wall",
+"dark",
+"weathered",
+"walling",
+"rough surface"
+]
+},
+"brick_wall_11": {
+"c": [
+"wall",
+"brick"
+],
+"t": [
+"brick",
+"wall",
+"bricks",
+"brick wall",
+"walling",
+"weathered",
+"weatherbeaten",
+"exterior"
+]
+},
+"brick_wall_12": {
+"c": [
+"wall",
+"brick"
+],
+"t": [
+"rough",
+"brick",
+"wall",
+"brick wall",
+"coarse",
+"outdoor",
+"walling",
+"masonry"
+]
+},
+"brick_wall_13": {
+"c": [
+"wall",
+"brick",
+"indoor"
+],
+"t": [
+"rough",
+"old",
+"discolored",
+"brick",
+"bricks",
+"brick wall",
+"walling",
+"wall"
+]
+},
+"broken_brick_wall": {
+"c": [
+"wall",
+"brick"
+],
+"t": [
+"weathered",
+"broken",
+"brick",
+"wall",
+"bricks",
+"crumbling",
+"timeworn",
+"exterior"
+]
+},
+"broken_wall": {
+"c": [
+"rock",
+"outdoor",
+"indoor",
+"wall",
+"man made"
+],
+"t": [
+"rough",
+"wall",
+"stacked",
+"stones",
+"castle",
+"old",
+"ancient",
+"modern"
+]
+},
+"brown_brick_02": {
+"c": [
+"brick",
+"wall",
+"outdoor",
+"indoor",
+"clean",
+"man made"
+],
+"t": [
+"brown",
+"rough",
+"sandy",
+"urban",
+"yellow"
+]
+},
+"brown_floor_tiles": {
+"c": [
+"tiles",
+"floor"
+],
+"t": [
+"tiles",
+"ceramic",
+"square",
+"outdoor flooring",
+"flat",
+"continuous",
+"consistent",
+"brown"
+]
+},
+"brown_leather": {
+"c": [
+"fabric",
+"leather"
+],
+"t": [
+"leather",
+"brown",
+"chair",
+"seat",
+"upholstery",
+"vintage",
+"matte",
+"wrinkled"
+]
+},
+"brown_mud": {
+"c": [
+"terrain",
+"natural",
+"outdoor"
+],
+"t": [
+"mud",
+"dirt",
+"stones",
+"dry",
+"ground",
+"soil",
+"plant debris",
+"granular"
+]
+},
+"brown_mud_02": {
+"c": [
+"terrain",
+"natural",
+"outdoor"
+],
+"t": [
+"mud",
+"dirt",
+"stones",
+"dry",
+"ground",
+"footprints",
+"soil",
+"compact soil"
+]
+},
+"brown_mud_03": {
+"c": [
+"terrain",
+"natural",
+"outdoor"
+],
+"t": [
+"mud",
+"dirt",
+"stones",
+"dry",
+"ground",
+"soil",
+"wet soil",
+"footprints"
+]
+},
+"brown_mud_dry": {
+"c": [
+"terrain",
+"natural",
+"outdoor",
+"collection: the_shed"
+],
+"t": [
+"mud",
+"dirt",
+"stones",
+"dry",
+"ground"
+]
+},
+"brown_mud_leaves_01": {
+"c": [
+"terrain",
+"natural",
+"outdoor"
+],
+"t": [
+"grass",
+"mud",
+"moss",
+"stones",
+"orange",
+"forest"
+]
+},
+"brown_mud_rocks_01": {
+"c": [
+"terrain",
+"natural",
+"outdoor"
+],
+"t": [
+"gravel",
+"mud",
+"moss",
+"stones",
+"forest",
+"rocks",
+"loose stones",
+"plants"
+]
+},
+"brown_planks_03": {
+"c": [
+"wood",
+"man made",
+"indoor",
+"outdoor",
+"clean",
+"wall"
+],
+"t": [
+"planks",
+"untreated",
+"boat",
+"costal",
+"dry",
+"old",
+"withered"
+]
+},
+"brown_planks_04": {
+"c": [
+"wood",
+"man made",
+"indoor",
+"outdoor",
+"clean",
+"wall"
+],
+"t": [
+"planks",
+"old",
+"untreated",
+"shed",
+"cabin",
+"cottage",
+"rough"
+]
+},
+"brown_planks_05": {
+"c": [
+"wood",
+"outdoor",
+"indoor",
+"clean",
+"wall",
+"man made"
+],
+"t": [
+"planks",
+"painted",
+"shed",
+"house",
+"suburb"
+]
+},
+"brown_planks_07": {
+"c": [
+"wood",
+"outdoor",
+"indoor",
+"clean",
+"wall",
+"man made"
+],
+"t": [
+"planks",
+"shed",
+"house",
+"suburb",
+"untreated"
+]
+},
+"brown_planks_08": {
+"c": [
+"wood",
+"outdoor",
+"indoor",
+"clean",
+"wall",
+"man made"
+],
+"t": [
+"planks",
+"rough",
+"shed",
+"untreated"
+]
+},
+"brown_planks_09": {
+"c": [
+"wood",
+"outdoor",
+"indoor",
+"clean",
+"wall",
+"man made"
+],
+"t": [
+"brown",
+"planks",
+"shed",
+"deck",
+"raw wood",
+"nail holes",
+"horizontal layout",
+"weathered wood"
+]
+},
+"brushed_concrete": {
+"c": [
+"man made",
+"dirty",
+"floor",
+"plaster-concrete",
+"concrete"
+],
+"t": [
+"rough",
+"weathered",
+"dirty",
+"floor",
+"ground",
+"discolored",
+"stained"
+]
+},
+"brushed_concrete_03": {
+"c": [
+"outdoor",
+"man made",
+"floor",
+"plaster-concrete",
+"concrete"
+],
+"t": [
+"rough",
+"weathered",
+"dirty",
+"dry",
+"worn",
+"scratched",
+"brown",
+"concrete"
+]
+},
+"brushed_concrete_04": {
+"c": [
+"outdoor",
+"man made",
+"plaster-concrete",
+"concrete"
+],
+"t": [
+"rough",
+"weathered",
+"concrete",
+"plaster",
+"brushed",
+"linear grooves",
+"scratched",
+"grooved"
+]
+},
+"brushed_concrete_2": {
+"c": [
+"man made",
+"dirty",
+"concrete",
+"floor",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"weathered",
+"dirty",
+"discolored",
+"ground",
+"stained",
+"floor"
+]
+},
+"burned_ground_01": {
+"c": [
+"terrain",
+"outdoor",
+"natural"
+],
+"t": [
+"mud",
+"burned",
+"fire",
+"dirt",
+"ash",
+"plant debris",
+"plant litter",
+"leaves"
+]
+},
+"caban": {
+"c": [
+"fabric",
+"wool",
+"fleece"
+],
+"t": [
+"orange",
+"fluffy",
+"textile ",
+"fabric",
+"fleece",
+"soft",
+"fuzzy",
+"fibrous"
+]
+},
+"castle_brick_01": {
+"c": [
+"brick",
+"outdoor",
+"man made",
+"wall",
+"dirty"
+],
+"t": [
+"rough",
+"moss",
+"sewer",
+"damp",
+"dark",
+"wet",
+"old",
+"uneven"
+]
+},
+"castle_brick_02_red": {
+"c": [
+"brick",
+"outdoor",
+"man made",
+"wall",
+"dirty"
+],
+"t": [
+"rough",
+"red",
+"sewer",
+"damp",
+"old",
+"uneven"
+]
+},
+"castle_brick_02_white": {
+"c": [
+"brick",
+"outdoor",
+"indoor",
+"wall",
+"dirty",
+"man made"
+],
+"t": [
+"rough",
+"painted",
+"uneven"
+]
+},
+"castle_brick_07": {
+"c": [
+"brick",
+"outdoor",
+"man made",
+"indoor",
+"wall",
+"dirty"
+],
+"t": [
+"rough",
+"uneven",
+"loose",
+"gaps",
+"old",
+"castle"
+]
+},
+"castle_brick_broken_06": {
+"c": [
+"brick",
+"outdoor",
+"man made",
+"indoor",
+"wall"
+],
+"t": [
+"rough",
+"uneven",
+"cracked",
+"loose",
+"gaps",
+"old",
+"castle"
+]
+},
+"castle_wall_slates": {
+"c": [
+"rock",
+"outdoor",
+"wall",
+"clean",
+"man made"
+],
+"t": [
+"wall",
+"rough",
+"blocks",
+"stacked",
+"old",
+"castle",
+"medieval"
+]
+},
+"castle_wall_varriation": {
+"c": [
+"rock",
+"wall",
+"outdoor",
+"clean",
+"man made"
+],
+"t": [
+"wall",
+"rough",
+"blocks",
+"old",
+"castle"
+]
+},
+"ceiling_interior": {
+"c": [
+"indoor",
+"man made"
+],
+"t": [
+"paint",
+"spikey",
+"wavy",
+"ceiling",
+"dry paint",
+"dripping paint",
+"dry",
+"faded"
+]
+},
+"ceramic_roof_01": {
+"c": [
+"roofing",
+"outdoor",
+"man made",
+"dirty"
+],
+"t": [
+"ceramic",
+"tiles",
+"roof",
+"old",
+"city",
+"moss"
+]
+},
+"checkered_pavement_tiles": {
+"c": [
+"floor",
+"man made",
+"tiles"
+],
+"t": [
+"rough",
+"outdoor",
+"outdoor flooring",
+"concrete",
+"tiled",
+"pavement",
+"urban",
+"sidewalk"
+]
+},
+"cherry_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"natural grain",
+"grain",
+"natural wood grain",
+"wood grain",
+"natural wood",
+"natural veneer",
+"natural",
+"veneer"
+]
+},
+"chinese_cedar_bark": {
+"c": [
+"natural",
+"bark"
+],
+"t": [
+"rough",
+"tree",
+"tree bark",
+"tree trunk",
+"nature",
+"trunk",
+"bark texture",
+"cedar bark"
+]
+},
+"chinese_hackberry_bark": {
+"c": [
+"natural",
+"bark"
+],
+"t": [
+"bark",
+"chinese",
+"chinese hackberry",
+"tree trunk",
+"forestry",
+"trunk",
+"tree bark texture",
+"tree texture"
+]
+},
+"chipped_concrete": {
+"c": [
+"floor",
+"man made",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"pitted",
+"weathered",
+"concrete",
+"chipped",
+"cement",
+"stippled",
+"rough  "
+]
+},
+"church_bricks_02": {
+"c": [
+"brick",
+"man made",
+"outdoor"
+],
+"t": [
+"red",
+"rough",
+"old",
+"city",
+"factory",
+"industrial"
+]
+},
+"church_bricks_03": {
+"c": [
+"brick",
+"man made",
+"outdoor"
+],
+"t": [
+"rough",
+"red",
+"uneven",
+"industrial",
+"factory",
+"brick",
+"bricks",
+"red brick"
+]
+},
+"clay_block_wall": {
+"c": [
+"wall",
+"man made"
+],
+"t": [
+"clay",
+"traditional",
+"blocks",
+"uneven",
+"rough",
+"bumpy",
+"cracked",
+"cracks"
+]
+},
+"clay_floor_001": {
+"c": [
+"floor",
+"man made",
+"plaster-concrete",
+"dirty"
+],
+"t": [
+"flat",
+"cracked",
+"floor",
+"plain",
+"brown",
+"discolored",
+"clay",
+"yellow"
+]
+},
+"clay_plaster": {
+"c": [
+"wall",
+"man made",
+"plaster-concrete",
+"outdoor"
+],
+"t": [
+"rough",
+"wall",
+"plaster",
+"plastered",
+"cracked",
+"exterior",
+"cracks",
+"scratched"
+]
+},
+"clay_roof_tiles": {
+"c": [
+"roofing"
+],
+"t": [
+"weathered",
+"rough",
+"worn",
+"uneven",
+"discolored",
+"clay",
+"roof",
+"roofing"
+]
+},
+"clay_roof_tiles_02": {
+"c": [
+"man made",
+"roofing",
+"outdoor"
+],
+"t": [
+"weathered",
+"old",
+"interlocking",
+"roof",
+"roofing",
+"tile roofing",
+"clay",
+"clay tiles"
+]
+},
+"clay_roof_tiles_03": {
+"c": [
+"man made",
+"outdoor",
+"roofing"
+],
+"t": [
+"weathered",
+"uneven",
+"clay",
+"clay tiles",
+"roof",
+"roofing",
+"tile roofing",
+"overlapping tiles"
+]
+},
+"clean_asphalt": {
+"c": [
+"floor",
+"asphalt"
+],
+"t": [
+"rough",
+"asphalt",
+"grey",
+"gray",
+"course",
+"gritty",
+"fine-grained",
+"road"
+]
+},
+"clean_pebbles": {
+"c": [
+"rock",
+"natural",
+"outdoor"
+],
+"t": [
+"rock",
+"gravel",
+"pebbles",
+"stones",
+"uneven",
+"path"
+]
+},
+"cliff_side": {
+"c": [
+"outdoor",
+"rock",
+"natural",
+"collection: namaqualand"
+],
+"t": [
+"cliff",
+"rock face",
+"rugged",
+"eroded",
+"boulder",
+"landscape",
+"mountain",
+"terrain"
+]
+},
+"climbing_wall": {
+"c": [
+"wall",
+"man made",
+"indoor"
+],
+"t": [
+"rough",
+"even",
+"climbing",
+"handholds",
+"flat",
+"foothold",
+"grip",
+"sport"
+]
+},
+"climbing_wall_02": {
+"c": [
+"wall",
+"man made",
+"concrete",
+"indoor",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"foothold",
+"handholds",
+"climbing",
+"rock climbing",
+"grip",
+"climbing holds",
+"gym"
+]
+},
+"climbing_wall_base": {
+"c": [
+"wall",
+"man made",
+"indoor"
+],
+"t": [
+"bouldering",
+"rock climbing",
+"grip",
+"concrete",
+"climbing surface",
+"climbing",
+"holes",
+"climbing gym"
+]
+},
+"coast_land_rocks_01": {
+"c": [
+"outdoor",
+"natural",
+"terrain",
+"aerial",
+"sand",
+"collection: smugglers_cove"
+],
+"t": [
+"rough",
+"uneven",
+"stones",
+"moss",
+"rock",
+"dirt",
+"cracked",
+"seaside"
+]
+},
+"coast_sand_01": {
+"c": [
+"outdoor",
+"terrain",
+"sand",
+"natural",
+"aerial",
+"collection: smugglers_cove",
+"collection: verdant_trail"
+],
+"t": [
+"beach",
+"costal",
+"ocean",
+"seaside",
+"sand",
+"brown",
+"rough",
+"gravel"
+]
+},
+"coast_sand_02": {
+"c": [
+"outdoor",
+"terrain",
+"sand",
+"natural",
+"collection: smugglers_cove",
+"aerial"
+],
+"t": [
+"beach",
+"sand",
+"seaside",
+"rough",
+"coastal",
+"ocean",
+"uneven",
+"stones"
+]
+},
+"coast_sand_03": {
+"c": [
+"sand",
+"terrain",
+"rock",
+"outdoor",
+"natural",
+"collection: smugglers_cove"
+],
+"t": [
+"sand",
+"pebbles",
+"stones",
+"beach",
+"seaside",
+"ocean",
+"costal",
+"brown"
+]
+},
+"coast_sand_04": {
+"c": [
+"outdoor",
+"terrain",
+"sand",
+"natural"
+],
+"t": [
+"stones",
+"pebbles",
+"sand",
+"coastal",
+"coast",
+"dirt",
+"ocean",
+"beach"
+]
+},
+"coast_sand_05": {
+"c": [
+"sand",
+"natural",
+"terrain",
+"dirty",
+"rock",
+"outdoor",
+"aerial"
+],
+"t": [
+"costal",
+"seaside",
+"stones",
+"ground",
+"brown",
+"gravel",
+"beach",
+"coastal"
+]
+},
+"coast_sand_rocks_02": {
+"c": [
+"outdoor",
+"natural",
+"terrain",
+"aerial",
+"rock",
+"collection: smugglers_cove"
+],
+"t": [
+"grass",
+"rock face",
+"rock",
+"moss",
+"rough",
+"uneven",
+"weathered",
+"stones"
+]
+},
+"coated_pine": {
+"c": [
+"wood"
+],
+"t": [
+"knots",
+"glossy surface",
+"coated finish",
+"pine",
+"coated wood",
+"pine wood",
+"varnished wood",
+"scratched"
+]
+},
+"coated_pine_02": {
+"c": [
+"wood"
+],
+"t": [
+"knots",
+"glossy surface",
+"coated finish",
+"pine",
+"coated wood",
+"pine wood",
+"varnished wood",
+"scratched"
+]
+},
+"cobblestone_01": {
+"c": [
+"floor",
+"man made",
+"outdoor",
+"dirty",
+"cobblestone"
+],
+"t": [
+"cobblestone",
+"old",
+"garden",
+"moss"
+]
+},
+"cobblestone_02": {
+"c": [
+"man made",
+"floor",
+"outdoor",
+"cobblestone"
+],
+"t": [
+"cobblestone",
+"path",
+"footpath",
+"stones",
+"pebbles",
+"dirty",
+"walkway",
+"garden walkway"
+]
+},
+"cobblestone_03": {
+"c": [
+"floor",
+"man made",
+"dirty",
+"cobblestone"
+],
+"t": [
+"rough",
+"weathered",
+"concrete",
+"cobblestone",
+"walkway",
+"pavement",
+"outdoor",
+"floor"
+]
+},
+"cobblestone_04": {
+"c": [
+"floor",
+"man made",
+"cobblestone",
+"plaster-concrete",
+"concrete"
+],
+"t": [
+"rough",
+"concrete",
+"uneven",
+"weathered",
+"exterior",
+"cobblestone",
+"paving",
+"stonework"
+]
+},
+"cobblestone_05": {
+"c": [
+"floor",
+"man made",
+"outdoor",
+"dirty",
+"road",
+"cobblestone"
+],
+"t": [
+"cobblestone",
+"old",
+"garden",
+"pathway",
+"moss",
+"pavement"
+]
+},
+"cobblestone_color": {
+"c": [
+"floor",
+"man made",
+"outdoor",
+"dirty",
+"cobblestone"
+],
+"t": [
+"cobblestone",
+"old",
+"moss",
+"pavement"
+]
+},
+"cobblestone_embedded_asphalt": {
+"c": [
+"floor",
+"man made",
+"asphalt"
+],
+"t": [
+"rocks",
+"asphalt",
+"rocky",
+"stone",
+"coarse",
+"gravelly",
+"gravelly ground",
+"gritty texture"
+]
+},
+"cobblestone_floor_001": {
+"c": [
+"road",
+"man made",
+"outdoor",
+"dirty",
+"floor",
+"cobblestone"
+],
+"t": [
+"cobblestone",
+"mud",
+"path",
+"pathway",
+"uneven",
+"medieval"
+]
+},
+"cobblestone_floor_01": {
+"c": [
+"outdoor",
+"floor",
+"man made",
+"dirty",
+"cobblestone"
+],
+"t": [
+"cobblestone",
+"mud",
+"path",
+"pavement"
+]
+},
+"cobblestone_floor_02": {
+"c": [
+"floor",
+"outdoor",
+"man made",
+"cobblestone"
+],
+"t": [
+"cobblestone",
+"plastered",
+"cracked",
+"fixed",
+"smooth",
+"pavement"
+]
+},
+"cobblestone_floor_03": {
+"c": [
+"floor",
+"outdoor",
+"dirty",
+"man made",
+"cobblestone"
+],
+"t": [
+"cobblestone",
+"plastered",
+"mud",
+"moss",
+"pavement"
+]
+},
+"cobblestone_floor_04": {
+"c": [
+"floor",
+"outdoor",
+"dirty",
+"man made",
+"cobblestone"
+],
+"t": [
+"cobblestone",
+"moss",
+"damp",
+"wet"
+]
+},
+"cobblestone_floor_05": {
+"c": [
+"floor",
+"outdoor",
+"dirty",
+"man made",
+"road",
+"cobblestone"
+],
+"t": [
+"cobblestone",
+"uneven",
+"old",
+"pavement"
+]
+},
+"cobblestone_floor_06": {
+"c": [
+"floor",
+"cobblestone",
+"man made",
+"dirty"
+],
+"t": [
+"old",
+"rough",
+"weathered",
+"dirty",
+"pavement"
+]
+},
+"cobblestone_floor_07": {
+"c": [
+"floor",
+"outdoor",
+"man made",
+"dirty",
+"cobblestone"
+],
+"t": [
+"cobblestone",
+"stacked",
+"moss",
+"old",
+"damp",
+"garden",
+"pavement"
+]
+},
+"cobblestone_floor_08": {
+"c": [
+"road",
+"floor",
+"man made",
+"dirty",
+"cobblestone"
+],
+"t": [
+"cobblestone",
+"smooth",
+"old",
+"moss",
+"pavement"
+]
+},
+"cobblestone_floor_09": {
+"c": [
+"floor",
+"cobblestone"
+],
+"t": [
+"weathered",
+"uneven",
+"floor",
+"cobblestone",
+"cobblestones",
+"stone pavement",
+"gritty",
+"stones"
+]
+},
+"cobblestone_floor_13": {
+"c": [
+"floor",
+"outdoor",
+"man made",
+"dirty",
+"cobblestone"
+],
+"t": [
+"cobblestone",
+"farm",
+"rural",
+"old"
+]
+},
+"cobblestone_large_01": {
+"c": [
+"floor",
+"outdoor",
+"man made",
+"road",
+"cobblestone"
+],
+"t": [
+"cobblestone",
+"farm",
+"old",
+"village",
+"path",
+"dry",
+"mud"
+]
+},
+"cobblestone_pavement": {
+"c": [
+"floor",
+"cobblestone"
+],
+"t": [
+"cobblestone",
+"cobblestones",
+"rocks",
+"squares",
+"stone slabs",
+"stone pavement",
+"grout lines",
+"rough"
+]
+},
+"cobblestone_square": {
+"c": [
+"floor",
+"outdoor",
+"man made",
+"dirty",
+"cobblestone"
+],
+"t": [
+"cobblestone",
+"mud",
+"moss",
+"smooth"
+]
+},
+"concrete": {
+"c": [
+"plaster-concrete",
+"man made",
+"dirty",
+"outdoor",
+"wall",
+"concrete"
+],
+"t": [
+"bare",
+"old",
+"weathered",
+"panels"
+]
+},
+"concrete_block_wall": {
+"c": [
+"wall",
+"man made",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"masonry",
+"concrete",
+"rough",
+"coarse",
+"exterior",
+"blocks",
+"outdoor",
+"stonework"
+]
+},
+"concrete_block_wall_02": {
+"c": [
+"wall",
+"man made",
+"concrete",
+"plaster-concrete",
+"dirty"
+],
+"t": [
+"masonry",
+"concrete",
+"rough",
+"coarse",
+"exterior",
+"blocks",
+"outdoor",
+"stonework"
+]
+},
+"concrete_block_wall_03": {
+"c": [
+"outdoor",
+"man made",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"weathered",
+"worn",
+"uneven",
+"wall",
+"discolored",
+"concrete",
+"exterior"
+]
+},
+"concrete_brick_wall_001": {
+"c": [
+"sandstone",
+"wall",
+"man made",
+"outdoor",
+"indoor",
+"brick"
+],
+"t": [
+"wall",
+"blocks",
+"modern",
+"slab"
+]
+},
+"concrete_debris": {
+"c": [
+"man made",
+"plaster-concrete",
+"concrete",
+"plaster"
+],
+"t": [
+"stones",
+"dry",
+"debris",
+"crumbling",
+"concrete",
+"broken",
+"grey",
+"plaster"
+]
+},
+"concrete_floor": {
+"c": [
+"outdoor",
+"man made",
+"floor",
+"plaster-concrete",
+"concrete"
+],
+"t": [
+"rough",
+"concrete",
+"floor",
+"old",
+"brown",
+"wall",
+"dirty",
+"cement"
+]
+},
+"concrete_floor_01": {
+"c": [
+"concrete",
+"clean",
+"plaster-concrete",
+"man made",
+"outdoor"
+],
+"t": [
+"rough",
+"park",
+"concrete",
+"cement",
+"rough  ",
+"stone embedded",
+"gravel embedded",
+"weathered"
+]
+},
+"concrete_floor_02": {
+"c": [
+"concrete",
+"plaster-concrete",
+"dirty",
+"man made",
+"outdoor",
+"indoor",
+"wall",
+"floor"
+],
+"t": [
+"rough",
+"moss",
+"plain"
+]
+},
+"concrete_floor_03": {
+"c": [
+"man made",
+"floor",
+"outdoor"
+],
+"t": [
+"rough",
+"weathered",
+"concrete",
+"cement",
+"scratched",
+"cemented floor",
+"exterior",
+"gritty"
+]
+},
+"concrete_floor_damaged_01": {
+"c": [
+"floor",
+"man made",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"uneven",
+"weathered",
+"chipped",
+"cracked",
+"damaged",
+"dry",
+"concrete"
+]
+},
+"concrete_floor_painted": {
+"c": [
+"concrete",
+"outdoor",
+"wall",
+"floor",
+"plaster-concrete",
+"dirty",
+"plaster",
+"man made"
+],
+"t": [
+"painted",
+"rough",
+"textured",
+"urban",
+"worn",
+"weathered"
+]
+},
+"concrete_floor_worn_001": {
+"c": [
+"floor",
+"man made",
+"indoor",
+"dirty",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"worn",
+"old",
+"plain",
+"grey",
+"weathered",
+"bare",
+"discolored"
+]
+},
+"concrete_floor_worn_02": {
+"c": [
+"floor",
+"man made",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"uneven",
+"weathered",
+"chipped",
+"cracked",
+"damaged",
+"exterior",
+"dry"
+]
+},
+"concrete_layers": {
+"c": [
+"wall",
+"plaster-concrete",
+"outdoor"
+],
+"t": [
+"rough",
+"old",
+"concrete",
+"cracked",
+"chipped",
+"cement",
+"cracked cement",
+"worn"
+]
+},
+"concrete_layers_02": {
+"c": [
+"man made",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"worn",
+"chipped",
+"rough",
+"weathered",
+"cracked",
+"damaged",
+"wall",
+"discolored"
+]
+},
+"concrete_moss": {
+"c": [
+"floor",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"concrete",
+"moss",
+"mossy",
+"mosscovered",
+"scratched",
+"worn",
+"timeworn",
+"weatherbeaten"
+]
+},
+"concrete_panels": {
+"c": [
+"man made",
+"outdoor",
+"wall",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"weathered",
+"wall",
+"concrete",
+"stamped concrete",
+"patterned concrete",
+"timeworn",
+"building material"
+]
+},
+"concrete_pavement": {
+"c": [
+"floor",
+"man made",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"urban",
+"concrete",
+"floor",
+"rough  ",
+"exterior",
+"pavers",
+"outdoor flooring"
+]
+},
+"concrete_pavement_02": {
+"c": [
+"outdoor",
+"road",
+"cobblestone"
+],
+"t": [
+"concrete",
+"sidewalk",
+"urban",
+"city",
+"pavement",
+"street",
+"cityscape",
+"infrastructure"
+]
+},
+"concrete_pavement_03": {
+"c": [
+"floor",
+"man made",
+"concrete",
+"outdoor",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"outdoor",
+"outdoor flooring",
+"concrete",
+"tiled",
+"pavement",
+"urban",
+"sidewalk"
+]
+},
+"concrete_pavers": {
+"c": [
+"floor",
+"man made"
+],
+"t": [
+"interlocking",
+"pavers",
+"pavement",
+"outdoor",
+"interlocking bricks",
+"concrete",
+"stamped concrete",
+"precast"
+]
+},
+"concrete_pavers_02": {
+"c": [
+"concrete",
+"outdoor",
+"floor"
+],
+"t": [
+"weathered",
+"rough",
+"old",
+"concrete",
+"exterior",
+"cement",
+"coarse",
+"outdoor"
+]
+},
+"concrete_pavers_03": {
+"c": [
+"concrete",
+"outdoor",
+"floor",
+"plaster-concrete"
+],
+"t": [
+"weathered",
+"rough",
+"old",
+"concrete",
+"exterior",
+"cement",
+"coarse",
+"outdoor"
+]
+},
+"concrete_rock_path": {
+"c": [
+"outdoor",
+"man made",
+"dirty",
+"floor",
+"concrete",
+"rock",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"uneven",
+"old",
+"weathered",
+"brown",
+"rock",
+"dirty",
+"ground"
+]
+},
+"concrete_slab_wall": {
+"c": [
+"wall",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"old",
+"concrete",
+"cracked",
+"chipped",
+"cement",
+"cracked cement",
+"worn"
+]
+},
+"concrete_slab_wall_02": {
+"c": [
+"outdoor",
+"man made",
+"plaster-concrete",
+"concrete",
+"wall"
+],
+"t": [
+"rough",
+"weathered",
+"wall",
+"concrete",
+"precast",
+"concrete panel",
+"exterior",
+"dirty"
+]
+},
+"concrete_tile_facade": {
+"c": [
+"wall",
+"man made",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"concrete",
+"wall",
+"walling",
+"tiles",
+"tiled wall",
+"grooved",
+"square tiles",
+"square"
+]
+},
+"concrete_tiles": {
+"c": [
+"floor",
+"man made",
+"outdoor",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"old",
+"weathered",
+"concrete",
+"pattern",
+"pavement patterned",
+"coarse",
+"outdoor flooring"
+]
+},
+"concrete_tiles_02": {
+"c": [
+"floor",
+"tiles",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"concrete",
+"rough concrete",
+"outdoor",
+"pavement",
+"walkway",
+"sidewalk texture",
+"sidewalk",
+"urban"
+]
+},
+"concrete_wall_001": {
+"c": [
+"outdoor",
+"man made",
+"wall",
+"plaster",
+"concrete",
+"plaster-concrete",
+"collection: the_shed"
+],
+"t": [
+"cracked",
+"plaster",
+"white",
+"trimsheet",
+"painted",
+"chipped",
+"clean",
+"damaged"
+]
+},
+"concrete_wall_003": {
+"c": [
+"man made",
+"wall",
+"concrete",
+"plaster",
+"outdoor",
+"dirty",
+"plaster-concrete"
+],
+"t": [
+"worn",
+"painted",
+"discolored",
+"dirty",
+"yellow",
+"white",
+"weathered",
+"cracked"
+]
+},
+"concrete_wall_004": {
+"c": [
+"man made",
+"wall",
+"plaster-concrete",
+"concrete",
+"collection: the_shed"
+],
+"t": [
+"worn",
+"painted",
+"dry",
+"flat",
+"wall",
+"stained",
+"dirty",
+"weathered"
+]
+},
+"concrete_wall_005": {
+"c": [
+"outdoor",
+"wall",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"wall",
+"worn",
+"chipped",
+"dirty",
+"cracked",
+"damaged",
+"weathered",
+"discolored"
+]
+},
+"concrete_wall_006": {
+"c": [
+"man made",
+"wall",
+"dirty",
+"plaster-concrete",
+"concrete"
+],
+"t": [
+"rough",
+"weathered",
+"damaged",
+"chipped",
+"wall",
+"stained",
+"dirty",
+"scratched"
+]
+},
+"concrete_wall_007": {
+"c": [
+"outdoor",
+"man made",
+"wall",
+"plaster-concrete",
+"concrete",
+"plaster"
+],
+"t": [
+"rough",
+"old",
+"weathered",
+"wall",
+"worn",
+"damaged",
+"chipped",
+"discolored"
+]
+},
+"concrete_wall_008": {
+"c": [
+"outdoor",
+"man made",
+"wall",
+"plaster-concrete",
+"concrete",
+"plaster"
+],
+"t": [
+"weathered",
+"chipped",
+"wall",
+"damaged",
+"cracked",
+"stained",
+"dry",
+"plaster"
+]
+},
+"concrete_wall_009": {
+"c": [
+"outdoor",
+"man made",
+"wall",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"old",
+"concrete",
+"wall",
+"exterior",
+"discolored",
+"damaged",
+"chipped"
+]
+},
+"container_side": {
+"c": [
+"man made",
+"metal"
+],
+"t": [
+"damaged",
+"worn",
+"metal",
+"container",
+"shipping container",
+"battered",
+"green",
+"industrial"
+]
+},
+"coral_fort_wall_01": {
+"c": [
+"wall",
+"outdoor",
+"man made",
+"rock",
+"plaster",
+"plaster-concrete",
+"dirty"
+],
+"t": [
+"ocean",
+"coastal",
+"coral",
+"fort",
+"wall",
+"weathered",
+"damaged",
+"damp"
+]
+},
+"coral_fort_wall_02": {
+"c": [
+"wall",
+"man made",
+"outdoor",
+"dirty",
+"plaster-concrete",
+"concrete",
+"plaster"
+],
+"t": [
+"ocean",
+"coral",
+"fort",
+"wall",
+"rough",
+"uneven",
+"weathered",
+"old"
+]
+},
+"coral_fort_wall_03": {
+"c": [
+"outdoor",
+"wall",
+"man made",
+"rock"
+],
+"t": [
+"rough",
+"wall",
+"dirty",
+"weathered",
+"stones",
+"rocks",
+"old",
+"worn"
+]
+},
+"coral_gravel": {
+"c": [
+"terrain",
+"outdoor",
+"rock",
+"natural"
+],
+"t": [
+"gravel",
+"coral",
+"ground",
+"stones",
+"costal"
+]
+},
+"coral_ground_02": {
+"c": [
+"terrain",
+"outdoor",
+"rock",
+"natural"
+],
+"t": [
+"coral",
+"ground",
+"costal",
+"stones",
+"ocean",
+"gravel",
+"debris",
+"sandy"
+]
+},
+"coral_mud_01": {
+"c": [
+"terrain",
+"outdoor",
+"road",
+"natural"
+],
+"t": [
+"coral",
+"ground",
+"costal",
+"stones",
+"gravel",
+"gravelly",
+"coastal sediment",
+"rock fragments"
+]
+},
+"coral_stone_wall": {
+"c": [
+"wall",
+"man made"
+],
+"t": [
+"rough",
+"wall",
+"chipped",
+"coral",
+"stone",
+"rocks",
+"rock",
+"fort"
+]
+},
+"corrugated_iron": {
+"c": [
+"man made",
+"roofing",
+"wall",
+"metal"
+],
+"t": [
+"metal",
+"corrugated",
+"roof",
+"roofing",
+"steel",
+"metallic",
+"sheet",
+"metal sheet"
+]
+},
+"corrugated_iron_02": {
+"c": [
+"man made",
+"wall",
+"metal"
+],
+"t": [
+"metal",
+"metallic",
+"metal sheet",
+"steel sheeting",
+"corrugation",
+"galvanized",
+"sheet",
+"roofing"
+]
+},
+"corrugated_iron_03": {
+"c": [
+"wall",
+"man made",
+"metal"
+],
+"t": [
+"corrugated",
+"corrugation",
+"corrugated iron",
+"sheet metal",
+"industrial",
+"roofing",
+"galvanized steel",
+"steel sheeting"
+]
+},
+"cotton_jersey": {
+"c": [
+"fabric",
+"cotton",
+"stretchy"
+],
+"t": [
+"beige",
+"rough",
+"fabric",
+"textile ",
+"matte",
+"woven",
+"weave",
+"cotton"
+]
+},
+"cracked_concrete": {
+"c": [
+"floor",
+"man made",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"weathered",
+"cracked",
+"cracks",
+"concrete",
+"damaged",
+"flat",
+"floor",
+"cracked cement"
+]
+},
+"cracked_concrete_02": {
+"c": [
+"man made",
+"floor",
+"plaster-concrete"
+],
+"t": [
+"uneven",
+"rough",
+"weathered",
+"gritty",
+"exterior",
+"cracked",
+"concrete",
+"worn"
+]
+},
+"cracked_concrete_wall": {
+"c": [
+"outdoor",
+"man made",
+"wall",
+"dirty",
+"brick",
+"plaster-concrete",
+"plaster"
+],
+"t": [
+"rough",
+"uneven",
+"old",
+"weathered",
+"wall",
+"worn",
+"discolored",
+"cracked"
+]
+},
+"cracked_red_ground": {
+"c": [
+"outdoor",
+"natural",
+"dirty",
+"floor",
+"sand"
+],
+"t": [
+"rough",
+"uneven",
+"old",
+"weathered",
+"worn",
+"cracked",
+"brown",
+"dirty"
+]
+},
+"crepe_georgette": {
+"c": [
+"fabric",
+"crepe"
+],
+"t": [
+"fluffy",
+"teal",
+"fine",
+"crepe",
+"flowy",
+"soft",
+"gauze-like",
+"gauzy"
+]
+},
+"crepe_satin": {
+"c": [
+"fabric",
+"crepe",
+"satin"
+],
+"t": [
+"gold",
+"shiny",
+"fine",
+"luxury",
+"crepe",
+"satin finish",
+"silky",
+"soft"
+]
+},
+"curly_teddy_checkered": {
+"c": [
+"fabric",
+"fur"
+],
+"t": [
+"fluffy",
+"teal",
+"blanket",
+"fleece",
+"plush",
+"soft",
+"fuzzy",
+"shaggy"
+]
+},
+"curly_teddy_natural": {
+"c": [
+"fabric",
+"fur"
+],
+"t": [
+"beige",
+"fluffy",
+"blanket",
+"fleece",
+"plush",
+"softbox",
+"fuzzy",
+"shaggy"
+]
+},
+"damaged_concrete_floor": {
+"c": [
+"floor",
+"concrete",
+"dirty",
+"man made",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"old",
+"concrete",
+"damaged",
+"cracked",
+"scratched",
+"weathered",
+"chipped"
+]
+},
+"damaged_concrete_floor_02": {
+"c": [
+"concrete",
+"floor",
+"plaster-concrete"
+],
+"t": [
+"old",
+"damaged",
+"chipped",
+"concrete",
+"scratched",
+"scuffed",
+"rough",
+"industrial"
+]
+},
+"damaged_concrete_floor_03": {
+"c": [
+"floor",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"old",
+"damaged",
+"chipped",
+"concrete",
+"floor",
+"dilapidated",
+"cemented floor",
+"battered"
+]
+},
+"damaged_plaster": {
+"c": [
+"wall",
+"brick",
+"plaster-concrete"
+],
+"t": [
+"brick",
+"bricks",
+"plaster",
+"plasterconcrete",
+"chipped",
+"deteriorating",
+"weathered",
+"cracked"
+]
+},
+"damp_beach_sand": {
+"c": [
+"outdoor",
+"natural"
+],
+"t": [
+"wet",
+"beach",
+"sandy",
+"sandy beach",
+"compact soil",
+"beach sediment",
+"gritty",
+"pitted"
+]
+},
+"damp_beach_sand_02": {
+"c": [
+"outdoor",
+"sand"
+],
+"t": [
+"sand",
+"sandy",
+"beach",
+"sandy beach",
+"damp",
+"tidal",
+"striated",
+"pitted"
+]
+},
+"damp_sand": {
+"c": [
+"outdoor",
+"sand"
+],
+"t": [
+"coarse",
+"sand",
+"beach",
+"wet",
+"brown",
+"ground",
+"costal",
+"granular"
+]
+},
+"dark_brick_wall": {
+"c": [
+"outdoor",
+"man made",
+"wall",
+"brick"
+],
+"t": [
+"rough",
+"uneven",
+"wall",
+"dry",
+"bricks",
+"brick",
+"dark"
+]
+},
+"dark_paneled_wood": {
+"c": [
+"wood"
+],
+"t": [
+"rough",
+"wood",
+"painted wood",
+"lacquered",
+"paneling",
+"wood panel ",
+"inlaid",
+"door"
+]
+},
+"dark_planks": {
+"c": [
+"wood",
+"outdoor",
+"wall",
+"man made"
+],
+"t": [
+"planks",
+"cabin",
+"shed",
+"overlapping planks ",
+"nail holes",
+"weathered",
+"distressed",
+"knots"
+]
+},
+"dark_rock": {
+"c": [
+"natural",
+"outdoor",
+"rock"
+],
+"t": [
+"uneven",
+"rough",
+"weathered",
+"rock",
+"fissured",
+"cracked",
+"craggy",
+"striated"
+]
+},
+"dark_rock_02": {
+"c": [
+"outdoor",
+"natural",
+"rock"
+],
+"t": [
+"rough",
+"rock face",
+"rock",
+"weathered",
+"fractured",
+"stratified",
+"craggy",
+"striated"
+]
+},
+"dark_wood": {
+"c": [
+"wood",
+"indoor"
+],
+"t": [
+"brown",
+"wood",
+"wooden",
+"cabinet",
+"mahogany",
+"dark cherry",
+"cherry wood",
+"grain"
+]
+},
+"dark_wooden_planks": {
+"c": [
+"floor",
+"man made",
+"indoor",
+"wood",
+"raw wood"
+],
+"t": [
+"rough",
+"old",
+"weathered",
+"cracked",
+"damaged",
+"brown",
+"wood",
+"wooden"
+]
+},
+"dashed_anti_skid_tiles": {
+"c": [
+"floor",
+"man made"
+],
+"t": [
+"square",
+"floor",
+"antislip",
+"rubber",
+"slipresistant",
+"antiskid",
+"durable",
+"gym floor"
+]
+},
+"decrepit_wallpaper": {
+"c": [
+"wall",
+"man made"
+],
+"t": [
+"weathered",
+"wall",
+"discolored",
+"peeling",
+"scratched",
+"wallpaper",
+"dilapidated",
+"worn"
+]
+},
+"defense_wall": {
+"c": [
+"wall",
+"rock",
+"outdoor",
+"man made"
+],
+"t": [
+"wall",
+"castle",
+"fort",
+"fortress walls",
+"stone wall",
+"aged",
+"weathered"
+]
+},
+"defense_wall_02": {
+"c": [
+"outdoor",
+"wall",
+"rock",
+"man made",
+"aerial"
+],
+"t": [
+"rough",
+"wall",
+"bricks",
+"castle",
+"fort"
+]
+},
+"denim_fabric": {
+"c": [
+"fabric",
+"denim"
+],
+"t": [
+"jeans",
+"pants",
+"cloth",
+"clothing",
+"denim",
+"stitching",
+"textile",
+"fashion"
+]
+},
+"denim_fabric_03": {
+"c": [
+"fabric",
+"denim"
+],
+"t": [
+"jeans",
+"light",
+"blue",
+"denim",
+"twill",
+"matte",
+"durable",
+"textile"
+]
+},
+"denim_fabric_04": {
+"c": [
+"fabric",
+"denim"
+],
+"t": [
+"jeans",
+"light",
+"blue",
+"denim",
+"twill",
+"matte",
+"durable",
+"textile "
+]
+},
+"denim_fabric_05": {
+"c": [
+"fabric",
+"denim"
+],
+"t": [
+"jeans",
+"dark",
+"grey",
+"denim",
+"twill",
+"matte",
+"durable",
+"textile "
+]
+},
+"denim_fabric_06": {
+"c": [
+"fabric",
+"denim"
+],
+"t": [
+"dark",
+"worn",
+"jeans",
+"denim",
+"twill",
+"matte",
+"durable",
+"textile "
+]
+},
+"denmin_fabric_02": {
+"c": [
+"fabric",
+"denim"
+],
+"t": [
+"jeans",
+"pants",
+"cloth",
+"clothing",
+"denim",
+"textile ",
+"creased",
+"folds"
+]
+},
+"dense_sand": {
+"c": [
+"outdoor",
+"sand",
+"natural"
+],
+"t": [
+"rough",
+"sand",
+"sandy",
+"sandpit",
+"granular",
+"coarse",
+"gritty",
+"compact"
+]
+},
+"diagonal_parquet": {
+"c": [
+"floor",
+"man made",
+"wood",
+"indoor"
+],
+"t": [
+"parquet flooring",
+"wood",
+"floor",
+"shiny",
+"coated",
+"interior design",
+"polished",
+"interior"
+]
+},
+"diamond_concrete_pavers": {
+"c": [
+"man made",
+"outdoor",
+"plaster-concrete"
+],
+"t": [
+"concrete",
+"pavers",
+"urban",
+"exterior",
+"patterned",
+"diamond pattern",
+"outdoor",
+"paving"
+]
+},
+"dirt": {
+"c": [
+"floor",
+"dirty",
+"sand"
+],
+"t": [
+"dirt",
+"dirty",
+"ground",
+"nature",
+"earth",
+"dusty",
+"rocky",
+"debris"
+]
+},
+"dirt_aerial_02": {
+"c": [
+"terrain",
+"outdoor",
+"sand",
+"natural",
+"aerial"
+],
+"t": [
+"mud",
+"rough",
+"soil",
+"erosion",
+"compacted",
+"tracks"
+]
+},
+"dirt_aerial_03": {
+"c": [
+"terrain",
+"outdoor",
+"sand",
+"natural",
+"aerial"
+],
+"t": [
+"mud",
+"gravel",
+"stones",
+"dry",
+"organic",
+"ground",
+"rock fragments"
+]
+},
+"dirt_floor": {
+"c": [
+"outdoor",
+"natural",
+"terrain",
+"collection: verdant_trail"
+],
+"t": [
+"dirt",
+"ground",
+"brown",
+"nature",
+"uneven",
+"mud",
+"debris",
+"forest"
+]
+},
+"dirty_carpet": {
+"c": [
+"floor",
+"fabric",
+"carpet"
+],
+"t": [
+"carpet",
+"dirty",
+"floor",
+"textile ",
+"rug",
+"discolored",
+"faded"
+]
+},
+"dirty_concrete": {
+"c": [
+"concrete",
+"outdoor",
+"floor",
+"man made",
+"sand",
+"dirty",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"mud"
+]
+},
+"dirty_tiles": {
+"c": [
+"floor",
+"tiles"
+],
+"t": [
+"dirty",
+"tiles",
+"indoor",
+"indoor flooring",
+"grout",
+"scuffed",
+"square tiles",
+"square"
+]
+},
+"distressed_painted_planks": {
+"c": [
+"man made",
+"wood"
+],
+"t": [
+"weathered",
+"old",
+"wood",
+"planks",
+"wooden planks",
+"rustic",
+"distressed",
+"distressed wood"
+]
+},
+"double_brick_floor": {
+"c": [
+"man made",
+"plaster-concrete",
+"brick"
+],
+"t": [
+"rough",
+"uneven",
+"weathered",
+"chipped",
+"cracked",
+"worn",
+"brick",
+"bricks"
+]
+},
+"dry_decay_leaves": {
+"c": [
+"outdoor",
+"natural",
+"terrain"
+],
+"t": [
+"leaves",
+"forest",
+"dry",
+"sticks",
+"winter",
+"dead grass",
+"twigs",
+"nature"
+]
+},
+"dry_ground_01": {
+"c": [
+"terrain",
+"outdoor",
+"natural"
+],
+"t": [
+"dry",
+"sand",
+"mud",
+"cracked",
+"desert",
+"baked",
+"rough",
+"fissured"
+]
+},
+"dry_ground_rocks": {
+"c": [
+"terrain",
+"outdoor",
+"natural"
+],
+"t": [
+"mud",
+"rocks",
+"cracked",
+"ground",
+"dry",
+"parched",
+"soil",
+"dirt"
+]
+},
+"dry_mud_field_001": {
+"c": [
+"outdoor",
+"terrain",
+"natural"
+],
+"t": [
+"road",
+"mud",
+"dry",
+"uneven",
+"dirt",
+"farm",
+"ground",
+"rough"
+]
+},
+"dry_river_pebbles": {
+"c": [
+"outdoor",
+"natural",
+"rock"
+],
+"t": [
+"river",
+"rocks",
+"pebbles",
+"loose stones",
+"loose rocks",
+"rounded rocks",
+"rounded pebbles",
+"debris"
+]
+},
+"dry_riverbed_rock": {
+"c": [
+"floor",
+"natural",
+"terrain",
+"rock",
+"outdoor"
+],
+"t": [
+"rough",
+"rock face",
+"uneven",
+"weathered",
+"cracked",
+"stone"
+]
+},
+"embedded_plank_flooring": {
+"c": [
+"floor",
+"man made",
+"plaster-concrete",
+"wood"
+],
+"t": [
+"rough",
+"uneven",
+"wood",
+"embedded planks",
+"wood planks",
+"cement",
+"wooden planks",
+"planks"
+]
+},
+"embedded_rock_floor": {
+"c": [
+"floor",
+"man made",
+"plaster-concrete",
+"rock"
+],
+"t": [
+"rough",
+"weathered",
+"uneven",
+"stone",
+"exterior",
+"cement",
+"rocky",
+"rocks"
+]
+},
+"eucalyptus_bark": {
+"c": [
+"bark",
+"natural",
+"outdoor"
+],
+"t": [
+"rough",
+"weathered",
+"uneven",
+"moss",
+"lichen",
+"bark",
+"tree",
+"tree bark"
+]
+},
+"european_walnut_veneer_04": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"natural grain",
+"grain",
+"natural wood grain",
+"wood grain",
+"fine grain",
+"european walnut",
+"walnut",
+"natural wood"
+]
+},
+"european_walnut_veneer_05": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"natural grain",
+"natural wood grain",
+"grain",
+"wood",
+"wood grain",
+"walnut",
+"walnut wood",
+"veneer"
+]
+},
+"excavated_soil_wall": {
+"c": [
+"outdoor",
+"wall",
+"sand"
+],
+"t": [
+"sand",
+"wall",
+"cracks",
+"excavation",
+"soil",
+"earth",
+"dirt",
+"dusty"
+]
+},
+"exterior_wall_cladding": {
+"c": [
+"outdoor",
+"man made",
+"brick"
+],
+"t": [
+"exterior",
+"cladding",
+"wall",
+"brick",
+"faux brick",
+"outdoor facade",
+"building facade"
+]
+},
+"exterior_wall_cladding_02": {
+"c": [
+"outdoor",
+"man made",
+"wall",
+"brick"
+],
+"t": [
+"smooth",
+"brick",
+"bricks",
+"red brick",
+"exterior siding",
+"cladding",
+"red-brown",
+"brick design"
+]
+},
+"exterior_wall_cladding_03": {
+"c": [
+"outdoor",
+"man made",
+"wall",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"grooved",
+"concrete",
+"plaster",
+"plastered",
+"painted",
+"painted concrete",
+"facade"
+]
+},
+"fabric_leather_01": {
+"c": [
+"fabric",
+"leather"
+],
+"t": [
+"leather",
+"couch",
+"seat",
+"chair",
+"wrinkled",
+"aged",
+"vintage",
+"textile "
+]
+},
+"fabric_leather_02": {
+"c": [
+"fabric",
+"leather"
+],
+"t": [
+"leather",
+"couch",
+"seat",
+"upholstery",
+"stitched",
+"vintage",
+"wrinkled",
+"aged"
+]
+},
+"fabric_pattern_05": {
+"c": [
+"fabric",
+"cotton"
+],
+"t": [
+"plain",
+"cloth",
+"towel",
+"checker",
+"checkered",
+"plaid",
+"grid pattern",
+"windowpane plaid"
+]
+},
+"fabric_pattern_07": {
+"c": [
+"fabric",
+"cotton"
+],
+"t": [
+"towel",
+"plain",
+"cloth",
+"checkered",
+"woven",
+"textile",
+"picnic"
+]
+},
+"factory_brick": {
+"c": [
+"brick",
+"man made",
+"clean",
+"indoor",
+"outdoor"
+],
+"t": [
+"brown",
+"fatory",
+"bricks",
+"weathered",
+"brick wall",
+"worndown",
+"rough",
+"industrial"
+]
+},
+"factory_wall": {
+"c": [
+"metal",
+"outdoor",
+"wall",
+"clean",
+"roofing",
+"man made"
+],
+"t": [
+"wall",
+"fence",
+"industrial",
+"corrugated"
+]
+},
+"farm_furrows": {
+"c": [
+"outdoor",
+"floor"
+],
+"t": [
+"rough",
+"uneven",
+"dirt",
+"dirty",
+"dirt soil",
+"soil",
+"farm",
+"sticks"
+]
+},
+"farm_soil": {
+"c": [
+"floor",
+"natural",
+"dirty"
+],
+"t": [
+"uneven",
+"sand",
+"sandy",
+"dusty",
+"ploughed",
+"soil",
+"earth",
+"ground"
+]
+},
+"faux_fur_geometric": {
+"c": [
+"fabric",
+"fur"
+],
+"t": [
+"pink",
+"luxury",
+"fluffy",
+"textile ",
+"fabric",
+"blanket",
+"geometric",
+"diamond"
+]
+},
+"fever_tree_bark": {
+"c": [
+"outdoor",
+"natural"
+],
+"t": [
+"rough",
+"uneven",
+"bark",
+"tree",
+"tree bark",
+"grooved",
+"wrinkled",
+"nature"
+]
+},
+"fine_grained_wood": {
+"c": [
+"wood",
+"man made",
+"dirty",
+"raw wood"
+],
+"t": [
+"clean",
+"wood",
+"plain",
+"damaged",
+"aged",
+"used"
+]
+},
+"flamed_black_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"smooth",
+"grain",
+"wood grain",
+"raw",
+"raw wood",
+"veneer",
+"veneer wood",
+"timber"
+]
+},
+"floor_bricks_02": {
+"c": [
+"floor",
+"outdoor",
+"man made",
+"dirty",
+"brick"
+],
+"t": [
+"bricks",
+"moss",
+"pavement",
+"scattered plants ",
+"weeds",
+"mosscovered",
+"aged bricks",
+"cracked bricks"
+]
+},
+"floor_klinkers_01": {
+"c": [
+"floor",
+"brick",
+"outdoor",
+"dirty",
+"man made"
+],
+"t": [
+"bricks",
+"moss",
+"rough",
+"weathered",
+"aged",
+"uneven",
+"mosscovered",
+"weatherbeaten"
+]
+},
+"floor_klinkers_04": {
+"c": [
+"floor",
+"brick",
+"outdoor",
+"dirty",
+"man made",
+"wall"
+],
+"t": [
+"smooth",
+"aged",
+"worn",
+"brown",
+"yellow"
+]
+},
+"floor_pattern_01": {
+"c": [
+"floor",
+"road",
+"outdoor",
+"man made",
+"dirty",
+"cobblestone"
+],
+"t": [
+"cobblestone",
+"moss",
+"castle",
+"fort",
+"pavement"
+]
+},
+"floor_pattern_02": {
+"c": [
+"floor",
+"road",
+"outdoor",
+"man made",
+"cobblestone"
+],
+"t": [
+"pavement",
+"cobblestone",
+"patterned stone",
+"pavement patterned",
+"pavers",
+"decorative paving",
+"historical style",
+"sidewalk"
+]
+},
+"floor_pavement": {
+"c": [
+"man made",
+"dirty",
+"brick",
+"floor",
+"outdoor"
+],
+"t": [
+"ground",
+"sidewalk",
+"cracked",
+"damaged",
+"floor",
+"pavement",
+"cement",
+"square"
+]
+},
+"floor_pebbles_01": {
+"c": [
+"terrain",
+"outdoor",
+"natural"
+],
+"t": [
+"pebbles",
+"pathway",
+"stones",
+"walkway",
+"driveway stones",
+"stony",
+"pebbly",
+"gravelly"
+]
+},
+"floor_tiles_02": {
+"c": [
+"floor",
+"wall",
+"outdoor",
+"indoor",
+"clean",
+"man made"
+],
+"t": [
+"marble",
+"floor",
+"square tiles",
+"smooth surface",
+"stone",
+"wall",
+"dirty",
+"uneven"
+]
+},
+"floor_tiles_04": {
+"c": [
+"floor",
+"wall",
+"outdoor",
+"indoor",
+"clean",
+"man made"
+],
+"t": [
+"tiles",
+"floor",
+"stone blocks",
+"uneven",
+"smooth finish",
+"square",
+"marble",
+"masonry"
+]
+},
+"floor_tiles_06": {
+"c": [
+"floor",
+"indoor",
+"clean",
+"man made"
+],
+"t": [
+"marble",
+"tiles",
+"checkerboard",
+"checkered",
+"floor",
+"tiled",
+"square tiles",
+"dirty"
+]
+},
+"floor_tiles_08": {
+"c": [
+"floor",
+"clean",
+"indoor",
+"outdoor",
+"man made"
+],
+"t": [
+"tiles",
+"square",
+"ceramic",
+"regular",
+"grid",
+"beige"
+]
+},
+"floor_tiles_09": {
+"c": [
+"floor",
+"outdoor",
+"man made",
+"clean"
+],
+"t": [
+"regular",
+"square",
+"pavement",
+"soviet",
+"sidewalk texture",
+"concrete",
+"concrete tiles",
+"grid pattern"
+]
+},
+"floral_jacquard": {
+"c": [
+"fabric",
+"jacquard"
+],
+"t": [
+"decorative",
+"dark",
+"pattern",
+"fabric",
+"textile ",
+"cloth",
+"floral",
+"embossed"
+]
+},
+"flour": {
+"c": [
+"man made",
+"food",
+"clean"
+],
+"t": [
+"white",
+"flour",
+"food",
+"powder",
+"ingredient",
+"baking",
+"cooking",
+"bakery"
+]
+},
+"flower_scattered_asphalt": {
+"c": [
+"floor",
+"asphalt"
+],
+"t": [
+"asphalt",
+"asphalt road",
+"petals",
+"plant debris",
+"outdoor",
+"cracked",
+"driveway",
+"sticks"
+]
+},
+"flower_scattered_dirt": {
+"c": [
+"floor",
+"outdoor",
+"natural",
+"sand"
+],
+"t": [
+"dirt",
+"dirty",
+"ground",
+"petals",
+"sand",
+"flowers",
+"jacaranda",
+"scattered"
+]
+},
+"flower_scattered_gravel": {
+"c": [
+"floor",
+"gravel"
+],
+"t": [
+"gravel",
+"stones",
+"driveway gravel",
+"gravelly ground",
+"petals",
+"scattered",
+"scattered petals",
+"jacaranda"
+]
+},
+"forest_floor": {
+"c": [
+"outdoor",
+"natural",
+"terrain"
+],
+"t": [
+"sand",
+"leaves",
+"autumn",
+"forest",
+"dirt",
+"nature",
+"dry",
+"mud"
+]
+},
+"forest_ground_04": {
+"c": [
+"outdoor",
+"natural",
+"terrain",
+"rock",
+"collection: pine_forest",
+"collection: verdant_trail"
+],
+"t": [
+"rough",
+"uneven",
+"stones",
+"ground",
+"forest",
+"dry",
+"brown",
+"gravel"
+]
+},
+"forest_ground_05": {
+"c": [
+"outdoor",
+"terrain",
+"natural",
+"sand"
+],
+"t": [
+"rough",
+"uneven",
+"dirt",
+"soil",
+"compact soil",
+"scattered rocks",
+"scattered leaves",
+"forest debris"
+]
+},
+"forest_ground_06": {
+"c": [
+"outdoor",
+"natural",
+"terrain",
+"floor"
+],
+"t": [
+"dirt",
+"dirty",
+"soil",
+"compact soil",
+"loose earth",
+"scattered leaves",
+"forest soil",
+"forest"
+]
+},
+"forest_leaves_02": {
+"c": [
+"outdoor",
+"terrain",
+"natural"
+],
+"t": [
+"moss",
+"sticks",
+"leaves",
+"twigs",
+"autumn",
+"mossy",
+"mosscovered",
+"mossy patches"
+]
+},
+"forest_leaves_03": {
+"c": [
+"outdoor",
+"natural",
+"terrain"
+],
+"t": [
+"leaves",
+"autumn",
+"dry",
+"nature",
+"forest",
+"ground",
+"cover",
+"dirt"
+]
+},
+"forest_leaves_04": {
+"c": [
+"outdoor",
+"terrain",
+"natural",
+"collection: pine_forest",
+"collection: verdant_trail"
+],
+"t": [
+"leaves",
+"nature",
+"ground",
+"dirt",
+"debris",
+"dry",
+"autumn",
+"sticks"
+]
+},
+"forrest_ground_01": {
+"c": [
+"terrain",
+"outdoor",
+"natural"
+],
+"t": [
+"grass",
+"twigs",
+"forest",
+"leaves",
+"sticks",
+"foliage",
+"dead grass",
+"plant litter"
+]
+},
+"forrest_ground_03": {
+"c": [
+"terrain",
+"outdoor",
+"natural"
+],
+"t": [
+"pine",
+"needles",
+"forest",
+"plant debris",
+"dirt soil",
+"leaf litter",
+"twigs",
+"fallen leaves"
+]
+},
+"forrest_sand_01": {
+"c": [
+"terrain",
+"outdoor",
+"natural",
+"sand"
+],
+"t": [
+"sand",
+"pine",
+"needles",
+"forest",
+"plant debris",
+"plant litter",
+"soil",
+"organic matter"
+]
+},
+"ganges_river_pebbles": {
+"c": [
+"natural",
+"rock",
+"outdoor",
+"terrain"
+],
+"t": [
+"rough",
+"uneven",
+"rock",
+"pebbles",
+"pebble",
+"scattered pebbles",
+"scattered",
+"river"
+]
+},
+"garage_floor": {
+"c": [
+"man made",
+"plaster-concrete",
+"indoor",
+"floor",
+"concrete"
+],
+"t": [
+"weathered",
+"chipped",
+"cracked",
+"damaged",
+"discolored",
+"scratched",
+"concrete",
+"grungy"
+]
+},
+"gingham_check": {
+"c": [
+"fabric",
+"cotton"
+],
+"t": [
+"checker",
+"green",
+"table cloth",
+"picnic",
+"pattern",
+"textile ",
+"checkered",
+"plaid"
+]
+},
+"granite_tile": {
+"c": [
+"floor",
+"man made"
+],
+"t": [
+"granite",
+"tiles",
+"tiled",
+"stone tile",
+"granite tile",
+"flooring",
+"interior",
+"home decor"
+]
+},
+"granite_tile_02": {
+"c": [
+"floor",
+"man made"
+],
+"t": [
+"home decor",
+"tiled",
+"decorative tiles",
+"grid",
+"interior",
+"square tiles",
+"stone tile",
+"flooring"
+]
+},
+"granite_tile_03": {
+"c": [
+"wall",
+"tiles"
+],
+"t": [
+"granite",
+"granite tile",
+"granite blocks",
+"wall",
+"urban",
+"speckled ",
+"slab",
+"outdoor"
+]
+},
+"granite_tile_04": {
+"c": [
+"floor",
+"outdoor"
+],
+"t": [
+"rough",
+"weathered",
+"granite",
+"stone tile",
+"stone tiles",
+"square tiles",
+"grout lines",
+"natural stone"
+]
+},
+"granite_wall": {
+"c": [
+"wall",
+"outdoor"
+],
+"t": [
+"granite",
+"granite blocks",
+"rough",
+"coarse",
+"uneven",
+"wall",
+"monument",
+"fortress walls"
+]
+},
+"granular_concrete": {
+"c": [
+"concrete",
+"man made",
+"floor",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"stones",
+"rock",
+"gravel",
+"dirt",
+"ground"
+]
+},
+"grass_concrete_pavement": {
+"c": [
+"man made",
+"outdoor",
+"cobblestone"
+],
+"t": [
+"rough",
+"uneven",
+"weathered",
+"old",
+"discolored",
+"grass",
+"dead grass",
+"dry"
+]
+},
+"grass_ground": {
+"c": [
+"outdoor",
+"natural",
+"terrain",
+"dirty"
+],
+"t": [
+"grass",
+"dry grass",
+"dirt",
+"root",
+"dead grass",
+"turf",
+"dry"
+]
+},
+"grass_path_2": {
+"c": [
+"terrain",
+"natural",
+"outdoor"
+],
+"t": [
+"grass",
+"pathway",
+"path",
+"ground",
+"stones",
+"sidewalk",
+"rural",
+"farm"
+]
+},
+"grass_path_3": {
+"c": [
+"terrain",
+"outdoor",
+"natural"
+],
+"t": [
+"grass",
+"pathway",
+"path",
+"ground",
+"stones",
+"sidewalk",
+"rural",
+"farm"
+]
+},
+"grassy_cobblestone": {
+"c": [
+"natural",
+"sand",
+"outdoor",
+"floor",
+"cobblestone"
+],
+"t": [
+"ground",
+"dirt",
+"rock",
+"grass",
+"dirty",
+"path",
+"trampled",
+"pathway"
+]
+},
+"gravel": {
+"c": [
+"floor",
+"outdoor"
+],
+"t": [
+"rock",
+"stones",
+"driveway gravel",
+"gravel",
+"gravelly",
+"gravelly ground",
+"stony",
+"scattered leaves"
+]
+},
+"gravel_concrete": {
+"c": [
+"floor",
+"outdoor",
+"man made",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"uneven",
+"stones",
+"gravel",
+"dry",
+"concrete",
+"cement"
+]
+},
+"gravel_concrete_02": {
+"c": [
+"outdoor",
+"man made",
+"floor",
+"plaster-concrete",
+"concrete"
+],
+"t": [
+"rough",
+"uneven",
+"stones",
+"ground",
+"chipped",
+"pavement",
+"pebble",
+"gravel"
+]
+},
+"gravel_concrete_03": {
+"c": [
+"floor",
+"man made",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"weathered",
+"old",
+"urban",
+"sidewalk",
+"gravel",
+"concrete",
+"coarse"
+]
+},
+"gravel_concrete_04": {
+"c": [
+"floor",
+"man made",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"weathered",
+"old",
+"urban",
+"sidewalk",
+"gravel",
+"concrete",
+"coarse"
+]
+},
+"gravel_embedded_concrete": {
+"c": [
+"outdoor",
+"man made",
+"plaster-concrete",
+"concrete",
+"floor"
+],
+"t": [
+"pavement",
+"rough",
+"concrete",
+"cement",
+"gravel",
+"coarse",
+"stony",
+"gravelly"
+]
+},
+"gravel_embedded_concrete_02": {
+"c": [
+"floor",
+"plaster-concrete",
+"man made"
+],
+"t": [
+"rough",
+"concrete",
+"pavement",
+"coarse",
+"cement",
+"sidewalk",
+"urban",
+"stone embedded"
+]
+},
+"gravel_floor": {
+"c": [
+"outdoor",
+"gravel"
+],
+"t": [
+"rough",
+"uneven",
+"stones",
+"gravel",
+"pathway",
+"driveway stones",
+"path",
+"pebbles"
+]
+},
+"gravel_floor_02": {
+"c": [
+"floor",
+"gravel"
+],
+"t": [
+"rough",
+"rocks",
+"gravel",
+"gravelly",
+"gravelly ground",
+"driveway gravel",
+"driveway",
+"stones"
+]
+},
+"gravel_floor_03": {
+"c": [
+"floor",
+"outdoor"
+],
+"t": [
+"rough",
+"gravel",
+"gravelly",
+"gravelly ground",
+"driveway texture",
+"driveway gravel",
+"stones",
+"driveway stones"
+]
+},
+"gravel_floor_04": {
+"c": [
+"floor",
+"gravel"
+],
+"t": [
+"rough",
+"uneven",
+"granular",
+"gravel",
+"gravelly",
+"coarse",
+"gritty",
+"gravelly ground"
+]
+},
+"gravel_ground_01": {
+"c": [
+"terrain",
+"outdoor",
+"natural"
+],
+"t": [
+"gravel",
+"pathway",
+"path",
+"stones",
+"ground",
+"sidewalk",
+"rural",
+"farm"
+]
+},
+"gravel_road": {
+"c": [
+"outdoor",
+"natural",
+"terrain",
+"rock",
+"road",
+"asphalt",
+"dirty",
+"man made"
+],
+"t": [
+"old",
+"worn",
+"rough",
+"aged",
+"stone",
+"gravel",
+"gravelly",
+"gravelly texture"
+]
+},
+"gravel_stones": {
+"c": [
+"outdoor",
+"gravel",
+"natural"
+],
+"t": [
+"rough",
+"uneven",
+"stones",
+"gravel",
+"gritty",
+"grey",
+"pebbles",
+"coarse"
+]
+},
+"gravelly_sand": {
+"c": [
+"outdoor",
+"natural",
+"terrain",
+"sand",
+"gravel",
+"collection: namaqualand"
+],
+"t": [
+"sand",
+"gravel",
+"stony",
+"terrain",
+"ground",
+"dirt",
+"coarse",
+"debris"
+]
+},
+"gray_rocks": {
+"c": [
+"outdoor",
+"terrain",
+"natural",
+"rock"
+],
+"t": [
+"uneven",
+"rocks",
+"rocky",
+"rock",
+"gray",
+"rough"
+]
+},
+"green_metal_rust": {
+"c": [
+"metal",
+"outdoor",
+"indoor",
+"man made",
+"dirty"
+],
+"t": [
+"painted",
+"ship",
+"tank",
+"industrial",
+"canister"
+]
+},
+"green_rough_planks": {
+"c": [
+"wood",
+"outdoor",
+"man made",
+"dirty",
+"wall"
+],
+"t": [
+"planks",
+"painted",
+"peeling",
+"weathered"
+]
+},
+"grey_cartago_01": {
+"c": [
+"floor",
+"tiles"
+],
+"t": [
+"rock",
+"tiles",
+"marble",
+"flooring",
+"cartago",
+"smooth",
+"stone",
+"stone tile"
+]
+},
+"grey_cartago_02": {
+"c": [
+"floor",
+"man made"
+],
+"t": [
+"tiles",
+"grey",
+"cartago",
+"stones",
+"smooth",
+"hard",
+"modern",
+"durable"
+]
+},
+"grey_cartago_03": {
+"c": [
+"floor",
+"tiles"
+],
+"t": [
+"rock",
+"tiles",
+"marble",
+"flooring",
+"cartago",
+"smooth",
+"stone",
+"stone tile"
+]
+},
+"grey_lati_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"natural grain",
+"grain",
+"natural wood grain",
+"wood grain",
+"wood",
+"natural wood",
+"natural veneer",
+"natural"
+]
+},
+"grey_oak_veneer_01": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"natural grain",
+"grain",
+"natural wood grain",
+"wood grain",
+"fine grain",
+"veneer",
+"veneer wood",
+"natural veneer"
+]
+},
+"grey_oak_veneer_02": {
+"c": [
+"raw wood",
+"wood"
+],
+"t": [
+"raw",
+"wood",
+"oak",
+"natural wood grain",
+"natural grain",
+"grain",
+"gray",
+"wood grain"
+]
+},
+"grey_plaster": {
+"c": [
+"plaster",
+"outdoor",
+"indoor",
+"man made",
+"wall",
+"floor",
+"plaster-concrete"
+],
+"t": [
+"moss",
+"plain",
+"bare"
+]
+},
+"grey_plaster_02": {
+"c": [
+"plaster",
+"outdoor",
+"indoor",
+"man made",
+"dirty",
+"wall",
+"floor",
+"plaster-concrete",
+"collection: the_shed"
+],
+"t": [
+"rough",
+"worn",
+"cracked"
+]
+},
+"grey_plaster_03": {
+"c": [
+"plaster",
+"outdoor",
+"indoor",
+"man made",
+"dirty",
+"wall",
+"floor",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"grey",
+"uneven"
+]
+},
+"grey_roof_01": {
+"c": [
+"roofing",
+"outdoor",
+"man made",
+"clean"
+],
+"t": [
+"modern",
+"tiles",
+"roofing material",
+"gray",
+"gray roof",
+"tiled roofing",
+"interlocking tiles",
+"slate roofing"
+]
+},
+"grey_roof_tiles": {
+"c": [
+"roofing",
+"outdoor",
+"man made",
+"clean"
+],
+"t": [
+"grey",
+"moss",
+"damp",
+"mosscovered",
+"ceramic tiles",
+"overlapping",
+"weathered",
+"overlapping tiles"
+]
+},
+"grey_roof_tiles_02": {
+"c": [
+"roofing",
+"outdoor",
+"man made",
+"clean"
+],
+"t": [
+"slates",
+"moss",
+"tiles",
+"cottage",
+"roofing material",
+"lichen",
+"housing material",
+"gray"
+]
+},
+"grey_stone_path": {
+"c": [
+"man made",
+"outdoor"
+],
+"t": [
+"rocks",
+"exterior",
+"stonework",
+"outdoors",
+"path",
+"pathway",
+"footpath",
+"concrete"
+]
+},
+"grey_tiles": {
+"c": [
+"outdoor",
+"floor",
+"man made"
+],
+"t": [
+"weathered",
+"old",
+"discolored",
+"grey",
+"gray",
+"exterior pavement",
+"pavement",
+"concrete tiles"
+]
+},
+"grooved_concrete_driveway": {
+"c": [
+"man made",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"driveway",
+"concrete",
+"rough",
+"gritty",
+"driveway texture",
+"cement",
+"grooved",
+"coarse"
+]
+},
+"ground_grey": {
+"c": [
+"terrain",
+"outdoor",
+"natural",
+"road"
+],
+"t": [
+"gravel",
+"grey",
+"gravelly",
+"rough",
+"uneven",
+"coarse",
+"concrete"
+]
+},
+"hacked_concrete": {
+"c": [
+"wall",
+"plaster-concrete",
+"man made"
+],
+"t": [
+"rough",
+"weathered",
+"uneven",
+"chipped",
+"concrete",
+"cement",
+"rough  ",
+"pitted"
+]
+},
+"hangar_concrete_floor": {
+"c": [
+"floor",
+"man made",
+"concrete",
+"indoor",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"scratched",
+"flat",
+"concrete",
+"cracked",
+"damaged",
+"chipped",
+"scuffed"
+]
+},
+"herringbone_brick": {
+"c": [
+"man made",
+"outdoor",
+"floor",
+"brick"
+],
+"t": [
+"herringbone",
+"interlocking bricks",
+"worndown",
+"brick",
+"bricks",
+"pavement",
+"sidewalk",
+"street"
+]
+},
+"herringbone_brick_02": {
+"c": [
+"floor",
+"brick"
+],
+"t": [
+"brick",
+"bricks",
+"interlocking bricks",
+"paving",
+"street",
+"herringbone",
+"herringbone pattern",
+"pavement"
+]
+},
+"herringbone_brick_03": {
+"c": [
+"floor",
+"man made",
+"brick"
+],
+"t": [
+"rough",
+"herringbone pattern",
+"brick",
+"bricks",
+"herringbone",
+"herringbone brick",
+"outdoor",
+"paving"
+]
+},
+"herringbone_concrete_tile": {
+"c": [
+"concrete",
+"outdoor",
+"man made",
+"plaster-concrete"
+],
+"t": [
+"weathered",
+"rough",
+"discolored",
+"concrete",
+"herringbone",
+"herringbone pattern",
+"patterned concrete",
+"weatherbeaten"
+]
+},
+"herringbone_concrete_tile_02": {
+"c": [
+"wall",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"uneven",
+"weathered",
+"wall",
+"concrete",
+"concrete blocks",
+"retaining wall",
+"urban"
+]
+},
+"herringbone_concrete_tile_03": {
+"c": [
+"man made",
+"outdoor",
+"plaster-concrete"
+],
+"t": [
+"herringbone",
+"weathered",
+"wet patches",
+"herringbone pattern",
+"exterior",
+"urban",
+"concrete pavers",
+"concrete blocks"
+]
+},
+"herringbone_parquet": {
+"c": [
+"man made",
+"floor",
+"wood"
+],
+"t": [
+"smooth",
+"wood",
+"coated",
+"shiny",
+"plank",
+"herringbone",
+"wooden planks",
+"parquet flooring"
+]
+},
+"herringbone_pavement": {
+"c": [
+"floor",
+"man made",
+"brick",
+"outdoor"
+],
+"t": [
+"rough",
+"herringbone",
+"brick",
+"bricks",
+"pavement",
+"pavement patterned",
+"patterned",
+"urban"
+]
+},
+"herringbone_pavement_02": {
+"c": [
+"outdoor",
+"road",
+"man made",
+"dirty"
+],
+"t": [
+"weathered",
+"rough",
+"discolored",
+"exterior",
+"coarse",
+"weatherbeaten",
+"driveway texture",
+"timeworn"
+]
+},
+"herringbone_pavement_03": {
+"c": [
+"dirty",
+"brick",
+"outdoor"
+],
+"t": [
+"weathered",
+"worn",
+"rough",
+"discolored",
+"damaged",
+"dirty",
+"aged",
+"timeworn"
+]
+},
+"herringbone_pavement_04": {
+"c": [
+"man made",
+"road",
+"outdoor"
+],
+"t": [
+"weathered",
+"rough",
+"discolored",
+"dirty",
+"coarse",
+"outdoor",
+"aged",
+"weatherbeaten"
+]
+},
+"hessian_230": {
+"c": [
+"fabric",
+"hessian"
+],
+"t": [
+"burlap",
+"rough",
+"brown",
+"natural",
+"coarse",
+"sack",
+"hessian",
+"jute"
+]
+},
+"hessian_380": {
+"c": [
+"fabric",
+"hessian"
+],
+"t": [
+"burlap",
+"rough",
+"brown",
+"natural",
+"fine",
+"sack",
+"hessian",
+"jute"
+]
+},
+"hexagonal_concrete_paving": {
+"c": [
+"outdoor",
+"floor",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"hexagon",
+"tiles",
+"bricks",
+"pavement",
+"paving",
+"courtyard"
+]
+},
+"hinoki_planks": {
+"c": [
+"raw wood",
+"wood"
+],
+"t": [
+"grain",
+"wood",
+"wooden planks",
+"wooden plank",
+"hinoki",
+"knotty wood",
+"knots",
+"wooden"
+]
+},
+"interior_tiles": {
+"c": [
+"floor",
+"man made",
+"tiles"
+],
+"t": [
+"tiles",
+"tiled",
+"floor",
+"indoor flooring",
+"grout lines",
+"square tiles",
+"ceramic",
+"ceramic tiles"
+]
+},
+"interlocking_concrete_pavers": {
+"c": [
+"floor",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"dirt",
+"concrete",
+"pavers",
+"concrete pavers",
+"patterned",
+"geometric",
+"interlocking"
+]
+},
+"japanese_camphor_bark": {
+"c": [
+"natural",
+"bark"
+],
+"t": [
+"bark",
+"tree",
+"tree bark",
+"japanese",
+"forest",
+"organic",
+"tree trunk",
+"forestry"
+]
+},
+"japanese_cedar_bark": {
+"c": [
+"outdoor",
+"natural",
+"bark"
+],
+"t": [
+"bark",
+"tree",
+"tree bark",
+"nature",
+"bark texture",
+"natural",
+"forestry",
+"japanese"
+]
+},
+"japanese_cedar_planks": {
+"c": [
+"wood"
+],
+"t": [
+"japanese",
+"cedar",
+"japanses cedar",
+"natural wood grain",
+"vertical planks",
+"wood planks",
+"wooden plank",
+"paneling"
+]
+},
+"japanese_hackberry_bark": {
+"c": [
+"outdoor",
+"bark",
+"natural",
+"wood"
+],
+"t": [
+"tree",
+"bark",
+"forest",
+"natural",
+"tree bark",
+"tree trunk",
+"organic",
+"moss"
+]
+},
+"japanese_stone_wall": {
+"c": [
+"outdoor",
+"man made",
+"rock"
+],
+"t": [
+"uneven",
+"stones",
+"wall",
+"rocks",
+"stone",
+"rock"
+]
+},
+"japanese_sycamore": {
+"c": [
+"outdoor",
+"natural",
+"bark",
+"wood"
+],
+"t": [
+"dry",
+"tree",
+"bark",
+"wood",
+"nature",
+"forest",
+"wooden",
+"non square"
+]
+},
+"japanese_zelkova_bark": {
+"c": [
+"natural",
+"bark",
+"wood"
+],
+"t": [
+"japanese",
+"bark",
+"tree bark",
+"tree",
+"tree trunk",
+"natural",
+"environment",
+"bark texture"
+]
+},
+"jersey_melange": {
+"c": [
+"fabric",
+"stretchy",
+"knitted"
+],
+"t": [
+"blue",
+"patchey",
+"melange",
+"knit",
+"textile ",
+"fabric",
+"heathered",
+"mottled"
+]
+},
+"jogging_melange": {
+"c": [
+"fabric",
+"fleece",
+"stretchy"
+],
+"t": [
+"white",
+"grey",
+"tracksuit",
+"joggers",
+"melange",
+"sweatpants",
+"cozy",
+"comfortable"
+]
+},
+"jolcham_oak_bark_01": {
+"c": [
+"outdoor",
+"natural",
+"bark"
+],
+"t": [
+"rough",
+"weathered",
+"uneven",
+"moss",
+"mossy",
+"mosscovered",
+"bark",
+"tree"
+]
+},
+"kitchen_wood": {
+"c": [
+"wood",
+"man made",
+"clean"
+],
+"t": [
+"plain",
+"clean",
+"pine",
+"board",
+"varnished wood",
+"wood grain",
+"oak",
+"smooth finish"
+]
+},
+"knitted_fleece": {
+"c": [
+"fabric",
+"knitted",
+"fleece",
+"wool"
+],
+"t": [
+"brown",
+"jersey",
+"warm",
+"knitted",
+"fleece",
+"textile ",
+"knit",
+"dense weave"
+]
+},
+"knotted_pine_bark": {
+"c": [
+"bark",
+"natural"
+],
+"t": [
+"bark",
+"tree",
+"tree bark",
+"tree trunk",
+"pine",
+"knotty pine",
+"pine bark ",
+"tree bark texture"
+]
+},
+"lacquered_cherry_wood": {
+"c": [
+"wood"
+],
+"t": [
+"lacquered",
+"polished",
+"glossy",
+"reflective",
+"smooth",
+"hardwood",
+"scratch marks",
+"cherry wood"
+]
+},
+"laminate_floor": {
+"c": [
+"floor",
+"man made",
+"wood"
+],
+"t": [
+"damaged",
+"wood",
+"wooden",
+"dirty",
+"scratched",
+"stained",
+"flat",
+"floor"
+]
+},
+"laminate_floor_02": {
+"c": [
+"floor",
+"man made",
+"indoor",
+"clean",
+"wood"
+],
+"t": [
+"even",
+"flat",
+"wooden",
+"floor",
+"laminate",
+"smooth",
+"tiles",
+"brown"
+]
+},
+"laminate_floor_03": {
+"c": [
+"man made",
+"floor",
+"wood"
+],
+"t": [
+"flat",
+"planks",
+"wood",
+"floor",
+"even",
+"lines",
+"synthetic",
+"varnished"
+]
+},
+"large_floor_tiles_02": {
+"c": [
+"floor",
+"man made",
+"outdoor",
+"dirty"
+],
+"t": [
+"tiles",
+"flat",
+"large",
+"square",
+"even"
+]
+},
+"large_grey_tiles": {
+"c": [
+"floor",
+"man made",
+"outdoor",
+"dirty"
+],
+"t": [
+"grey",
+"tiles",
+"large",
+"uneven",
+"weathered",
+"damaged"
+]
+},
+"large_pebbles": {
+"c": [
+"outdoor",
+"natural",
+"man made",
+"road"
+],
+"t": [
+"old",
+"worn",
+"dirty",
+"pebbles",
+"large",
+"sidewalk",
+"parking",
+"stones"
+]
+},
+"large_red_bricks": {
+"c": [
+"brick",
+"wall",
+"man made",
+"outdoor",
+"indoor",
+"clean"
+],
+"t": [
+"red",
+"large",
+"rough"
+]
+},
+"large_sandstone_blocks": {
+"c": [
+"wall",
+"outdoor",
+"sandstone",
+"man made",
+"dirty"
+],
+"t": [
+"grey",
+"discolored",
+"blocks",
+"sandstone",
+"wall",
+"trimsheet",
+"urban",
+"stained"
+]
+},
+"large_sandstone_blocks_01": {
+"c": [
+"wall",
+"floor",
+"man made",
+"dirty",
+"brick"
+],
+"t": [
+"wall",
+"stones",
+"rough",
+"uneven",
+"old",
+"large"
+]
+},
+"large_square_pattern_01": {
+"c": [
+"floor",
+"man made",
+"outdoor",
+"clean"
+],
+"t": [
+"tiles",
+"concrete",
+"large",
+"even",
+"concrete pavers",
+"concrete blocks",
+"urban",
+"urban design"
+]
+},
+"leaf_scattered_gravel": {
+"c": [
+"outdoor",
+"natural",
+"terrain",
+"gravel",
+"rock"
+],
+"t": [
+"forest",
+"nature",
+"stones",
+"autumn",
+"leaves",
+"stone-fragments",
+"organic-debris",
+"organic-debris"
+]
+},
+"leafy_grass": {
+"c": [
+"outdoor",
+"floor"
+],
+"t": [
+"grass",
+"green",
+"nature",
+"ground",
+"foliage",
+"leaves",
+"plants",
+"outdoors"
+]
+},
+"leather_red_02": {
+"c": [
+"fabric",
+"leather"
+],
+"t": [
+"leather",
+"even",
+"smooth",
+"new",
+"creased",
+"wrinkled",
+"semi-gloss",
+"upholstery"
+]
+},
+"leather_red_03": {
+"c": [
+"fabric",
+"leather"
+],
+"t": [
+"leather",
+"red",
+"even",
+"smooth",
+"new",
+"lustrous",
+"textile ",
+"upholstery"
+]
+},
+"leather_white": {
+"c": [
+"fabric",
+"leather"
+],
+"t": [
+"leather",
+"white",
+"smooth",
+"new",
+"even",
+"textile ",
+"upholstery",
+"fashion"
+]
+},
+"leaves_forest_ground": {
+"c": [
+"outdoor",
+"natural",
+"terrain"
+],
+"t": [
+"dirt",
+"forest",
+"leaves",
+"twigs",
+"yellow",
+"green",
+"sticks",
+"autumn"
+]
+},
+"lichen_rock": {
+"c": [
+"collection: verdant_trail",
+"rock",
+"terrain",
+"natural"
+],
+"t": [
+"rock",
+"cliff",
+"lichen",
+"moss",
+"rock face",
+"boulder",
+"mossy",
+"stone"
+]
+},
+"linoleum_brown": {
+"c": [
+"floor",
+"man made"
+],
+"t": [
+"linolium",
+"wood",
+"wood look",
+"flooring",
+"synthetic",
+"vinyl",
+"canvas",
+"weathered"
+]
+},
+"long_white_tiles": {
+"c": [
+"floor",
+"man made"
+],
+"t": [
+"wall",
+"weathered",
+"chipped",
+"discolored",
+"damaged",
+"long",
+"white",
+"tiles"
+]
+},
+"low_tide_rocks": {
+"c": [
+"floor",
+"outdoor",
+"natural",
+"sand"
+],
+"t": [
+"rocks",
+"scattered rocks",
+"pebbles",
+"wet",
+"wet ground",
+"low tide",
+"granular",
+"scattered pebbles"
+]
+},
+"macro_flour": {
+"c": [
+"man made",
+"clean",
+"food"
+],
+"t": [
+"flour",
+"wheat flour",
+"ingredient",
+"powder",
+"food",
+"cooking",
+"bakery",
+"allpurpose flour"
+]
+},
+"marble_01": {
+"c": [
+"floor",
+"man made",
+"indoor",
+"clean",
+"wall"
+],
+"t": [
+"marble",
+"smooth",
+"even",
+"tiles"
+]
+},
+"marble_cliff_01": {
+"c": [
+"natural",
+"rock",
+"aerial"
+],
+"t": [
+"uneven",
+"weathered",
+"marble",
+"cliff",
+"discolored",
+"cracked",
+"fractured",
+"metamorphic"
+]
+},
+"marble_cliff_02": {
+"c": [
+"natural",
+"rock",
+"outdoor",
+"aerial"
+],
+"t": [
+"rough",
+"weathered",
+"uneven",
+"rock",
+"cracked",
+"sedimentary",
+"sedimentary",
+"fissured"
+]
+},
+"marble_cliff_03": {
+"c": [
+"outdoor",
+"rock",
+"natural",
+"aerial"
+],
+"t": [
+"rough",
+"weathered",
+"uneven",
+"cliff",
+"marble",
+"rock",
+"craggy",
+"sedimentary"
+]
+},
+"marble_cliff_04": {
+"c": [
+"outdoor",
+"natural",
+"rock",
+"aerial"
+],
+"t": [
+"uneven",
+"rough",
+"weathered",
+"cracked",
+"rock face",
+"rock",
+"cliff",
+"stratified"
+]
+},
+"marble_cliff_05": {
+"c": [
+"aerial",
+"rock",
+"natural",
+"outdoor"
+],
+"t": [
+"rough",
+"weathered",
+"uneven",
+"rock",
+"chipped",
+"stone",
+"marble",
+"striated"
+]
+},
+"marble_cliff_06": {
+"c": [
+"outdoor",
+"aerial",
+"natural",
+"rock"
+],
+"t": [
+"rough",
+"uneven",
+"rock",
+"cracked",
+"stone",
+"marble",
+"cliff",
+"veined"
+]
+},
+"marble_mosaic_tiles": {
+"c": [
+"floor",
+"man made"
+],
+"t": [
+"tiles",
+"floor",
+"ceramic",
+"mosaic",
+"marble",
+"decorative",
+"square",
+"tiled"
+]
+},
+"marble_rock_01": {
+"c": [
+"outdoor",
+"rock",
+"natural"
+],
+"t": [
+"uneven",
+"rock",
+"rock face",
+"geological",
+"cracked",
+"boulder",
+"craggy",
+"marble"
+]
+},
+"marble_rock_02": {
+"c": [
+"outdoor",
+"natural",
+"rock"
+],
+"t": [
+"uneven",
+"rock",
+"cracked",
+"weathered",
+"marble",
+"craggy",
+"stone",
+"rock face"
+]
+},
+"marble_rock_03": {
+"c": [
+"rock",
+"outdoor",
+"natural"
+],
+"t": [
+"uneven",
+"weathered",
+"cracked",
+"worn",
+"rock face",
+"rock",
+"dirty",
+"marble"
+]
+},
+"marble_tiles": {
+"c": [
+"floor",
+"man made",
+"outdoor",
+"dirty"
+],
+"t": [
+"floor",
+"tiles",
+"marble",
+"dirty",
+"ceramic",
+"decorative",
+"consistent",
+"square"
+]
+},
+"medieval_blocks_02": {
+"c": [
+"wall",
+"man made",
+"dirty",
+"outdoor",
+"rock"
+],
+"t": [
+"stones",
+"sandstone",
+"old",
+"weathered",
+"rough",
+"uneven"
+]
+},
+"medieval_blocks_03": {
+"c": [
+"wall",
+"brick",
+"man made",
+"outdoor",
+"indoor",
+"clean"
+],
+"t": [
+"blocks",
+"large",
+"old",
+"rough"
+]
+},
+"medieval_blocks_05": {
+"c": [
+"wall",
+"rock",
+"man made",
+"outdoor",
+"dirty",
+"floor"
+],
+"t": [
+"blocks",
+"road",
+"stones",
+"gaps"
+]
+},
+"medieval_blocks_06": {
+"c": [
+"wall",
+"man made",
+"rock",
+"dirty",
+"outdoor"
+],
+"t": [
+"wall",
+"blocks",
+"rocks",
+"fortress walls",
+"stonework",
+"ancient walls",
+"dungeon",
+"fort"
+]
+},
+"medieval_red_brick": {
+"c": [
+"wall",
+"brick",
+"man made"
+],
+"t": [
+"concrete",
+"medieval",
+"red",
+"brick",
+"bricks",
+"red brick",
+"walling",
+"building material"
+]
+},
+"medieval_wall_01": {
+"c": [
+"plaster-concrete",
+"wall",
+"man made",
+"outdoor",
+"indoor",
+"dirty"
+],
+"t": [
+"wall",
+"rough",
+"uneven",
+"plastered"
+]
+},
+"medieval_wall_02": {
+"c": [
+"wall",
+"man made",
+"rock",
+"outdoor"
+],
+"t": [
+"rough",
+"uneven",
+"weathered",
+"old",
+"wall",
+"worn",
+"chipped",
+"damaged"
+]
+},
+"medieval_wood": {
+"c": [
+"wood",
+"wall",
+"man made",
+"outdoor",
+"indoor"
+],
+"t": [
+"planks",
+"weathered",
+"old",
+"uneven"
+]
+},
+"metal_grate_rusty": {
+"c": [
+"man made",
+"metal",
+"outdoor"
+],
+"t": [
+"rusty",
+"rust",
+"metallic",
+"grate",
+"weathered",
+"worn",
+"old",
+"manhole"
+]
+},
+"metal_plate": {
+"c": [
+"metal",
+"floor",
+"man made",
+"indoor",
+"outdoor",
+"dirty"
+],
+"t": [
+"bare",
+"painted",
+"rusty",
+"pattern",
+"iron",
+"factory",
+"industrial",
+"steel"
+]
+},
+"metal_plate_02": {
+"c": [
+"man made",
+"metal"
+],
+"t": [
+"worn",
+"metal sheet",
+"corroded metal sheet",
+"metal sheet ",
+"steel sheeting",
+"rusted",
+"rusty",
+"iron"
+]
+},
+"metasequoia_bark": {
+"c": [
+"natural",
+"bark"
+],
+"t": [
+"bark",
+"tree bark",
+"natural",
+"bark texture",
+"forestry",
+"tree",
+"tree trunk",
+"tree texture"
+]
+},
+"mixed_brick_wall": {
+"c": [
+"wall",
+"brick"
+],
+"t": [
+"brick",
+"bricks",
+"masonry",
+"brick wall",
+"worndown",
+"walling",
+"mortar",
+"red brick"
+]
+},
+"mixed_rock_tiles": {
+"c": [
+"floor",
+"rock"
+],
+"t": [
+"rough",
+"uneven",
+"old",
+"pebbles",
+"rocks",
+"stone tiles",
+"embedded rock",
+"dirty"
+]
+},
+"mixed_stone_tiles": {
+"c": [
+"floor",
+"man made"
+],
+"t": [
+"tiles",
+"floor",
+"embedded pebble",
+"stone embedded",
+"tiled",
+"square tiles",
+"pebble finish ",
+"mixed stone"
+]
+},
+"mocha_oak_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"oak",
+"veneer",
+"veneer wood",
+"natural grain",
+"natural wood",
+"natural veneer",
+"wood",
+"hardwood"
+]
+},
+"monastery_stone_floor": {
+"c": [
+"rock",
+"outdoor",
+"floor",
+"man made"
+],
+"t": [
+"rock",
+"rocks",
+"stone",
+"floor",
+"pathway",
+"slates",
+"slate",
+"path"
+]
+},
+"moon_01": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"rough",
+"uneven",
+"dirt",
+"coarse",
+"exterior",
+"regolith",
+"lunar",
+"extraterrestrial"
+]
+},
+"moon_02": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"rough",
+"uneven",
+"dirt",
+"course",
+"exterior",
+"regolith",
+"lunar",
+"extraterrestrial"
+]
+},
+"moon_03": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"rough",
+"uneven",
+"dirt",
+"coarse",
+"exterior",
+"regolith",
+"lunar",
+"extraterrestrial"
+]
+},
+"moon_04": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"rough",
+"uneven",
+"dirt",
+"coarse",
+"exterior",
+"regolith",
+"lunar",
+"extraterrestrial"
+]
+},
+"moon_dusted_01": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"rough",
+"dirt",
+"coarse",
+"exterior",
+"regolith",
+"dusted",
+"lunar",
+"extraterrestrial"
+]
+},
+"moon_dusted_02": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"rough",
+"dirt",
+"coarse",
+"exterior",
+"regolith",
+"dusted",
+"pebbles",
+"lunar"
+]
+},
+"moon_dusted_03": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"rough",
+"dirt",
+"coarse",
+"exterior",
+"regolith",
+"dusted",
+"lunar",
+"extraterrestrial"
+]
+},
+"moon_dusted_04": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"rough",
+"dirt",
+"course",
+"exterior",
+"regolith",
+"dusted",
+"lunar",
+"extraterrestrial"
+]
+},
+"moon_dusted_05": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"rough",
+"dirt",
+"coarse",
+"exterior",
+"regolith",
+"dusted",
+"extraterrestrial",
+"lunar"
+]
+},
+"moon_flat_macro_01": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"flat",
+"macro",
+"dirt",
+"exterior",
+"regolith",
+"dusted",
+"lunar",
+"extraterrestrial"
+]
+},
+"moon_flat_macro_02": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"flat",
+"macro",
+"dirt",
+"exterior",
+"regolith",
+"dusted",
+"extraterrestrial",
+"lunar"
+]
+},
+"moon_footprints_01": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"rough",
+"dirt",
+"course",
+"exterior",
+"regolith",
+"dusted",
+"footprints",
+"path"
+]
+},
+"moon_footprints_02": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"rough",
+"dirt",
+"course",
+"exterior",
+"regolith",
+"dusted",
+"footprints",
+"garden path gravel"
+]
+},
+"moon_macro_01": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"rough",
+"dirt",
+"course",
+"exterior",
+"regolith",
+"dusted",
+"lunar",
+"extraterrestrial"
+]
+},
+"moon_meteor_01": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"rough",
+"dirt",
+"course",
+"exterior",
+"regolith",
+"dusted",
+"meteor",
+"craters"
+]
+},
+"moon_meteor_02": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"rough",
+"dirt",
+"course",
+"exterior",
+"regolith",
+"dusted",
+"meteor",
+"craters"
+]
+},
+"moon_track_01": {
+"c": [
+"sand",
+"terrain",
+"outdoor",
+"collection: moon"
+],
+"t": [
+"rough",
+"dirt",
+"course",
+"exterior",
+"regolith",
+"dusted",
+"tracks",
+"tyre tracks"
+]
+},
+"moon_track_02": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"rough",
+"dirt",
+"course",
+"exterior",
+"regolith",
+"dusted",
+"tracks",
+"tyre tracks"
+]
+},
+"moon_track_03": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"rough",
+"dirt",
+"course",
+"exterior",
+"regolith",
+"dusted",
+"tracks",
+"tyre tracks"
+]
+},
+"moon_track_04": {
+"c": [
+"outdoor",
+"sand",
+"terrain",
+"collection: moon"
+],
+"t": [
+"rough",
+"dirt",
+"course",
+"exterior",
+"regolith",
+"dusted",
+"tracks",
+"tyre tracks"
+]
+},
+"moss_wood": {
+"c": [
+"wood",
+"wall",
+"floor",
+"man made",
+"outdoor"
+],
+"t": [
+"moss",
+"planks",
+"rough",
+"old",
+"green"
+]
+},
+"mossy_brick": {
+"c": [
+"brick"
+],
+"t": [
+"brick",
+"moss",
+"mossy",
+"mosscovered",
+"outdoor",
+"wall",
+"green",
+"weathered"
+]
+},
+"mossy_brick_floor": {
+"c": [
+"floor",
+"brick",
+"man made"
+],
+"t": [
+"weathered",
+"worn",
+"brick",
+"bricks",
+"moss",
+"pattern",
+"outdoor",
+"worndown"
+]
+},
+"mossy_cobblestone": {
+"c": [
+"floor",
+"outdoor",
+"man made",
+"cobblestone"
+],
+"t": [
+"weathered",
+"stone",
+"earthy",
+"moss",
+"cobblestone",
+"walkway",
+"stonework",
+"outdoor flooring"
+]
+},
+"mossy_rock": {
+"c": [
+"rock",
+"natural",
+"outdoor",
+"terrain"
+],
+"t": [
+"rough",
+"moss",
+"rock face",
+"cracked",
+"lichen",
+"striations",
+"striated",
+"mosscovered"
+]
+},
+"mossy_sandstone": {
+"c": [
+"wall",
+"man made",
+"sandstone"
+],
+"t": [
+"rough",
+"weathered",
+"uneven",
+"old",
+"worn",
+"wall",
+"mosscovered",
+"mossy"
+]
+},
+"mossy_stone_wall": {
+"c": [
+"wall",
+"man made",
+"rock"
+],
+"t": [
+"discolored",
+"weathered",
+"uneven",
+"exterior",
+"moss",
+"concrete",
+"weatherbeaten",
+"aged"
+]
+},
+"mud_cracked_dry_03": {
+"c": [
+"outdoor",
+"natural",
+"terrain",
+"sand"
+],
+"t": [
+"dry",
+"mud",
+"sand",
+"uneven",
+"ground",
+"cracked",
+"cracks",
+"nature"
+]
+},
+"mud_cracked_dry_riverbed_002": {
+"c": [
+"outdoor",
+"natural",
+"terrain",
+"sand"
+],
+"t": [
+"weathered",
+"cracked",
+"rough",
+"ground",
+"dry",
+"uneven",
+"mud",
+"cracks"
+]
+},
+"mud_forest": {
+"c": [
+"outdoor",
+"floor",
+"natural",
+"dirty"
+],
+"t": [
+"brown",
+"ground",
+"dirty",
+"leaves",
+"mud",
+"forest",
+"sticks"
+]
+},
+"muddy_tracks": {
+"c": [
+"floor",
+"natural",
+"outdoor",
+"sand",
+"dirty"
+],
+"t": [
+"mud",
+"muddy surface",
+"tracks",
+"tire tracks",
+"wet",
+"organic",
+"outdoor",
+"earth"
+]
+},
+"multicolored_pebble_floor": {
+"c": [
+"outdoor",
+"floor",
+"man made",
+"cobblestone"
+],
+"t": [
+"pebble mosaic",
+"rounded stones",
+"stone paving",
+"street",
+"embedded stones",
+"natural stone"
+]
+},
+"natural_walnut_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"natural grain",
+"natural wood grain",
+"grain",
+"wood",
+"wood grain",
+"walnut",
+"walnut wood",
+"veneer"
+]
+},
+"oak_veneer_01": {
+"c": [
+"wood",
+"raw wood",
+"natural"
+],
+"t": [
+"veneer",
+"oak",
+"grain",
+"wood grain",
+"natural wood",
+"road"
+]
+},
+"oak_veneer_02": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"oak",
+"raw wood",
+"veneer",
+"veneer wood",
+"natural grain",
+"grain",
+"natural wood grain",
+"wood grain"
+]
+},
+"oak_veneer_03": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"oak",
+"raw wood",
+"veneer",
+"veneer wood",
+"natural grain",
+"grain",
+"natural wood grain",
+"wood grain"
+]
+},
+"oak_veneer_04": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"oak",
+"raw wood",
+"veneer",
+"veneer wood",
+"natural grain",
+"grain",
+"natural wood grain",
+"wood grain"
+]
+},
+"oak_veneer_05": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"natural grain",
+"grain",
+"natural wood grain",
+"wood grain",
+"natural wood",
+"natural veneer",
+"natural",
+"veneer"
+]
+},
+"oak_wood_planks": {
+"c": [
+"wood"
+],
+"t": [
+"wood",
+"planks",
+"oak",
+"wooden floor",
+"wooden flooring ",
+"wooden planks",
+"varnished",
+"timber"
+]
+},
+"okoume_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"natural grain",
+"natural wood grain",
+"grain",
+"wood grain",
+"light",
+"blonde",
+"veneer",
+"smooth surface"
+]
+},
+"old_linoleum_flooring_01": {
+"c": [
+"floor",
+"man made"
+],
+"t": [
+"smooth",
+"linolium",
+"linoleum",
+"glossy",
+"vinyl",
+"vinyl flooring",
+"patterned",
+"vintage"
+]
+},
+"old_mosaic_floor": {
+"c": [
+"floor",
+"plaster-concrete",
+"concrete"
+],
+"t": [
+"road",
+"weathered",
+"terrazzo",
+"mosaic",
+"tiles",
+"gritty",
+"rough surface",
+"stone chips"
+]
+},
+"old_planks_02": {
+"c": [
+"wood",
+"wall",
+"floor",
+"man made",
+"outdoor",
+"indoor"
+],
+"t": [
+"planks",
+"old",
+"damaged",
+"worn"
+]
+},
+"old_sandstone_02": {
+"c": [
+"outdoor",
+"man made",
+"sandstone",
+"wall"
+],
+"t": [
+"rough",
+"weathered",
+"wall",
+"stone",
+"sandstone",
+"old",
+"worn",
+"chipped"
+]
+},
+"old_stone_wall": {
+"c": [
+"wall",
+"outdoor"
+],
+"t": [
+"stone",
+"wall",
+"rock wall",
+"stone wall",
+"fortress walls",
+"stonework",
+"ancient walls",
+"fort"
+]
+},
+"old_stone_wall_02": {
+"c": [
+"wall",
+"rock"
+],
+"t": [
+"rough",
+"weathered",
+"uneven",
+"old",
+"worn",
+"wall",
+"discolored",
+"cracked"
+]
+},
+"old_wood_floor": {
+"c": [
+"outdoor",
+"man made",
+"floor",
+"wood",
+"dirty"
+],
+"t": [
+"wood",
+"wooden",
+"deck",
+"planks",
+"old",
+"uneven",
+"weathered",
+"worn"
+]
+},
+"old_wooden_floor_01": {
+"c": [
+"wood"
+],
+"t": [
+"wood",
+"hardwood",
+"hardwood floors",
+"wooden flooring ",
+"wooden planks",
+"wooden floor",
+"grain",
+"aged wood"
+]
+},
+"old_wooden_floor_02": {
+"c": [
+"wood"
+],
+"t": [
+"wood",
+"hardwood",
+"hardwood floors",
+"wooden flooring ",
+"wooden planks",
+"wooden floor",
+"grain",
+"aged wood"
+]
+},
+"old_wooden_floor_03": {
+"c": [
+"floor",
+"wood"
+],
+"t": [
+"wood",
+"hardwood",
+"hardwood floors",
+"wooden flooring ",
+"wooden planks",
+"wooden floor",
+"grain",
+"aged wood"
+]
+},
+"olive_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"natural grain",
+"grain",
+"natural wood grain",
+"wood grain",
+"natural wood",
+"natural veneer",
+"natural",
+"veneer"
+]
+},
+"oriented_strand_board": {
+"c": [
+"wood"
+],
+"t": [
+"compressed",
+"coated finish",
+"coated wood",
+"coated",
+"osb",
+"industrial",
+"waferboard",
+"oriented strand board"
+]
+},
+"overgrown_concrete_pavers": {
+"c": [
+"outdoor",
+"floor"
+],
+"t": [
+"rough",
+"weathered",
+"uneven",
+"old",
+"plant debris",
+"dirt",
+"overgrown",
+"concrete pavers"
+]
+},
+"painted_brick": {
+"c": [
+"wall",
+"brick",
+"plaster",
+"man made",
+"outdoor",
+"indoor"
+],
+"t": [
+"old",
+"worn",
+"wall",
+"rough",
+"exterior",
+"plaster",
+"painted",
+"paint"
+]
+},
+"painted_concrete": {
+"c": [
+"floor",
+"indoor",
+"plaster-concrete",
+"concrete"
+],
+"t": [
+"weathered",
+"worn",
+"dirty",
+"damaged",
+"chipped",
+"cracked",
+"stained",
+"painted"
+]
+},
+"painted_concrete_02": {
+"c": [
+"floor",
+"man made",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"concrete",
+"scratched",
+"painted",
+"weatherbeaten",
+"grunge",
+"cemented floor",
+"worn",
+"urban"
+]
+},
+"painted_metal_shutter": {
+"c": [
+"man made",
+"metal"
+],
+"t": [
+"weathered",
+"worn",
+"dirty",
+"stained",
+"scratched",
+"discolored",
+"painted",
+"metal"
+]
+},
+"painted_plaster_wall": {
+"c": [
+"wall",
+"plaster-concrete",
+"outdoor"
+],
+"t": [
+"rough",
+"weathered",
+"worn",
+"wall",
+"discolored",
+"plaster",
+"plastered",
+"damaged"
+]
+},
+"painted_worn_brick": {
+"c": [
+"wall",
+"brick",
+"outdoor",
+"man made"
+],
+"t": [
+"yellow",
+"dirty",
+"weathered",
+"worn",
+"grungy"
+]
+},
+"palm_bark": {
+"c": [
+"natural",
+"bark"
+],
+"t": [
+"tree",
+"tree bark",
+"tree trunk",
+"palm",
+"bark texture",
+"natural",
+"environment",
+"tropical"
+]
+},
+"palm_tree_bark": {
+"c": [
+"outdoor",
+"bark",
+"wood",
+"natural"
+],
+"t": [
+"seaside",
+"palm",
+"tree",
+"bark",
+"damaged",
+"forest",
+"tropical",
+"nature"
+]
+},
+"park_dirt": {
+"c": [
+"outdoor",
+"natural",
+"terrain",
+"sand"
+],
+"t": [
+"sand",
+"park",
+"dirt",
+"leaves",
+"twigs",
+"debris",
+"seaside",
+"ground"
+]
+},
+"park_sand": {
+"c": [
+"outdoor",
+"natural",
+"sand"
+],
+"t": [
+"brown",
+"ground",
+"sand",
+"trampled",
+"tracks",
+"park"
+]
+},
+"patio_tiles": {
+"c": [
+"man made",
+"floor",
+"clean",
+"indoor",
+"outdoor"
+],
+"t": [
+"tiles",
+"ceramic",
+"square",
+"outdoor flooring",
+"flat",
+"continuous",
+"consistent",
+"patio"
+]
+},
+"patterned_brick_floor": {
+"c": [
+"man made",
+"outdoor",
+"floor"
+],
+"t": [
+"bricks",
+"gray",
+"grey",
+"concrete",
+"pattern",
+"pavement patterned",
+"walkway"
+]
+},
+"patterned_brick_floor_02": {
+"c": [
+"floor",
+"outdoor",
+"brick"
+],
+"t": [
+"pattern",
+"brick",
+"bricks",
+"paving",
+"sidewalk",
+"patterned",
+"pavement",
+"urban"
+]
+},
+"patterned_brick_floor_03": {
+"c": [
+"floor",
+"outdoor"
+],
+"t": [
+"brick",
+"bricks",
+"pattern",
+"pavement patterned",
+"driveway",
+"paving",
+"outdoor flooring",
+"exterior"
+]
+},
+"patterned_brick_wall": {
+"c": [
+"man made",
+"brick",
+"wall"
+],
+"t": [
+"road",
+"rough",
+"wall",
+"damaged",
+"chipped",
+"dry",
+"bricks",
+"brick"
+]
+},
+"patterned_brick_wall_02": {
+"c": [
+"outdoor",
+"man made",
+"wall",
+"brick",
+"plaster-concrete"
+],
+"t": [
+"stones",
+"wall",
+"chipped",
+"rocks",
+"pattern",
+"weathered",
+"concrete",
+"bricks"
+]
+},
+"patterned_brick_wall_03": {
+"c": [
+"wall",
+"brick"
+],
+"t": [
+"rough",
+"brick",
+"bricks",
+"patterned",
+"interlocking bricks",
+"building facade",
+"urban",
+"outdoor"
+]
+},
+"patterned_clay_plaster": {
+"c": [
+"wall",
+"outdoor",
+"plaster-concrete",
+"man made"
+],
+"t": [
+"weathered",
+"rough",
+"wall",
+"pattern",
+"clay",
+"patterned",
+"lines",
+"decorative"
+]
+},
+"patterned_clay_wall": {
+"c": [
+"outdoor",
+"man made",
+"wall"
+],
+"t": [
+"uneven",
+"weathered",
+"damaged",
+"cracked",
+"worn",
+"discolored",
+"chipped",
+"stained"
+]
+},
+"patterned_cobblestone": {
+"c": [
+"man made",
+"outdoor",
+"cobblestone",
+"floor",
+"brick"
+],
+"t": [
+"uneven",
+"weathered",
+"cobblestone",
+"walkway",
+"bricks",
+"pattern",
+"pavement",
+"ground"
+]
+},
+"patterned_cobblestone_02": {
+"c": [
+"floor",
+"cobblestone"
+],
+"t": [
+"weathered",
+"rough",
+"cobblestone",
+"cobblestones",
+"pattern",
+"pavement patterned",
+"patterned",
+"stones"
+]
+},
+"patterned_concrete_pavers": {
+"c": [
+"man made",
+"outdoor",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"interlocking",
+"pavement",
+"pavers",
+"city",
+"concrete",
+"sidewalk",
+"cement",
+"paving"
+]
+},
+"patterned_concrete_pavers_02": {
+"c": [
+"man made",
+"outdoor",
+"floor"
+],
+"t": [
+"worn",
+"cracked",
+"patterned",
+"pavers",
+"weathered",
+"paving",
+"concrete",
+"discolored"
+]
+},
+"patterned_concrete_pavers_03": {
+"c": [
+"man made",
+"outdoor",
+"floor"
+],
+"t": [
+"concrete",
+"pavers",
+"pavement patterned",
+"patterned concrete",
+"walkway",
+"dirt",
+"grass",
+"dead grass"
+]
+},
+"patterned_concrete_wall": {
+"c": [
+"wall",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"concrete",
+"wall",
+"patterned",
+"patterned concrete",
+"plasterconcrete",
+"exterior",
+"rough",
+"rough concrete"
+]
+},
+"patterned_paving": {
+"c": [
+"floor",
+"man made",
+"outdoor"
+],
+"t": [
+"footpath",
+"pavement",
+"sidewalk",
+"sidewalk texture",
+"pavement patterned",
+"walkway",
+"urban",
+"city"
+]
+},
+"patterned_paving_02": {
+"c": [
+"floor",
+"outdoor"
+],
+"t": [
+"paving",
+"driveway stones",
+"stone paving",
+"outdoor",
+"outdoor flooring",
+"decorative paving",
+"pattern",
+"pavement patterned"
+]
+},
+"patterned_plaster_wall": {
+"c": [
+"wall",
+"plaster"
+],
+"t": [
+"plaster",
+"plastered",
+"concrete",
+"pattern",
+"patterned",
+"patterned concrete",
+"dirty",
+"exterior"
+]
+},
+"patterned_slate_tiles": {
+"c": [
+"floor",
+"man made"
+],
+"t": [
+"weathered",
+"rough",
+"tiles",
+"slates",
+"slate",
+"exterior",
+"tiled",
+"outdoor"
+]
+},
+"patterned_terracotta_tiling": {
+"c": [
+"floor",
+"man made",
+"clean"
+],
+"t": [
+"terracotta",
+"tiles",
+"grout lines",
+"grout",
+"ceramic tiles",
+"indoor flooring",
+"indoor",
+"geometric pattern"
+]
+},
+"pavement_01": {
+"c": [
+"floor",
+"outdoor",
+"man made"
+],
+"t": [
+"pavement",
+"square",
+"pattern",
+"worn",
+"uneven",
+"stone",
+"stone tiles",
+"grid"
+]
+},
+"pavement_02": {
+"c": [
+"outdoor",
+"man made",
+"floor",
+"plaster-concrete",
+"plaster"
+],
+"t": [
+"worn",
+"floor",
+"sidewalk",
+"pavement",
+"flat",
+"dirty",
+"city",
+"textured"
+]
+},
+"pavement_03": {
+"c": [
+"outdoor",
+"man made",
+"floor",
+"brick"
+],
+"t": [
+"rough",
+"weathered",
+"sidewalk",
+"brick",
+"bricks",
+"cement",
+"pavement"
+]
+},
+"pavement_04": {
+"c": [
+"outdoor",
+"man made",
+"floor",
+"brick"
+],
+"t": [
+"grey",
+"brick",
+"bricks",
+"pavement",
+"floor",
+"sidewalk",
+"dry",
+"synthetic"
+]
+},
+"pavement_05": {
+"c": [
+"outdoor",
+"man made",
+"floor",
+"brick",
+"cobblestone"
+],
+"t": [
+"stones",
+"path",
+"floor",
+"pavement",
+"sidewalk",
+"pathway",
+"cobblestone",
+"stone"
+]
+},
+"pavement_06": {
+"c": [
+"dirty",
+"brick",
+"floor",
+"man made"
+],
+"t": [
+"rough",
+"exterior",
+"outdoor",
+"walkway",
+"pavers",
+"outdoor flooring",
+"urban",
+"footpath"
+]
+},
+"pebble_bricks": {
+"c": [
+"floor",
+"man made",
+"brick"
+],
+"t": [
+"rough",
+"uneven",
+"weathered",
+"embedded pebble",
+"brick",
+"bricks",
+"herringbone",
+"interlocking pattern"
+]
+},
+"pebble_cemented_floor": {
+"c": [
+"outdoor",
+"man made",
+"floor",
+"road"
+],
+"t": [
+"pebble",
+"cement",
+"floor",
+"flat",
+"rough",
+"stones",
+"small",
+"gravel"
+]
+},
+"pebble_embedded_concrete": {
+"c": [
+"floor",
+"outdoor",
+"man made"
+],
+"t": [
+"embedded pebble",
+"concrete",
+"pavers",
+"rough",
+"outdoor",
+"durable",
+"pavement",
+"coarse"
+]
+},
+"pebble_embedded_concrete_02": {
+"c": [
+"floor",
+"outdoor",
+"man made"
+],
+"t": [
+"embedded pebble",
+"concrete",
+"concrete tiles",
+"pavers",
+"rough",
+"outdoor",
+"durable",
+"pavement"
+]
+},
+"pebble_embedded_pavement": {
+"c": [
+"floor",
+"man made",
+"outdoor",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"pebbles",
+"pebble",
+"concrete",
+"bumpy",
+"walkway",
+"outdoor",
+"embedded pebble",
+"cemented floor"
+]
+},
+"pebble_ground_01": {
+"c": [
+"terrain",
+"outdoor",
+"natural",
+"road"
+],
+"t": [
+"pebble",
+"stones",
+"even",
+"pebbles",
+"pebbly",
+"sticks",
+"scattered pebbles",
+"small stones"
+]
+},
+"pebbles": {
+"c": [
+"outdoor"
+],
+"t": [
+"pebbles",
+"pebble",
+"gravel",
+"gravelly",
+"gravelly ground",
+"pebbly",
+"stony",
+"gritty texture"
+]
+},
+"peeling_painted_wall": {
+"c": [
+"wall",
+"man made"
+],
+"t": [
+"painted",
+"peeling",
+"peeling paint",
+"wall",
+"concrete",
+"cracked",
+"scuffed",
+"scratched"
+]
+},
+"pine_bark": {
+"c": [
+"natural",
+"bark",
+"collection: pine_forest",
+"wood"
+],
+"t": [
+"rough",
+"weathered",
+"bark",
+"tree",
+"tree bark",
+"pine",
+"organic"
+]
+},
+"plank_flooring": {
+"c": [
+"floor",
+"wood",
+"indoor"
+],
+"t": [
+"brown",
+"worn",
+"dirty",
+"stained",
+"damaged",
+"smooth",
+"scratched",
+"floor"
+]
+},
+"plank_flooring_02": {
+"c": [
+"floor",
+"wood",
+"indoor"
+],
+"t": [
+"flat",
+"planks",
+"scratched",
+"yellow",
+"wood",
+"floor",
+"varnished"
+]
+},
+"plank_flooring_03": {
+"c": [
+"floor",
+"wood",
+"raw wood"
+],
+"t": [
+"rough",
+"weathered",
+"old",
+"worn",
+"wood",
+"wooden planks",
+"planks",
+"cabin"
+]
+},
+"plank_flooring_04": {
+"c": [
+"floor",
+"wood"
+],
+"t": [
+"wooden planks",
+"plank flooring ",
+"wooden flooring ",
+"plank",
+"timber",
+"coated",
+"varnished",
+"wooden floor"
+]
+},
+"planks_brown_10": {
+"c": [
+"wood",
+"wall",
+"man made",
+"outdoor"
+],
+"t": [
+"planks",
+"old",
+"discolored",
+"weathered",
+"rough"
+]
+},
+"plaster_brick_01": {
+"c": [
+"brick",
+"plaster-concrete",
+"wall",
+"man made",
+"dirty",
+"outdoor"
+],
+"t": [
+"plaster",
+"rough",
+"old",
+"moss",
+"sewer",
+"tunnel",
+"trimsheet"
+]
+},
+"plaster_brick_pattern": {
+"c": [
+"wall",
+"man made",
+"plaster",
+"brick",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"weathered",
+"wall",
+"plastered",
+"outdoor",
+"patterned concrete",
+"patterned",
+"coarse"
+]
+},
+"plaster_grey_04": {
+"c": [
+"plaster-concrete",
+"wall",
+"man made",
+"clean",
+"outdoor",
+"indoor"
+],
+"t": [
+"rough",
+"even",
+"plastered"
+]
+},
+"plaster_stone_wall_01": {
+"c": [
+"wall",
+"plaster",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"uneven",
+"wall",
+"rocks",
+"weathered",
+"old",
+"stone embedded",
+"coarse"
+]
+},
+"plaster_stone_wall_02": {
+"c": [
+"plaster-concrete",
+"plaster",
+"concrete"
+],
+"t": [
+"rough",
+"uneven",
+"weathered",
+"old",
+"stone embedded",
+"embedded rock",
+"concrete",
+"plaster"
+]
+},
+"plastered_stone_wall": {
+"c": [
+"wall",
+"man made",
+"plaster-concrete",
+"rock"
+],
+"t": [
+"rough",
+"weathered",
+"chipped",
+"wall",
+"damaged",
+"cracked",
+"discolored",
+"worn"
+]
+},
+"plastered_wall": {
+"c": [
+"wall",
+"plaster"
+],
+"t": [
+"rough",
+"concrete",
+"discolored",
+"damaged",
+"scratched",
+"plaster",
+"plastered",
+"exterior"
+]
+},
+"plastered_wall_02": {
+"c": [
+"wall",
+"man made",
+"outdoor",
+"plaster",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"weathered",
+"wall",
+"discolored",
+"flat",
+"plastered",
+"plaster",
+"urban"
+]
+},
+"plastered_wall_03": {
+"c": [
+"wall",
+"plaster-concrete"
+],
+"t": [
+"plaster",
+"plastered",
+"chipped",
+"concrete",
+"scuffed",
+"discolored",
+"scratched",
+"plasterconcrete"
+]
+},
+"plastered_wall_04": {
+"c": [
+"wall",
+"plaster-concrete",
+"indoor"
+],
+"t": [
+"rough",
+"scratched",
+"gray",
+"plaster",
+"plastered",
+"concrete",
+"plasterconcrete",
+"industrial"
+]
+},
+"plastered_wall_05": {
+"c": [
+"wall",
+"man made",
+"outdoor",
+"plaster",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"scratched",
+"gray",
+"plaster",
+"plastered",
+"concrete",
+"plasterconcrete",
+"industrial"
+]
+},
+"playground_sand": {
+"c": [
+"outdoor",
+"floor",
+"sand"
+],
+"t": [
+"brown",
+"sand",
+"floor",
+"rough",
+"ground",
+"playground",
+"dirty",
+"wet"
+]
+},
+"plywood": {
+"c": [
+"wood",
+"clean",
+"man made",
+"natural",
+"raw wood"
+],
+"t": [
+"clean",
+"even",
+"smooth",
+"flat",
+"continuous",
+"consistent"
+]
+},
+"polar_fleece": {
+"c": [
+"fabric",
+"fleece"
+],
+"t": [
+"beige",
+"fluffy",
+"soft",
+"cream",
+"fleece",
+"cozy",
+"gauzy",
+"fuzzy"
+]
+},
+"poly_wool_herringbone": {
+"c": [
+"fabric",
+"wool"
+],
+"t": [
+"grey",
+"rough",
+"textile ",
+"poly wool",
+"fabric blend",
+"polyester",
+"wool",
+"woven"
+]
+},
+"polystyrene": {
+"c": [
+"man made",
+"dirty",
+"indoor"
+],
+"t": [
+"damaged",
+"discolored",
+"worn",
+"white",
+"scratched",
+"flat"
+]
+},
+"precast_concrete_wall": {
+"c": [
+"wall",
+"man made",
+"plaster-concrete"
+],
+"t": [
+"wall",
+"worn",
+"concrete",
+"stamped concrete",
+"exterior",
+"outdoor",
+"weathered",
+"weatherbeaten"
+]
+},
+"precast_stone_paving": {
+"c": [
+"floor",
+"man made",
+"outdoor"
+],
+"t": [
+"worn",
+"concrete",
+"patterned concrete",
+"floor",
+"outdoor",
+"outdoor walkway",
+"outdoor flooring",
+"precast"
+]
+},
+"preconcrete_wall_001": {
+"c": [
+"concrete",
+"wall",
+"outdoor",
+"man made",
+"dirty",
+"plaster",
+"plaster-concrete"
+],
+"t": [
+"cracked",
+"rough",
+"damaged",
+"house",
+"beige",
+"stained",
+"painted",
+"chipped"
+]
+},
+"preconcrete_wall_001_long": {
+"c": [
+"wall",
+"plaster-concrete",
+"concrete",
+"outdoor",
+"man made",
+"dirty"
+],
+"t": [
+"cracked",
+"rough",
+"damaged",
+"house",
+"beige",
+"painted",
+"stained",
+"chipped"
+]
+},
+"quarry_wall": {
+"c": [
+"outdoor",
+"natural",
+"rock"
+],
+"t": [
+"rough",
+"rock face",
+"wall",
+"rock",
+"quarry",
+"solid",
+"stonework",
+"exterior"
+]
+},
+"quarry_wall_02": {
+"c": [
+"wall",
+"outdoor",
+"rock"
+],
+"t": [
+"rough",
+"wall",
+"rock",
+"quarry",
+"quarry stone",
+"rock face",
+"roughhewn",
+"solid rock"
+]
+},
+"quatrefoil_jacquard_fabric": {
+"c": [
+"fabric",
+"jacquard"
+],
+"t": [
+"red",
+"patterned",
+"floral",
+"jacquard",
+"quatrefoil pattern",
+"red fabric",
+"burgundy",
+"material"
+]
+},
+"rabdentse_ruins_wall": {
+"c": [
+"outdoor",
+"man made",
+"rock"
+],
+"t": [
+"chipped",
+"wall",
+"weathered",
+"damaged",
+"worn",
+"rocks",
+"rock",
+"dilapidated"
+]
+},
+"raked_dirt": {
+"c": [
+"outdoor",
+"natural",
+"dirty",
+"floor"
+],
+"t": [
+"brown",
+"nature",
+"ground",
+"sand",
+"leaves",
+"dirt",
+"floor",
+"dirty"
+]
+},
+"random_bricks_thick": {
+"c": [
+"outdoor",
+"wall",
+"dirty",
+"man made",
+"brick"
+],
+"t": [
+"rough",
+"old",
+"uneven",
+"discolored",
+"damaged"
+]
+},
+"raw_plank_wall": {
+"c": [
+"wall",
+"man made",
+"raw wood",
+"wood"
+],
+"t": [
+"weathered",
+"chipped",
+"worn",
+"scratched",
+"wooden",
+"discolored",
+"damaged",
+"wood"
+]
+},
+"raw_wooden_floor_01": {
+"c": [
+"wood",
+"floor",
+"man made",
+"raw wood",
+"dirty"
+],
+"t": [
+"wood",
+"planks",
+"weathered",
+"rough-sawn",
+"unfinished",
+"knotty",
+"nail holes",
+"worn"
+]
+},
+"rebar_reinforced_concrete": {
+"c": [
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"weathered",
+"old",
+"rebar",
+"concrete",
+"painted",
+"crumbling",
+"damaged",
+"cement"
+]
+},
+"rectangular_facade_tiles": {
+"c": [
+"wall",
+"tiles"
+],
+"t": [
+"tiles",
+"rectangular",
+"building facade",
+"wall",
+"walling",
+"urban design",
+"exterior",
+"concrete"
+]
+},
+"rectangular_facade_tiles_02": {
+"c": [
+"wall",
+"tiles"
+],
+"t": [
+"tiles",
+"rectangular",
+"building facade",
+"wall",
+"walling",
+"urban design",
+"exterior",
+"concrete"
+]
+},
+"rectangular_parquet": {
+"c": [
+"floor",
+"wood",
+"indoor",
+"man made"
+],
+"t": [
+"flat",
+"rectangular",
+"parquet flooring",
+"parquet",
+"wood",
+"varnished",
+"wooden flooring ",
+"wooden floor"
+]
+},
+"rectangular_paving": {
+"c": [
+"floor",
+"outdoor",
+"man made"
+],
+"t": [
+"coarse",
+"driveway texture",
+"paving",
+"driveway stones",
+"stone paving",
+"multicoloured",
+"outdoor flooring",
+"decorative paving"
+]
+},
+"recycled_brick_floor": {
+"c": [
+"floor",
+"brick"
+],
+"t": [
+"weathered",
+"worn",
+"chipped",
+"damaged",
+"old",
+"dirty",
+"timeworn",
+"weatherbeaten"
+]
+},
+"red_brick": {
+"c": [
+"wall",
+"brick",
+"man made"
+],
+"t": [
+"brick",
+"bricks",
+"wall",
+"red brick",
+"brick wall",
+"rough",
+"exterior"
+]
+},
+"red_brick_03": {
+"c": [
+"outdoor",
+"wall",
+"clean",
+"man made",
+"brick"
+],
+"t": [
+"red",
+"industrial",
+"factory",
+"brown"
+]
+},
+"red_brick_floor": {
+"c": [
+"brick",
+"man made",
+"wall"
+],
+"t": [
+"bricks",
+"brick",
+"red brick",
+"floor",
+"exterior",
+"mortar lines"
+]
+},
+"red_brick_pavers": {
+"c": [
+"floor",
+"man made",
+"outdoor"
+],
+"t": [
+"uneven",
+"red brick",
+"brick",
+"pavers",
+"interlocking bricks",
+"sidewalk texture",
+"outdoor paving",
+"cityscape"
+]
+},
+"red_brick_plaster_patch_02": {
+"c": [
+"outdoor",
+"wall",
+"dirty",
+"man made",
+"brick"
+],
+"t": [
+"red",
+"rough",
+"broken",
+"bricks",
+"crumbling",
+"timeworn",
+"worn down",
+"exposed brick"
+]
+},
+"red_bricks_02": {
+"c": [
+"outdoor",
+"wall",
+"dirty",
+"man made",
+"brick"
+],
+"t": [
+"rough",
+"broken",
+"red",
+"bricks",
+"brick wall",
+"old brick",
+"brick",
+"exposed brick"
+]
+},
+"red_bricks_04": {
+"c": [
+"outdoor",
+"man made",
+"wall",
+"brick"
+],
+"t": [
+"textured",
+"bricks",
+"baked",
+"rough",
+"uneven",
+"urban",
+"clean",
+"red"
+]
+},
+"red_dirt_mud_01": {
+"c": [
+"terrain",
+"outdoor",
+"natural"
+],
+"t": [
+"gravel",
+"mud",
+"dirt",
+"rough",
+"pathway",
+"path",
+"road",
+"village"
+]
+},
+"red_laterite_soil_stones": {
+"c": [
+"outdoor",
+"natural",
+"terrain",
+"rock",
+"road",
+"sand"
+],
+"t": [
+"rough",
+"red",
+"laterite",
+"stones",
+"ground",
+"dirt",
+"pebbles",
+"rocks"
+]
+},
+"red_mud_stones": {
+"c": [
+"terrain",
+"outdoor",
+"natural"
+],
+"t": [
+"mud",
+"dirt",
+"flat",
+"dry",
+"rocks",
+"compact soil",
+"organic debris",
+"roots"
+]
+},
+"red_oak_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"oak",
+"raw wood",
+"veneer",
+"veneer wood",
+"natural grain",
+"grain",
+"natural wood grain",
+"wood grain"
+]
+},
+"red_plaster_weathered": {
+"c": [
+"outdoor",
+"man made",
+"wall",
+"dirty",
+"plaster-concrete",
+"plaster"
+],
+"t": [
+"weathered",
+"red",
+"wall",
+"old",
+"worn",
+"damaged",
+"discolored",
+"stained"
+]
+},
+"red_sand": {
+"c": [
+"floor",
+"sand",
+"outdoor"
+],
+"t": [
+"red",
+"sand",
+"outdoor",
+"footprints",
+"dusty",
+"ground",
+"tracks",
+"tyre tracks"
+]
+},
+"red_sandstone_pavement": {
+"c": [
+"outdoor",
+"floor",
+"sandstone",
+"man made",
+"rock"
+],
+"t": [
+"weathered",
+"plaster",
+"rock",
+"sandstone",
+"concrete",
+"pavement",
+"floor",
+"dirty"
+]
+},
+"red_sandstone_tiles": {
+"c": [
+"floor",
+"outdoor",
+"man made"
+],
+"t": [
+"rough",
+"paving",
+"sandstone",
+"coarse",
+"exterior",
+"rough  ",
+"gritty",
+"stone tiles"
+]
+},
+"red_sandstone_wall": {
+"c": [
+"man made",
+"wall",
+"outdoor",
+"dirty",
+"sandstone"
+],
+"t": [
+"rough",
+"uneven",
+"old",
+"weathered",
+"wall",
+"worn",
+"chipped",
+"damaged"
+]
+},
+"red_slate_roof_tiles_01": {
+"c": [
+"roofing",
+"outdoor",
+"man made",
+"dirty"
+],
+"t": [
+"old",
+"slate",
+"moss",
+"roofing material",
+"roof tiles",
+"tiled roofing",
+"overlapping",
+"weathered"
+]
+},
+"reed_roof_03": {
+"c": [
+"roofing",
+"outdoor",
+"man made"
+],
+"t": [
+"reed",
+"rough",
+"village",
+"thatch",
+"hay",
+"straw",
+"hut",
+"medieval"
+]
+},
+"reed_roof_04": {
+"c": [
+"roofing",
+"outdoor",
+"man made"
+],
+"t": [
+"reed",
+"rough",
+"village",
+"thatch",
+"hay",
+"straw",
+"hut",
+"medieval"
+]
+},
+"ribbed_block_wall": {
+"c": [
+"wall",
+"man made",
+"outdoor",
+"plaster-concrete"
+],
+"t": [
+"wall",
+"weathered",
+"rough",
+"concrete",
+"uneven",
+"exterior",
+"discolored",
+"cement"
+]
+},
+"ribbed_concrete_wall": {
+"c": [
+"wall",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"grooved",
+"outdoor",
+"patterned",
+"patterned concrete",
+"urban",
+"vertical lines",
+"rough concrete",
+"gritty"
+]
+},
+"ribbed_corduroy": {
+"c": [
+"fabric",
+"corduroy"
+],
+"t": [
+"green",
+"striped",
+"fabric",
+"textile ",
+"corduroy",
+"woven",
+"corded velveteen",
+"wales"
+]
+},
+"riet_01": {
+"c": [
+"roofing",
+"outdoor",
+"man made"
+],
+"t": [
+"reed",
+"grey",
+"old",
+"village",
+"straw",
+"hut",
+"thatch",
+"rural"
+]
+},
+"river_small_rocks": {
+"c": [
+"terrain",
+"rock",
+"natural",
+"outdoor"
+],
+"t": [
+"rough",
+"uneven",
+"stones",
+"rock",
+"pebbles",
+"river",
+"pathway",
+"debris"
+]
+},
+"road_damaged": {
+"c": [
+"man made",
+"road",
+"asphalt"
+],
+"t": [
+"rough",
+"weathered",
+"uneven",
+"crumbling",
+"asphalt",
+"asphalt road",
+"dusty",
+"dirty"
+]
+},
+"road_damaged_2": {
+"c": [
+"road",
+"asphalt",
+"man made"
+],
+"t": [
+"uneven",
+"rough",
+"asphalt",
+"asphalt road",
+"damaged",
+"weathered",
+"damaged",
+"pothole"
+]
+},
+"road_damaged_clean": {
+"c": [
+"asphalt",
+"outdoor",
+"man made"
+],
+"t": [
+"rough",
+"weathered",
+"dirty",
+"dusty",
+"asphalt",
+"road",
+"asphalt road",
+"pitted"
+]
+},
+"rock_01": {
+"c": [
+"rock",
+"outdoor",
+"terrain",
+"natural"
+],
+"t": [
+"grey",
+"smooth",
+"rock",
+"stone",
+"gray",
+"weathered",
+"rock face",
+"solid rock"
+]
+},
+"rock_04": {
+"c": [
+"rock",
+"outdoor",
+"terrain",
+"natural"
+],
+"t": [
+"rough",
+"uneven",
+"stone",
+"bumpy",
+"rock",
+"rock formation",
+"weathered",
+"dirty"
+]
+},
+"rock_05": {
+"c": [
+"rock",
+"outdoor",
+"terrain",
+"natural"
+],
+"t": [
+"rough",
+"uneven",
+"old",
+"stone",
+"geological",
+"irregular",
+"rock",
+"pitted"
+]
+},
+"rock_06": {
+"c": [
+"rock",
+"outdoor",
+"terrain",
+"natural"
+],
+"t": [
+"yellow",
+"cliff",
+"rough",
+"rock face",
+"solid rock",
+"rock",
+"striated",
+"geological"
+]
+},
+"rock_08": {
+"c": [
+"rock",
+"outdoor",
+"terrain",
+"natural"
+],
+"t": [
+"rough",
+"rock face",
+"bare",
+"rock",
+"boulder",
+"coarse",
+"geological",
+"stone"
+]
+},
+"rock_2": {
+"c": [
+"rock",
+"outdoor",
+"terrain",
+"natural"
+],
+"t": [
+"rough",
+"stone",
+"dirty",
+"rock face",
+"rock",
+"coarse",
+"geological",
+"uneven"
+]
+},
+"rock_3": {
+"c": [
+"rock",
+"outdoor",
+"terrain",
+"natural"
+],
+"t": [
+"grey",
+"seaside",
+"rough",
+"rock face",
+"rock",
+"uneven",
+"boulder",
+"mossy"
+]
+},
+"rock_boulder_cracked": {
+"c": [
+"outdoor",
+"terrain",
+"rock",
+"natural"
+],
+"t": [
+"rough",
+"weathered",
+"rock face",
+"rock",
+"orange",
+"cliff",
+"cave",
+"stone"
+]
+},
+"rock_boulder_dry": {
+"c": [
+"rock",
+"outdoor",
+"natural",
+"terrain"
+],
+"t": [
+"weathered",
+"chipped",
+"rocks",
+"boulder",
+"stone",
+"flat",
+"damaged",
+"eroded"
+]
+},
+"rock_embedded_concrete": {
+"c": [
+"floor",
+"man made",
+"cobblestone"
+],
+"t": [
+"rocks",
+"embedded rock",
+"pebbles",
+"stone embedded",
+"embedded pebble",
+"coarse",
+"concrete",
+"rounded pebbles"
+]
+},
+"rock_embedded_concrete_wall": {
+"c": [
+"man made",
+"outdoor",
+"rock",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"uneven",
+"old",
+"wall",
+"worn",
+"chipped",
+"cracked",
+"discolored"
+]
+},
+"rock_embedded_floor": {
+"c": [
+"floor",
+"rock",
+"cobblestone"
+],
+"t": [
+"rough",
+"uneven",
+"stone embedded",
+"embedded rock",
+"concrete",
+"embedded pebble",
+"bumpy"
+]
+},
+"rock_embedded_tiles": {
+"c": [
+"wall",
+"rock"
+],
+"t": [
+"rocks",
+"rock",
+"tiles",
+"outdoor",
+"city",
+"wall",
+"tiled wall",
+"exterior"
+]
+},
+"rock_face": {
+"c": [
+"outdoor",
+"terrain",
+"natural",
+"rock",
+"collection: namaqualand"
+],
+"t": [
+"terrain",
+"landscape",
+"rock face",
+"solid rock",
+"cliff",
+"solid"
+]
+},
+"rock_face_03": {
+"c": [
+"natural",
+"terrain",
+"rock",
+"outdoor",
+"collection: verdant_trail"
+],
+"t": [
+"rough",
+"rock",
+"cliff",
+"uneven",
+"weathered",
+"wall",
+"cracked",
+"stone"
+]
+},
+"rock_face_04": {
+"c": [
+"outdoor",
+"natural",
+"rock"
+],
+"t": [
+"rough",
+"uneven",
+"weathered",
+"old",
+"cracked",
+"chipped",
+"rock face",
+"rock"
+]
+},
+"rock_ground": {
+"c": [
+"terrain",
+"natural",
+"rock",
+"outdoor"
+],
+"t": [
+"gravel",
+"rough",
+"broken",
+"rock",
+"ground"
+]
+},
+"rock_ground_02": {
+"c": [
+"terrain",
+"natural",
+"rock",
+"outdoor"
+],
+"t": [
+"rough",
+"broken",
+"gravel",
+"ground",
+"scattered plants ",
+"stones",
+"loose stones",
+"dirt"
+]
+},
+"rock_path": {
+"c": [
+"natural",
+"outdoor",
+"floor"
+],
+"t": [
+"rough",
+"weathered",
+"leaves",
+"rocks",
+"rocky",
+"grass",
+"path",
+"pathway"
+]
+},
+"rock_pitted_mossy": {
+"c": [
+"outdoor",
+"rock",
+"terrain",
+"natural",
+"sandstone"
+],
+"t": [
+"cracked",
+"weathered",
+"rock face",
+"rock",
+"boulder",
+"red",
+"discolored",
+"eroded"
+]
+},
+"rock_surface": {
+"c": [
+"natural",
+"rock"
+],
+"t": [
+"rough",
+"weathered",
+"discolored",
+"dirty",
+"stone",
+"rock",
+"boulder",
+"coarse"
+]
+},
+"rock_tile_floor": {
+"c": [
+"outdoor",
+"floor",
+"rock",
+"man made"
+],
+"t": [
+"stone",
+"rough",
+"rock",
+"rocks",
+"gray",
+"rugged",
+"floor",
+"stonework"
+]
+},
+"rock_tile_floor_02": {
+"c": [
+"floor",
+"man made",
+"rock"
+],
+"t": [
+"rough",
+"weathered",
+"worn",
+"walkway",
+"rocks",
+"rock",
+"grass",
+"dead grass"
+]
+},
+"rock_wall": {
+"c": [
+"wall",
+"rock",
+"outdoor"
+],
+"t": [
+"rough",
+"uneven",
+"wall",
+"chipped",
+"rocks",
+"rock",
+"discolored",
+"weathered"
+]
+},
+"rock_wall_02": {
+"c": [
+"rock",
+"natural",
+"terrain",
+"outdoor"
+],
+"t": [
+"rough",
+"rock face",
+"bare",
+"rock",
+"uneven",
+"rough  ",
+"discolored",
+"coastal landscape"
+]
+},
+"rock_wall_03": {
+"c": [
+"outdoor",
+"wall",
+"rock",
+"man made"
+],
+"t": [
+"rough",
+"uneven",
+"old",
+"weathered",
+"cracked",
+"wall",
+"discolored",
+"stones"
+]
+},
+"rock_wall_04": {
+"c": [
+"outdoor",
+"wall",
+"rock",
+"man made"
+],
+"t": [
+"old",
+"rough",
+"wall",
+"stones",
+"worn",
+"rocks",
+"dirty",
+"weathered"
+]
+},
+"rock_wall_05": {
+"c": [
+"wall",
+"rock",
+"outdoor"
+],
+"t": [
+"uneven",
+"rough",
+"weathered",
+"stones",
+"worn",
+"discolored",
+"rocks",
+"wall"
+]
+},
+"rock_wall_06": {
+"c": [
+"wall",
+"dirty",
+"rock",
+"outdoor"
+],
+"t": [
+"rough",
+"uneven",
+"stones",
+"wall",
+"rock",
+"chipped",
+"rocks",
+"dry"
+]
+},
+"rock_wall_07": {
+"c": [
+"outdoor",
+"man made",
+"wall",
+"rock"
+],
+"t": [
+"rough",
+"uneven",
+"weathered",
+"wall",
+"worn",
+"rock",
+"concrete",
+"exterior"
+]
+},
+"rock_wall_08": {
+"c": [
+"outdoor",
+"man made",
+"wall",
+"rock"
+],
+"t": [
+"uneven",
+"rock",
+"rocks",
+"wall",
+"weathered",
+"stone",
+"timeworn",
+"worn"
+]
+},
+"rock_wall_09": {
+"c": [
+"wall",
+"rock",
+"man made",
+"dirty"
+],
+"t": [
+"rough",
+"uneven",
+"wall",
+"rock",
+"rocks",
+"fort",
+"dry",
+"weathered"
+]
+},
+"rock_wall_10": {
+"c": [
+"outdoor",
+"wall",
+"rock"
+],
+"t": [
+"uneven",
+"rock",
+"rocks",
+"wall",
+"rocky",
+"cracks",
+"dirt",
+"exterior"
+]
+},
+"rock_wall_11": {
+"c": [
+"man made",
+"wall",
+"rock"
+],
+"t": [
+"weathered",
+"wall",
+"discolored",
+"worn",
+"stonework",
+"fortress walls",
+"rocks",
+"rock"
+]
+},
+"rock_wall_12": {
+"c": [
+"floor",
+"man made",
+"rock"
+],
+"t": [
+"rock",
+"wall",
+"fortress walls",
+"exterior",
+"weatherbeaten",
+"dungeon",
+"stonework",
+"concrete"
+]
+},
+"rock_wall_13": {
+"c": [
+"wall",
+"man made",
+"rock"
+],
+"t": [
+"outdoor",
+"weathered",
+"weatherbeaten",
+"concrete",
+"rocks",
+"rock",
+"stone",
+"rugged"
+]
+},
+"rock_wall_14": {
+"c": [
+"wall",
+"rock",
+"man made"
+],
+"t": [
+"rough",
+"rocks",
+"rock",
+"concrete",
+"wall",
+"embedded rock",
+"stonework",
+"coarse"
+]
+},
+"rock_wall_15": {
+"c": [
+"wall",
+"rock",
+"man made"
+],
+"t": [
+"rough",
+"rocks",
+"rock",
+"concrete",
+"wall",
+"embedded rock",
+"stonework",
+"coarse"
+]
+},
+"rock_wall_16": {
+"c": [
+"wall",
+"outdoor",
+"rock"
+],
+"t": [
+"rough",
+"weathered",
+"uneven",
+"wall",
+"rock wall",
+"stone blocks",
+"stonework",
+"rock"
+]
+},
+"rock_wall_17": {
+"c": [
+"wall",
+"rock",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"uneven",
+"rock",
+"rocks",
+"embedded rocks",
+"coarse",
+"stonework",
+"fortress walls"
+]
+},
+"rocks_ground_01": {
+"c": [
+"terrain",
+"natural",
+"outdoor",
+"rock",
+"collection: verdant_trail"
+],
+"t": [
+"rough",
+"rock",
+"cracked",
+"stones"
+]
+},
+"rocks_ground_02": {
+"c": [
+"terrain",
+"natural",
+"outdoor",
+"rock"
+],
+"t": [
+"rough",
+"mud",
+"rock",
+"stones",
+"uneven",
+"rocks",
+"scattered rocks",
+"gravel"
+]
+},
+"rocks_ground_03": {
+"c": [
+"terrain",
+"natural",
+"outdoor",
+"rock"
+],
+"t": [
+"rocks",
+"rough",
+"stones",
+"uneven",
+"pebbles",
+"pebbly",
+"scattered pebbles",
+"scattered rocks"
+]
+},
+"rocks_ground_04": {
+"c": [
+"terrain",
+"outdoor",
+"rock",
+"natural"
+],
+"t": [
+"rocks",
+"rough",
+"smooth",
+"stones",
+"gravel",
+"gravelly",
+"rock",
+"rocky"
+]
+},
+"rocks_ground_05": {
+"c": [
+"terrain",
+"outdoor",
+"rock",
+"natural"
+],
+"t": [
+"rough",
+"rock",
+"gravel",
+"dirt",
+"rocky",
+"soil",
+"uneven",
+"stony"
+]
+},
+"rocks_ground_06": {
+"c": [
+"terrain",
+"outdoor",
+"rock",
+"natural"
+],
+"t": [
+"rocks",
+"rough",
+"broken",
+"rock",
+"uneven",
+"gravel",
+"scattered pebbles",
+"scattered rocks"
+]
+},
+"rocks_ground_08": {
+"c": [
+"terrain",
+"natural",
+"outdoor"
+],
+"t": [
+"mud",
+"rough",
+"dry",
+"damp",
+"dirt",
+"rocks",
+"scattered rocks",
+"muddy surface"
+]
+},
+"rocks_ground_09": {
+"c": [
+"terrain",
+"natural",
+"outdoor"
+],
+"t": [
+"rough",
+"rock",
+"stones",
+"broken",
+"gravel",
+"gravelly",
+"scattered pebbles",
+"scattered rocks"
+]
+},
+"rocky_gravel": {
+"c": [
+"outdoor",
+"floor",
+"gravel",
+"dirty"
+],
+"t": [
+"rough",
+"stones",
+"rocks",
+"gravel",
+"dirt",
+"path",
+"nature",
+"leaves"
+]
+},
+"rocky_terrain": {
+"c": [
+"outdoor",
+"terrain",
+"natural",
+"rock",
+"aerial"
+],
+"t": [
+"rock face",
+"rocky",
+"solid rock",
+"nature",
+"grass",
+"terrain",
+"wilderness",
+"uneven terrain"
+]
+},
+"rocky_terrain_02": {
+"c": [
+"outdoor",
+"terrain",
+"natural",
+"aerial"
+],
+"t": [
+"rocky",
+"terrain",
+"uneven terrain",
+"grass",
+"drone",
+"landscape",
+"nature",
+"nature"
+]
+},
+"rocky_terrain_03": {
+"c": [
+"outdoor",
+"natural",
+"rock",
+"aerial",
+"terrain"
+],
+"t": [
+"rocks",
+"aerial",
+"terrain",
+"landscape",
+"natural landscape",
+"nature",
+"boulders",
+"landform"
+]
+},
+"rocky_trail": {
+"c": [
+"outdoor",
+"natural",
+"terrain",
+"rock",
+"collection: pine_forest"
+],
+"t": [
+"rough",
+"uneven",
+"stones",
+"rock",
+"gravel",
+"chipped",
+"rocks",
+"nature"
+]
+},
+"rocky_trail_02": {
+"c": [
+"outdoor",
+"natural",
+"dirty",
+"sand",
+"floor"
+],
+"t": [
+"stones",
+"earthy",
+"rugged",
+"rough",
+"terrain",
+"gravelly",
+"pathway",
+"gritty"
+]
+},
+"romantic_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"natural grain",
+"grain",
+"natural wood grain",
+"wood",
+"wood grain",
+"fine grain",
+"natural wood",
+"natural veneer"
+]
+},
+"roof_07": {
+"c": [
+"roofing",
+"man made",
+"outdoor",
+"dirty"
+],
+"t": [
+"ceramic",
+"tiles",
+"old",
+"worn",
+"damaged",
+"discolored",
+"roofing material",
+"roof"
+]
+},
+"roof_09": {
+"c": [
+"roofing",
+"man made",
+"outdoor",
+"dirty"
+],
+"t": [
+"ceramic",
+"old",
+"worn",
+"tiles",
+"roofing material",
+"roofing",
+"roof",
+"clay tiles"
+]
+},
+"roof_3": {
+"c": [
+"roofing",
+"man made",
+"outdoor",
+"dirty"
+],
+"t": [
+"ceramic",
+"old",
+"worn",
+"tiles",
+"moss"
+]
+},
+"roof_planks": {
+"c": [
+"wood"
+],
+"t": [
+"weathered",
+"wood",
+"wooden",
+"wooden flooring ",
+"wooden planks",
+"wooden floor",
+"planks",
+"plank"
+]
+},
+"roof_slates_02": {
+"c": [
+"roofing",
+"man made",
+"outdoor"
+],
+"t": [
+"slates",
+"uneven",
+"old",
+"tiles",
+"weathered",
+"discolored",
+"slate roofing",
+"slate"
+]
+},
+"roof_slates_03": {
+"c": [
+"roofing",
+"man made",
+"outdoor",
+"clean"
+],
+"t": [
+"slates",
+"even",
+"tiles",
+"slate",
+"roof tiles",
+"overlapping",
+"roofing material",
+"aged"
+]
+},
+"roof_tiles": {
+"c": [
+"roofing",
+"man made"
+],
+"t": [
+"roofing material",
+"roof tiles",
+"durable roofing",
+"ceramic tiles",
+"tiled roofing",
+"traditional roof tiles",
+"clay roof tiles",
+"roofing"
+]
+},
+"roof_tiles_14": {
+"c": [
+"roofing",
+"man made",
+"outdoor",
+"dirty"
+],
+"t": [
+"ceramic",
+"tiles",
+"moss",
+"old",
+"discolored",
+"weathered"
+]
+},
+"roots": {
+"c": [
+"outdoor",
+"natural",
+"floor"
+],
+"t": [
+"uneven",
+"old",
+"weathered",
+"brown",
+"dirty",
+"ground",
+"dry",
+"nature"
+]
+},
+"rosewood_veneer1": {
+"c": [
+"natural",
+"wood"
+],
+"t": [
+"wood",
+"hardwood",
+"grain",
+"wooden",
+"rose",
+"veneer",
+"natural wood grain",
+"natural grain"
+]
+},
+"rosewood_veneer_02": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"wood",
+"hardwood",
+"grain",
+"wooden",
+"rose",
+"veneer",
+"wood grain",
+"natural grain"
+]
+},
+"rough_block_wall": {
+"c": [
+"man made",
+"outdoor",
+"brick",
+"wall"
+],
+"t": [
+"rough",
+"uneven",
+"stone",
+"blocks",
+"patterned",
+"weathered",
+"jagged",
+"precast"
+]
+},
+"rough_concrete": {
+"c": [
+"man made",
+"plaster-concrete",
+"concrete"
+],
+"t": [
+"rough",
+"concrete",
+"dry",
+"plaster",
+"coarse",
+"white",
+"grey"
+]
+},
+"rough_linen": {
+"c": [
+"fabric",
+"cotton",
+"hessian"
+],
+"t": [
+"blue",
+"fine",
+"textile ",
+"fabric",
+"woven",
+"linen",
+"weave",
+"crosshatch"
+]
+},
+"rough_pine_door": {
+"c": [
+"wood",
+"outdoor"
+],
+"t": [
+"rough",
+"weathered",
+"weatherbeaten",
+"outdoor",
+"pine",
+"pine wood",
+"wood",
+"roughhewn"
+]
+},
+"rough_plaster_03": {
+"c": [
+"plaster-concrete",
+"man made",
+"outdoor",
+"brick",
+"wall"
+],
+"t": [
+"rough",
+"uneven",
+"plaster",
+"brick",
+"old",
+"weathered"
+]
+},
+"rough_plaster_brick": {
+"c": [
+"plaster-concrete",
+"man made",
+"outdoor",
+"brick",
+"wall"
+],
+"t": [
+"rough",
+"uneven",
+"plaster",
+"old",
+"dirty",
+"weathered",
+"moss",
+"sewer"
+]
+},
+"rough_plaster_brick_02": {
+"c": [
+"plaster-concrete",
+"man made",
+"brick",
+"wall",
+"outdoor",
+"dirty"
+],
+"t": [
+"rough",
+"uneven",
+"weathered",
+"plaster",
+"discolored",
+"patchey",
+"damaged",
+"worn"
+]
+},
+"rough_plaster_brick_04": {
+"c": [
+"plaster-concrete",
+"man made",
+"wall",
+"outdoor",
+"dirty"
+],
+"t": [
+"rough",
+"grey",
+"weathered",
+"plaster",
+"old"
+]
+},
+"rough_plaster_broken": {
+"c": [
+"plaster-concrete",
+"man made",
+"wall",
+"outdoor",
+"dirty"
+],
+"t": [
+"rough",
+"brown",
+"weathered",
+"uneven",
+"old",
+"peeling",
+"patches",
+"cement"
+]
+},
+"rough_plasterbrick_05": {
+"c": [
+"plaster-concrete",
+"man made",
+"wall",
+"outdoor",
+"floor"
+],
+"t": [
+"rough",
+"grey",
+"flat",
+"even"
+]
+},
+"rough_wood": {
+"c": [
+"wood",
+"natural",
+"outdoor"
+],
+"t": [
+"rough",
+"weathered",
+"old",
+"uneven",
+"aged",
+"cracked",
+"natural grain",
+"natural wood"
+]
+},
+"rounded_square_tiled_wall": {
+"c": [
+"wall"
+],
+"t": [
+"wall",
+"tiles",
+"rounded square",
+"ceramic",
+"building facade",
+"small tiles",
+"cladding",
+"patterned cladding"
+]
+},
+"rubber_tiles": {
+"c": [
+"floor",
+"man made"
+],
+"t": [
+"tiles",
+"smooth",
+"rubber",
+"durable flooring",
+"waterproof tiles",
+"gym floor",
+"gym",
+"square"
+]
+},
+"rubberized_track": {
+"c": [
+"floor",
+"man made"
+],
+"t": [
+"rubber",
+"gym",
+"gym floor",
+"athletics",
+"track",
+"running",
+"rubberized"
+]
+},
+"rubble": {
+"c": [
+"floor",
+"dirty",
+"indoor"
+],
+"t": [
+"rubble",
+"debris",
+"concrete",
+"waste",
+"building materials",
+"demolition",
+"broken",
+"crumbling"
+]
+},
+"running_track": {
+"c": [
+"man made",
+"floor",
+"outdoor",
+"indoor"
+],
+"t": [
+"tracks",
+"track",
+"athletics",
+"running",
+"rubber",
+"synthetic",
+"flat",
+"floor"
+]
+},
+"rust_coarse_01": {
+"c": [
+"metal",
+"outdoor",
+"man made",
+"dirty",
+"wall"
+],
+"t": [
+"coarse",
+"rusty",
+"rust",
+"red",
+"stained",
+"grunge",
+"old",
+"weathered"
+]
+},
+"rusted_shutter": {
+"c": [
+"outdoor",
+"metal"
+],
+"t": [
+"rusted",
+"weathered",
+"weatherbeaten",
+"metal",
+"corroded",
+"corroded metal sheet",
+"peeling paint",
+"cracking paint"
+]
+},
+"rustic_stone_wall": {
+"c": [
+"outdoor",
+"wall",
+"rock",
+"man made"
+],
+"t": [
+"weathered",
+"old",
+"uneven",
+"wall",
+"rock",
+"rocks"
+]
+},
+"rustic_stone_wall_02": {
+"c": [
+"man made",
+"outdoor",
+"wall",
+"rock"
+],
+"t": [
+"rough",
+"uneven",
+"weathered",
+"wall",
+"rock",
+"old",
+"worn",
+"chipped"
+]
+},
+"rusty_corrugated_iron": {
+"c": [
+"metal",
+"industrial"
+],
+"t": [
+"rough",
+"old",
+"corrugated",
+"corrugation",
+"rusted",
+"rusty",
+"rust",
+"corroded metal sheet"
+]
+},
+"rusty_metal": {
+"c": [
+"metal",
+"man made",
+"wall",
+"dirty",
+"outdoor"
+],
+"t": [
+"rust",
+"old",
+"rusty",
+"shutter",
+"metal shutter",
+"corrosion",
+"weathered",
+"dented"
+]
+},
+"rusty_metal_02": {
+"c": [
+"metal",
+"man made",
+"dirty",
+"wall",
+"indoor",
+"outdoor"
+],
+"t": [
+"rust",
+"old",
+"weathered",
+"painted"
+]
+},
+"rusty_metal_03": {
+"c": [
+"man made",
+"metal"
+],
+"t": [
+"rough",
+"weathered",
+"worn",
+"old",
+"metal",
+"rusted",
+"rusty",
+"rust"
+]
+},
+"rusty_metal_04": {
+"c": [
+"man made",
+"metal"
+],
+"t": [
+"metal sheet",
+"metal",
+"rusted",
+"rusty",
+"rust",
+"steel",
+"oxidized",
+"corrosion"
+]
+},
+"rusty_metal_05": {
+"c": [
+"metal",
+"man made"
+],
+"t": [
+"rough",
+"rusted",
+"metal sheet",
+"metal",
+"sheet metal",
+"corroded",
+"corroded metal sheet",
+"corroded surface"
+]
+},
+"rusty_metal_grid": {
+"c": [
+"wall",
+"metal"
+],
+"t": [
+"rusted",
+"metal sheet",
+"metal",
+"painted",
+"rusty",
+"rust",
+"corroded metal sheet",
+"rusty metal"
+]
+},
+"rusty_metal_sheet": {
+"c": [
+"man made",
+"metal"
+],
+"t": [
+"metal",
+"rusty",
+"rust",
+"rusted",
+"corroded",
+"sheet",
+"tarnished",
+"oxidized"
+]
+},
+"rusty_metal_shutter": {
+"c": [
+"metal",
+"outdoor"
+],
+"t": [
+"weathered",
+"rusted",
+"metal shutter",
+"corrugated iron",
+"corrosion",
+"painted",
+"horizontal ridges",
+"corroded metal sheet"
+]
+},
+"rusty_painted_metal": {
+"c": [
+"man made",
+"metal"
+],
+"t": [
+"weathered",
+"worn",
+"discolored",
+"rough",
+"metal sheet",
+"rusty",
+"rust",
+"rusted"
+]
+},
+"sakura_bark": {
+"c": [
+"outdoor",
+"bark",
+"natural",
+"wood"
+],
+"t": [
+"rough",
+"bark",
+"tree",
+"tree bark",
+"nature",
+"japanese",
+"trunk",
+"wood"
+]
+},
+"sand_01": {
+"c": [
+"terrain",
+"sand",
+"outdoor",
+"natural"
+],
+"t": [
+"sand",
+"uneven",
+"trampled",
+"clay",
+"plaster",
+"dry"
+]
+},
+"sand_02": {
+"c": [
+"floor",
+"sand"
+],
+"t": [
+"dirty",
+"sand",
+"sandy",
+"beach",
+"gritty",
+"coast",
+"shore",
+"granular"
+]
+},
+"sand_03": {
+"c": [
+"floor",
+"sand"
+],
+"t": [
+"sand",
+"sandy",
+"beach",
+"seaside",
+"gritty",
+"shore",
+"costal",
+"sandy beach"
+]
+},
+"sandstone_blocks_04": {
+"c": [
+"wall",
+"man made",
+"outdoor",
+"clean",
+"brick"
+],
+"t": [
+"rough",
+"sandstone",
+"flat",
+"uneven",
+"old"
+]
+},
+"sandstone_blocks_05": {
+"c": [
+"wall",
+"man made",
+"outdoor",
+"brick"
+],
+"t": [
+"blocks",
+"old",
+"rough",
+"uneven",
+"large",
+"sandstone"
+]
+},
+"sandstone_blocks_08": {
+"c": [
+"wall",
+"floor",
+"man made",
+"outdoor",
+"clean",
+"indoor"
+],
+"t": [
+"blocks",
+"uneven",
+"large",
+"sandstone"
+]
+},
+"sandstone_brick_wall_01": {
+"c": [
+"wall",
+"brick",
+"man made",
+"outdoor",
+"sandstone"
+],
+"t": [
+"red",
+"rough",
+"uneven",
+"industrial",
+"baked",
+"urban",
+"weathered"
+]
+},
+"sandstone_cracks": {
+"c": [
+"wall",
+"floor",
+"natural",
+"man made",
+"outdoor",
+"road",
+"terrain"
+],
+"t": [
+"rough",
+"dirt",
+"ground",
+"sandstone",
+"cracked",
+"plaster"
+]
+},
+"sandy_gravel": {
+"c": [
+"outdoor",
+"sand",
+"gravel"
+],
+"t": [
+"rough",
+"weathered",
+"stones",
+"sand",
+"sandy",
+"gravel",
+"gravelly ground",
+"gravelly texture"
+]
+},
+"sandy_gravel_02": {
+"c": [
+"outdoor",
+"terrain",
+"natural",
+"sand",
+"gravel",
+"collection: namaqualand"
+],
+"t": [
+"terrain",
+"sand",
+"gravel",
+"stony",
+"gravelly",
+"dusty",
+"desert",
+"ground"
+]
+},
+"sapele_veneer": {
+"c": [
+"raw wood",
+"wood"
+],
+"t": [
+"grain",
+"wood",
+"wood grain",
+"raw",
+"raw wood",
+"veneer",
+"sapele",
+"veneer wood"
+]
+},
+"sapele_veneer_02": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"grain",
+"wood",
+"wood grain",
+"raw",
+"raw wood",
+"veneer",
+"sapele",
+"veneer wood"
+]
+},
+"scuba_suede": {
+"c": [
+"fabric",
+"suede"
+],
+"t": [
+"blue",
+"turquoise",
+"waterproof",
+"scuba",
+"suede",
+"neoprene"
+]
+},
+"scuffed_cement": {
+"c": [
+"man made",
+"floor",
+"indoor",
+"plaster-concrete",
+"concrete"
+],
+"t": [
+"weathered",
+"worn",
+"chipped",
+"plaster",
+"concrete",
+"paving",
+"scratched",
+"grey"
+]
+},
+"seaside_rock": {
+"c": [
+"natural",
+"rock"
+],
+"t": [
+"rough",
+"weathered",
+"seaside",
+"rock face",
+"rock",
+"coastal",
+"cliff",
+"shore"
+]
+},
+"seaworn_sandstone_brick": {
+"c": [
+"brick",
+"sandstone",
+"outdoor",
+"wall",
+"man made"
+],
+"t": [
+"rough",
+"worn",
+"precast",
+"concrete",
+"blocks",
+"brick",
+"bricks",
+"sandstone"
+]
+},
+"seaworn_stone_tiles": {
+"c": [
+"sandstone",
+"brick",
+"wall",
+"man made"
+],
+"t": [
+"rough",
+"stonework",
+"stone blocks",
+"cast stone blocks",
+"timeworn",
+"wall",
+"exterior",
+"coarse"
+]
+},
+"shell_floor_01": {
+"c": [
+"terrain",
+"natural",
+"outdoor"
+],
+"t": [
+"shells",
+"seaside",
+"uneven",
+"rough",
+"broken shells",
+"gravel",
+"gravelly",
+"gravelly ground"
+]
+},
+"short_bricks_floor": {
+"c": [
+"man made",
+"outdoor",
+"floor",
+"brick"
+],
+"t": [
+"rough",
+"brick",
+"bricks",
+"red brick",
+"paving",
+"sidewalk",
+"weathered",
+"worn"
+]
+},
+"silver_oak_veneer_01": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"natural grain",
+"oak",
+"natural veneer",
+"grain",
+"natural wood grain",
+"white",
+"white oak",
+"wood grain"
+]
+},
+"silver_oak_veneer_02": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"natural grain",
+"grain",
+"natural wood grain",
+"wood",
+"natural wood",
+"natural veneer",
+"veneer",
+"veneer wood"
+]
+},
+"slab_tiles": {
+"c": [
+"floor",
+"man made",
+"rock",
+"indoor"
+],
+"t": [
+"flat",
+"rocks",
+"smooth",
+"floor",
+"stone",
+"slates",
+"tiles"
+]
+},
+"slate_driveway": {
+"c": [
+"man made",
+"outdoor",
+"floor"
+],
+"t": [
+"rough",
+"old",
+"worn",
+"concrete",
+"slate",
+"slates",
+"rock",
+"exterior"
+]
+},
+"slate_floor": {
+"c": [
+"floor",
+"man made"
+],
+"t": [
+"slates",
+"slate",
+"shiny",
+"coated",
+"polished",
+"reflective",
+"stone",
+"flooring"
+]
+},
+"slate_floor_02": {
+"c": [
+"floor",
+"cobblestone",
+"rock"
+],
+"t": [
+"old",
+"weathered",
+"worn",
+"slates",
+"slate",
+"floor",
+"vintage",
+"rustic"
+]
+},
+"slate_floor_03": {
+"c": [
+"floor",
+"man made",
+"indoor"
+],
+"t": [
+"slates",
+"slate",
+"floor",
+"rustic architecture",
+"vintage",
+"stone floor",
+"rustic",
+"mosaic"
+]
+},
+"slumped_mortar_brick": {
+"c": [
+"outdoor",
+"man made",
+"wall",
+"brick",
+"plaster-concrete"
+],
+"t": [
+"concrete",
+"cement",
+"plasterconcrete",
+"mortar",
+"brick",
+"bricks",
+"weathered",
+"deteriorating"
+]
+},
+"smoke_speckled_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"natural grain",
+"grain",
+"natural wood grain",
+"wood grain",
+"natural wood",
+"natural veneer",
+"natural",
+"dark"
+]
+},
+"smoked_walnut_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"natural grain",
+"grain",
+"walnut",
+"walnut wood",
+"hardwood",
+"natural wood grain",
+"natural wood",
+"brown"
+]
+},
+"smooth_concrete_floor": {
+"c": [
+"floor",
+"indoor",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"worn",
+"scratched",
+"cracked",
+"dirty",
+"floor",
+"scuffed",
+"grungy"
+]
+},
+"snow_01": {
+"c": [
+"terrain",
+"natural",
+"outdoor",
+"snow"
+],
+"t": [
+"snow",
+"rough",
+"uneven",
+"footprints",
+"powdery",
+"trail",
+"snowfield"
+]
+},
+"snow_02": {
+"c": [
+"terrain",
+"natural",
+"outdoor",
+"snow"
+],
+"t": [
+"snow",
+"uneven",
+"smooth",
+"powdery",
+"frosty",
+"snowfield",
+"soft",
+"wintery"
+]
+},
+"snow_03": {
+"c": [
+"terrain",
+"natural",
+"snow",
+"dirty",
+"outdoor"
+],
+"t": [
+"snow",
+"uneven",
+"rough",
+"trampled",
+"mud"
+]
+},
+"snow_04": {
+"c": [
+"terrain",
+"snow",
+"outdoor",
+"natural",
+"dirty"
+],
+"t": [
+"snow",
+"mud",
+"field",
+"uneven",
+"rough"
+]
+},
+"snow_05": {
+"c": [
+"terrain",
+"snow",
+"outdoor",
+"dirty",
+"road"
+],
+"t": [
+"snow",
+"mud",
+"uneven",
+"rough"
+]
+},
+"snow_field_aerial": {
+"c": [
+"terrain",
+"snow",
+"outdoor",
+"dirty",
+"natural",
+"aerial"
+],
+"t": [
+"snow",
+"mud",
+"field",
+"uneven"
+]
+},
+"snow_floor": {
+"c": [
+"outdoor",
+"man made",
+"floor",
+"snow",
+"asphalt"
+],
+"t": [
+"rough",
+"snow",
+"floor",
+"asphalt"
+]
+},
+"sparse_grass": {
+"c": [
+"floor",
+"natural"
+],
+"t": [
+"grass",
+"nature",
+"sparse",
+"roots",
+"root",
+"vegetation",
+"greenery",
+"landscape"
+]
+},
+"square_brick_floor": {
+"c": [
+"indoor",
+"brick",
+"man made"
+],
+"t": [
+"rough",
+"uneven",
+"weathered",
+"chipped",
+"brick",
+"bricks",
+"grouted",
+"scratched"
+]
+},
+"square_brick_paving": {
+"c": [
+"floor",
+"man made",
+"brick"
+],
+"t": [
+"weathered",
+"rough",
+"brick",
+"bricks",
+"paving",
+"driveway texture",
+"driveway",
+"old brick"
+]
+},
+"square_cobblestone": {
+"c": [
+"outdoor",
+"rock",
+"floor",
+"man made",
+"cobblestone"
+],
+"t": [
+"weathered",
+"worn",
+"chipped",
+"discolored",
+"grey",
+"concrete",
+"cobblestone",
+"cement"
+]
+},
+"square_concrete_pavers": {
+"c": [
+"man made",
+"floor",
+"outdoor",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"pavement",
+"tiles",
+"square",
+"cement",
+"concrete",
+"pattern",
+"weathered",
+"brown"
+]
+},
+"square_floor": {
+"c": [
+"floor",
+"man made",
+"indoor",
+"outdoor",
+"clean",
+"wall"
+],
+"t": [
+"tiles",
+"square"
+]
+},
+"square_floor_patern_01": {
+"c": [
+"floor",
+"man made",
+"outdoor",
+"clean",
+"road"
+],
+"t": [
+"regular",
+"tiles",
+"square",
+"uneven",
+"pattern"
+]
+},
+"square_pavers": {
+"c": [
+"floor",
+"man made",
+"outdoor",
+"brick"
+],
+"t": [
+"brick",
+"bricks",
+"pavement",
+"weathered",
+"floor",
+"paving",
+"paving stones",
+"recessed seams"
+]
+},
+"square_tiled_wall": {
+"c": [
+"wall",
+"man made",
+"outdoor"
+],
+"t": [
+"patterned",
+"brick",
+"square tiles",
+"outdoor",
+"pattern",
+"decorative tiles",
+"decorative",
+"walling"
+]
+},
+"square_tiles": {
+"c": [
+"floor",
+"man made",
+"outdoor",
+"indoor",
+"dirty"
+],
+"t": [
+"rough",
+"sidewalk",
+"station",
+"urban",
+"pavers",
+"patterned",
+"city",
+"pavement patterned"
+]
+},
+"square_tiles_02": {
+"c": [
+"floor",
+"man made"
+],
+"t": [
+"uneven",
+"rough",
+"tiles",
+"multicoloured",
+"patterned",
+"outdoor",
+"square",
+"square tiles"
+]
+},
+"square_tiles_03": {
+"c": [
+"outdoor",
+"road",
+"floor"
+],
+"t": [
+"exterior",
+"outdoor",
+"pavement patterned",
+"outdoor flooring",
+"outdoor walkway",
+"parking",
+"walkway design",
+"stone paving"
+]
+},
+"stacked_brick_wall": {
+"c": [
+"outdoor",
+"wall",
+"man made",
+"brick"
+],
+"t": [
+"rough",
+"weathered",
+"uneven",
+"old",
+"coarse",
+"brick",
+"bricks",
+"stacked bricks"
+]
+},
+"stacked_stone_wall": {
+"c": [
+"wall",
+"rock"
+],
+"t": [
+"rock",
+"stonework",
+"wall",
+"exterior wall",
+"stone wall",
+"stone",
+"layered rock",
+"stacked stones"
+]
+},
+"stained_pine": {
+"c": [
+"wood"
+],
+"t": [
+"rough",
+"pine",
+"pine wood",
+"coated finish",
+"coated wood",
+"varnished wood",
+"varnished",
+"tabletop"
+]
+},
+"stair_planks": {
+"c": [
+"wood"
+],
+"t": [
+"planks",
+"wooden",
+"wooden flooring ",
+"wood",
+"wooden planks",
+"varnished",
+"grain",
+"wood grain"
+]
+},
+"stenciled_brick_floor": {
+"c": [
+"outdoor",
+"man made",
+"floor",
+"brick"
+],
+"t": [
+"worn",
+"old",
+"damaged",
+"dry",
+"brick",
+"bricks",
+"floor",
+"outdoor flooring"
+]
+},
+"stone_block_wall": {
+"c": [
+"wall",
+"outdoor"
+],
+"t": [
+"rough",
+"stone",
+"wall",
+"stone blocks",
+"ancient walls",
+"fortress walls",
+"stonework",
+"stone wall"
+]
+},
+"stone_brick_wall_001": {
+"c": [
+"outdoor",
+"wall",
+"brick"
+],
+"t": [
+"stones",
+"bricks",
+"blocks",
+"castle",
+"fort",
+"dungeon",
+"dark"
+]
+},
+"stone_embedded_concrete": {
+"c": [
+"outdoor",
+"wall",
+"man made",
+"cobblestone"
+],
+"t": [
+"rough",
+"weathered",
+"wall",
+"rock",
+"concrete",
+"stone",
+"stonework",
+"dungeon"
+]
+},
+"stone_embedded_tiles": {
+"c": [
+"floor",
+"man made",
+"tiles"
+],
+"t": [
+"tiles",
+"outdoor",
+"embedded pebble",
+"stone embedded",
+"mixed stone",
+"speckled ",
+"speckled tiles ",
+"square tiles"
+]
+},
+"stone_floor": {
+"c": [
+"outdoor",
+"man made",
+"floor",
+"rock",
+"cobblestone"
+],
+"t": [
+"rough",
+"old",
+"uneven",
+"worn",
+"brown",
+"dirty",
+"dry",
+"rock"
+]
+},
+"stone_pathway": {
+"c": [
+"outdoor",
+"man made",
+"rock"
+],
+"t": [
+"weathered",
+"rock",
+"pathway",
+"path",
+"uneven",
+"rocks",
+"discolored",
+"dry"
+]
+},
+"stone_pathway_02": {
+"c": [
+"floor",
+"outdoor",
+"cobblestone"
+],
+"t": [
+"rough",
+"weathered",
+"leaves",
+"fallen leaves",
+"plant debris",
+"stones",
+"cobblestone",
+"garden walkway"
+]
+},
+"stone_pavers": {
+"c": [
+"floor",
+"man made"
+],
+"t": [
+"pavers",
+"concrete",
+"cracked",
+"rough",
+"coarse",
+"weathered",
+"stone",
+"stonework"
+]
+},
+"stone_tile_wall": {
+"c": [
+"wall",
+"man made"
+],
+"t": [
+"stone",
+"wall",
+"walling",
+"stonework",
+"rough",
+"roughhewn",
+"exterior",
+"masonry"
+]
+},
+"stone_tiles": {
+"c": [
+"man made",
+"wall",
+"floor",
+"indoor",
+"outdoor"
+],
+"t": [
+"tiles",
+"stones",
+"flat",
+"rocks",
+"shiny",
+"reflective",
+"uneven",
+"rock"
+]
+},
+"stone_tiles_02": {
+"c": [
+"floor",
+"rock",
+"outdoor",
+"wall"
+],
+"t": [
+"uneven",
+"rock",
+"stones",
+"stone",
+"floor",
+"tiles",
+"rocks",
+"slates"
+]
+},
+"stone_tiles_03": {
+"c": [
+"outdoor",
+"man made",
+"floor",
+"rock"
+],
+"t": [
+"rough",
+"weathered",
+"dirty",
+"stones",
+"dirt",
+"leaves",
+"pathway",
+"rocks"
+]
+},
+"stone_wall": {
+"c": [
+"outdoor",
+"rock",
+"wall"
+],
+"t": [
+"rough",
+"uneven",
+"weathered",
+"cracked",
+"stones",
+"worn",
+"chipped",
+"dry"
+]
+},
+"stone_wall_02": {
+"c": [
+"wall",
+"man made",
+"rock"
+],
+"t": [
+"cracked",
+"damaged",
+"weathered",
+"dirty",
+"wall",
+"brown",
+"rough",
+"chipped"
+]
+},
+"stone_wall_03": {
+"c": [
+"outdoor",
+"man made",
+"plaster-concrete",
+"concrete",
+"rock"
+],
+"t": [
+"rough",
+"uneven",
+"weathered",
+"wall",
+"chipped",
+"cracked",
+"worn",
+"discolored"
+]
+},
+"stone_wall_04": {
+"c": [
+"wall",
+"rock",
+"man made"
+],
+"t": [
+"weathered",
+"rough",
+"worn",
+"wall",
+"uneven",
+"rocks",
+"rock",
+"fortress walls"
+]
+},
+"stone_wall_05": {
+"c": [
+"wall",
+"outdoor"
+],
+"t": [
+"rough",
+"stone",
+"stonework",
+"wall",
+"ancient walls",
+"worn",
+"timeworn",
+"weatherbeaten"
+]
+},
+"stony_dirt_path": {
+"c": [
+"dirty",
+"floor",
+"outdoor",
+"natural"
+],
+"t": [
+"brown",
+"ground",
+"leaves",
+"rocks",
+"stones",
+"dirt",
+"pathway",
+"path"
+]
+},
+"stretch_poplin": {
+"c": [
+"fabric",
+"stretchy"
+],
+"t": [
+"green",
+"fine",
+"flexible",
+"tight weave",
+"textile ",
+"cotton",
+"stretch cotton",
+"poplin"
+]
+},
+"synthetic_wood": {
+"c": [
+"man made",
+"wall",
+"wood",
+"outdoor"
+],
+"t": [
+"wall",
+"planks",
+"wood",
+"wooden",
+"brown",
+"flat",
+"square"
+]
+},
+"t_brick_floor_002": {
+"c": [
+"floor",
+"outdoor",
+"man made",
+"clean",
+"brick"
+],
+"t": [
+"concrete",
+"stones",
+"tiles",
+"floor",
+"pattern"
+]
+},
+"t_concrete_wall_002": {
+"c": [
+"brick",
+"wall",
+"man made",
+"outdoor"
+],
+"t": [
+"wall",
+"concrete",
+"rough",
+"bricks",
+"slits",
+"grid",
+"cement",
+"weathered"
+]
+},
+"tarred_gravel": {
+"c": [
+"asphalt",
+"gravel"
+],
+"t": [
+"rough",
+"weathered",
+"uneven",
+"old",
+"worn",
+"floor",
+"tar",
+"gravel"
+]
+},
+"tatami_mat": {
+"c": [
+"floor",
+"woven"
+],
+"t": [
+"floor",
+"mat ",
+"tatami",
+"japanese",
+"woven",
+"traditional",
+"padding",
+"cultural"
+]
+},
+"tatami_mat_borderless": {
+"c": [
+"woven",
+"floor"
+],
+"t": [
+"cultural",
+"floor",
+"japanese",
+"mat",
+"padding",
+"tatami",
+"traditional",
+"woven"
+]
+},
+"teak_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"natural grain",
+"grain",
+"natural wood grain",
+"natural wood",
+"natural veneer",
+"natural",
+"teak",
+"brown"
+]
+},
+"terlenka": {
+"c": [
+"fabric",
+"stretchy"
+],
+"t": [
+"beige",
+"fine",
+"flexible",
+"cream",
+"terlenka",
+"weave",
+"woven",
+"synthetic"
+]
+},
+"terracotta_floor_tiles": {
+"c": [
+"man made",
+"indoor",
+"tiles"
+],
+"t": [
+"terracotta",
+"tiles",
+"ceramic",
+"square",
+"consistent",
+"grout lines",
+"indoor flooring",
+"chipped"
+]
+},
+"terrain_red_01": {
+"c": [
+"terrain",
+"natural",
+"outdoor",
+"road",
+"rock"
+],
+"t": [
+"gravel",
+"stones",
+"rough",
+"pebbles",
+"railroad",
+"pathway",
+"path"
+]
+},
+"terrazzo_tiles": {
+"c": [
+"tiles"
+],
+"t": [
+"floor",
+"home decor",
+"flooring",
+"terrazzo",
+"decorative tiles",
+"speckled tiles ",
+"speckled ",
+"square tiles"
+]
+},
+"terry_cloth": {
+"c": [
+"fabric",
+"knitted"
+],
+"t": [
+"blue",
+"absorbent",
+"microfiber",
+"terry cloth",
+"terry",
+"woven",
+"textile ",
+"soft"
+]
+},
+"thatch_roof_angled": {
+"c": [
+"outdoor",
+"man made",
+"roofing"
+],
+"t": [
+"rough",
+"thatch",
+"reed",
+"roof",
+"roofing",
+"structure",
+"structural",
+"weathered"
+]
+},
+"tiger_rock": {
+"c": [
+"collection: namaqualand",
+"rock",
+"terrain",
+"natural",
+"outdoor"
+],
+"t": [
+"cliff",
+"boulder",
+"rock face",
+"cave",
+"weathered",
+"landscape",
+"solid rock",
+"mountain"
+]
+},
+"tiled_floor_001": {
+"c": [
+"floor",
+"indoor",
+"man made",
+"outdoor",
+"clean",
+"wall"
+],
+"t": [
+"tiles",
+"clean",
+"uneven",
+"smooth",
+"square",
+"large"
+]
+},
+"tree_bark_03": {
+"c": [
+"wood",
+"natural",
+"outdoor",
+"bark"
+],
+"t": [
+"bark",
+"moss",
+"rough",
+"old"
+]
+},
+"trident_maple_bark": {
+"c": [
+"natural",
+"bark"
+],
+"t": [
+"tree",
+"tree bark",
+"bark",
+"tree bark texture",
+"tree trunk",
+"nature",
+"botanical",
+"outdoor"
+]
+},
+"velour_velvet": {
+"c": [
+"fabric",
+"velvet"
+],
+"t": [
+"red",
+"luxury",
+"royal",
+"patchey",
+"velvet",
+"velveteen",
+"microsuede",
+"napped"
+]
+},
+"volcanic_herringbone_01": {
+"c": [
+"outdoor",
+"man made",
+"rock"
+],
+"t": [
+"weathered",
+"rough",
+"wall",
+"floor",
+"concrete",
+"rocks",
+"exterior",
+"damaged"
+]
+},
+"volcanic_rock_tiles": {
+"c": [
+"wall",
+"man made"
+],
+"t": [
+"wall",
+"rocks",
+"rock",
+"mosaic",
+"rough",
+"volcanic rock"
+]
+},
+"waffle_pique_cotton": {
+"c": [
+"fabric",
+"cotton"
+],
+"t": [
+"yellow",
+"squares",
+"cotton",
+"woven",
+"waffle weave",
+"waffle pique",
+"grid pattern",
+"grid"
+]
+},
+"wall_bricks_plaster": {
+"c": [
+"plaster-concrete",
+"brick",
+"man made",
+"outdoor",
+"dirty",
+"wall"
+],
+"t": [
+"rough",
+"uneven",
+"damaged",
+"plastered",
+"chipped"
+]
+},
+"walnut_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"smooth",
+"grain",
+"wood grain",
+"raw",
+"raw wood",
+"veneer",
+"veneer wood",
+"walnut"
+]
+},
+"walnut_veneer_02": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"natural grain",
+"grain",
+"natural wood grain",
+"wood grain",
+"natural wood",
+"natural veneer",
+"natural",
+"veneer"
+]
+},
+"washed_grey_oak_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"veneer",
+"veneer wood",
+"natural grain",
+"grain",
+"oak",
+"flat wood surface",
+"natural wood grain",
+"wood grain"
+]
+},
+"weathered_brown_planks": {
+"c": [
+"man made",
+"wood",
+"dirty",
+"wall",
+"outdoor",
+"floor"
+],
+"t": [
+"wood",
+"planks",
+"old",
+"worn",
+"brown",
+"maroon",
+"painted",
+"chipped"
+]
+},
+"weathered_peeling_timber": {
+"c": [
+"outdoor",
+"wood",
+"man made"
+],
+"t": [
+"rough",
+"weathered",
+"wood",
+"wood planks",
+"peeling",
+"peeling paint",
+"wooden planks",
+"rustic"
+]
+},
+"weathered_plank_siding": {
+"c": [
+"outdoor",
+"wall",
+"wood"
+],
+"t": [
+"rough",
+"wood",
+"wooden planks",
+"exterior",
+"rustic",
+"plank siding",
+"weathered",
+"weatherbeaten"
+]
+},
+"weathered_planks": {
+"c": [
+"outdoor",
+"wood",
+"man made",
+"wall",
+"floor"
+],
+"t": [
+"wood",
+"wooden",
+"bridge",
+"planks",
+"old",
+"weathered",
+"worn",
+"damaged"
+]
+},
+"weathered_pvc_tank": {
+"c": [
+"man made",
+"dirty"
+],
+"t": [
+"weathered",
+"rough",
+"old",
+"discolored",
+"plastic",
+"pvc",
+"water tank",
+"industrial"
+]
+},
+"white_bricks": {
+"c": [
+"brick",
+"wall",
+"outdoor",
+"man made",
+"dirty"
+],
+"t": [
+"rough",
+"old",
+"uneven",
+"damaged",
+"worn",
+"painted",
+"peeling"
+]
+},
+"white_maple_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"natural grain",
+"grain",
+"natural wood grain",
+"wood grain",
+"white",
+"natural wood",
+"wood",
+"natural veneer"
+]
+},
+"white_oak_veneer": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"raw",
+"veneer",
+"veneer wood",
+"grain",
+"wood grain",
+"oak",
+"white oak",
+"natural wood"
+]
+},
+"white_planks_clean": {
+"c": [
+"wall",
+"wood"
+],
+"t": [
+"painted",
+"painted wood",
+"wood",
+"wood wall",
+"wooden",
+"wooden planks",
+"white",
+"paneling"
+]
+},
+"white_plaster_02": {
+"c": [
+"plaster-concrete",
+"wall",
+"man made",
+"outdoor",
+"indoor",
+"clean",
+"floor"
+],
+"t": [
+"smooth",
+"flat",
+"even"
+]
+},
+"white_plaster_rough_01": {
+"c": [
+"plaster-concrete",
+"wall",
+"floor",
+"man made",
+"outdoor"
+],
+"t": [
+"moss",
+"smooth",
+"flat",
+"even",
+"patches"
+]
+},
+"white_plaster_rough_02": {
+"c": [
+"plaster-concrete",
+"wall",
+"man made",
+"outdoor",
+"dirty"
+],
+"t": [
+"rough",
+"broken",
+"cracked",
+"moss",
+"uneven",
+"cement",
+"damaged",
+"old"
+]
+},
+"white_rough_plaster": {
+"c": [
+"plaster-concrete",
+"man made",
+"wall",
+"outdoor",
+"indoor",
+"dirty"
+],
+"t": [
+"broken",
+"chipped",
+"damaged",
+"rough"
+]
+},
+"white_sandstone_blocks_02": {
+"c": [
+"brick",
+"man made",
+"outdoor",
+"wall",
+"collection: the_shed"
+],
+"t": [
+"blocks",
+"sandstone",
+"uneven",
+"damaged"
+]
+},
+"white_sandstone_bricks": {
+"c": [
+"brick",
+"man made",
+"outdoor",
+"wall"
+],
+"t": [
+"blocks",
+"sandstone",
+"uneven",
+"damaged",
+"worn",
+"plastered",
+"old",
+"crumbling"
+]
+},
+"white_sandstone_bricks_03": {
+"c": [
+"brick",
+"man made",
+"outdoor",
+"wall",
+"clean"
+],
+"t": [
+"blocks",
+"white",
+"standstone",
+"uneven"
+]
+},
+"white_stucco": {
+"c": [
+"wall",
+"man made",
+"wall",
+"man made",
+"plaster",
+"indoor"
+],
+"t": [
+"rough",
+"wall",
+"painted",
+"stucco",
+"white",
+"granular",
+"matte",
+"uneven"
+]
+},
+"white_stucco_02": {
+"c": [
+"outdoor",
+"wall",
+"plaster",
+"plaster-concrete",
+"man made"
+],
+"t": [
+"stucco",
+"rough",
+"coarse",
+"exterior",
+"architectural",
+"rendered",
+"skim-coat"
+]
+},
+"whitewashed_brick": {
+"c": [
+"wall",
+"brick",
+"man made"
+],
+"t": [
+"rough",
+"old",
+"old brick",
+"white",
+"whitewashed",
+"weathered",
+"aged",
+"distressed"
+]
+},
+"winter_leaves": {
+"c": [
+"outdoor",
+"floor",
+"natural"
+],
+"t": [
+"leaves",
+"forest",
+"dry",
+"sticks",
+"winter",
+"dead grass",
+"twigs",
+"nature"
+]
+},
+"withered_grass": {
+"c": [
+"natural",
+"outdoor",
+"floor"
+],
+"t": [
+"old",
+"weathered",
+"grass",
+"dead grass",
+"discolored",
+"driedup",
+"dry"
+]
+},
+"wood_cabinet_worn_long": {
+"c": [
+"man made",
+"wood",
+"indoor",
+"wall",
+"floor"
+],
+"t": [
+"wood",
+"planks",
+"cabinet",
+"worn",
+"non square",
+"long",
+"rough",
+"old"
+]
+},
+"wood_chip_path": {
+"c": [
+"outdoor",
+"terrain"
+],
+"t": [
+"wood chips",
+"plant debris",
+"organic debris",
+"petals",
+"pathway",
+"path",
+"mulch",
+"small twigs"
+]
+},
+"wood_chips": {
+"c": [
+"outdoor",
+"natural",
+"raw wood",
+"wood"
+],
+"t": [
+"weathered",
+"wood",
+"ground",
+"brown",
+"nature",
+"leaves"
+]
+},
+"wood_floor": {
+"c": [
+"floor",
+"wood",
+"man made",
+"clean"
+],
+"t": [
+"wood",
+"floor",
+"wooden",
+"wooden flooring ",
+"grain",
+"wood grain",
+"interior design",
+"interior"
+]
+},
+"wood_floor_deck": {
+"c": [
+"man made",
+"wood",
+"floor",
+"outdoor"
+],
+"t": [
+"brown",
+"worn",
+"chipped",
+"stained",
+"wood",
+"scratched",
+"planks",
+"floor"
+]
+},
+"wood_floor_worn": {
+"c": [
+"floor",
+"wood",
+"man made"
+],
+"t": [
+"old",
+"weathered",
+"rough",
+"worn",
+"discolored",
+"flat",
+"pine",
+"wood"
+]
+},
+"wood_inlaid_concrete_wall": {
+"c": [
+"wall",
+"concrete",
+"plaster-concrete",
+"wood"
+],
+"t": [
+"wood",
+"concrete",
+"rough",
+"inlaid",
+"aged wood",
+"decorative",
+"brick pattern",
+"rustic"
+]
+},
+"wood_inlaid_stone_wall": {
+"c": [
+"wall",
+"rock",
+"outdoor"
+],
+"t": [
+"wood",
+"concrete",
+"rough",
+"inlaid",
+"aged wood",
+"decorative",
+"brick pattern",
+"rustic"
+]
+},
+"wood_peeling_paint_weathered": {
+"c": [
+"outdoor",
+"man made",
+"wall",
+"wood",
+"dirty"
+],
+"t": [
+"rough",
+"old",
+"weathered",
+"wood",
+"planks",
+"painted",
+"chipped",
+"flaked"
+]
+},
+"wood_plank_wall": {
+"c": [
+"outdoor",
+"wall",
+"wood",
+"man made",
+"dirty"
+],
+"t": [
+"planks",
+"varnished",
+"dusty",
+"dirty",
+"brown",
+"wood",
+"cabin"
+]
+},
+"wood_planks": {
+"c": [
+"floor",
+"wood",
+"raw wood",
+"man made"
+],
+"t": [
+"rough",
+"weathered",
+"old",
+"discolored",
+"wood",
+"floor",
+"wooden planks",
+"wooden flooring "
+]
+},
+"wood_planks_dirt": {
+"c": [
+"wood",
+"wall",
+"man made",
+"outdoor",
+"indoor",
+"clean"
+],
+"t": [
+"planks",
+"even",
+"weathered"
+]
+},
+"wood_planks_grey": {
+"c": [
+"floor",
+"wall",
+"wood",
+"outdoor",
+"man made"
+],
+"t": [
+"planks",
+"worn",
+"old",
+"grey",
+"flat",
+"seaside",
+"costal",
+"ocean"
+]
+},
+"wood_shutter": {
+"c": [
+"wood",
+"raw wood"
+],
+"t": [
+"wood",
+"rough",
+"shutter",
+"wood shutter",
+"planks",
+"wooden planks",
+"wooden",
+"plank"
+]
+},
+"wood_stone_pathway": {
+"c": [
+"outdoor",
+"man made",
+"rock",
+"raw wood"
+],
+"t": [
+"dirt",
+"path",
+"pathway",
+"rocks",
+"rock",
+"wood",
+"dusty",
+"worn"
+]
+},
+"wood_table": {
+"c": [
+"wood"
+],
+"t": [
+"pine",
+"coated finish",
+"coated wood",
+"wood",
+"planks",
+"knots",
+"wooden",
+"wooden knots"
+]
+},
+"wood_table_001": {
+"c": [
+"wood",
+"clean",
+"man made"
+],
+"t": [
+"wood",
+"table",
+"varnished",
+"clean",
+"stained",
+"red",
+"furniture",
+"fancy"
+]
+},
+"wood_table_large": {
+"c": [
+"wood"
+],
+"t": [
+"wood",
+"damaged",
+"weathered",
+"wooden",
+"wooden planks",
+"furniture",
+"table",
+"rustic"
+]
+},
+"wood_table_worn": {
+"c": [
+"man made",
+"wood",
+"dirty",
+"raw wood"
+],
+"t": [
+"rough",
+"planks",
+"table",
+"worn",
+"old",
+"damaged",
+"discolored",
+"stained"
+]
+},
+"wood_textured_concrete": {
+"c": [
+"outdoor",
+"wall",
+"concrete",
+"plaster-concrete",
+"plaster"
+],
+"t": [
+"rough",
+"concrete",
+"plaster",
+"plastered",
+"wood grain",
+"stamped concrete",
+"grain stamped ",
+"grainy"
+]
+},
+"wood_trunk_wall": {
+"c": [
+"outdoor",
+"wall",
+"wood",
+"man made"
+],
+"t": [
+"tree trunk",
+"wood",
+"wall",
+"trunk",
+"logs",
+"log cabin",
+"brown",
+"timber"
+]
+},
+"wooden_barrel": {
+"c": [
+"man made",
+"wood"
+],
+"t": [
+"rough",
+"weathered",
+"discolored",
+"aged",
+"metal hoops",
+"barrel",
+"wood",
+"wood planks"
+]
+},
+"wooden_floor_01": {
+"c": [
+"floor",
+"wood"
+],
+"t": [
+"weathered",
+"wood",
+"wooden plank",
+"lacquered",
+"coated finish",
+"coated wood",
+"coated",
+"indoor"
+]
+},
+"wooden_floor_02": {
+"c": [
+"floor",
+"wood",
+"raw wood"
+],
+"t": [
+"wood planks",
+"hardwood",
+"wooden",
+"wood",
+"wooden flooring ",
+"wooden plank",
+"wooden floor",
+"wooden knots"
+]
+},
+"wooden_garage_door": {
+"c": [
+"man made",
+"outdoor",
+"wood"
+],
+"t": [
+"worn",
+"wood",
+"wooden",
+"outdoor",
+"door",
+"weathered",
+"wood grain",
+"stained"
+]
+},
+"wooden_gate": {
+"c": [
+"man made",
+"wood"
+],
+"t": [
+"wood",
+"wooden",
+"wooden planks",
+"gate",
+"varnished",
+"planks",
+"grain",
+"timber"
+]
+},
+"wooden_panels": {
+"c": [
+"wood",
+"man made"
+],
+"t": [
+"rough",
+"wood",
+"paneling",
+"lacquered",
+"wood panel ",
+"wood grain",
+"recessed panels",
+"varnished"
+]
+},
+"wooden_planks": {
+"c": [
+"wood",
+"raw wood",
+"outdoor"
+],
+"t": [
+"cracked",
+"flat",
+"even",
+"wooden",
+"wood",
+"old",
+"worn",
+"dry"
+]
+},
+"wooden_rough_planks": {
+"c": [
+"wood",
+"wall",
+"man made",
+"outdoor"
+],
+"t": [
+"moss",
+"rough",
+"logs",
+"planks",
+"uneven",
+"round",
+"shed",
+"cabin"
+]
+},
+"wool_boucle": {
+"c": [
+"fabric",
+"wool",
+"knitted"
+],
+"t": [
+"checker",
+"blanket",
+"boucle",
+"wool",
+"textile ",
+"woven",
+"upholstery",
+"wool boucle"
+]
+},
+"worn_asphalt": {
+"c": [
+"floor",
+"asphalt"
+],
+"t": [
+"asphalt",
+"asphalt road",
+"petals",
+"plant debris",
+"outdoor",
+"cracked",
+"driveway",
+"sticks"
+]
+},
+"worn_brick_floor": {
+"c": [
+"floor",
+"brick"
+],
+"t": [
+"old",
+"weathered",
+"weatherbeaten",
+"brick",
+"bricks",
+"broken",
+"cracked",
+"crumbling"
+]
+},
+"worn_brick_path": {
+"c": [
+"outdoor",
+"floor",
+"brick"
+],
+"t": [
+"rough",
+"brick",
+"bricks",
+"herringbone",
+"herringbone pattern",
+"worn",
+"old",
+"pathway"
+]
+},
+"worn_brick_wall": {
+"c": [
+"wall",
+"man made",
+"brick"
+],
+"t": [
+"rough",
+"weathered",
+"old",
+"uneven",
+"worn",
+"weatherbeaten",
+"concrete",
+"rough  "
+]
+},
+"worn_concrete_floor": {
+"c": [
+"floor",
+"concrete",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"weathered",
+"uneven",
+"old",
+"cracked",
+"concrete",
+"chipped surface",
+"distressed"
+]
+},
+"worn_corrugated_iron": {
+"c": [
+"outdoor",
+"man made",
+"metal"
+],
+"t": [
+"rough",
+"weathered",
+"worn",
+"chipped",
+"corrugated",
+"corrugation",
+"metal",
+"metal sheet"
+]
+},
+"worn_cracked_plaster": {
+"c": [
+"wall",
+"man made",
+"plaster-concrete",
+"plaster"
+],
+"t": [
+"rough",
+"weathered",
+"cracked",
+"cracks",
+"damaged",
+"old",
+"worn",
+"wall"
+]
+},
+"worn_mossy_plasterwall": {
+"c": [
+"wall",
+"outdoor",
+"plaster",
+"plaster-concrete"
+],
+"t": [
+"rough",
+"weathered",
+"weatherbeaten",
+"moss",
+"aged",
+"exterior",
+"worn",
+"discolored"
+]
+},
+"worn_patterned_pavers": {
+"c": [
+"man made",
+"floor"
+],
+"t": [
+"old",
+"weathered",
+"worn",
+"concrete",
+"chipped",
+"discolored",
+"scratched",
+"deteriorated"
+]
+},
+"worn_planks": {
+"c": [
+"wood"
+],
+"t": [
+"aged wood",
+"distressed",
+"wood",
+"wooden planks",
+"wooden",
+"wooden flooring ",
+"wooden floor",
+"peeling"
+]
+},
+"worn_plaster_wall": {
+"c": [
+"wall",
+"concrete",
+"plaster-concrete",
+"plaster"
+],
+"t": [
+"uneven",
+"rough",
+"plaster",
+"concrete",
+"wall",
+"crumbling",
+"chipped",
+"weathered"
+]
+},
+"worn_rock_natural_01": {
+"c": [
+"outdoor",
+"natural",
+"terrain",
+"rock",
+"sandstone"
+],
+"t": [
+"weathered",
+"yellow",
+"rock face",
+"rock",
+"flat",
+"brown",
+"boulder",
+"cliff"
+]
+},
+"worn_shutter": {
+"c": [
+"man made",
+"metal"
+],
+"t": [
+"weathered",
+"metal sheet",
+"metal",
+"shutter",
+"corrugated",
+"metal shutter",
+"corrugation"
+]
+},
+"worn_tile_floor": {
+"c": [
+"floor",
+"man made",
+"tiles"
+],
+"t": [
+"old",
+"weathered",
+"worn",
+"rough",
+"tiles",
+"tiled",
+"distressed",
+"discolored"
+]
+},
+"yellow_brick": {
+"c": [
+"brick",
+"wall",
+"man made",
+"outdoor",
+"indoor",
+"clean"
+],
+"t": [
+"yellow",
+"rough",
+"lines",
+"neat"
+]
+},
+"yellow_bricks": {
+"c": [
+"brick",
+"wall",
+"man made",
+"outdoor",
+"dirty"
+],
+"t": [
+"wall",
+"rough",
+"uneven",
+"moss",
+"sewer",
+"tunnel",
+"old"
+]
+},
+"yellow_flower_mulch": {
+"c": [
+"floor",
+"bark"
+],
+"t": [
+"scattered flowers",
+"mulch",
+"plant debris",
+"floral debris",
+"scattered petals",
+"petals",
+"mulch bed",
+"bark"
+]
+},
+"yellow_plaster": {
+"c": [
+"wall",
+"plaster-concrete",
+"man made",
+"indoor",
+"outdoor",
+"dirty"
+],
+"t": [
+"yellow",
+"plastered",
+"worn",
+"scratched",
+"smooth",
+"concrete",
+"cement",
+"moss"
+]
+},
+"yellow_plaster_02": {
+"c": [
+"outdoor",
+"man made",
+"wall",
+"plaster-concrete",
+"wood",
+"concrete",
+"plaster"
+],
+"t": [
+"rough",
+"old",
+"yellow",
+"wall",
+"wood",
+"plastered",
+"cracks",
+"weathered"
+]
+},
+"yellow_stone_wall": {
+"c": [
+"outdoor",
+"rock",
+"man made"
+],
+"t": [
+"wall",
+"damaged",
+"old",
+"cracked",
+"chipped",
+"worn",
+"yellow",
+"concrete"
+]
+}
+}

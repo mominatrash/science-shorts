@@ -1,0 +1,3 @@
+- kloofendal_48d_partly_cloudy_puresky (4k): Poly Haven, CC0, https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+- Grass004 (2K): ambientCG, CC0, https://ambientcg.com/view?id=Grass004
+- Grass001 (2K): ambientCG, CC0, https://ambientcg.com/view?id=Grass001
