@@ -1,6 +1,9 @@
-catalog models
-catalog textures
-catalog hdris
-ph kloofendal_48d_partly_cloudy_puresky 4k
-acg Grass004 2K
-acg Grass001 2K
+# round 2: trees, grass tufts, bushes, rocks, lamps, cobbles (all Poly Haven CC0)
+ph island_tree_01 1k
+ph island_tree_02 1k
+ph tree_small_02 1k
+ph shrub_04 1k
+ph grass_medium_01 1k
+ph boulder_01 1k
+ph street_lamp_01 1k
+ph cobblestone_floor_01 1k
