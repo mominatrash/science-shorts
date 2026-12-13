@@ -1,0 +1,470 @@
+import React, {useEffect, useMemo, useState} from 'react';
+import * as THREE from 'three';
+import {ThreeCanvas} from '@remotion/three';
+import {AbsoluteFill, Html5Audio, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {loadFont} from '@remotion/fonts';
+import {CamRig, Cam, Post, CloudField} from './three/common';
+import {Real} from './scenes/crumple/real';
+import {Captions, CapLine} from './components/Captions';
+import {clamp, lerp} from './lib/anim';
+import {CamPos, Fig} from './scenes/crumple/card';
+import {Face, LOOKS, Look, Pose, REST, handAt} from './scenes/crumple/fig';
+import {texReady} from './scenes/crumple/office';
+import {HdriSky} from './scenes/crumple/street';
+import {
+  BED, BOLT, BankSlopes, Barrier, City, HALF, Land, MDECK, MHALF, MX, NewBridge, NewDeck, OldBridge, OldDeck, SWING_PIVOT, Sky34, Splash, Swing,
+  Town1831, V3, groundY, newDeckX, newDeckY, oldDeckY, swingSeat, useGround,
+} from './scenes/bridge/world';
+import caps from './captions/ep34_bridge.words.json';
+
+loadFont({family: 'Cairo', url: staticFile('fonts/Cairo.ttf'), weight: '200 1000'});
+
+/*
+ * حلقة 34 — ليش الجنود بيكسروا خطوتهم عالجسور (ستايل Rick's Clips)
+ * نفس تصميم حلقة 33: شخصيات 2D مسطّحة بخط حبر جوّا عالم 3D بخامات حقيقية.
+ * الفرق: لقطة وحدة من أول الحلقة لآخرها. الكاميرا بتنزل من فوق، بتقرّب عالمشهد، بترجع لورا وبتطير للمشهد اللي بعده بدون ولا قطع.
+ *
+ * التوقيت كله مربوط بسطور الكابشن (captions/ep34_bridge.words.json): bs(i) = بداية السطر i، be(i) = نهايته.
+ * هلأ التوقيت تقديري (tools/ep34_estimate_caps.py). لما يجي الصوت الحقيقي:
+ *   1. حط الصوت بـ public/ep34_bridge/vo.wav وخلّي HAS_VO = true
+ *   2. python -I tools/transcribe.py ... ثم python -I tools/align.py studio/src/captions/ep34_bridge.lines.json whisper.json studio/src/captions/ep34_bridge.words.json --free
+ * وكل المشاهد والكاميرا بتمشي مع الصوت لحالها.
+ */
+export const BR_FPS = 30;
+const HAS_VO = false;
+const LINES = caps as unknown as CapLine[];
+export const BRIDGE_DUR = LINES[LINES.length - 1].e + 0.9;
+export const BRIDGE_FRAMES = Math.ceil(BRIDGE_DUR * BR_FPS);
+const bs = (i: number) => LINES[i].s;
+const be = (i: number) => LINES[i].e;
+
+const ez = (x: number) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
+const hsh = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+/** smooth value through [time, value] keys (eased between each pair) */
+const env = (k: [number, number][], t: number) => {
+  if (t <= k[0][0]) return k[0][1];
+  for (let i = 0; i < k.length - 1; i++) if (t < k[i + 1][0]) return lerp(k[i][1], k[i + 1][1], ez((t - k[i][0]) / (k[i + 1][0] - k[i][0])));
+  return k[k.length - 1][1];
+};
+
+// ---------------- beats ----------------
+const BREAK = bs(14) + 0.6; // «برغي»: the bolt goes
+const SPLASH = BREAK + 0.62;
+const LONDON = bs(18) + 0.9; // the camera is over the clouds: the old world hands over to today
+const STEP = 0.6; // one footfall every 0.6 s, the bridge's own bounce (same rhythm: that is the whole story)
+
+// ---------------- the old bridge over time ----------------
+const AMP: [number, number][] = [
+  [bs(2) + 0.2, 0], [bs(3) + 0.5, 0.05], [bs(4), 0.07], [bs(7), 0.1], [be(7), 0.2], [bs(10) + 0.3, 0.22], // in step: every footfall adds
+  [be(10), 0.08], [be(11), 0.05], // out of step: one step adds, the next takes away
+  [bs(12) + 0.4, 0.14], [bs(13), 0.2], [be(13), 0.4], [BREAK, 0.48],
+];
+/** how far out of step the soldiers are (only while the narrator imagines it) */
+const outOfStep = (t: number) => seg(t, bs(10) - 0.1, bs(10) + 0.6) * (1 - seg(t, bs(12) - 0.2, bs(12) + 0.4));
+function oldDeck(t: number): OldDeck {
+  const A = env(AMP, t);
+  // out of step: the footfalls stop adding up, so the bounce loses its steady beat as well as its size
+  const osc = 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / STEP);
+  const drop = ez(seg(t, BREAK + 0.08, SPLASH)) + 0.06 * Math.sin(seg(t, SPLASH, SPLASH + 0.6) * Math.PI) * -1;
+  return {A: t > BREAK + 0.08 ? A * (1 - seg(t, BREAK, SPLASH)) : A, osc, drop: clamp(drop, 0, 1.04)};
+}
+
+// ---------------- the soldiers (1831) ----------------
+const COLS = [-1, 0, 1], ROWS = 6, ROW_GAP = 1.3, COL_GAP = 1.15;
+/** the head of the column walks the road at about 1 m/s and keeps that pace over the bridge */
+const FRONT: [number, number][] = [[0, 21], [bs(2), 16.8], [BREAK, -10.6]];
+const frontZ = (t: number) => {
+  if (t <= FRONT[0][0]) return FRONT[0][1];
+  for (let i = 0; i < FRONT.length - 1; i++) if (t < FRONT[i + 1][0]) return lerp(FRONT[i][1], FRONT[i + 1][1], (t - FRONT[i][0]) / (FRONT[i + 1][0] - FRONT[i][0]));
+  return FRONT[FRONT.length - 1][1];
+};
+const SOLDIER: Look = {
+  shirt: '#2f4f3a', shirtDk: '#22392b', legs: '#2b2e38', shoe: '#17141a', hair: 'side', hairCol: '#3a2a1e',
+  hat: 'shako', hatCol: '#1e1d24', band: '#c9a24a', suspenders: '#f1ece0', sleeves: 'long',
+};
+const STACHES: Look['stache'][] = [undefined, 'walrus', undefined, 'handlebar', 'chevron', undefined, 'toothbrush', 'bushy'];
+const MARKS: Look['marks'][] = [[], ['sideburns'], ['freckles'], ['bags'], ['stubble'], ['bigbrows'], ['nose'], ['mole'], ['wrinkles']];
+const soldierLook = (i: number): Look => ({...SOLDIER, stache: STACHES[i % STACHES.length], mustache: ['#2a1f1c', '#6b4a2a', '#3a2a1e'][i % 3],
+  marks: MARKS[(i * 5) % MARKS.length], hairCol: ['#3a2a1e', '#6b4a2a', '#1d1718', '#a8622c'][(i * 3) % 4]});
+
+/** blinks: 2-frame closures every few seconds, only over open eyes */
+const blink = (f: Face, t: number, seed: number): Face => {
+  const per = 2.3 + ((seed * 0.618) % 1) * 1.9;
+  return (t + seed * 1.37) % per < 0.07 && ['open', 'lid', 'smug', 'down', 'angry'].includes(f.eyes) ? {...f, eyes: 'blink'} : f;
+};
+/** which way a walking card shows: front, profile or back, from where the camera is */
+function facing(cp: V3, p: V3, dir: [number, number] | null): {side: number; back: boolean} {
+  if (!dir) return {side: 0, back: false};
+  const vx = cp[0] - p[0], vz = cp[2] - p[2], l = Math.hypot(vx, vz) || 1;
+  const v = [vx / l, vz / l];
+  const toward = dir[0] * v[0] + dir[1] * v[1]; // 1 = walking at the camera
+  // screen-right on the ground is (v.z, -v.x); + side = facing screen-right
+  const r2 = dir[0] * v[1] - dir[1] * v[0];
+  return {side: clamp(r2 * 1.1, -1, 1), back: toward < -0.45};
+}
+const walkPose = (ph: number, stride: number, base: Pose, swingL = true, swingR = true): Pose => ({
+  ...base, walk: ph, stride,
+  bob: (base.bob ?? 0) + 0.024 * Math.abs(Math.sin(ph)) * stride,
+  tilt: base.tilt + 0.03 * Math.sin(ph) * stride,
+  L: swingL ? {a1: base.L.a1 + 0.24 * Math.sin(ph) * stride, a2: base.L.a2} : base.L,
+  R: swingR ? {a1: base.R.a1 - 0.24 * Math.sin(ph) * stride, a2: base.R.a2} : base.R,
+});
+/** the musket on the right shoulder, drawn in the figure style on the card after the figure */
+const PPM = 480, CW = 1.5, CH = 2.5;
+const cx = (x: number) => (x + CW / 2) * PPM, cy = (y: number) => (CH - 0.05 - y) * PPM;
+const musket = (p: Pose) => (c: CanvasRenderingContext2D) => {
+  const h = handAt(1, p.R, p);
+  const sq = p.side ?? 0;
+  const x0 = h.hx - 0.02 - 0.05 * sq, y0 = h.hy - 0.16, x1 = h.hx + 0.1 + 0.04 * sq, y1 = h.hy + 0.92;
+  c.save(); c.lineCap = 'round';
+  c.strokeStyle = '#221a20'; c.lineWidth = 0.05 * PPM; c.beginPath(); c.moveTo(cx(x0), cy(y0)); c.lineTo(cx(x1), cy(y1)); c.stroke();
+  c.strokeStyle = '#7a4a26'; c.lineWidth = 0.028 * PPM; c.beginPath(); c.moveTo(cx(x0), cy(y0)); c.lineTo(cx(lerp(x0, x1, 0.55)), cy(lerp(y0, y1, 0.55))); c.stroke();
+  c.strokeStyle = '#9aa3ad'; c.lineWidth = 0.016 * PPM; c.beginPath(); c.moveTo(cx(lerp(x0, x1, 0.55)), cy(lerp(y0, y1, 0.55))); c.lineTo(cx(x1), cy(y1)); c.stroke();
+  c.strokeStyle = '#d8dee4'; c.lineWidth = 0.008 * PPM; c.beginPath(); c.moveTo(cx(x1), cy(y1)); c.lineTo(cx(x1 + 0.03), cy(y1 + 0.18)); c.stroke();
+  c.restore();
+};
+const CARRY: Pose = {...REST, R: {a1: 0.15, a2: 2.5}, L: {a1: 0.2, a2: 0.1}};
+
+type Who = {pos: V3; pose: Pose; face: Face; look: Look; dir: [number, number] | null; scale?: number; gun?: boolean};
+function soldiers(t: number, d: OldDeck): Who[] {
+  const out: Who[] = [];
+  const out0 = outOfStep(t);
+  ROWS && COLS.forEach((c, ci) => {
+    for (let r = 0; r < ROWS; r++) {
+      const i = r * 3 + ci, seed = i + 1;
+      const look = soldierLook(i);
+      const off = (hsh(seed) - 0.5) * 2 * Math.PI * 0.9 * out0; // each on his own beat
+      const ph = (2 * Math.PI * t) / (STEP * 2) + off;
+      const x0 = c * COL_GAP + (hsh(seed * 3) - 0.5) * 0.12;
+      let pos: V3, pose: Pose, face: Face, dir: [number, number] | null = [0, -1];
+      const zb = frontZ(BREAK) + r * ROW_GAP;
+      if (t < BREAK) {
+        const z = frontZ(t) + r * ROW_GAP;
+        const onDeck = z < HALF && z > -HALF;
+        const y = onDeck ? oldDeckY(z, d) : 0;
+        const stomp = seg(t, bs(13), bs(13) + 0.5);
+        const fun = seg(t, bs(13) - 0.2, bs(13) + 0.3);
+        const base: Pose = {...CARRY, lean: -0.02, bob: -0.03 * stomp * Math.max(0, Math.sin(ph * 2)), squash: 1 - 0.04 * stomp * Math.max(0, Math.sin(ph * 2)), tilt: 0};
+        pose = walkPose(ph, 1, base, true, false);
+        face = blink(fun > 0.5 ? {eyes: (i % 3 === 0 ? 'closed' : 'lid'), mouth: i % 2 ? 'grin' : 'laugh', brow: 0.4} : out0 > 0.5 ? {eyes: 'lid', mouth: 'line', brow: 0.2, look: (hsh(seed * 7) - 0.5)} : {eyes: 'lid', mouth: 'line', brow: 0.1}, t, seed);
+        // a step-shaped shudder in the deck goes through the figures as a small drop on each footfall
+        pos = [x0, y, z];
+      } else {
+        const kF = ez(seg(t, BREAK + 0.05, SPLASH + 0.25));
+        const land = Math.max(-13.4 + ci * 0.35, zb - 3.6 - r * 0.15);
+        let z = lerp(zb, land, kF);
+        let x = x0 * (1 + 0.25 * kF);
+        // climbing out: walk to the south bank once the narrator says they lived
+        const w0 = bs(16) + 0.4 + hsh(seed * 5) * 0.6, w1 = be(17) + 1.2 + hsh(seed * 9) * 1.2;
+        const kW = seg(t, w0, w1);
+        const zEnd = -17.4 - r * 0.7 - hsh(seed * 2);
+        if (kW > 0) { z = lerp(land, zEnd, kW); x = lerp(x, x0 * 1.6, kW); }
+        const yDeck = z > -HALF ? oldDeckY(z, d) : -9;
+        const y = Math.max(groundY(z), yDeck, BED);
+        const falling = t < SPLASH + 0.5;
+        const walking = kW > 0 && kW < 1;
+        const wph = ((t - w0) / 0.95) * 2 * Math.PI;
+        if (falling) {
+          dir = null;
+          const wob = Math.sin(t * 13 + seed) * 0.12;
+          pose = {...REST, L: {a1: 2.4 + wob, a2: 0.3}, R: {a1: 2.5 - wob, a2: 0.4}, lean: (hsh(seed) - 0.5) * 0.5 * kF, tilt: (hsh(seed * 4) - 0.5) * 0.6 * kF + wob * 0.3, bob: 0.04 * Math.sin(t * 20 + seed), stance: 0.4};
+          face = {eyes: 'ring', mouth: 'o', brow: 1, sweat: 1};
+        } else {
+          const relief = seg(t, be(16), be(16) + 0.5);
+          const shake = t < be(16) ? 0.03 * Math.sin(t * 30 + seed) : 0;
+          pose = walking ? walkPose(wph, 0.8, {...REST, L: {a1: 0.3, a2: 0.2}, R: {a1: 0.3, a2: 0.2}, tilt: 0, lean: 0.04}) : {...REST, stance: 0.3, tilt: shake, L: {a1: 0.25 + 0.4 * (1 - relief), a2: 0.4}, R: {a1: 0.25 + 0.4 * (1 - relief), a2: 0.4}};
+          face = blink(relief > 0.5 ? {eyes: i % 4 === 0 ? 'closed' : 'lid', mouth: i % 3 === 0 ? 'grin' : 'smile', brow: 0.4} : {eyes: 'open', mouth: 'frown', brow: 0.7, sweat: 0.6}, t, seed);
+          dir = walking ? [0, -1] : null;
+        }
+        pos = [x, y, z];
+      }
+      out.push({pos, pose, face, look, dir, gun: t < BREAK});
+    }
+  });
+  return out;
+}
+
+// ---------------- the swing ----------------
+const SW0 = bs(8) - 0.6, SW_T = 1.55;
+/** a push every swing, at the back of the arc: the swing goes higher each time (the same trick as the soldiers' steps) */
+const swingAmp = (t: number) => {
+  const n = (t - SW0) / SW_T;
+  if (n < 0) return 0.32;
+  const k = Math.floor(n), f = n - k;
+  return Math.min(1.15, 0.32 + 0.2 * k + 0.2 * ez(seg(f, 0, 0.25)));
+};
+const swingTheta = (t: number) => -swingAmp(t) * Math.cos(((t - SW0) / SW_T) * 2 * Math.PI);
+const KID: Look = {shirt: '#d8442e', shirtDk: '#a82f20', legs: '#4a3a2c', hair: 'pomp', hairCol: '#8a5228', marks: ['freckles'], shoe: '#2b1f1a'};
+const DAD: Look = {shirt: '#e3d8bf', shirtDk: '#bfb398', legs: '#5a4636', hair: 'side', hairCol: '#6b4a2a', vest: '#6a3e26', vestDk: '#4a2a18', sleeves: 'long', hat: 'cap', hatCol: '#4a4038', stache: 'walrus', mustache: '#5a3a22', shoe: '#2b1f1a'};
+function swingCast(t: number): Who[] {
+  const th = swingTheta(t), seat = swingSeat(th);
+  const hi = Math.abs(th) > 0.7;
+  const kid: Who = {pos: [seat[0], seat[1] - 0.58, seat[2] + 0.02], scale: 0.72, look: KID, dir: null,
+    pose: {...REST, L: {a1: 2.2, a2: 0.2}, R: {a1: 2.2, a2: 0.2}, stance: 0.15, lean: -th * 0.35, tilt: -th * 0.25},
+    face: blink({eyes: hi ? 'closed' : 'open', mouth: hi ? 'laugh' : 'grin', brow: 0.5}, t, 61)};
+  // the push lands as the board comes back to him
+  const ph = (((t - SW0) / SW_T) % 1 + 1) % 1;
+  const push = Math.exp(-Math.pow((ph - 0.02) / 0.09, 2)) + Math.exp(-Math.pow((ph - 1.02) / 0.09, 2));
+  const dad: Who = {pos: [SWING_PIVOT[0] - 2.3, 0, SWING_PIVOT[2] + 0.35], look: DAD, dir: null,
+    pose: {...REST, stance: 0.4, lean: 0.1 * push, L: {a1: 1.15 + 0.35 * push, a2: -0.15}, R: {a1: 1.15 + 0.35 * push, a2: -0.15}, tilt: 0.05 * push},
+    face: blink({eyes: 'lid', mouth: 'smile', brow: 0.3, look: 0.5}, t, 62)};
+  return [dad, kid];
+}
+
+// ---------------- today: the footbridge, the crowd, the platoon ----------------
+const SWAY: [number, number][] = [[bs(18), 0], [bs(22), 0.03], [be(23), 0.07], [bs(24), 0.09], [be(25), 0.24], [be(26), 0.4], [bs(27) + 0.3, 0.4], [bs(27) + 1.2, 0]];
+const syncK = (t: number) => ez(seg(t, bs(24) + 0.2, be(25) - 0.3));
+const SWAY_T = 1.0; // the bridge sways about once a second, each footfall pushes it sideways
+function newDeck(t: number): NewDeck {
+  return {S: env(SWAY, t), ph: (2 * Math.PI * t) / SWAY_T, closed: seg(t, bs(27) + 0.4, bs(27) + 0.9) * (1 - seg(t, bs(30) - 0.6, bs(30) - 0.2)), dampers: seg(t, bs(28) + 0.5, be(29) - 0.2)};
+}
+const SHIRTS = [['#e8b04a', '#c48a2e'], ['#56b7a0', '#3a8a78'], ['#3a6fb0', '#2a5288'], ['#c9423a', '#93281f'], ['#8a6fc0', '#6a4f9a'], ['#f2f3f4', '#c9d2de'], ['#5e8a3c', '#466a2c'], ['#e07a9a', '#b85a78'], ['#3a3f4a', '#262a33']];
+const HAIRS: Look['hair'][] = ['side', 'pomp', 'bald', 'side', 'none'];
+const crowdLook = (i: number): Look => {
+  const [a, b] = SHIRTS[(i * 7) % SHIRTS.length];
+  return {shirt: a, shirtDk: b, legs: ['#3b4252', '#5b4636', '#2c2f3a', '#7a6a58'][i % 4], hair: HAIRS[i % HAIRS.length], hairCol: ['#2a1f1c', '#a8622c', '#6b4a2a', '#d9b46a', '#1d1718'][(i * 3) % 5],
+    glasses: i % 5 === 2, jacket: i % 4 === 1 ? '#3a4256' : undefined, jacketDk: i % 4 === 1 ? '#262c3b' : undefined, sleeves: i % 3 ? 'long' : 'short',
+    hat: i % 6 === 3 ? 'cap' : 'none', hatCol: '#c9423a', marks: MARKS[(i * 4) % MARKS.length], stache: i % 7 === 3 ? 'pencil' : undefined, mustache: '#2a1f1c',
+    pattern: (['plaid', undefined, 'pin', undefined, 'denim'] as Look['pattern'][])[i % 5], shoe: '#2b1f1a'};
+};
+const CROWD = Array.from({length: 26}, (_, i) => {
+  const dir = i % 2 ? 1 : -1;
+  return {i, dir, lane: dir * (0.55 + hsh(i * 3) * 0.9), z0: -30 + hsh(i * 11) * 60, v: 0.95 + hsh(i * 5) * 0.3, own: hsh(i * 13) * 2 * Math.PI};
+});
+function crowd(t: number, d: NewDeck): Who[] {
+  if (t < LONDON - 0.5 || t > bs(27) + 0.75) return [];
+  const sk = syncK(t);
+  return CROWD.map((c) => {
+    const z = c.z0 + c.dir * c.v * (t - LONDON);
+    // as the deck swings each walker widens the stance and times the steps to it: everyone ends up on the bridge's beat
+    const ph = (2 * Math.PI * t) / SWAY_T + lerp(c.own, c.dir > 0 ? 0 : Math.PI, sk);
+    const S = d.S;
+    const x = MX + c.lane + newDeckX(z, d) + 0.05 * Math.sin(ph) * (0.3 + sk);
+    const worried = S > 0.2;
+    const lean = -Math.sin(d.ph) * clamp(S * 3, 0, 0.35);
+    const base: Pose = {...REST, stance: 0.15 + S * 1.4, tilt: lean, L: {a1: 0.3 + S * 1.4, a2: 0.2}, R: {a1: 0.3 + S * 1.4, a2: 0.2}};
+    const pose = walkPose(ph, 0.85, base);
+    const face = blink(worried ? {eyes: 'ring', mouth: c.i % 2 ? 'o' : 'teeth', brow: 0.9, sweat: 0.8} : S > 0.05 ? {eyes: 'open', mouth: 'line', brow: 0.5, look: lean * 2} : {eyes: 'lid', mouth: c.i % 3 ? 'smile' : 'line', brow: 0.2}, t, 80 + c.i);
+    return {pos: [x, newDeckY(z), z] as V3, pose, face, look: crowdLook(c.i), dir: [0, c.dir] as [number, number]};
+  });
+}
+const ARMY: Look = {shirt: '#6b7350', shirtDk: '#4f5638', legs: '#5d6446', shoe: '#2a2620', hair: 'side', hairCol: '#2a1f1c', hat: 'cap', hatCol: '#59603f', sleeves: 'long', pocket: true};
+const OFFICER: Look = {...ARMY, hat: 'fedora', hatCol: '#4f5638', band: '#7a2a2a', stache: 'pencil', mustache: '#2a1f1c', tie: '#3a3f2a'};
+function platoon(t: number): Who[] {
+  if (t < bs(29)) return [];
+  const out: Who[] = [];
+  const go = bs(31) + 0.15;
+  for (let r = 0; r < 3; r++) for (const c of [-1, 0, 1]) {
+    const i = r * 3 + c + 1, seed = 200 + i;
+    const v = 0.92 + hsh(seed) * 0.2, own = hsh(seed * 3) * 2 * Math.PI; // each on his own beat, on purpose
+    const z0 = -23.2 - r * 1.3;
+    const k = Math.max(0, t - go - hsh(seed * 7) * 0.35);
+    const z = z0 + v * k;
+    const walking = k > 0;
+    const ph = ((k / 1.1) * 2 * Math.PI) + own;
+    const base: Pose = {...REST, L: {a1: 0.2, a2: 0.1}, R: {a1: 0.2, a2: 0.1}, stance: walking ? 0 : 0.2};
+    out.push({pos: [MX + c * 1.05 + (hsh(seed * 5) - 0.5) * 0.12, newDeckY(z), z], look: {...ARMY, stache: STACHES[i % STACHES.length], marks: MARKS[i % MARKS.length]},
+      pose: walking ? walkPose(ph, 1, base) : base, face: blink({eyes: 'lid', mouth: walking && i % 3 === 0 ? 'smirk' : 'line', brow: 0.2}, t, seed), dir: walking ? [0, 1] : null});
+  }
+  // the officer: a raised hand, then a wave that sends them over loose
+  const up = seg(t, bs(30) + 0.4, bs(30) + 0.8) * (1 - seg(t, be(31), be(31) + 0.4));
+  const wave = Math.sin(Math.max(0, t - go) * 5) * seg(t, go, go + 0.3);
+  out.push({pos: [MX + 2.4, 0, -21.5], look: OFFICER, dir: null,
+    pose: {...REST, stance: 0.4, R: {a1: 0.2 + 2.3 * up + 0.2 * wave, a2: 0.1 + 0.3 * wave}, L: {a1: 0.35, a2: -1.6}, tilt: -0.04},
+    face: blink({eyes: 'lid', mouth: t > go ? 'talkA' : 'line', brow: 0.5, look: -0.5}, t, 300)});
+  return out;
+}
+
+// ---------------- the one shot ----------------
+type Key = [number, Cam];
+/** a key from a target and where the camera sits around it (yaw 0 = camera on the +z side; pitch up from level) */
+const K = (time: number, target: V3, yawDeg: number, pitchDeg: number, dist: number, fov: number, roll = 0): Key => {
+  const y = (yawDeg * Math.PI) / 180, p = (pitchDeg * Math.PI) / 180;
+  return [time, {x: target[0] + dist * Math.sin(y) * Math.cos(p), y: target[1] + dist * Math.sin(p), z: target[2] + dist * Math.cos(y) * Math.cos(p), tx: target[0], ty: target[1], tz: target[2], fov, roll}];
+};
+const fz = frontZ;
+const KEYS: Key[] = [
+  K(0, [0, 1.45, fz(0) - 0.4], 180, 7, 3.3, 40), // close on the first soldier, walking at the lens
+  K(bs(1), [0.6, 1.3, fz(bs(1)) + 1], 215, 6, 4.4, 40, -0.03), // slide along the column
+  K(bs(2) + 0.4, [0, 1, 10], 200, 24, 24, 46), // rise: the iron bridge over the river, the column coming on to it
+  K(bs(3) + 0.5, [0, 0.9, fz(bs(3) + 0.5)], 165, 4, 5.5, 42), // down onto the deck: it starts to bounce under their feet
+  K(bs(4) + 0.6, [0, 0.5, 0], 90, 7, 30, 50), // out to the side: the whole span bouncing on its own beat
+  K(bs(6) + 0.3, [1.2, 0.5, fz(bs(6) + 0.3) + 1.5], 70, 3, 3.6, 38, 0.04), // in on the boots and the planks: same beat
+  K(bs(7) + 1.2, [0, 0.7, fz(bs(7) + 1.2) + 2], 115, 14, 13, 44), // back out: each step lands as the deck goes down
+  K(bs(8) + 0.9, [SWING_PIVOT[0] + 0.3, 2.0, SWING_PIVOT[2]], 15, 6, 7.5, 42), // whip over to the swing on the bank
+  K(be(9) + 0.1, [SWING_PIVOT[0] + 0.6, 2.4, SWING_PIVOT[2]], 30, 10, 9.5, 43), // higher every push
+  K(bs(10) + 1.0, [0, 0.8, fz(bs(10) + 1.0) + 2.5], 100, 16, 11, 42), // back to the bridge: out of step, the bounce dies
+  K(bs(12) + 0.3, [0.6, 0.8, fz(bs(12) + 0.3) + 1.8], 75, 6, 6.5, 40), // in step again
+  K(bs(13) + 0.4, [0, 1.1, fz(bs(13) + 0.4) + 2], 150, -3, 5.2, 44, -0.05), // low: they stomp for fun
+  K(bs(14) + 0.3, BOLT, 235, 8, 2.4, 36), // swoop up onto the bolt, glowing
+  K(BREAK + 0.45, [0, -0.6, -10], 245, 26, 24, 46), // it snaps: fast pull back and up
+  K(be(15) - 0.2, [0, -1, -11], 225, 18, 17, 45), // the end in the river, the splash settling
+  K(bs(16) + 1.2, [0, -0.7, -11.5], 200, 9, 7.5, 42), // down to them, knee deep
+  K(be(17) + 0.2, [0, 0.3, -16], 195, 10, 7, 42), // climbing out alive
+  K(bs(18) + 1.0, [50, 40, 0], 260, 6, 30, 50), // up and away over the clouds, down the river
+  K(be(18) - 0.2, [230, 42, 0], 268, 10, 30, 50),
+  K(bs(19) + 0.5, [MX, 1, 0], 300, 32, 42, 48), // dive onto today's city and the new footbridge, full of people
+  K(bs(21) - 0.2, [MX, 1.4, 3], 90, 8, 9, 42), // track along: everyone on his own step
+  K(bs(22) + 0.4, [MX, 1.2, 3], 6, 6, 10, 44), // swing round to look down the deck: it sways sideways
+  K(be(23), [MX, 1.3, 1], -10, 5, 7.5, 44), // in on them leaning with it
+  K(be(25) - 0.3, [MX, 1, 0], 20, 15, 19, 46, 0.03), // wider: all on the same beat now
+  K(bs(26) + 0.6, [MX, 0.5, 0], 35, 30, 32, 46), // up: it sways more and more
+  K(bs(27) + 0.2, [MX, 0, 0], 50, 42, 42, 46), // high: emptied and shut
+  K(be(27) + 0.15, [MX, 1, 17.4], 25, 12, 8.5, 42), // down on the barrier
+  K(bs(28) + 0.9, [MX + 1.6, 0.05, 2], 80, 2, 5.5, 44), // under the deck edge: the dampers going in
+  K(be(29), [MX + 1.6, 0.05, -8], 95, 3, 5, 44),
+  K(bs(30) + 0.6, [MX, 1.3, -24.5], 160, 12, 7.5, 42), // up onto the south bank: a platoon at the bridge
+  K(bs(31) + 0.4, [MX, 1.1, -21.5], 125, 8, 8, 42), // the order: break step, and over they go
+  K(BRIDGE_DUR, [MX, 1.1, -20], 135, 9, 9.5, 42), // ease to a still frame
+];
+
+// spline camera (same tooling as ep33's one-shots): centripetal Catmull-Rom through the keys, arc-length paced,
+// time mapped through a monotone cubic so the move eases in once and out once and never stops in between
+type Path = {c: THREE.CatmullRomCurve3; s: number[]; len: number};
+function path(pts: THREE.Vector3[]): Path {
+  const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5);
+  const n = pts.length, div = 60 * (n - 1);
+  const L = c.getLengths(div), len = L[div];
+  return {c, len, s: pts.map((_, i) => (len > 1e-4 ? L[i * 60] / len : i / (n - 1)))};
+}
+function monoSlopes(xs: number[], ys: number[]) {
+  const n = xs.length, d: number[] = [], m: number[] = new Array(n).fill(0);
+  for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (3 * (xs[i + 1] - xs[i - 1])) / ((2 * xs[i + 1] - xs[i] - xs[i - 1]) / d[i - 1] + (xs[i + 1] + xs[i] - 2 * xs[i - 1]) / d[i]);
+  return m;
+}
+function hermite(xs: number[], ys: number[], m: number[], t: number) {
+  const n = xs.length;
+  if (t <= xs[0]) return ys[0];
+  if (t >= xs[n - 1]) return ys[n - 1];
+  let i = 0; while (t > xs[i + 1]) i++;
+  const h = xs[i + 1] - xs[i], u = (t - xs[i]) / h;
+  return (2 * u ** 3 - 3 * u * u + 1) * ys[i] + (u ** 3 - 2 * u * u + u) * h * m[i] + (-2 * u ** 3 + 3 * u * u) * ys[i + 1] + (u ** 3 - u * u) * h * m[i + 1];
+}
+const CAM = (() => {
+  const xs = KEYS.map((k) => k[0]);
+  const V = (f: (k: Cam) => [number, number, number]) => KEYS.map(([, k]) => new THREE.Vector3(...f(k)));
+  const P = path(V((k) => [k.x, k.y, k.z])), Q = path(V((k) => [k.tx, k.ty, k.tz]));
+  const fi = KEYS.map((_, i) => i / (KEYS.length - 1));
+  return {xs, P, Q, mP: monoSlopes(xs, P.s), mQ: monoSlopes(xs, Q.s), F: new THREE.CatmullRomCurve3(V((k) => [k.fov, k.roll ?? 0, 0])), fi, mF: monoSlopes(xs, fi)};
+})();
+export function camAt(t: number): Cam {
+  const at = (p: Path, m: number[]) => p.c.getPointAt(clamp(hermite(CAM.xs, p.s, m, t)));
+  const p = at(CAM.P, CAM.mP), q = at(CAM.Q, CAM.mQ);
+  const f = CAM.F.getPoint(clamp(hermite(CAM.xs, CAM.fi, CAM.mF, t)));
+  // never under the water or the ground
+  const floor = Math.max(groundY(p.z) + 0.25, -0.75);
+  return {x: p.x, y: Math.max(p.y, floor), z: p.z, tx: q.x, ty: q.y, tz: q.z, fov: f.x, roll: f.y};
+}
+
+// ---------------- effects ----------------
+const sparkGeo = new THREE.BoxGeometry(1, 1, 1);
+const sparkMat = new THREE.MeshBasicMaterial({color: new THREE.Color(4, 2.6, 1.1), toneMapped: false, transparent: true});
+const Sparks: React.FC<{t: number; t0: number; pos: V3; n?: number; dur?: number}> = ({t, t0, pos, n = 30, dur = 0.8}) => {
+  if (t < t0 || t > t0 + dur * 1.2) return null;
+  const dt = t - t0, out: React.ReactNode[] = [];
+  for (let i = 0; i < n; i++) {
+    const r1 = hsh(31 + i), r2 = hsh(17 + i * 3.1), r3 = hsh(7 + i * 5.3);
+    const life = dur * (0.45 + 0.55 * r3);
+    if (dt > life) continue;
+    const th = r1 * Math.PI * 2, el = (r2 - 0.25) * 1.6;
+    const v = new THREE.Vector3(Math.cos(th) * Math.cos(el), Math.sin(el) + 0.35, Math.sin(th) * Math.cos(el)).multiplyScalar(3.2 * (0.5 + r3));
+    const p = new THREE.Vector3(pos[0] + v.x * dt, pos[1] + v.y * dt - 4.9 * dt * dt, pos[2] + v.z * dt);
+    const vel = new THREE.Vector3(v.x, v.y - 9.8 * dt, v.z);
+    const len = Math.max(0.01, vel.length() * 0.03) * (1 - dt / life);
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), vel.normalize());
+    out.push(<mesh key={i} geometry={sparkGeo} material={sparkMat} position={p} quaternion={q} scale={[0.018, 0.018, len]} renderOrder={7} />);
+  }
+  return <>{out}</>;
+};
+/** the two halves of the bolt flying off */
+const BoltBits: React.FC<{t: number}> = ({t}) => {
+  const k = t - BREAK;
+  if (k < 0 || k > 2) return null;
+  return (
+    <>
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[BOLT[0] + s * (0.4 + 2.2 * k), BOLT[1] + 2.5 * k - 4.9 * k * k, BOLT[2] - 1.2 * k]} rotation={[k * 9 * s, k * 6, Math.PI / 2 + k * 12]}>
+          <cylinderGeometry args={[0.07, 0.07, 0.6, 10]} /><meshStandardMaterial color="#4a403c" metalness={0.8} roughness={0.35} emissive="#ff4a1a" emissiveIntensity={Math.max(0, 2 - k * 3)} />
+        </mesh>
+      ))}
+    </>
+  );
+};
+
+// ---------------- the scene ----------------
+const SUN_OFF: V3 = [-34, 46, 30];
+const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
+  const m = useGround();
+  const cp: V3 = [cam.x, cam.y, cam.z];
+  const old = t < LONDON;
+  const d = oldDeck(t), nd = newDeck(t);
+  // the sun follows the action, so shadows stay sharp wherever the camera flies
+  const focus = useMemo(() => new THREE.Object3D(), []);
+  const fx = clamp(cam.tx, -40, MX + 40), fzc = clamp(cam.tz, -40, 40);
+  focus.position.set(fx, 0, fzc); focus.updateMatrixWorld();
+  const sunP: V3 = [fx + SUN_OFF[0], SUN_OFF[1], fzc + SUN_OFF[2]];
+  const sunYaw = (p: V3) => Math.atan2(sunP[0] - p[0], sunP[2] - p[2]);
+  const boltGlow = seg(t, bs(13) + 0.6, BREAK) * (0.75 + 0.25 * Math.sin(t * 30));
+  const cast: Who[] = old ? [...soldiers(t, d), ...swingCast(t)] : [...crowd(t, nd), ...platoon(t)];
+  return (
+    <>
+      <Sky34 />
+      <HdriSky env={0.5} envRot={0.6} background={false} />
+      <hemisphereLight args={['#d6e8ff', '#8a9a7a', 0.35]} />
+      <primitive object={focus} />
+      <directionalLight position={sunP} target={focus} intensity={5} color="#fff0da" castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
+        shadow-camera-left={-24} shadow-camera-right={24} shadow-camera-top={24} shadow-camera-bottom={-24} shadow-camera-near={1} shadow-camera-far={160} />
+      <Real>
+        <Land t={t} m={m} />
+        <BankSlopes m={m} />
+        {old && <Town1831 m={m} />}
+        {old && <Swing theta={swingTheta(t)} m={m} />}
+        {old && <OldBridge d={d} m={m} boltGlow={boltGlow} boltGone={t >= BREAK} />}
+        {!old && <City m={m} />}
+        {!old && <NewBridge d={nd} m={m} t={t} />}
+      </Real>
+      {!old && <Barrier z={MHALF + 0.6} show={nd.closed} />}
+      {!old && <Barrier z={-MHALF - 0.6} show={nd.closed} />}
+      {t > bs(17) && t < be(18) + 1 && <CloudField count={46} seed={34} area={[260, 10, 100]} center={[130, 36, 0]} size={[14, 34]} opacity={0.95} drift={t * 2} />}
+      {old && <Sparks t={t} t0={BREAK} pos={BOLT} n={36} />}
+      {old && <BoltBits t={t} />}
+      {old && <Splash t={t} t0={SPLASH} pos={[0, -1, -12.5]} size={1.3} />}
+      {cast.map((w, i) => {
+        const f = facing(cp, w.pos, w.dir);
+        const pose: Pose = w.dir ? {...w.pose, side: f.side, back: f.back} : w.pose;
+        return <Fig key={i} look={w.look} pose={pose} face={w.face} position={w.pos} scale={w.scale ?? 1} castShadow sunYaw={sunYaw(w.pos)} pool={0.1}
+          extra={w.gun ? musket(pose) : undefined} />;
+      })}
+    </>
+  );
+};
+
+export const BridgeEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({noCaps = false, atFrame}) => {
+  const now = useCurrentFrame();
+  const frame = atFrame ?? now;
+  const {fps} = useVideoConfig();
+  const t = frame / fps;
+  const cam = camAt(t);
+  const [ready, setReady] = useState(false);
+  const [hold] = useState(() => delayRender('ep34 textures'));
+  useEffect(() => { texReady.then(() => { setReady(true); continueRender(hold); }); }, [hold]);
+  return (
+    <AbsoluteFill style={{background: '#000', direction: 'ltr', fontFamily: 'Cairo, sans-serif'}}>
+      {ready && (
+        <ThreeCanvas width={1080} height={1920} shadows gl={{antialias: false, preserveDrawingBuffer: true}} dpr={1}>
+          <CamRig cam={cam} offsetY={170} />
+          <CamPos.Provider value={[cam.x, cam.y, cam.z]}>
+            <World t={t} cam={cam} />
+          </CamPos.Provider>
+          {/* deep focus, everything sharp (Rick keeps the whole frame readable) */}
+          <Post dof={false} ao={0.8} aoRadius={0.8} bloom={0.35} bloomThreshold={1.05} vignette={0.06} sat={-0.06} />
+        </ThreeCanvas>
+      )}
+      {!noCaps && <Captions lines={LINES} t={t} top={300} light colors={{o: '#ff8a2a', c: '#2ec0ff', r: '#ff5468'}}
+        accentEdge="0 0 2px #0a0f18, 0 0 5px #0a0f18ee, 0 2px 6px #0a0f18dd, 0 6px 22px #0a0f1899" />}
+      {HAS_VO && <Html5Audio src={staticFile('ep34_bridge/vo.wav')} />}
+    </AbsoluteFill>
+  );
+};

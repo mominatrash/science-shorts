@@ -88,6 +88,7 @@ import {ToonCover} from './scenes/toon/ToonCover';
 import {PainHookTest, PAIN_HOOK_TEST_FRAMES} from './scenes/painkiller/PainHookTest';
 import {CrumpleTest} from './scenes/crumple/CrumpleTest';
 import {CrumpleEpisode, CRUMPLE_FRAMES, CR_FPS} from './CrumpleEpisode';
+import {BridgeEpisode, BRIDGE_FRAMES, BR_FPS} from './BridgeEpisode';
 import {CrumpleCover} from './CrumpleCover';
 import {CarPreview, WheelPreview, WheelStreet} from './scenes/crumple/WheelPreview';
 import {FigPreview} from './scenes/crumple/FigPreview';
@@ -181,6 +182,7 @@ export const Root: React.FC = () => (
     <Composition id="SceneModern" component={SceneModern} durationInFrames={Math.round(5.4 * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="SceneComet" component={SceneComet} durationInFrames={Math.round(9.167 * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="CrumpleEpisode" component={CrumpleEpisode} durationInFrames={CRUMPLE_FRAMES} fps={CR_FPS} width={W} height={H} />
+    <Composition id="BridgeEpisode" component={BridgeEpisode} durationInFrames={BRIDGE_FRAMES} fps={BR_FPS} width={W} height={H} />
     <Composition id="CrumpleCover" component={CrumpleCover} durationInFrames={1} fps={CR_FPS} width={W} height={H} />
     <Composition id="FigPreview" component={FigPreview} durationInFrames={1} fps={CR_FPS} width={1440} height={1340} />
     <Composition id="WheelPreview" component={WheelPreview} durationInFrames={1} fps={CR_FPS} width={W} height={H} />

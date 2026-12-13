@@ -18,7 +18,7 @@ const S = (v: number) => v * PPM;
 export type Look = {
   shirt: string; shirtDk: string; legs: string; shoe?: string;
   hair?: 'side' | 'bald' | 'pomp' | 'none'; hairCol?: string;
-  hat?: 'none' | 'fedora' | 'boater' | 'cap' | 'cowboy'; hatCol?: string; band?: string;
+  hat?: 'none' | 'fedora' | 'boater' | 'cap' | 'cowboy' | 'shako'; hatCol?: string; band?: string;
   /** open leather vest over the shirt (a wide stripe of shirt shows down the middle) */
   vest?: string; vestDk?: string;
   /** a wheat straw chewed in the mouth corner */
@@ -468,6 +468,19 @@ function hairAndHat(c: Ctx, look: Look, front: boolean, hatLift?: number, hatRot
     c.lineTo(X(HR * 0.88), Y(HY + HR * 1.08)); c.quadraticCurveTo(X(0), Y(HY + HR * 1.02), X(-HR * 0.88), Y(HY + HR * 1.08)); c.closePath();
     c.fillStyle = look.band ?? '#5a3a22'; c.fill(); c.strokeStyle = OUT; c.lineWidth = S(0.008); c.stroke();
     gloss(c, -HR * 0.6, HY + HR * 1.3, -HR * 0.2, HY + HR * 1.6, HY + HR * 1.6);
+  } else if (look.hat === 'shako') {
+    // 1830s infantry shako (ep34): tall stiff crown a little wider at the top, short black peak, brass plate, pompom
+    c.beginPath(); c.moveTo(X(-HR * 0.92), Y(HY + HR * 0.72)); c.lineTo(X(-HR * 1.02), Y(HY + HR * 2.05));
+    c.lineTo(X(HR * 1.02), Y(HY + HR * 2.05)); c.lineTo(X(HR * 0.92), Y(HY + HR * 0.72)); c.closePath();
+    sf(c, grad(c, hc, shade(hc, 0.6)));
+    c.beginPath(); c.ellipse(X(0), Y(HY + HR * 2.05), S(HR * 1.02), S(0.03), 0, 0, 7); sf(c, shade(hc, 0.8), 0.014);
+    c.beginPath(); c.moveTo(X(-HR * 0.95), Y(HY + HR * 0.74)); c.quadraticCurveTo(X(0), Y(HY + HR * 0.35), X(HR * 0.95), Y(HY + HR * 0.74));
+    c.closePath(); sf(c, '#16141a', 0.014);
+    c.fillStyle = look.band ?? '#c9a24a'; c.fillRect(X(-HR * 0.94), Y(HY + HR * 0.92), S(HR * 1.88), S(0.03));
+    c.beginPath(); c.moveTo(X(0), Y(HY + HR * 1.75)); c.lineTo(X(HR * 0.32), Y(HY + HR * 1.4)); c.lineTo(X(0), Y(HY + HR * 1.05)); c.lineTo(X(-HR * 0.32), Y(HY + HR * 1.4)); c.closePath();
+    sf(c, grad(c, '#f0d27a', '#a87e2a', -0.08, 0.08), 0.01);
+    c.beginPath(); c.arc(X(0), Y(HY + HR * 2.2), S(0.05), 0, 7); sf(c, '#e9e4d6', 0.012);
+    gloss(c, -HR * 0.7, HY + HR * 1.2, -HR * 0.55, HY + HR * 1.85, HY + HR * 1.6);
   } else if (look.hat === 'cap') {
     c.beginPath(); c.moveTo(X(-HR * 1.02), Y(HY + HR * 0.55));
     c.bezierCurveTo(X(-HR * 1.1), Y(HY + HR * 1.45), X(HR * 1.2), Y(HY + HR * 1.4), X(HR * 1.35), Y(HY + HR * 0.75));
@@ -773,7 +786,7 @@ export function drawFig(c: Ctx, look: Look, p: Pose, f: Face) {
   c.translate(X(k * 0.12), Y(HY) + S(nd * 0.07)); c.scale(1 - 0.22 * ka, 1 - 0.12 * nd); c.translate(-X(0), -Y(HY));
   face(c, f, ka > 0.3 ? {...look, marks: look.marks?.filter((m) => m !== 'sideburns')} : look);
   c.restore();
-  if (look.hat === 'cowboy' || look.hat === 'fedora' || look.hat === 'boater' || look.hat === 'cap') {
+  if (look.hat === 'cowboy' || look.hat === 'fedora' || look.hat === 'boater' || look.hat === 'cap' || look.hat === 'shako') {
     // hats sit over the face edge: draw them again on top so a turned face never covers the brim
     c.save(); c.translate(-S(k * 0.03), 0); hairAndHat(c, {...look, hair: 'none'}, true, p.hatLift, p.hatRot); c.restore();
   }
