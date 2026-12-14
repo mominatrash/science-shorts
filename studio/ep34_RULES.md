@@ -46,3 +46,10 @@ Updated 2026-12-14 (Claude, from the handoff on `ep34-bridge`).
 |---|---|---|
 | R1 | flaw_scan events on a half-size clean render looked at, real ones fixed | to do |
 | R2 | Final 1080x1920, 30 fps, crf ≤ 16, no upscale | to do |
+
+## Final render (14 Dec, 18:10 UTC)
+- studio/out/ep34_bridge.mp4 (local, not in git) = previews/ep34_bridge_final.mp4.part_00..03 joined (sha256 in .sha256): 1080x1920, 30 fps, crf 16, 68.35 s, 329 MB. Rendered on 20 public runners (run 49341850450 + re-run of parts 3, 4, 6, 9 in 49346301319), joined by run 49354222442.
+- Sound in the final file: -14.1 LUFS, peak -1.3, LRA 3.2 → PASS.
+- Frames: 2049 of 2051 (the last 2 are missing; audio runs to 68.35 s). Loop strip: last frame's framing matches the first → PASS.
+- flaw_scan (half size, with captions): 1121 events, the strongest are caption changes and the water shimmer.
+- Weak moments on the contact sheet: 3.3 s (line 1) a soldier's body fills the frame; 21.5 s (line 9) mostly empty grass by the swing; 53.6 s (line 25) heads rise over the caption as the camera passes over the crowd.
