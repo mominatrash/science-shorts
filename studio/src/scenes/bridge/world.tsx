@@ -479,7 +479,7 @@ const CITY: {p: V3; s: V3}[] = (() => {
   }
   return out;
 })();
-const CITY_TREES: TreeSpot[] = [1, -1].flatMap((s) => Array.from({length: 13}, (_, i) => ({p: [MX - 90 + i * 15, 0, s * 26] as V3, h: 7 + ((i * 7) % 3), kind: 'tree_small_02' as const, rot: i * 1.3 + s})));
+const CITY_TREES: TreeSpot[] = [1, -1].flatMap((s) => Array.from({length: 13}, (_, i) => ({p: [MX - 90 + i * 15, 0, s * 26] as V3, h: 7 + ((i * 7) % 3), kind: 'tree_small_02' as const, rot: i * 1.3 + s}))).filter((t) => Math.abs(t.p[0] - MX) > 12); // keep the bridge ends clear
 const LAMPS = [1, -1].flatMap((s) => Array.from({length: 12}, (_, i) => MX - 66 + i * 12).filter((x) => Math.abs(x - MX) > 4)
   .map((x) => ({p: [x, 0, s * 14.3] as V3, s: 1.1, r: s > 0 ? Math.PI : 0})));
 export const City: React.FC<{m: Mats}> = ({m}) => (
