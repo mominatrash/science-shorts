@@ -1,3 +1,5 @@
-chunks 40
+chunks 20
 range 0 1785
-tag ep34_bridge_full
+scale 0.25
+crf 22
+tag ep34_camera_preview

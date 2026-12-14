@@ -293,13 +293,13 @@ const K = (time: number, target: V3, yawDeg: number, pitchDeg: number, dist: num
 const fz = frontZ;
 const KEYS: Key[] = [
   K(0, [0, 0.9, fz(0) + 3.5], 192, 68, 19, 46), // from above: the column on the road
-  K(0.75, [0, 1.1, fz(0.75) + 1.5], 192, 46, 6.1, 44), // drop in front of the column, under the tower's beam
+  K(0.75, [0, 1.1, fz(0.75) + 1.5], 192, 50, 5.4, 44), // drop in front of the column, under the tower's beam
   K(bs(1) - 0.1, [0, 1.45, fz(bs(1) - 0.1) - 0.4], 180, 7, 3.6, 40), // dive down and in to the first soldier, walking at the lens
   K(bs(1) + 1.1, [0.6, 1.3, fz(bs(1) + 1.1) + 1], 212, 6, 3.4, 40, -0.03), // slide along the column, still closing in
   K(bs(2) + 0.4, [0, 1, 10], 200, 24, 24, 46), // rise: the iron bridge over the river, the column coming on to it
   K(bs(3) + 0.5, [0, 0.9, fz(bs(3) + 0.5)], 165, 4, 5.5, 42), // down onto the deck: it starts to bounce under their feet
-  K(bs(4) + 0.2, [0, 0, 8], 16, 32, 26, 50), // quick up behind the column: the whole span ahead of them
-  K(bs(4) + 1.9, [0, 0.2, 4], 22, 27, 17, 48), // push in on the span, bouncing on its own beat
+  K(bs(4) + 0.2, [0, 0, 8], 150, 32, 26, 50), // quick up behind the column: the whole span ahead of them
+  K(bs(4) + 1.9, [0, 0.2, 4], 138, 27, 17, 48), // push in on the span, bouncing on its own beat
   K(bs(5) + 0.6, [0, 0.6, fz(bs(5) + 0.6) + 3], 120, 30, 9, 46), // round the side of the column, over their heads
   K(bs(6) + 0.3, [0.2, 0.75, fz(bs(6) + 0.3) - 0.3], 200, 10, 5.4, 42, 0.04), // down in front of them, low on the boots and the planks: same beat
   K(bs(7) + 0.3, [0, 1.1, fz(bs(7) + 0.3) + 2], 120, 24, 8.5, 44), // up and out a little: each step lands as the deck goes down
@@ -309,21 +309,21 @@ const KEYS: Key[] = [
   K(bs(10) + 1.0, [0, 0.8, fz(bs(10) + 1.0) + 2.5], 100, 16, 11, 42), // back to the bridge: out of step, the bounce dies
   K(bs(12) + 0.3, [0.6, 0.8, fz(bs(12) + 0.3) + 1.8], 75, 6, 6.5, 40), // in step again
   K(bs(13) + 0.4, [0, 1.1, fz(bs(13) + 0.4) + 2], 150, -3, 5.2, 44, -0.05), // low: they stomp for fun
-  K(bs(14) + 0.3, BOLT, 235, 8, 2.4, 36), // swoop up onto the bolt, glowing
-  K(BREAK + 0.45, [0, -0.6, -10], 245, 26, 24, 46), // it snaps: fast pull back and up
+  K(bs(14) + 0.3, BOLT, 235, 8, 3.6, 38), // swoop up onto the bolt, glowing
+  K(BREAK + 0.45, [-1.5, 1.5, -13], 238, 22, 16, 46), // it snaps: fast pull back and up
   K(be(15) - 0.2, [0, -1, -11], 225, 18, 17, 45), // the end in the river, the splash settling
   K(bs(16) + 1.2, [0, -0.7, -11.5], 250, 12, 7.5, 42), // down to them, knee deep (from upstream, clear of the tower)
   K(be(17) + 0.2, [0, 0.3, -16], 195, 10, 7, 42), // climbing out alive
-  K(bs(18) + 1.0, [50, 40, 0], 260, 6, 30, 50), // up and away over the clouds, down the river
-  K(be(18) - 0.2, [230, 42, 0], 268, 10, 30, 50),
+  K(bs(18) + 1.0, [70, 34, 0], 262, 14, 55, 50), // up and away over the clouds, down the river
+  K(be(18) - 0.2, [215, 30, 0], 268, 18, 55, 50),
   K(bs(19) + 0.5, [MX, 1, 0], 300, 32, 42, 48), // dive onto today's city and the new footbridge, full of people
-  K(bs(21) - 0.2, [MX, 1.4, 3], 90, 8, 9, 42), // track along: everyone on his own step
+  K(bs(21) - 0.2, [MX, 1.4, 3], 322, 14, 9, 42), // track along: everyone on his own step
   K(bs(22) + 0.4, [MX, 1.2, 3], 6, 6, 10, 44), // swing round to look down the deck: it sways sideways
   K(be(23), [MX, 1.2, 1], 22, 24, 6.5, 43), // in on them leaning with it
   K(bs(25) - 0.2, [MX, 0.95, 0.5], 12, 30, 5.8, 42), // down on their feet: all on the bridge's beat now
   K(be(25) - 0.1, [MX, 0.9, 0.2], 20, 32, 5.0, 40, 0.03), // closer, the steps in time
-  K(bs(26) + 0.9, [MX, 0.5, 0], 35, 30, 31, 46), // fast up and out: it sways more and more
-  K(bs(27) + 0.2, [MX, 0, 0], 50, 42, 42, 46), // high: emptied and shut
+  K(bs(26) + 0.9, [MX, 0.5, 0], 32, 30, 22, 46), // fast up and out: it sways more and more
+  K(bs(27) + 0.2, [MX, 0.5, 4], 40, 38, 28, 46), // high: emptied and shut
   K(be(27) + 0.15, [MX, 1, 17.4], 25, 12, 8.5, 42), // down on the barrier
   K(bs(28) + 0.9, [MX + 2.3, 0.2, 1], 90, -3, 5.2, 46), // out beside the deck edge, just under it: the dampers going in
   K(be(29), [MX + 2.3, 0.2, -7], 110, -1, 5.6, 46),
@@ -332,15 +332,10 @@ const KEYS: Key[] = [
   K(BRIDGE_DUR, [MX, 1.1, -16.5], 165, 15, 11.5, 45), // ease to a still frame, the bridge ahead of them
 ];
 
-// spline camera (same tooling as ep33's one-shots): centripetal Catmull-Rom through the keys, arc-length paced,
-// time mapped through a monotone cubic so the move eases in once and out once and never stops in between
-type Path = {c: THREE.CatmullRomCurve3; s: number[]; len: number};
-function path(pts: THREE.Vector3[]): Path {
-  const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5);
-  const n = pts.length, div = 60 * (n - 1);
-  const L = c.getLengths(div), len = L[div];
-  return {c, len, s: pts.map((_, i) => (len > 1e-4 ? L[i * 60] / len : i / (n - 1)))};
-}
+// smooth camera: every channel (position, target, lens, roll) goes through the keys on a monotone cubic in time
+// (no overshoot), then the whole path is low-passed with a gaussian, so speed and turning change gently everywhere:
+// no jumps, no jerks, no sudden stops. Sampled once per frame and read back with a cubic between samples.
+const CAM_SIGMA = 0.45; // seconds
 function monoSlopes(xs: number[], ys: number[]) {
   const n = xs.length, d: number[] = [], m: number[] = new Array(n).fill(0);
   for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
@@ -355,20 +350,29 @@ function hermite(xs: number[], ys: number[], m: number[], t: number) {
   const h = xs[i + 1] - xs[i], u = (t - xs[i]) / h;
   return (2 * u ** 3 - 3 * u * u + 1) * ys[i] + (u ** 3 - 2 * u * u + u) * h * m[i] + (-2 * u ** 3 + 3 * u * u) * ys[i + 1] + (u ** 3 - u * u) * h * m[i + 1];
 }
-const CAM = (() => {
+const CAM_HZ = 30;
+const CAM_SAMPLES = (() => {
   const xs = KEYS.map((k) => k[0]);
-  const V = (f: (k: Cam) => [number, number, number]) => KEYS.map(([, k]) => new THREE.Vector3(...f(k)));
-  const P = path(V((k) => [k.x, k.y, k.z])), Q = path(V((k) => [k.tx, k.ty, k.tz]));
-  const fi = KEYS.map((_, i) => i / (KEYS.length - 1));
-  return {xs, P, Q, mP: monoSlopes(xs, P.s), mQ: monoSlopes(xs, Q.s), F: new THREE.CatmullRomCurve3(V((k) => [k.fov, k.roll ?? 0, 0])), fi, mF: monoSlopes(xs, fi)};
+  const ch = (f: (k: Cam) => number) => {const ys = KEYS.map(([, k]) => f(k)); return {ys, m: monoSlopes(xs, ys)};};
+  const chans = [ch((k) => k.x), ch((k) => k.y), ch((k) => k.z), ch((k) => k.tx), ch((k) => k.ty), ch((k) => k.tz), ch((k) => k.fov), ch((k) => k.roll ?? 0)];
+  const pad = Math.ceil(CAM_SIGMA * 3 * CAM_HZ), N = Math.ceil(BRIDGE_DUR * CAM_HZ) + 1;
+  const raw = chans.map((c) => Array.from({length: N + 2 * pad}, (_, i) => hermite(xs, c.ys, c.m, (i - pad) / CAM_HZ)));
+  // keep the raw path out of the ground before smoothing too
+  for (let i = 0; i < N + 2 * pad; i++) raw[1][i] = Math.max(raw[1][i], groundY(raw[2][i]) + 0.25, -0.75);
+  const w: number[] = []; let ws = 0;
+  for (let k = -pad; k <= pad; k++) {const v = Math.exp(-0.5 * (k / (CAM_SIGMA * CAM_HZ)) ** 2); w.push(v); ws += v;}
+  return raw.map((r) => Array.from({length: N}, (_, i) => {let a = 0; for (let k = 0; k < w.length; k++) a += w[k] * r[i + k]; return a / ws;}));
 })();
 export function camAt(t: number): Cam {
-  const at = (p: Path, m: number[]) => p.c.getPointAt(clamp(hermite(CAM.xs, p.s, m, t)));
-  const p = at(CAM.P, CAM.mP), q = at(CAM.Q, CAM.mQ);
-  const f = CAM.F.getPoint(clamp(hermite(CAM.xs, CAM.fi, CAM.mF, t)));
-  // never under the water or the ground
-  const floor = Math.max(groundY(p.z) + 0.25, -0.75);
-  return {x: p.x, y: Math.max(p.y, floor), z: p.z, tx: q.x, ty: q.y, tz: q.z, fov: f.x, roll: f.y};
+  const N = CAM_SAMPLES[0].length;
+  const u = clamp(t * CAM_HZ, 0, N - 1), i = Math.min(Math.floor(u), N - 2), f = u - i;
+  const g = (c: number[]) => {
+    const p0 = c[Math.max(0, i - 1)], p1 = c[i], p2 = c[i + 1], p3 = c[Math.min(N - 1, i + 2)];
+    return p1 + 0.5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0)));
+  };
+  const [x, y, z, tx, ty, tz, fov, roll] = CAM_SAMPLES.map(g);
+  const floor = Math.max(groundY(z) + 0.25, -0.75);
+  return {x, y: Math.max(y, floor), z, tx, ty, tz, fov, roll};
 }
 
 // ---------------- effects ----------------

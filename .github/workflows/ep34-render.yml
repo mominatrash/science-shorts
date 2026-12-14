@@ -15,6 +15,8 @@ jobs:
     outputs:
       matrix: ${{ steps.p.outputs.matrix }}
       tag: ${{ steps.p.outputs.tag }}
+      scale: ${{ steps.p.outputs.scale }}
+      crf: ${{ steps.p.outputs.crf }}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -32,6 +34,8 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               f.write('matrix=' + json.dumps({'include': chunks}) + '\n')
               f.write('tag=' + cfg.get('tag', ['ep34_bridge_full'])[0] + '\n')
+              f.write('scale=' + cfg.get('scale', ['1'])[0] + '\n')
+              f.write('crf=' + cfg.get('crf', ['14'])[0] + '\n')
           print(chunks)
           PY
   part:
@@ -56,7 +60,7 @@ jobs:
       - name: render frames ${{ matrix.a }}-${{ matrix.b }} (video only)
         run: |
           npx remotion render src/index.ts BridgeEpisode out/part_${{ matrix.i }}.mp4 --frames=${{ matrix.a }}-${{ matrix.b }} \
-            --gl=swangle --concurrency=2 --codec=h264 --crf=14 --pixel-format=yuv420p --muted --timeout=300000 --log=info 2>&1 | grep -v "THREE.Clock" | tail -40
+            --gl=swangle --concurrency=2 --codec=h264 --scale=${{ needs.plan.outputs.scale }} --crf=${{ needs.plan.outputs.crf }} --pixel-format=yuv420p --muted --timeout=300000 --log=info 2>&1 | grep -v "THREE.Clock" | tail -40
       - uses: actions/upload-artifact@v4
         with:
           name: part_${{ matrix.i }}
@@ -132,23 +136,26 @@ jobs:
           else
             cp out/video.mp4 previews/$T.mp4
           fi
-          # keep the file under GitHub's 100 MB limit
-          S=$(stat -c %s previews/$T.mp4)
-          if [ $S -gt 95000000 ]; then
-            ffmpeg -y -loglevel error -i previews/$T.mp4 -c:v libx264 -preset slow -crf 19 -pix_fmt yuv420p -c:a copy previews/${T}_s.mp4 && mv previews/${T}_s.mp4 previews/$T.mp4
-          fi
           ls -la previews/$T.mp4
           ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of compact previews/$T.mp4
+          # GitHub takes files up to 100 MB: a bigger video goes on the branch in 90 MB pieces (cat them back in order)
+          if [ $(stat -c %s previews/$T.mp4) -gt 95000000 ]; then
+            sha256sum previews/$T.mp4 | awk '{print $1}' > previews/$T.mp4.sha256
+            split -b 90m -d previews/$T.mp4 previews/$T.mp4.part_
+            cp previews/$T.mp4 out/whole.mp4 && rm previews/$T.mp4
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ needs.plan.outputs.tag }}
-          path: studio/previews/${{ needs.plan.outputs.tag }}.mp4
+          path: |
+            studio/previews/${{ needs.plan.outputs.tag }}.mp4
+            studio/out/whole.mp4
           retention-days: 7
       - name: commit the video to the branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
-          git add -f previews/${{ needs.plan.outputs.tag }}.mp4
+          git add -f previews/${{ needs.plan.outputs.tag }}.mp4*
           git commit -m "ep34 render ${{ needs.plan.outputs.tag }} [skip ci]"
           ok=0
           for i in 1 2 3 4 5; do
