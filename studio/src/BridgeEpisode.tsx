@@ -352,6 +352,9 @@ function platoon(t: number): Who[] {
  * KIT_CAST = false: back to the flat cards of the first version (the video rendered on Dec 14), nothing else changes.
  */
 export const KIT_CAST = true;
+/** the faces (Momin, Dec 14): half the people wear our old ep34 face features on the kit's head, half the kit's own face.
+ *  0 = everyone the skill's face, 1 = everyone our face, 0.5 = a mix */
+export const OLD_FACE_SHARE = 0.5;
 const dl = (turn: number, r: number, u: number, f: number): K3 => local([0, 0, 0], turn, r, u, f);
 const fwdLean = (turn: number, a: number): [number, number] => [Math.sin(turn) * a, Math.cos(turn) * a];
 /** hands that swing against the legs, each walker with his own swing, and a little sideways sway of his own */
@@ -825,7 +828,7 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
       {old && <Sparks t={t} t0={BREAK} pos={BOLT} n={36} />}
       {old && <BoltBits t={t} />}
       {old && <Splash t={t} t0={SPLASH} pos={[0, -1, -12.5]} size={1.3} />}
-      {KIT_CAST && <KitActors actors={old ? [...soldiers3(t, d), ...swing3(t)] : [...crowd3(t, nd), ...platoon3(t)]} sunDir={g.off} site={{color: g.sun}} />}
+      {KIT_CAST && <KitActors actors={old ? [...soldiers3(t, d), ...swing3(t)] : [...crowd3(t, nd), ...platoon3(t)]} sunDir={g.off} site={{color: g.sun}} oldShare={OLD_FACE_SHARE} />}
       {!KIT_CAST && cast.map((w, i) => {
         if (w.nudge) {
           const dx = cp[0] - w.pos[0], dz = cp[2] - w.pos[2], L = Math.hypot(dx, dz) || 1;

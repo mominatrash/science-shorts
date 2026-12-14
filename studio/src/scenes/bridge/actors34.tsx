@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import {useThree} from '@react-three/fiber';
 import {buildCharacter, disposeCharacter, type Env, type Style3} from '../../kit34/character/build';
 import {swingFoot, clamp, mix} from '../../kit34/character/motion';
-import {applySiteLight, type SiteLight} from '../../kit34/character/paint';
+import {applySiteLight, setFaceDrawer, type SiteLight} from '../../kit34/character/paint';
+import {hybridDrawer} from './oldface34';
 import type {Foot, Pose3} from '../../kit34/character/skeleton';
 import {makeHat34, makeMusket, type Hat34} from './hats34';
 
@@ -28,9 +29,26 @@ export type Actor = {
 type V3W = [number, number, number];
 
 const Y = new THREE.Vector3(0, 1, 0);
-const q2 = (x: number) => Math.round(x * 50) / 50;
+// the kit caches its paint per light value: a coarse step keeps a handful of materials for the whole episode
+// (a fine step made new materials every frame while the sun moved at the bridge's fall, and the renderer stalled)
+const q2 = (x: number) => Math.round(x * 10) / 10;
+setFaceDrawer(hybridDrawer); // only faces that carry `old` are drawn the old way
 
-export const KitActors: React.FC<{actors: Actor[]; sunDir: V3W; site: SiteLight}> = ({actors, sunDir, site}) => {
+const hs = (n: number) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+const MARKS = ['freckles', 'mole', 'blush', 'bags', 'wrinkles', 'stubble', 'nose', 'sideburns', 'bigbrows'];
+const STACHES = ['walrus', 'handlebar', 'bushy', 'chevron', 'pencil', 'toothbrush'];
+/** the old ep34 face for this person: a mark or two, their mustache in one of the old shapes, now and then glasses */
+function oldLook(st: Style3) {
+  const sd = st.seed ?? 1, n = hs(sd * 1.7) < 0.35 ? 0 : hs(sd * 2.3) < 0.7 ? 1 : 2, marks: string[] = [];
+  for (let i = 0; i < n; i++) { const m = MARKS[Math.floor(hs(sd * 3.1 + i * 5.3) * MARKS.length)]; if (!marks.includes(m)) marks.push(m); }
+  const st2 = st as Style3 & {mark?: {t: string}; hair?: {color?: string}};
+  return {marks, stache: st2.mark?.t === 'mustache' ? STACHES[Math.floor(hs(sd * 4.7) * STACHES.length)] : undefined,
+    stacheCol: st2.hair?.color ?? '#3b2a22', glasses: hs(sd * 6.1) < 0.1};
+}
+/** does this person wear the old face? share 0 = everyone the kit's, 1 = everyone the old one */
+export const wearsOld = (st: Style3, share: number) => share > 0 && hs((st.seed ?? 1) * 7.3 + 0.5) < share;
+
+export const KitActors: React.FC<{actors: Actor[]; sunDir: V3W; site: SiteLight; oldShare?: number}> = ({actors, sunDir, site, oldShare = 0}) => {
   const scene = useThree((s) => s.scene), camera = useThree((s) => s.camera), invalidate = useThree((s) => s.invalidate);
   const root = useMemo(() => new THREE.Group(), []);
   useLayoutEffect(() => { scene.add(root); return () => { scene.remove(root); }; }, [scene, root]);
@@ -48,7 +66,9 @@ export const KitActors: React.FC<{actors: Actor[]; sunDir: V3W; site: SiteLight}
       root.add(grp); grp.updateMatrixWorld(true);
       const camL = grp.worldToLocal(camera.position.clone());
       const env: Env = {cam: [camL.x, camL.y, camL.z], light, ground: 0, shadow: '#2c2a3a', shadowStrength: a.air ? 0 : 0.3, site};
-      const c = buildCharacter(a.pose, a.style, env);
+      const pose = wearsOld(a.style, oldShare) ? {...a.pose, face: {...a.pose.face, old: oldLook(a.style)}} : a.pose;
+      const st = pose !== a.pose && (a.style as {mark?: {t: string}}).mark?.t === 'mustache' ? {...a.style, mark: undefined} : a.style; // the old face draws its own mustache
+      const c = buildCharacter(pose, st, env);
       grp.add(c);
       if (a.hat) (c.userData.head as THREE.Object3D).add(makeHat34(a.hat, light));
       if (a.musket) {

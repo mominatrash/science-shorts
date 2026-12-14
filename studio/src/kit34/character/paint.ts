@@ -404,8 +404,12 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
   }
   return c;
 }
+/** ep34: an episode may draw the face features its own way (the hybrid face); null = the kit's own face */
+export type FaceDrawer = (face: Face, dx: number, dy: number, comp: number, skin: string, mark?: Mark) => HTMLCanvasElement | null;
+let faceDrawer: FaceDrawer | null = null;
+export function setFaceDrawer(f: FaceDrawer | null) { faceDrawer = f; }
 export function faceTex(face: Face, dx: number, dy: number, comp: number, skin: string, mark?: Mark): THREE.Texture {
-  const t = new THREE.CanvasTexture(drawFace(face, dx, dy, comp, skin, mark));
+  const t = new THREE.CanvasTexture((faceDrawer && faceDrawer(face, dx, dy, comp, skin, mark)) || drawFace(face, dx, dy, comp, skin, mark));
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
