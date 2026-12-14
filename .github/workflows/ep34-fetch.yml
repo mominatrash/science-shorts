@@ -30,10 +30,18 @@ jobs:
         run: |
           ls -la got
           mkdir -p studio/previews
-          cp got/*.mp4 studio/previews/${{ steps.p.outputs.name }}.mp4
+          N=${{ steps.p.outputs.name }}
+          # GitHub takes files up to 100 MB: a bigger video goes in 90 MB pieces (cat them back together in order)
+          if [ $(stat -c %s got/*.mp4) -gt 95000000 ]; then
+            split -b 90m -d got/*.mp4 studio/previews/$N.mp4.part_
+            sha256sum got/*.mp4 | awk '{print $1}' > studio/previews/$N.mp4.sha256
+          else
+            cp got/*.mp4 studio/previews/$N.mp4
+          fi
+          ls -la studio/previews/$N.mp4*
           git config user.name "github-actions[bot]"
           git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
-          git add -f studio/previews/${{ steps.p.outputs.name }}.mp4
+          git add -f studio/previews/$N.mp4*
           git commit -m "ep34 video ${{ steps.p.outputs.name }} [skip ci]"
           ok=0
           for i in 1 2 3 4 5; do
