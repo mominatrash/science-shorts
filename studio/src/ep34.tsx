@@ -1,6 +1,7 @@
 import React from 'react';
 import {Composition, registerRoot, useCurrentFrame} from 'remotion';
 import {BridgeEpisode, BRIDGE_FRAMES, BR_FPS, DBG} from './BridgeEpisode';
+import {PROPS, KIT_PROPS} from './scenes/bridge/world';
 
 /** ep34 on its own: a small, fast bundle (render it with --public-dir=out/ep34_public, see scripts/ep34-public.mjs) */
 const Clean: React.FC = () => <BridgeEpisode noCaps />;
@@ -8,6 +9,7 @@ const Clean: React.FC = () => <BridgeEpisode noCaps />;
 const Pick: React.FC<{frames: number[]; caps?: boolean}> = ({frames, caps = false}) => {
   const i = useCurrentFrame(), n = frames[Math.min(i, frames.length - 1)];
   DBG.v = Math.floor(n / 10000); // a test variant (see DBG); 0 for ordinary frame numbers
+  PROPS.kit = KIT_PROPS && DBG.v !== 7; // 7: the props as they were before the kit's (swing ropes, bus)
   return <BridgeEpisode noCaps={!caps} atFrame={n % 10000} />;
 };
 registerRoot(() => (

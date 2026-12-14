@@ -318,6 +318,8 @@ const SWING_TREE: TreeSpot[] = [{p: [SWING_PIVOT[0] - 2.0, 0, SWING_PIVOT[2] - 0
 /** the swing's ropes from the cartoon kit (kit34/rope.ts): twisted strands painted in the shader, and each rope wound twice
  *  round the branch, in place of the plain leather-textured cylinders (KIT_PROPS = false brings those back) */
 export const KIT_PROPS = true;
+/** read at render time (stills set kit = false for a before picture: frame numbers 70000+) */
+export const PROPS = {kit: KIT_PROPS};
 const kitRopes = (() => {
   const mat = ropeMat('#cdb07a', {pitch: 0.045, contrast: 0.42, rough: 0.9});
   const hang = new Ropes(), wrap = new Ropes();
@@ -340,9 +342,9 @@ export const Swing: React.FC<{theta: number; m: Mats}> = ({theta, m}) => {
       <mesh position={[SWING_PIVOT[0] - 0.45, SWING_PIVOT[1] + 0.06, SWING_PIVOT[2]]} rotation={[0, 0, -(Math.PI / 2 - 0.22)]} castShadow>
         <cylinderGeometry args={[0.035, 0.11, 3.4, 10]} /><meshStandardMaterial map={tex('bark_brown_02_diff.jpg', [1, 2])} normalMap={tex('bark_brown_02_nor_gl.jpg', [1, 2], false)} roughness={1} />
       </mesh>
-      {KIT_PROPS && <primitive object={kitRopes.wrap} position={SWING_PIVOT} />}
+      {PROPS.kit && <primitive object={kitRopes.wrap} position={SWING_PIVOT} />}
       <group position={SWING_PIVOT} rotation={[0, 0, theta]}>
-        {KIT_PROPS ? <primitive object={kitRopes.hang} /> : [-0.3, 0.3].map((z) => <mesh key={z} material={rope} position={[0, -SWING_L / 2, z]} castShadow><cylinderGeometry args={[0.018, 0.018, SWING_L, 6]} /></mesh>)}
+        {PROPS.kit ? <primitive object={kitRopes.hang} /> : [-0.3, 0.3].map((z) => <mesh key={z} material={rope} position={[0, -SWING_L / 2, z]} castShadow><cylinderGeometry args={[0.018, 0.018, SWING_L, 6]} /></mesh>)}
         <Ink width={0.03}><mesh material={m.planks} position={[0, -SWING_L, 0]} castShadow><boxGeometry args={[0.32, 0.05, 0.78]} /></mesh></Ink>
       </group>
     </group>

@@ -2,7 +2,8 @@ import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {Ink} from '../crumple/ink';
 import {canvasTex} from '../crumple/office';
-import {MX, V3, WY} from './world';
+import {PROPS, MX, V3, WY} from './world';
+import {Builder} from '../../kit34/builder';
 
 /*
  * The living world of ep34: something always moves behind the story, and every place has its own colours.
@@ -73,8 +74,37 @@ const Boat: React.FC<{t: number; m: M}> = ({t, m}) => {
   );
 };
 
+/** the double-decker built with the cartoon kit's Builder (kit34/builder.ts): rounded body and roof, both decks of windows on
+ *  both sides, a split windscreen, destination blind, lamps, grille, wheel arches, a door; one mesh per material, inked */
+const kitBus = (m: M) => {
+  const B = new Builder(), L = 9, H = 3.95, W = 2.42, y0 = 0.5;
+  B.box(L, H, W, m.red, 0, y0 + H / 2, 0, 0.42);                              // body, round edged
+  B.box(L - 0.1, 0.2, W + 0.04, m.cream, 0, y0 + 2.05, 0, 0.08);              // the cream band between the decks
+  B.box(L - 0.5, 0.12, W - 0.3, m.red, 0, y0 + H + 0.04, 0, 0.06);            // roof dome
+  for (const sd of [1, -1]) {
+    for (let i = 0; i < 6; i++) B.box(1.18, 0.78, 0.06, m.glass, -3.3 + i * 1.36, y0 + 2.92, sd * (W / 2 + 0.005), 0.12);   // upper deck
+    for (let i = 0; i < 5; i++) B.box(1.18, 0.82, 0.06, m.glass, -3.3 + i * 1.36, y0 + 1.35, sd * (W / 2 + 0.005), 0.12);   // lower deck
+    B.box(L - 0.6, 0.08, 0.05, m.cream, 0, y0 + 0.55, sd * (W / 2 + 0.01), 0.03);                                       // skirt line
+    for (const x of [-2.8, 2.9]) { B.cyl(0.62, 0.08, m.black, x, 0.52, sd * (W / 2 + 0.005), [Math.PI / 2, 0, 0], 22);      // wheel arch
+      B.cyl(0.52, 0.34, m.black, x, 0.52, sd * (W / 2 - 0.12), [Math.PI / 2, 0, 0], 22);                                    // tyre
+      B.cyl(0.24, 0.05, m.hub, x, 0.52, sd * (W / 2 + 0.06), [Math.PI / 2, 0, 0], 16); }                                    // hub
+  }
+  B.box(0.06, 0.95, 0.95, m.glass, L / 2 + 0.005, y0 + 2.92, -0.55, 0.1); B.box(0.06, 0.95, 0.95, m.glass, L / 2 + 0.005, y0 + 2.92, 0.55, 0.1); // upper front
+  B.box(0.06, 1.05, 1.95, m.glass, L / 2 + 0.005, y0 + 1.45, 0, 0.12);       // windscreen
+  B.box(0.06, 0.32, 1.3, m.black, L / 2 + 0.01, y0 + 3.7, 0, 0.05);           // destination blind
+  B.box(0.04, 0.16, 1.0, m.light, L / 2 + 0.04, y0 + 3.7, 0, 0.03);
+  B.box(0.06, 0.32, 0.9, m.black, L / 2 + 0.01, y0 + 0.5, 0, 0.05);           // grille
+  for (const z of [-0.85, 0.85]) B.ball(0.14, m.light, L / 2 + 0.02, y0 + 0.62, z, [0.5, 1, 1]);   // lamps
+  B.box(1.0, 1.9, 0.05, m.glass, 3.55, y0 + 1.05, W / 2 + 0.01, 0.1);         // door (open platform side)
+  return B.done();
+};
 /** the double-decker on the far bank road */
-const Bus: React.FC<{t: number; m: M}> = ({t, m}) => (
+const Bus: React.FC<{t: number; m: M}> = ({t, m}) => {
+  const kb = useMemo(() => kitBus(m), [m]);
+  if (PROPS.kit) return <group position={[MX - 46 + (t - 40) * 2.2, 0, -27.5]}><Ink width={0.05}><primitive object={kb} /></Ink></group>;
+  return <OldBus t={t} m={m} />;
+};
+const OldBus: React.FC<{t: number; m: M}> = ({t, m}) => (
   <group position={[MX - 46 + (t - 40) * 2.2, 0, -27.5]}>
     <Ink width={0.05}><Box m={m.red} p={[0, 2.45, 0]} s={[9, 3.9, 2.4]} /></Ink>
     <Box m={m.cream} p={[0, 2.5, 0]} s={[9.04, 0.16, 2.44]} />

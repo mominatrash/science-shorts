@@ -356,7 +356,7 @@ export const KIT_CAST = true;
  *  0 = everyone the skill's face, 1 = everyone our face, 0.5 = a mix */
 export const OLD_FACE_SHARE = 0.5;
 /** stills only (frame numbers ≥ 10000 in stills.txt: variant = n / 10000): 1 old cards, 2 no people, 3 no hats or muskets,
- *  4 people cast no shadows, 5 no splash, 6 the kit's faces only. 0 = the episode as it is. */
+ *  4 people cast no shadows, 5 no splash, 6 the kit's faces only, 7 the props before the kit's (ep34.tsx). 0 = the episode as it is. */
 export const DBG = {v: 0};
 const dl = (turn: number, r: number, u: number, f: number): K3 => local([0, 0, 0], turn, r, u, f);
 const fwdLean = (turn: number, a: number): [number, number] => [Math.sin(turn) * a, Math.cos(turn) * a];
