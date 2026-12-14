@@ -9,7 +9,7 @@ import {CapLine} from './components/Captions';
 import {ChunkCaptions} from './components/ChunkCaptions';
 import {clamp, lerp} from './lib/anim';
 import {CamPos, Fig} from './scenes/bridge/card34';
-import {Face, LOOKS, Look, Pose, REST, handAt} from './scenes/bridge/fig34';
+import {Face, LOOKS, Look, Pose, REST, SEAT_HIP, handAt} from './scenes/bridge/fig34';
 import {texReady} from './scenes/crumple/office';
 import {ready34} from './scenes/bridge/real34';
 import {
@@ -141,7 +141,7 @@ function gait(p: Pose, w: Who, n: Who | undefined, cp: V3): Pose {
   const sc = w.scale ?? 1, sNom = p.stride, sb = Math.abs(p.side ?? 0);
   const Ts = Math.PI / Math.abs(om); // seconds per step
   const dir = vs >= 0 ? 1 : -1;
-  const h = Math.min(0.32, (Math.abs(vs) * Ts) / 2 / sc); // half a step, card metres
+  const h = Math.min(0.3, (Math.abs(vs) * Ts) / 2 / sc); // half a step, card metres
   const u = (om >= 0 ? ph : -ph) / Math.PI + 2000, k = Math.floor(u), q = u - k; // + an even count keeps the legs' order
   const lift = 0.075 + 0.1 * Math.min(1, h / 0.3);
   const swing = (): [number, number, number] => {
@@ -161,7 +161,7 @@ function gait(p: Pose, w: Who, n: Who | undefined, cp: V3): Pose {
     ...p, walk: 0, stride: 0, gait: {L: gL, R: gR, dir},
     bob: (p.bob ?? 0) - 0.024 * Math.abs(Math.sin(ph)) * sNom + 0.02 - drop,
     tilt: p.tilt - 0.03 * Math.sin(ph) * sNom,
-    lean: p.lean + dir * sb * 0.05,
+    lean: p.lean + dir * sb * 0.16, // the kit's walk leans the torso forward (sheet §2: ~15°; a little less here, they carry muskets)
     L: {...p.L, a1: p.L.a1 - oldL + amp * armL},
     R: w.gun ? p.R : {...p.R, a1: p.R.a1 - oldR - amp * armR},
   };
@@ -258,11 +258,11 @@ const DAD: Look = {shirt: '#e3d8bf', shirtDk: '#bfb398', legs: '#5a4636', hair: 
 function swingCast(t: number): Who[] {
   const th = swingTheta(t), seat = swingSeat(th);
   const hi = Math.abs(th) > 0.7;
-  // sitting on the board (hip seated at 0.48 card m, x0.72), both hands up on the ropes, legs swinging with the arc
+  // sitting on the board (hip seated at SEAT_HIP card m, x0.72), both hands up on the ropes, legs swinging with the arc
   // he faces the way the swing goes (+x, away from his dad), so the camera sees him side-on: thighs along the seat,
   // knees bent, shins down; legs straighten out on the forward swing and tuck under on the way back, like a real kid pumping
   const kick = clamp(th / (0.7 * Math.max(swingAmp(t), 0.35)), -1, 1) * 0.9;
-  const kid: Who = {pos: [seat[0] - 0.02, seat[1] + 0.025 - 0.48 * 0.72, seat[2]], scale: 0.72, look: KID, dir: [1, 0], nudge: 0.5,
+  const kid: Who = {pos: [seat[0] - 0.02, seat[1] + 0.025 - SEAT_HIP * 0.72, seat[2]], scale: 0.72, look: KID, dir: [1, 0], nudge: 0.5,
     pose: {...REST, sit: 1, kick, L: {a1: 2.45, a2: 0.35}, R: {a1: 2.45, a2: 0.35}, stance: 0.1, lean: -th * 0.25, tilt: -th * 0.3},
     face: blink({eyes: hi ? 'closed' : 'open', mouth: hi ? 'laugh' : 'grin', brow: 0.5}, t, 61)};
   // the push lands as the board comes back to him

@@ -7,7 +7,8 @@
 
 export const PPM = 480; // canvas pixels per metre
 export const CW = 1.5, CH = 2.5; // card size (m)
-const OUT = '#221a20'; // near-black, slightly violet
+const OUT = '#321D26'; // the kit's aubergine ink (sheet §3), never black
+const HAND = '#2E1415'; // the kit's hand ball (sheet §5)
 const LW = 0.022; // contour (≈4.5 % of head width)
 const LW_FACE = 0.014;
 export const HEAD = '#f8f5ef';
@@ -80,8 +81,11 @@ const HY = 1.36, HR = 0.255; // head centre / radius
 const SHY = 1.02, SHX = 0.135; // shoulders
 const UA = 0.23, FA = 0.22; // arm segments
 const HIPY = 0.5;
-/** Rick's figures stand on long stick legs (about 4-5 heads tall): the upper body is drawn LIFT higher than the legs' old hip */
-export const LIFT = 0.32;
+/** the upper body is drawn LIFT higher than the legs' old hip. ep34 follows the kit's sheet (§1, §4): legs 1.3 head widths,
+ *  the whole figure about 3.5 heads tall (the crumple figure's 0.32 gave 1.65 and 3.8, a spider's legs) */
+export const LIFT = 0.15;
+/** card height of a seated hip (the swing kid is placed by it) */
+export const SEAT_HIP = 0.5 + LIFT + 0.02 - 0.36;
 const TORSO_X = 0.8; // the torso is narrower than the head
 
 function sf(c: Ctx, fill: string | CanvasGradient, lw = LW) {
@@ -109,7 +113,7 @@ function arm(c: Ctx, side: 1 | -1, a: Arm, p: Pose, look: Look) {
   // the reference arms are bare dark sticks straight out of the body, ending in a small dark knob (no sleeve, no white mitt)
   const pr = side < 0 ? p.propL : p.propR;
   if (pr) drawProp(c, pr, h.hx, h.hy, side);
-  c.beginPath(); c.arc(X(h.hx), Y(h.hy), S(0.024), 0, 7); c.fillStyle = OUT; c.fill();
+  c.beginPath(); c.arc(X(h.hx), Y(h.hy), S(0.04), 0, 7); c.fillStyle = HAND; c.fill(); // ball of 0.16 head widths (sheet §5)
 }
 
 /** things a figure carries are drawn like the figure: flat fill + dark contour */
@@ -174,7 +178,7 @@ function legs(c: Ctx, p: Pose, look: Look) {
       const base = s * (0.075 + p.stance * 0.05) * (1 - 0.55 * sb);
       footX = base + g[0]; footY = 0.012 + g[1];
       const hx = hx0, hy = hy0, ankleY = footY + 0.04;
-      const T = (HIPY + LIFT + 0.02 - 0.052) * 0.54;
+      const T = (HIPY + LIFT + 0.02 - 0.052) * 0.57;
       let dx = footX - hx, dy = ankleY - hy, d = Math.hypot(dx, dy);
       const dmax = 2 * T * 0.995;
       if (d > dmax) { const k = dmax / d; dx *= k; dy *= k; d = dmax; footX = hx + dx; footY = hy + dy - 0.04; }
@@ -222,12 +226,14 @@ function legs(c: Ctx, p: Pose, look: Look) {
       c.moveTo(X(hx), Y(hy)); c.arcTo(X(kx), Y(ky), X(footX), Y(fy2), S(0.07 * kq + 0.3 * (1 - kq))); c.lineTo(X(footX), Y(fy2));
     }
     c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = OUT; c.lineWidth = S(0.032); c.stroke();
-    // shoe: rounded wedge, toe outward
-    c.save(); c.translate(X(footX), Y(footY)); c.rotate(footRot);
-    const toe = s * 0.02 * (1 - sb) + sd * 0.035;
-    c.beginPath(); c.ellipse(S(toe), S(-0.004), S(0.045 + 0.012 * sb), S(0.024), 0, 0, 7);
-    c.fillStyle = OUT; c.fill();
-    c.fillStyle = 'rgba(255,255,255,0.28)'; c.beginPath(); c.ellipse(S(toe + 0.01 * Math.sign(toe || s)), S(-0.014), S(0.016), S(0.005), 0, 0, 7); c.fill();
+    // foot (sheet §4): the leg stroke ends in a short hook bent forward, the same ink, a touch thicker like a flat shoe.
+    // Side-on it points where he faces; from the front it is short and turns a little outward.
+    const fdir = sb > 0.3 ? (sd >= 0 ? 1 : -1) : s;
+    const fl = 0.1 * (0.4 + 0.6 * sb);
+    c.save(); c.translate(X(footX), Y(footY + 0.04)); c.rotate(footRot);
+    c.beginPath(); c.moveTo(0, 0);
+    c.quadraticCurveTo(S(fdir * 0.004), S(0.04), S(fdir * fl), S(0.036));
+    c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = OUT; c.lineWidth = S(0.038); c.stroke();
     c.restore();
   }
 }
