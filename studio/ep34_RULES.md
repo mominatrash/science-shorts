@@ -23,17 +23,17 @@ Updated 2026-12-14 (Claude, from the handoff on `ep34-bridge`).
 ## Picture (handoff list)
 | # | Rule | Result |
 |---|---|---|
-| P1 | 4.0 s and 28.0 s feet shots: feet only or the whole man, no head cut by the top edge | stills batch 1 |
-| P2 | 10-12 s (line 4): no chain across a soldier; the hill not blown out | stills batch 1 |
-| P3 | 22 s swing to bridge: no empty grass or river moment | stills batch 1 |
-| P4 | 32 s the bolt reads at once on a phone | stills batch 1 |
+| P1 | 4.0 s and 28.0 s feet shots: feet only or the whole man, no head cut by the top edge | batch 1 FAIL (4.0 s body fills a third; 28.0 s rail across a face) → camera moved, batch 2 |
+| P2 | 10-12 s (line 4): no chain across a soldier; the hill not blown out | batch 1 FAIL (soldiers tiny at the edge) → framed on the column, batch 2 |
+| P3 | 22 s swing to bridge: no empty grass or river moment | PASS batch 1 |
+| P4 | 32 s the bolt reads at once on a phone | PASS batch 1 |
 | P5 | 34 s the splash sits at the bridge end | moving preview |
-| P6 | 52 s (line 24) faces not cut at the top, no dark post across the bottom | stills batch 1 |
-| P7 | 54 s nobody with his back to the camera in the centre | stills batch 1 |
-| P8 | 64-68 s windows behind the platoon at a believable size | stills batch 1 |
+| P6 | 52 s (line 24) faces not cut at the top, no dark post across the bottom | PASS batch 1 |
+| P7 | 54 s nobody with his back to the camera in the centre | PASS batch 1 |
+| P8 | 64-68 s windows behind the platoon at a believable size | PASS batch 1 |
 | P9 | The iron is not black in shade | look metrics: near-black ≤ 3 % by day |
 | P10 | Every line has a readable subject, nothing crossing a face | contact sheet of all 32 lines |
-| P11 | Near-black (L* < 5) ≤ 3 % of the frame by day | `tools/ep34_look.py` |
+| P11 | Near-black (L* < 5) ≤ 3 % of the frame by day | batch 1 FAIL: 6.5 % at 0 s, 4.6 % at 4 s. The dark pixels are the characters' plum ink on close shots, not shade. L50 27-45 on 10-36 s (gold and dusk) → lights lifted, wash cut, AO 1.0; batch 2 |
 
 ## Sound
 | # | Rule | Result |
