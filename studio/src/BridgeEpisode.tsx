@@ -237,7 +237,7 @@ const crowdLook = (i: number): Look => {
 // eight lanes (four each way), one walking speed per lane and 3.75 m between walkers in a lane: nobody ever walks through anybody
 const CROWD = Array.from({length: 128}, (_, i) => {
   const dir = i % 2 ? 1 : -1, ln = Math.floor(i / 2) % 4, k = Math.floor(i / 8);
-  return {i, dir, lane: dir * (0.28 + ln * 0.38), z0: -30 + k * 3.75 + ln * 0.95 + (dir > 0 ? 0 : 1.85) + (hsh(i * 11) - 0.5) * 0.6, v: 0.98 + ((ln * 7 + (dir > 0 ? 3 : 0)) % 5) * 0.06, own: hsh(i * 13) * 2 * Math.PI};
+  return {i, dir, lane: dir * (0.25 + ln * 0.46), z0: -30 + k * 3.75 + ln * 0.95 + (dir > 0 ? 0 : 1.85) + (hsh(i * 11) - 0.5) * 0.6, v: 0.98 + ((ln * 7 + (dir > 0 ? 3 : 0)) % 5) * 0.06, own: hsh(i * 13) * 2 * Math.PI};
 });
 export function crowd(t: number, d: NewDeck): Who[] {
   if (t < LONDON - 0.5 || t > bs(27) + 0.75) return [];
@@ -319,8 +319,8 @@ const KEYS: Key[] = [
   K(bs(21) - 0.2, [MX, 1.4, 3], 90, 8, 9, 42), // track along: everyone on his own step
   K(bs(22) + 0.4, [MX, 1.2, 3], 6, 6, 10, 44), // swing round to look down the deck: it sways sideways
   K(be(23), [MX, 1.2, 1], 22, 24, 6.5, 43), // in on them leaning with it
-  K(bs(25) - 0.2, [MX, 0.95, 0.5], 12, 24, 5.4, 42), // down on their feet: all on the bridge's beat now
-  K(be(25) - 0.1, [MX, 0.9, 0.2], 20, 26, 4.6, 40, 0.03), // closer, the steps in time
+  K(bs(25) - 0.2, [MX, 0.95, 0.5], 12, 30, 5.8, 42), // down on their feet: all on the bridge's beat now
+  K(be(25) - 0.1, [MX, 0.9, 0.2], 20, 32, 5.0, 40, 0.03), // closer, the steps in time
   K(bs(26) + 0.9, [MX, 0.5, 0], 35, 30, 31, 46), // fast up and out: it sways more and more
   K(bs(27) + 0.2, [MX, 0, 0], 50, 42, 42, 46), // high: emptied and shut
   K(be(27) + 0.15, [MX, 1, 17.4], 25, 12, 8.5, 42), // down on the barrier
