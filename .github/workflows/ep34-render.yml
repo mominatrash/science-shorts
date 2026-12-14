@@ -62,8 +62,33 @@ jobs:
           name: part_${{ matrix.i }}
           path: studio/out/part_${{ matrix.i }}.mp4
           retention-days: 3
+  audio:
+    # the sound track (sound effects; the voice joins later), rendered once for the whole episode, alongside the parts
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - run: npx remotion render src/index.ts BridgeEpisode out/audio.mp3 --codec=mp3 --gl=swangle --timeout=300000 2>&1 | tail -5 || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audio
+          path: studio/out/audio.mp3
+          retention-days: 3
+          if-no-files-found: ignore
   join:
-    needs: [plan, part]
+    needs: [plan, part, audio]
+    if: ${{ !cancelled() && needs.part.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     defaults:
@@ -81,11 +106,11 @@ jobs:
           path: studio/parts
           pattern: part_*
           merge-multiple: true
-      - run: npm ci
-      - run: npx remotion browser ensure
-      - name: the sound track (sound effects; the voice joins later), rendered once for the whole episode
-        run: |
-          npx remotion render src/index.ts BridgeEpisode out/audio.mp3 --codec=mp3 --gl=swangle --timeout=300000 2>&1 | tail -5 || true
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: audio
+          path: studio/out
       - name: join the parts and add the sound
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
