@@ -66,7 +66,7 @@ function useGround() {
     // patches of lusher and drier lawn over tens of metres, so the far fields don't show one tile repeating
     macroVary(grass, 18, [0.78, 0.8, 0.6], [1.06, 1.1, 0.98]);
     // far hills: the same lawn, bigger tiles
-    const hill = new THREE.MeshStandardMaterial({...GRASS([40, 20]), roughness: 1, color: '#a9b89a'});
+    const hill = new THREE.MeshStandardMaterial({...GRASS([40, 20]), roughness: 1, color: '#7d8c68'});
     macroVary(hill, 40, [0.72, 0.78, 0.62], [1.05, 1.08, 0.95]);
     // the 1831 road: real cobbles (Poly Haven cobblestone_floor_01), ~2.2 m a tile
     const cobble = new THREE.MeshStandardMaterial({...COBBLE([2.5, 13]), normalScale: new THREE.Vector2(1.2, 1.2), roughness: 1, color: '#e9dfcf'});
@@ -440,7 +440,7 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
             </group>
           ))}
           {/* the crack opening in the pin as it heats */}
-          <mesh position={[0.24, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.074, 0.074, 0.02 + 0.05 * boltGlow, 14]} /><meshBasicMaterial color={new THREE.Color(3, 1.2, 0.3)} toneMapped={false} /></mesh>
+          <mesh position={[0.53, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.078, 0.078, 0.015 + 0.05 * boltGlow, 14]} /><meshBasicMaterial color={new THREE.Color(3, 1.2, 0.3)} toneMapped={false} /></mesh>
         </group>
       )}
     </group>
@@ -448,18 +448,27 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
 };
 
 // ---------------- today: the city and the footbridge ----------------
-const officeWin = (seed: number) => paintTex(`offwin${seed}`, 256, 256, (c) => {
-  const r = rnd(seed);
-  c.fillStyle = ['#d9d2c4', '#c7bfae', '#e3dccd', '#b9b2a4'][seed % 4]; c.fillRect(0, 0, 256, 256);
-  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
-    const v = 40 + r() * 50;
-    c.fillStyle = `rgb(${v * 0.8},${v},${v * 1.25})`; c.fillRect(x * 64 + 10, y * 64 + 12, 44, 40);
-    c.fillStyle = 'rgba(200,225,245,0.28)'; c.fillRect(x * 64 + 10, y * 64 + 12, 44, 12);
+const FACADES: [string, string, string][] = [['#b5573f', '#e9dcc4', '#8f3f2d'], ['#e6d3ae', '#fbf4e4', '#c9b084'], ['#6f93a8', '#dfeaf0', '#4f7186'], ['#c98a5a', '#f3e6d2', '#a56c40'],
+  ['#d9d5cb', '#ffffff', '#b3aea2'], ['#8a4638', '#e4d3bb', '#6b3328'], ['#7f9c8a', '#e6efe6', '#5f7c6b']];
+const officeWin = (seed: number) => paintTex(`offwin_b${seed}`, 512, 512, (c) => {
+  const r = rnd(seed * 7 + 3), [wall, trim, dark] = FACADES[(seed * 3) % FACADES.length], kind = seed % 3;
+  c.fillStyle = wall; c.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 4; y++) {
+    c.fillStyle = dark; c.fillRect(0, y * 128 + 118, 512, 10); c.fillStyle = trim; c.fillRect(0, y * 128 + 112, 512, 7); // a ledge under every floor
+    for (let x = 0; x < 4; x++) {
+      const w = kind === 0 ? 58 : kind === 1 ? 96 : 44, h = kind === 1 ? 66 : 84, X = x * 128 + 64 - w / 2, Y = y * 128 + 100 - h;
+      c.fillStyle = trim; c.fillRect(X - 7, Y - 7, w + 14, h + 14);
+      const lit = r() < 0.14, v = 38 + r() * 40;
+      c.fillStyle = lit ? '#ffdf9a' : `rgb(${v * 0.75},${v * 1.05},${v * 1.4})`; c.fillRect(X, Y, w, h);
+      if (!lit) { c.fillStyle = 'rgba(190,222,245,0.38)'; c.beginPath(); c.moveTo(X, Y); c.lineTo(X + w * 0.7, Y); c.lineTo(X, Y + h * 0.75); c.fill(); }
+      if (r() < 0.35) { c.fillStyle = ['#f4efe2', '#d9c7a4', '#b9cbd6'][Math.floor(r() * 3)]; c.fillRect(X, Y, w, h * (0.2 + r() * 0.35)); } // a blind, half down
+      c.fillStyle = trim; c.fillRect(X + w / 2 - 2.5, Y, 5, h); if (kind !== 1) c.fillRect(X, Y + h * 0.45, w, 5);
+    }
   }
 }, [1, 1]);
 const Block: React.FC<{p: V3; s: V3; seed: number; m: Mats}> = ({p, s, seed, m}) => {
   const mat = useMemo(() => {
-    const t = officeWin(seed).clone(); t.needsUpdate = true; t.repeat.set(Math.round(s[0] / 3), Math.round(s[1] / 3.2));
+    const t = officeWin(seed).clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, Math.round(s[0] / 11)), Math.max(1, Math.round(s[1] / 13)));
     return new THREE.MeshStandardMaterial({map: t, normalMap: tex('concrete_pavement_nor_gl.jpg', [2, 4], false), normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.8});
   }, [seed, s[0], s[1]]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
@@ -479,7 +488,8 @@ const CITY: {p: V3; s: V3}[] = (() => {
   }
   return out;
 })();
-const CITY_TREES: TreeSpot[] = [1, -1].flatMap((s) => Array.from({length: 13}, (_, i) => ({p: [MX - 90 + i * 15, 0, s * 26] as V3, h: 7 + ((i * 7) % 3), kind: 'tree_small_02' as const, rot: i * 1.3 + s}))).filter((t) => Math.abs(t.p[0] - MX) > 12); // keep the bridge ends clear
+const CITY_TREES: TreeSpot[] = [1, -1].flatMap((s) => Array.from({length: 13}, (_, i) => ({p: [MX - 90 + i * 15, 0, s * 26] as V3, h: 7 + ((i * 7) % 3), kind: 'tree_small_02' as const, rot: i * 1.3 + s}))).filter((t) => Math.abs(t.p[0] - MX) > 12) // keep the bridge ends clear
+  .concat([[-9.5, -30.5, 6.4], [5.6, -30, 7.2], [9.8, -27.5, 6]].map(([x, z, h], i) => ({p: [MX + x, 0, z] as V3, h, kind: 'tree_small_02' as const, rot: i * 2.1}))); // and a few behind the platoon
 const LAMPS = [1, -1].flatMap((s) => Array.from({length: 12}, (_, i) => MX - 66 + i * 12).filter((x) => Math.abs(x - MX) > 4)
   .map((x) => ({p: [x, 0, s * 14.3] as V3, s: 1.1, r: s > 0 ? Math.PI : 0})));
 export const City: React.FC<{m: Mats}> = ({m}) => (
@@ -542,7 +552,7 @@ export const NewBridge: React.FC<{d: NewDeck; m: Mats; t: number}> = ({d, m, t})
   const railR = useBent(0.06, 0.06, 2 * MHALF, 64);
   bend(rail, (z) => [newDeckX(z, d), MDECK + 1.1]);
   bend(railR, (z) => [newDeckX(z, d), MDECK + 1.1]);
-  const glass = useMemo(() => new THREE.MeshStandardMaterial({color: '#cfe3ec', transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0.2}), []);
+  const glass = useMemo(() => new THREE.MeshStandardMaterial({color: '#cfe3ec', transparent: true, opacity: 0.1, roughness: 0.25, metalness: 0, envMapIntensity: 0.35, depthWrite: false}), []);
   const damper = useMemo(() => new THREE.MeshStandardMaterial({color: '#e8b21c', roughness: 0.45, metalness: 0.3}), []);
   const rod = useMemo(() => new THREE.MeshStandardMaterial({color: '#e9edf0', roughness: 0.15, metalness: 1}), []);
   const armZ = useMemo(() => Array.from({length: 9}, (_, i) => -16 + i * 4), []);

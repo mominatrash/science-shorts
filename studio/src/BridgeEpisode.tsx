@@ -16,6 +16,7 @@ import {
   BED, BOLT, BankSlopes, Barrier, City, HALF, Land, MDECK, MHALF, MX, NewBridge, NewDeck, OldBridge, OldDeck, SWING_PIVOT, Sky34, Splash, Swing,
   Meadow, Town1831, V3, groundY, newDeckX, newDeckY, oldDeckY, swingSeat, useGround,
 } from './scenes/bridge/world';
+import {Life} from './scenes/bridge/life';
 import caps from './captions/ep34_bridge.words.json';
 
 loadFont({family: 'Cairo', url: staticFile('fonts/Cairo.ttf'), weight: '200 1000'});
@@ -26,18 +27,23 @@ loadFont({family: 'Cairo', url: staticFile('fonts/Cairo.ttf'), weight: '200 1000
  * الفرق: لقطة وحدة من أول الحلقة لآخرها. الكاميرا بتنزل من فوق، بتقرّب عالمشهد، بترجع لورا وبتطير للمشهد اللي بعده بدون ولا قطع.
  *
  * التوقيت كله مربوط بسطور الكابشن (captions/ep34_bridge.words.json): bs(i) = بداية السطر i، be(i) = نهايته.
- * هلأ التوقيت تقديري (tools/ep34_estimate_caps.py). لما يجي الصوت الحقيقي:
+ * الصوت الحقيقي مركّب (vo.wav). الكاميرا والإضاءة مربوطين بسطور الصوت نفسه عن طريق A(سطر، نسبة). لتغيير الصوت:
  *   1. حط الصوت بـ public/ep34_bridge/vo.wav وخلّي HAS_VO = true
  *   2. python -I tools/transcribe.py ... ثم python -I tools/align.py studio/src/captions/ep34_bridge.lines.json whisper.json studio/src/captions/ep34_bridge.words.json --free
  * وكل المشاهد والكاميرا بتمشي مع الصوت لحالها.
  */
 export const BR_FPS = 30;
-export const HAS_VO = false;
+export const HAS_VO = true;
 const LINES = caps as unknown as CapLine[];
 export const BRIDGE_DUR = LINES[LINES.length - 1].e + 0.35; // end on the last picture and cut (Rick's: no outro)
 export const BRIDGE_FRAMES = Math.ceil(BRIDGE_DUR * BR_FPS);
 const bs = (i: number) => LINES[i].s;
 const be = (i: number) => LINES[i].e;
+
+/** a moment inside line i of the voice: f = 0 at its first word, 1 at its end (below 0 / above 1 = just before / after) */
+const A = (i: number, f = 0) => LINES[i].s + f * (LINES[i].e - LINES[i].s);
+/** the start of word w in line i */
+const word = (i: number, w: number) => LINES[i].words[w].at;
 
 const ez = (x: number) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
@@ -50,16 +56,17 @@ const env = (k: [number, number][], t: number) => {
 };
 
 // ---------------- beats ----------------
-const BREAK = bs(14) + 0.6; // «برغي»: the bolt goes
-const SPLASH = BREAK + 0.62;
-const LONDON = bs(18) + 0.9; // the camera is over the clouds: the old world hands over to today
+const BREAK = word(14, 2) + 0.1; // «برغي»: the bolt goes on its own word
+const FALL = word(15, 0); // «ويطيح»: the end starts to go, the camera is already wide
+const SPLASH = word(15, 2) + 0.12; // «بالنهر»: it hits the water
+const LONDON = A(18, 0.38); // the camera is over the clouds: the old world hands over to today
 const STEP = 0.6; // one footfall every 0.6 s, the bridge's own bounce (same rhythm: that is the whole story)
 
 // ---------------- the old bridge over time ----------------
 const AMP: [number, number][] = [
-  [bs(2) + 0.2, 0], [bs(3) + 0.5, 0.05], [bs(4), 0.07], [bs(7), 0.1], [be(7), 0.2], [bs(10) + 0.3, 0.22], // in step: every footfall adds
-  [be(10), 0.08], [be(11), 0.05], // out of step: one step adds, the next takes away
-  [bs(12) + 0.4, 0.14], [bs(13), 0.2], [be(13), 0.4], [BREAK, 0.48],
+  [bs(2) + 0.2, 0], [bs(3) + 0.5, 0.07], [bs(4) + 0.3, 0.15], [bs(7), 0.17], [be(7), 0.3], [bs(10) + 0.3, 0.3], // in step: every footfall adds
+  [be(10), 0.1], [be(11), 0.06], // out of step: one step adds, the next takes away
+  [bs(12) + 0.4, 0.2], [bs(13), 0.28], [be(13), 0.5], [BREAK, 0.58],
 ];
 /** how far out of step the soldiers are (only while the narrator imagines it) */
 const outOfStep = (t: number) => seg(t, bs(10) - 0.1, bs(10) + 0.6) * (1 - seg(t, bs(12) - 0.2, bs(12) + 0.4));
@@ -67,7 +74,7 @@ function oldDeck(t: number): OldDeck {
   const A = env(AMP, t);
   // out of step: the footfalls stop adding up, so the bounce loses its steady beat as well as its size
   const osc = 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / STEP);
-  const drop = ez(seg(t, BREAK + 0.08, SPLASH)) + 0.06 * Math.sin(seg(t, SPLASH, SPLASH + 0.6) * Math.PI) * -1;
+  const drop = 0.05 * seg(t, BREAK, BREAK + 0.12) + 0.95 * Math.pow(seg(t, FALL, SPLASH), 2) + 0.06 * Math.sin(seg(t, SPLASH, SPLASH + 0.6) * Math.PI) * -1;
   return {A: t > BREAK + 0.08 ? A * (1 - seg(t, BREAK, SPLASH)) : A, osc, drop: clamp(drop, 0, 1.04)};
 }
 
@@ -153,12 +160,12 @@ function soldiers(t: number, d: OldDeck): Who[] {
         // a step-shaped shudder in the deck goes through the figures as a small drop on each footfall
         pos = [x0, y, z];
       } else {
-        const kF = ez(seg(t, BREAK + 0.05, SPLASH + 0.25));
+        const kF = Math.pow(seg(t, FALL + 0.1, SPLASH + 0.2), 1.6);
         const land = Math.max(-13.4 + ci * 0.35, zb - 3.6 - r * 0.15);
         let z = lerp(zb, land, kF);
         let x = x0 * (1 + 0.25 * kF);
         // climbing out: walk to the south bank once the narrator says they lived
-        const w0 = bs(16) + 0.4 + hsh(seed * 5) * 0.6, w1 = be(17) + 1.2 + hsh(seed * 9) * 1.2;
+        const w0 = A(16, 0.75) + hsh(seed * 5) * 0.4, w1 = be(17) + 0.1 + hsh(seed * 9) * 0.7;
         const kW = seg(t, w0, w1);
         const zEnd = -17.4 - r * 0.7 - hsh(seed * 2);
         if (kW > 0) { z = lerp(land, zEnd, kW); x = lerp(x, x0 * 1.6, kW); }
@@ -220,11 +227,12 @@ function swingCast(t: number): Who[] {
 }
 
 // ---------------- today: the footbridge, the crowd, the platoon ----------------
-const SWAY: [number, number][] = [[bs(18), 0], [bs(22), 0.03], [be(23), 0.07], [bs(24), 0.09], [be(25), 0.24], [be(26), 0.4], [bs(27) + 0.3, 0.4], [bs(27) + 1.2, 0]];
+const SWAY: [number, number][] = [[bs(18), 0], [bs(22), 0.03], [be(23), 0.1], [bs(24), 0.14], [be(25), 0.36], [be(26), 0.7], [bs(27), 0.7], [bs(27) + 0.1, 0]];
+const SHUT = A(27, 0.08);
 const syncK = (t: number) => ez(seg(t, bs(24) + 0.2, be(25) - 0.3));
 const SWAY_T = 1.0; // the bridge sways about once a second, each footfall pushes it sideways
 export function newDeck(t: number): NewDeck {
-  return {S: env(SWAY, t), ph: (2 * Math.PI * t) / SWAY_T, closed: seg(t, bs(27) + 0.4, bs(27) + 0.9) * (1 - seg(t, bs(30) - 0.6, bs(30) - 0.2)), dampers: seg(t, bs(28) + 0.5, be(29) - 0.2)};
+  return {S: env(SWAY, t), ph: (2 * Math.PI * t) / SWAY_T, closed: t >= SHUT && t < A(28, 0.5) ? 1 : 0, dampers: seg(t, A(28, 0.25), A(29, 0.6))};
 }
 const SHIRTS = [['#e8b04a', '#c48a2e'], ['#56b7a0', '#3a8a78'], ['#3a6fb0', '#2a5288'], ['#c9423a', '#93281f'], ['#8a6fc0', '#6a4f9a'], ['#f2f3f4', '#c9d2de'], ['#5e8a3c', '#466a2c'], ['#e07a9a', '#b85a78'], ['#3a3f4a', '#262a33']];
 const HAIRS: Look['hair'][] = ['side', 'pomp', 'bald', 'side', 'none'];
@@ -241,7 +249,7 @@ const CROWD = Array.from({length: 128}, (_, i) => {
   return {i, dir, lane: dir * (0.25 + ln * 0.46), z0: -30 + k * 3.75 + ln * 0.95 + (dir > 0 ? 0 : 1.85) + (hsh(i * 11) - 0.5) * 0.6, v: 0.98 + ((ln * 7 + (dir > 0 ? 3 : 0)) % 5) * 0.06, own: hsh(i * 13) * 2 * Math.PI};
 });
 export function crowd(t: number, d: NewDeck): Who[] {
-  if (t < LONDON - 0.5 || t > bs(27) + 0.75) return [];
+  if (t < LONDON - 0.5 || t >= SHUT) return [];
   const sk = syncK(t);
   return CROWD.map((c) => {
     const z = c.z0 + c.dir * c.v * (t - LONDON);
@@ -278,7 +286,7 @@ function platoon(t: number): Who[] {
   // the officer: a raised hand, then a wave that sends them over loose
   const up = seg(t, bs(30) + 0.4, bs(30) + 0.8) * (1 - seg(t, be(31), be(31) + 0.4));
   const wave = Math.sin(Math.max(0, t - go) * 5) * seg(t, go, go + 0.3);
-  out.push({pos: [MX + 2.4, 0, -21.5], look: OFFICER, dir: null,
+  out.push({pos: [MX + 2.15, 0, -21.9], look: OFFICER, dir: null,
     pose: {...REST, stance: 0.4, R: {a1: 0.2 + 2.3 * up + 0.2 * wave, a2: 0.1 + 0.3 * wave}, L: {a1: 0.35, a2: -1.6}, tilt: -0.04},
     face: blink({eyes: 'lid', mouth: t > go ? 'talkA' : 'line', brow: 0.5, look: -0.5}, t, 300)});
   return out;
@@ -291,81 +299,97 @@ const K = (time: number, target: V3, yawDeg: number, pitchDeg: number, dist: num
   const y = (yawDeg * Math.PI) / 180, p = (pitchDeg * Math.PI) / 180;
   return [time, {x: target[0] + dist * Math.sin(y) * Math.cos(p), y: target[1] + dist * Math.sin(p), z: target[2] + dist * Math.cos(y) * Math.cos(p), tx: target[0], ty: target[1], tz: target[2], fov, roll}];
 };
-const fz = frontZ;
+/** a free key: where the camera is, what it looks at (the passes between shots, kept clear of chains, towers and people) */
+const P = (time: number, p: V3, t: V3, fov: number, roll = 0): Key => [time, {x: p[0], y: p[1], z: p[2], tx: t[0], ty: t[1], tz: t[2], fov, roll}];
 /**
- * one shot: the camera holds a framing for the whole line and only drifts (a slow push, a few degrees of orbit),
- * like Rick's: nearly still while the line lands, the speed only in the short moves between shots.
+ * one shot, no cuts. Each line of the voice gets one framing that holds and drifts in; the speed is in the short moves between them.
+ * The rules it is built on: a face to camera in every beat, the camera at the characters' height and inside the bridge with them,
+ * three sizes per beat (boots, people, the whole bridge), nothing crossing a face, and a last frame that matches the first.
  * [target at the start, at the end], [yaw], [pitch], [distance], [lens]
  */
 type Pair = [number, number];
 const SH = (a: number, b: number, tA: V3, tB: V3, yaw: Pair, pitch: Pair, dist: Pair, fov: Pair, roll: Pair = [0, 0]): Key[] =>
   [K(a, tA, yaw[0], pitch[0], dist[0], fov[0], roll[0]), K(b, tB, yaw[1], pitch[1], dist[1], fov[1], roll[1])];
 /** a point on the head of the column, at time s */
-const col = (s: number, x: number, y: number, dz: number): V3 => [x, y, fz(s) + dz];
+const col = (s: number, x: number, y: number, dz: number): V3 => [x, y, frontZ(s) + dz];
+/** a shot that travels with the column from a to b */
+const MARCHING = (a: number, b: number, x: number, y: number, dz: Pair, yaw: Pair, pitch: Pair, dist: Pair, fov: Pair, roll: Pair = [0, 0]) =>
+  SH(a, b, col(a, x, y, dz[0]), col(b, x, y, dz[1]), yaw, pitch, dist, fov, roll);
+const LAST = platoon(BRIDGE_DUR)[1].pos; // the front man of today's platoon, on the last frame
 const KEYS: Key[] = [
-  // 0 «جنود راجعين للثكنة»: from high above, a slow crane down on the column on the road
-  ...SH(0, 1.45, col(0, 0, 0.9, 3.5), col(1.45, 0, 1.0, 3), [192, 190], [66, 54], [19, 14.5], [46, 45]),
-  // 1 «يسار، يمين، يسار»: down to the boots, all landing together (macro)
-  ...SH(2.25, 3.4, col(2.25, 0.3, 0.45, 0.4), col(3.4, 0.3, 0.45, 0.4), [204, 210], [7, 6], [2.9, 2.55], [38, 37]),
-  // 2 «يطلعون على جسر حديد معلّق فوق النهر»: pull back and up, the whole iron bridge and the column coming on
-  ...SH(4.2, 5.55, [0, 1, 10], [0, 1, 8.5], [186, 184], [24, 22], [24, 21], [46, 46]),
-  // 3 «والجسر يبدأ يهتز تحت رجولهم»: low on the deck in front of them, it starts to bounce
-  ...SH(6.2, 7.35, col(6.2, 0, 0.6, 0), col(7.35, 0, 0.6, 0), [166, 160], [5, 5], [5.6, 5.0], [42, 42]),
-  K(7.62, col(7.62, 0, 0.6, 0), 160, 46, 5.6, 42), // rise over the side rail before going out
-  // 4 «له إيقاع خاص يهتز عليه»: out to the side, the whole span bouncing on its own beat
-  ...SH(8.05, 9.85, [0, 0, 6], [0, 0.2, 3.5], [126, 121], [22, 20], [30, 25.5], [48, 48]),
-  // 5 «والصدفة إن خطوة الجنود جاية»: over their heads, from the side
-  ...SH(10.45, 11.6, col(10.45, 0, 0.9, 2), col(11.6, 0, 0.9, 2), [124, 118], [22, 21], [9, 8.2], [44, 44]),
-  // 6 «على نفس إيقاعه بالضبط»: down on the boots and the planks, same beat (macro)
-  ...SH(12.1, 13.05, col(12.1, 0.2, 0.5, -0.3), col(13.05, 0.2, 0.5, -0.3), [200, 206], [8, 8], [4.3, 3.9], [40, 40], [0.03, 0.03]),
-  // 7 «فكل خطوة تنزل باللحظة المناسبة وتزيد الهزة»: medium, from the side, slow push
-  ...SH(13.6, 15.4, col(13.6, 0, 1.0, 2), col(15.4, 0, 1.0, 1.6), [118, 112], [20, 18], [8.6, 6.8], [44, 42]),
-  [15.9, {x: 7.5, y: 3.8, z: 19.5, tx: 0, ty: 1.5, tz: 22, fov: 44, roll: 0}], // out past the north-east tower, outside the chain
+  // 0 «جنود راجعين للثكنة، ماشين صفوف»: a soldier's face coming at us, then a pull-back that finds the whole column behind him
+  ...MARCHING(0, A(0, 0.4), 0, 1.5, [0, 0], [184, 187], [1, 2], [2.3, 2.7], [52, 52]),
+  K(A(0, 0.92), col(A(0, 0.92), 0, 1.1, 2.2), 200, 17, 8.6, 54),
+  // 1 «يسار، يمين، يسار»: the boots, all landing together
+  ...MARCHING(A(1, 0.2), A(1, 0.92), 0.2, 0.4, [0.5, 0.5], [206, 214], [3, 3], [2.3, 2.0], [42, 42]),
+  // 2 «يطلعون على جسر حديد معلّق فوق النهر»: back along the deck: the whole bridge, the column at its far end
+  ...SH(A(2, 0.22), A(2, 0.9), [0, 1.9, 10], [0, 1.9, 9], [185, 183], [11, 9], [25, 21.5], [54, 54]),
+  // 3 «والجسر يبدأ يهتز تحت رجولهم»: in front of them, at their height, and the planks start to move
+  ...MARCHING(A(3, 0.2), A(3, 0.88), 0, 1.15, [0.4, 0.4], [168, 163], [4, 3], [5.4, 4.5], [54, 54]),
+  K(A(3, 1.05), col(A(3, 1.05), 0, 1, 0), 160, 52, 6.4, 54), // up over the chain
+  // 4 «له إيقاع خاص يهتز عليه»: out to the side, the column small on a span that rises and falls
+  ...SH(A(4, 0.2), A(4, 0.92), [0, 1.0, 9.6], [0, 1.0, 7.4], [146, 134], [13, 11], [20, 16.5], [56, 56]),
+  K(A(5, -0.02), col(A(5, -0.02), 0.2, 1, 1), 152, 46, 8, 54), // back over the chain, inside
+  // 5 «والصدفة إن خطوة الجنود جاية»: over the first rows, looking down the column
+  ...MARCHING(A(5, 0.24), A(5, 0.88), 0, 1.0, [1.4, 1.4], [168, 173], [20, 17], [6.6, 5.8], [54, 54]),
+  // 6 «على نفس إيقاعه بالضبط»: boots and planks on one beat
+  ...MARCHING(A(6, 0.25), A(6, 0.9), 0.1, 0.36, [0.1, 0.1], [160, 154], [5, 5], [2.5, 2.1], [42, 42], [0.04, 0.04]),
+  // 7 «فكل خطوة تنزل باللحظة المناسبة وتزيد الهزة»: low in front of them while the bounce grows
+  ...MARCHING(A(7, 0.15), A(7, 0.8), 0, 1.25, [0.8, 0.8], [186, 170], [2, 3], [5.2, 4.2], [56, 56], [-0.03, 0.03]),
+  P(A(7, 0.97), [3.4, 6.4, 5], [0, 1.6, 12], 54), // up over the chain, past the north-east tower on its outer side
+  P(A(8, 0.06), [7.8, 5.2, 19.5], [-6, 1.8, 25], 52),
   // 8–9 «زي المرجيحة... كل مرة تطير أعلى»: the swing on the bank, a slow orbit as it climbs
-  ...SH(16.4, 18.0, [SWING_PIVOT[0] + 0.4, 1.7, SWING_PIVOT[2]], [SWING_PIVOT[0] + 0.4, 1.9, SWING_PIVOT[2]], [36, 46], [7, 8], [10.5, 9.7], [44, 44]),
-  K(19.15, [SWING_PIVOT[0] + 0.3, 2.1, SWING_PIVOT[2]], 58, 10, 9.0, 44),
-  [19.7, {x: 3.5, y: 10, z: 22, tx: 0, ty: 1, tz: 6, fov: 44, roll: 0}], // whip back high over the north tower
-  // 10–11 «ولو كانوا ماشين كل واحد على كيفه...»: back on the bridge, a slow orbit while they go out of step
-  ...SH(20.35, 23.3, col(20.35, 0, 0.8, 2.5), col(23.3, 0.3, 0.8, 2), [100, 86], [27, 25], [11, 9.6], [42, 42]),
-  // 12 «بس خطواتهم كلها وحدة»: from above the side rail, all the boots in step again
-  ...SH(23.85, 24.75, col(23.85, 0.4, 0.4, 2.2), col(24.75, 0.4, 0.4, 2.2), [72, 68], [36, 34], [6.4, 6.0], [40, 40]),
-  // 13 «تعجبهم الهزة، فيدوسون معها أكثر»: low in front of them, inside the rails: their grins
-  K(25.05, col(25.05, 0, 1.1, 2), 150, 40, 6, 44), // over the chain and down inside the rails
-  ...SH(25.35, 26.7, col(25.35, 0, 1.1, 2), col(26.7, 0, 1.1, 2), [166, 160], [3, 3], [5.0, 4.6], [42, 42], [-0.04, -0.03]),
-  [27.05, {x: 1.5, y: 6.6, z: fz(27.05) - 1, tx: BOLT[0], ty: BOLT[1], tz: BOLT[2], fov: 40, roll: 0}], // up inside the chains, whipping to the bolt
-  // 14 «لين ينكسر برغي بالجسر»: up over the east chain onto the bolt where the chain comes out of the tower, held still through the snap (macro)
-  ...SH(27.45, BREAK + 0.15, [BOLT[0] - 0.1, BOLT[1] - 0.1, BOLT[2]], [BOLT[0] - 0.1, BOLT[1] - 0.1, BOLT[2]], [14, 17], [10, 9], [2.7, 2.45], [36, 36]),
-  // 15 «ويطيح طرفه بالنهر»: snap, the camera jumps back and up over the river side to see the end go in
-  ...SH(28.6, 30.3, [-0.5, -0.2, -11.5], [-0.5, -0.6, -11.5], [70, 64], [21, 18], [16, 14], [46, 45]),
-  // 16 «ومن حظهم، النهر هذاك اليوم كان واطي»: down to them, knee deep
-  ...SH(30.95, 32.5, [0, -0.7, -11.5], [0, -0.7, -11.8], [76, 84], [26, 24], [7.8, 7.0], [42, 42]),
-  // 17 «فيطلعون كلهم عايشين»: climbing out alive
-  ...SH(33.0, 33.85, [0, 0.3, -15.5], [0, 0.3, -15.5], [104, 110], [10, 10], [7, 6.5], [42, 42]),
-  // 18 «وبعد سنين طويلة»: up and away over the clouds, down the river...
-  K(34.85, [70, 34, 0], 262, 14, 55, 50),
-  K(35.75, [215, 30, 0], 268, 18, 55, 50),
-  // 18–19 «لندن تفتح جسر جديد للمشاة، ويمشي عليه آلاف»: ...and out of them over today's city, a slow push on the new bridge
-  ...SH(36.45, 37.5, [MX, 1, 0], [MX, 1, 0.5], [302, 308], [30, 27], [44, 38], [48, 47]),
-  // 20–21 «وهالمرة ما فيه جنود، كل واحد ماشي على كيفه»: along the deck, high over their heads
-  ...SH(38.1, 40.25, [MX, 1.4, 4], [MX, 1.4, 1.5], [322, 330], [16, 16], [9.5, 8.6], [42, 42]),
-  // 22 «بس الجسر يميل تحتهم شوي»: round to look down the deck, it sways sideways
-  ...SH(40.85, 41.8, [MX, 1.2, 3], [MX, 1.2, 3], [4, 9], [19, 18], [10.8, 9.8], [44, 44]),
-  // 23 «فكل واحد يميل معه»: in on them leaning with it
-  ...SH(42.35, 43.75, [MX, 1.2, 1.2], [MX, 1.2, 1], [18, 24], [24, 23], [7, 6.3], [43, 43]),
-  // 24 «تصير خطوات الآلاف كلها»: down on their feet (macro, from above their heads)
-  ...SH(44.35, 46.2, [MX, 0.5, 0.6], [MX, 0.5, 0.4], [12, 17], [52, 50], [7.6, 6.9], [40, 40], [0.02, 0.03]),
-  // 25 «على إيقاع الجسر، زي الجنود بالضبط»: out beside the bridge, the whole crowd in profile, stepping as one
-  ...SH(46.75, 48.3, [MX, 1.2, 0], [MX, 1.2, 0], [80, 74], [7, 7], [14, 12.6], [44, 44]),
-  // 26 «والجسر يميل أكثر وأكثر»: up and out, high
-  ...SH(48.9, 49.8, [MX, 0.5, 0], [MX, 0.5, 0], [60, 54], [29, 30], [24, 22.5], [46, 46]),
-  // 27 «لين يسكّرونه بعد يومين»: down on the barrier
-  ...SH(50.4, 51.25, [MX, 1, 17.4], [MX, 1, 17.4], [30, 25], [12, 12], [9, 8.2], [42, 42]),
-  // 28–29 «ويصرفون ملايين... قطع تمسك تمايله»: beside the deck edge, just under it: the dampers (macro)
-  ...SH(51.8, 54.25, [MX + 2.3, 0.2, 1], [MX + 2.3, 0.2, -0.8], [92, 104], [-3, -1], [5.2, 4.9], [46, 46]),
-  // 30 «وعشان كذا، للحين، الجيوش تأمر جنودها»: the south bank, a platoon at the bridge
-  ...SH(54.95, 56.4, [MX + 0.6, 1.3, -23.5], [MX + 0.6, 1.3, -23.3], [128, 136], [10, 10], [7.8, 7.0], [42, 42]),
-  // 31 «يكسرون خطوتهم، كل ما يقطعون جسر»: the order, and over they go: the last picture
-  ...SH(56.95, BRIDGE_DUR, [MX, 1.2, -19], [MX, 1.2, -18.2], [160, 164], [13, 13], [9.5, 8.6], [44, 44]),
+  ...SH(A(8, 0.3), A(8, 0.95), [SWING_PIVOT[0] + 0.5, 1.9, SWING_PIVOT[2]], [SWING_PIVOT[0] + 0.5, 2.0, SWING_PIVOT[2]], [34, 44], [5, 5], [8.8, 7.9], [50, 50]),
+  K(A(9, 0.85), [SWING_PIVOT[0] + 0.5, 2.2, SWING_PIVOT[2]], 56, 4, 7.0, 50),
+  P(A(10, 0.06), [3.2, 10, 22], [0, 1, 4], 52), // back high over the north tower
+  P(A(10, 0.2), [1.6, 8.5, 5], [0, 1, 0], 54),
+  // 10–11 «ولو كانوا ماشين كل واحد على كيفه...»: in front of them again: every man on his own beat, looking around
+  ...SH(A(10, 0.5), A(11, 0.9), col(A(10, 0.5), 0, 1.0, 0.9), col(A(11, 0.9), 0, 1.05, 0.7), [172, 188], [13, 8], [7.2, 5.4], [54, 54]),
+  // 12 «بس خطواتهم كلها وحدة»: the boots, together again
+  ...MARCHING(A(12, 0.22), A(12, 0.88), 0, 0.42, [0.2, 0.2], [190, 182], [4, 4], [3.0, 2.5], [42, 42], [-0.04, -0.02]),
+  // 13 «تعجبهم الهزة، فيدوسون معها أكثر»: from below, their grins
+  ...MARCHING(A(13, 0.16), A(13, 0.82), 0, 1.45, [0.5, 0.4], [174, 184], [-5, -6], [4.0, 3.2], [58, 58], [0.05, -0.03]),
+  P(A(13, 1.0), [1.7, 7.9, -13.2], [BOLT[0], BOLT[1] - 0.4, BOLT[2]], 50), // up between the chains and over the east one
+  // 14 «لين ينكسر برغي بالجسر»: the pin through the tower that holds the whole chain, held still through the snap
+  ...SH(A(14, 0.24), BREAK + 0.12, [BOLT[0] + 0.42, BOLT[1], BOLT[2]], [BOLT[0] + 0.46, BOLT[1], BOLT[2]], [58, 54], [8, 6], [2.0, 1.6], [46, 46]),
+  // 15 «ويطيح طرفه بالنهر، والجنود معه»: back and wide before it goes: the end drops into the river with everyone on it
+  ...SH(FALL - 0.02, A(15, 0.9), [0, 0.4, -10.8], [0, -0.1, -11.5], [66, 58], [17, 15], [17.5, 13.5], [54, 54]),
+  P(A(16, 0.02), [11.5, 9.6, -23], [0, -0.2, -12.5], 54), // round the outside of the south-east tower
+  // 16 «ومن حظهم، النهر هذاك اليوم كان واطي»: from the south bank, between the towers: standing in it, knee deep
+  ...SH(A(16, 0.28), A(16, 0.92), [0.1, -0.55, -13.0], [0.1, -0.5, -13.2], [170, 176], [33, 28], [7.4, 6.3], [50, 50]),
+  // 17 «فيطلعون كلهم عايشين»: up the bank at us, all of them
+  ...SH(A(17, 0.2), A(17, 0.95), [0, 0.9, -15.4], [0, 1.15, -16.4], [184, 189], [9, 5], [6.2, 5.0], [52, 52]),
+  // 18 «وبعد سنين طويلة»: straight up, over the clouds, down the river...
+  P(A(18, 0.14), [5, 15, -30], [22, 8, -6], 54),
+  K(A(18, 0.36), [72, 34, 0], 262, 13, 55, 54),
+  K(A(18, 0.64), [215, 28, 0], 268, 15, 55, 54),
+  // 18–19 «لندن تفتح جسر جديد للمشاة، ويمشي عليه آلاف»: ...and out of them over today's city
+  ...SH(A(18, 0.92), A(19, 0.85), [MX, 3, 0], [MX, 2, 0.5], [304, 313], [19, 16], [42, 31], [54, 54]),
+  // 20–21 «وهالمرة ما فيه جنود، كل واحد ماشي على كيفه»: beside the deck, walking along with the ones coming at us
+  ...SH(A(20, 0.32), A(21, 0.9), [MX + 0.3, 1.35, 2.5], [MX + 0.3, 1.4, 3.5], [388, 398], [20, 17], [8.6, 6.9], [52, 52]),
+  // 22 «بس الجسر يميل تحتهم شوي»: round to look straight down the deck as it starts to swing
+  ...SH(A(22, 0.22), A(22, 0.9), [MX, 1.4, 4], [MX, 1.4, 4], [366, 363], [15, 14], [11.5, 10], [54, 54]),
+  // 23 «فكل واحد يميل معه عشان ما يطيح»: in on them, leaning with it
+  ...SH(A(23, 0.2), A(23, 0.92), [MX, 1.6, 2.6], [MX, 1.6, 2.6], [369, 374], [17, 15], [7.4, 6.2], [54, 54], [0.02, -0.02]),
+  // 24 «تصير خطوات الآلاف كلها»: the feet from the side, falling into one step
+  ...SH(A(24, 0.2), A(24, 0.95), [MX + 0.7, 1.0, 0.5], [MX + 0.7, 1.0, -0.5], [426, 436], [12, 10], [5.0, 4.2], [46, 46]),
+  // 25 «على إيقاع الجسر، زي الجنود بالضبط»: the whole crowd as one body, swinging
+  ...SH(A(25, 0.22), A(25, 0.92), [MX, 1.4, 1.5], [MX, 1.4, 1.5], [363, 357], [19, 17], [9.4, 8.2], [58, 58], [0.03, -0.03]),
+  // 26 «والجسر يميل أكثر وأكثر»: up and out over the end: the whole span bending from side to side
+  ...SH(A(26, 0.22), A(26, 0.9), [MX, 0.6, 1], [MX, 0.6, 2], [368, 362], [25, 22], [30, 25], [52, 52]),
+  P(SHUT - 0.04, [MX + 5, 6.2, 26], [MX + 18, -1, 8], 50), // the camera looks off down the river; meanwhile the bridge empties
+  P(SHUT + 0.06, [MX + 5, 5.8, 26], [MX + 17.5, -0.8, 8.4], 50),
+  // 27 «لين يسكّرونه بعد يومين»: the barrier across the empty bridge
+  ...SH(A(27, 0.42), A(27, 0.95), [MX, 1.45, 17.6], [MX, 1.45, 17.6], [372, 366], [7, 6], [7.2, 6.0], [50, 50]),
+  P(A(28, 0.1), [MX + 8.5, 3, 15], [MX + 2.4, 0.6, 4], 52), // off the end and out over the water
+  // 28–29 «ويصرفون ملايين... قطع تمسك تمايله»: along the side of the deck, the yellow dampers going on one after another
+  ...SH(A(28, 0.32), A(29, 0.92), [MX + 2.2, 0.3, 2.0], [MX + 2.2, 0.3, 0.6], [388, 396], [7, 8], [8.2, 6.6], [54, 54]),
+  P(A(30, 0.02), [MX + 5.5, 4.6, -11], [MX + 1.5, 1.4, -20], 54),
+  // 30 «وعشان كذا، للحين، الجيوش تأمر جنودها»: from the bridge end: a platoon and its officer, facing us
+  ...SH(A(30, 0.24), A(30, 0.94), [MX + 0.35, 1.5, -22.6], [MX + 0.45, 1.5, -22.4], [372, 366], [7, 5], [9.0, 7.6], [52, 52]),
+  // 31 «يكسرون خطوتهم، كل ما يقطعون جسر»: over they come, every man on his own beat; the last frame is the first one again
+  K(A(31, 0.3), [MX + 0.2, 1.0, -21.9], 364, 6, 6.2, 53),
+  K(BRIDGE_DUR - 0.1, [LAST[0], LAST[1] + 1.5, LAST[2]], 364, 1, 2.3, 52),
 ];
 
 // smooth camera: every channel (position, target, lens, roll) goes through the keys on a monotone cubic in time
@@ -420,11 +444,11 @@ export function camAt(t: number): Cam {
  */
 type Grade = {sun: string; si: number; off: V3; sky: string; gnd: string; hi: number; fog: string; env: number; bg: number; wash: string; wo: number; haze: string; ho: number; bloom: number};
 const DAY: Grade = {sun: '#ffd7a3', si: 5.6, off: [-40, 31, 36], sky: '#c4e2ff', gnd: '#8a8f5e', hi: 0.5, fog: '#b9c6d6', env: 1.0, bg: 1.05, wash: '#ffffff', wo: 0, haze: '#ffffff', ho: 0, bloom: 0.38};
-const GOLD: Grade = {sun: '#ffb267', si: 5.2, off: [-48, 17, 38], sky: '#ffdcb5', gnd: '#7a6a48', hi: 0.48, fog: '#e2c7a2', env: 0.85, bg: 0.95, wash: '#ffd49c', wo: 0.32, haze: '#ffb25e', ho: 0.07, bloom: 0.5};
-const DUSK: Grade = {sun: '#ff8f72', si: 3.6, off: [-52, 9, 40], sky: '#a396a6', gnd: '#4a3e48', hi: 0.62, fog: '#c5b6b9', env: 0.72, bg: 0.78, wash: '#c9a9bc', wo: 0.5, haze: '#8d6f8a', ho: 0.08, bloom: 0.55};
+const GOLD: Grade = {sun: '#ffb267', si: 5.2, off: [-48, 17, 38], sky: '#ffdcb5', gnd: '#7a6a48', hi: 0.48, fog: '#e2c7a2', env: 0.85, bg: 0.95, wash: '#ffd49c', wo: 0.2, haze: '#ffb25e', ho: 0.07, bloom: 0.5};
+const DUSK: Grade = {sun: '#ffb98a', si: 4.2, off: [-50, 15, 30], sky: '#a9c0da', gnd: '#4d5560', hi: 0.8, fog: '#b4c2cf', env: 0.85, bg: 0.82, wash: '#bccbdc', wo: 0.34, haze: '#8fa9c4', ho: 0.06, bloom: 0.45};
 const HAZE: Grade = {sun: '#fff0dc', si: 5.2, off: [-40, 33, 34], sky: '#d2e4ff', gnd: '#7f8a8a', hi: 0.55, fog: '#c9d3de', env: 1.0, bg: 1.0, wash: '#e2ebf5', wo: 0.22, haze: '#b6cbe6', ho: 0.08, bloom: 0.42};
-const GLOW: Grade = {sun: '#ffbe6a', si: 5.0, off: [-46, 15, 40], sky: '#ffe2bd', gnd: '#7a6a48', hi: 0.5, fog: '#e1c79a', env: 0.88, bg: 0.95, wash: '#ffd99c', wo: 0.34, haze: '#e1b665', ho: 0.09, bloom: 0.52};
-const GRADES: [number, Grade][] = [[0, DAY], [13.05, DAY], [13.6, GOLD], [BREAK, GOLD], [BREAK + 0.5, DUSK], [35.6, DUSK], [36.4, HAZE], [54.25, HAZE], [54.95, GLOW]];
+const GLOW: Grade = {sun: '#ffd09a', si: 5.2, off: [-30, 20, 40], sky: '#cfe2ff', gnd: '#77806f', hi: 0.62, fog: '#d9d6cc', env: 0.95, bg: 1.0, wash: '#ffe9c8', wo: 0.14, haze: '#f0cf94', ho: 0.05, bloom: 0.45};
+const GRADES: [number, Grade][] = [[0, DAY], [A(7, -0.1), DAY], [A(7, 0.12), GOLD], [BREAK, GOLD], [BREAK + 0.5, DUSK], [A(18, 0.45), DUSK], [A(18, 0.85), HAZE], [A(30, -0.08), HAZE], [A(30, 0.15), GLOW]];
 const mixC = (a: string, b: string, k: number) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
 function gradeAt(t: number): Grade {
   let i = 0; while (i < GRADES.length - 2 && t >= GRADES[i + 1][0]) i++;
@@ -453,7 +477,7 @@ const MOTION = (() => {
   return out.map((_, i) => { let a = 0, w = 0; for (let k = -3; k <= 3; k++) { const j = clamp(i + k, 0, N - 1), g = Math.exp(-0.5 * (k / 1.5) ** 2); a += out[j] * g; w += g; } return a / w; });
 })();
 /** blur in px (1080 wide): none while a shot holds, rising only inside the fast moves between shots (Rick's whip-blur) */
-const whipBlur = (t: number) => { const m = MOTION[clamp(Math.round(t * CAM_HZ), 0, MOTION.length - 1)]; return clamp((m - 0.55) * 4.5, 0, 13); };
+const whipBlur = (t: number) => { const m = MOTION[clamp(Math.round(t * CAM_HZ), 0, MOTION.length - 1)]; return clamp((m - 0.9) * 2.2, 0, 5); };
 /** the one stylised glitch, on the biggest beat: the bolt snapping */
 const glitch = (t: number) => { const k = t - BREAK; return k < 0 || k > 0.32 ? 0 : (1 - k / 0.32) * (0.6 + 0.4 * Math.sin(k * 90)); };
 
@@ -524,6 +548,7 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
         {!old && <City m={m} />}
         {!old && <NewBridge d={nd} m={m} t={t} />}
       </Real>
+      <Life t={t} old={old} />
       {!old && <Barrier z={MHALF + 0.6} show={nd.closed} />}
       {!old && <Barrier z={-MHALF - 0.6} show={nd.closed} />}
       {t > bs(17) && t < be(18) + 1 && <CloudField count={46} seed={34} area={[260, 10, 100]} center={[130, 36, 0]} size={[14, 34]} opacity={0.95} drift={t * 2} />}
@@ -555,7 +580,7 @@ const WHOOSHES: [number, number][] = (() => {
     const m = MOTION[i];
     if (m < 1.1 || m < MOTION[i - 1] || m < MOTION[i + 1]) continue;
     const t = i / CAM_HZ;
-    if (Math.abs(t - BREAK) < 0.8 || (t > bs(18) && t < 36.4)) continue; // the bolt has its own sound; the clouds have wind
+    if (Math.abs(t - BREAK) < 0.8 || (t > bs(18) && t < A(18, 0.9))) continue; // the bolt has its own sound; the clouds have wind
     if (out.length && t - out[out.length - 1][0] < 0.6) { if (m > out[out.length - 1][1]) out[out.length - 1] = [t, m]; continue; }
     out.push([t, m]);
   }
@@ -565,7 +590,7 @@ const MARCH: [number, string, number][] = (() => {
   const out: [number, string, number][] = [];
   for (let t = 0.3; t < BREAK - 0.05; t += STEP) {
     const loose = outOfStep(t);
-    const swing = t > 15.6 && t < 19.6; // the swing on the bank: the march far off
+    const swing = t > bs(8) - 0.2 && t < bs(10) + 0.2; // the swing on the bank: the march far off
     const v = (swing ? 0.06 : t > bs(13) ? 0.34 : 0.22);
     if (loose > 0.5) { for (let k = 0; k < 3; k++) out.push([t + hsh(t * 10 + k) * STEP, 'ep34_bridge/step.mp3', v * 0.45]); }
     else out.push([t, 'ep34_bridge/step.mp3', v]);
@@ -606,7 +631,7 @@ export const BridgeEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({n
             <CamPos.Provider value={[cam.x, cam.y, cam.z]}>
               <World t={t} cam={cam} />
             </CamPos.Provider>
-            <Post dof focus={[cam.tx, cam.ty, cam.tz]} focusRange={focusRange} bokeh={2.2} blurDim={0.1} aberration={0.0015 + gl * 0.012}
+            <Post dof={false} focus={[cam.tx, cam.ty, cam.tz]} focusRange={focusRange} bokeh={2.2} blurDim={0.1} aberration={0.0015 + gl * 0.012}
               ao={1.25} aoRadius={0.8} bloom={g.bloom} bloomThreshold={1.15} vignette={0.2} sat={0.1} />
           </ThreeCanvas>
         </div>
