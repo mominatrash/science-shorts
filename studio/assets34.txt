@@ -1,6 +1,2 @@
-# round 5: picture quality (all Poly Haven CC0): stone towers, real river banks and bed, older wood for the deck sides
-ph stone_block_wall 1k
-ph brown_mud_rocks_01 1k
-ph river_small_rocks 1k
-ph weathered_brown_planks 1k
-ph concrete_wall_008 1k
+# round 6: light dressed stone for the 1831 towers (Poly Haven CC0)
+ph large_sandstone_blocks 1k
