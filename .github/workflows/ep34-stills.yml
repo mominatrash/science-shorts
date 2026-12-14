@@ -35,7 +35,9 @@ jobs:
           push_new() {
             for f in out/stills/*.jpg; do [ -e "$f" ] || continue; cmp -s "$f" "previews/$(basename "$f")" || cp "$f" previews/; done
             git add previews
-            git commit -q -m "ep34 preview stills [skip ci]" && git push -q origin HEAD:ep34-bridge || true
+            git commit -q -m "ep34 preview stills [skip ci]" || true
+            # other runs (and the main work) push to the same branch: take theirs first, then push ours
+            for i in 1 2 3; do git pull -q --rebase origin ep34-bridge && git push -q origin HEAD:ep34-bridge && break; sleep 4; done || true
           }
           node scripts/stills.mjs BridgeEpisode "$(tr -d ' \n' < stills.txt)" > out-log.txt 2>&1 &
           pid=$!
