@@ -60,6 +60,8 @@ export type Pose = {
   kneel?: number;
   /** sitting 0..1, seen from the front (ep34: a kid on a swing): the body drops to the seat, the thighs come at the viewer, the shins hang down */
   sit?: number;
+  /** seated legs: + straighten forward, - tuck under the seat */
+  kick?: number;
 };
 const KNEEL_DROP = 0.5;
 /** the body's vertical offset: its bob plus the kneel drop */
@@ -159,11 +161,19 @@ function legs(c: Ctx, p: Pose, look: Look) {
     c.beginPath();
     const sq = p.sit ?? 0;
     if (sq > 0 && kq <= 0) {
-      // seated, facing us: a short foreshortened thigh out to the knee, the shin hanging (swinging a little) below it
-      const hy = hy0 - SIT_DROP * sq, kx = s * 0.11, ky = hy - 0.035;
-      footX = kx - s * 0.01 + swing * 0.5; footY = Math.max(0.012, ky - 0.36 * sq - (1 - sq) * (ky - fy));
-      footRot = s * -0.1;
-      c.moveTo(X(hx0), Y(hy)); c.lineTo(X(kx), Y(ky)); c.quadraticCurveTo(X(kx + s * 0.01), Y((ky + footY) / 2), X(footX), Y(footY + 0.03));
+      // seated on a board like a real child: the thigh rests forward along the seat, the knee bends and the shin hangs down
+      // a little in front of it. Side-on (sb -> 1) the thigh reads at full length; from the front it foreshortens.
+      // kick (-1..1): legs straighten out forward on the forward swing, tuck back under the seat on the back swing.
+      const hy = hy0 - SIT_DROP * sq, dS = sd >= 0 ? 1 : -1, kk = p.kick ?? 0;
+      const far = sb > 0.3 && s === -dS ? -1 : 1; // the far leg sits a touch higher and behind
+      const thL = 0.3 * sb + 0.05 * (1 - sb), thUp = 0.035 * Math.max(0, kk);
+      const kx = dS * thL * sb + s * 0.11 * (1 - sb) + (far < 0 ? -dS * 0.03 : 0), ky = hy - 0.025 + thUp + (far < 0 ? 0.012 : 0);
+      const a = (0.22 + 0.75 * Math.max(0, kk) - 0.4 * Math.max(0, -kk)) * sb, shin = 0.36 * sq;
+      footX = kx + dS * Math.sin(a) * shin + swing * 0.5; footY = Math.max(0.012, ky - Math.cos(a) * shin);
+      footRot = sb > 0.3 ? dS * (0.15 + a * 0.6) : s * -0.1;
+      const hx = hx0 * (1 - sb) - dS * 0.04 * sb;
+      c.moveTo(X(hx), Y(hy)); c.quadraticCurveTo(X((hx + kx) / 2), Y(Math.max(hy, ky) + 0.012), X(kx), Y(ky));
+      c.quadraticCurveTo(X(kx + dS * 0.015 * sb), Y(ky - 0.02), X(footX), Y(footY + 0.03));
     } else if (kq <= 0) {
       c.moveTo(X(hx0), Y(hy0)); c.quadraticCurveTo(X(s * (0.075 + kn * 1.6) + swing * 0.4), Y(0.42 + gaitLift * 0.6 + kn * 1.5), X(fx + s * kn * 0.3), Y(fy + 0.04));
     } else {

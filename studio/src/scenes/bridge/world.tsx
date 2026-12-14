@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {useThree} from '@react-three/fiber';
 import {tex, canvasTex} from '../crumple/office';
 import {paintTex, speckle, rnd} from '../crumple/pbr';
-import {Instanced, TreeSpot, Trees, scatter} from './nature';
+import {GrassField, Instanced, Patch, TreeSpot, Trees, scatter} from './nature';
 import {Ink} from '../crumple/ink';
 import {WaterSurface} from '../../three/common';
 import {COBBLE, GRASS, SKY_HDR} from './real34';
@@ -61,7 +61,7 @@ export const newDeckY = (z: number) => {
 function useGround() {
   return useMemo(() => {
     // real scanned lawn (ambientCG Grass004), one tile ~2.5 m
-    const grass = new THREE.MeshStandardMaterial({...GRASS([304, 104]), normalScale: new THREE.Vector2(1.1, 1.1), roughness: 1, color: '#eef2e2'});
+    const grass = new THREE.MeshStandardMaterial({...GRASS([304, 104]), normalScale: new THREE.Vector2(1.1, 1.1), roughness: 1, color: '#dfe9cc'});
     // far hills: the same lawn, bigger tiles
     const hill = new THREE.MeshStandardMaterial({...GRASS([40, 20]), roughness: 1, color: '#a9b89a'});
     // the 1831 road: real cobbles (Poly Haven cobblestone_floor_01), ~2.2 m a tile
@@ -201,6 +201,13 @@ const TUFTS = scatter(341, 1100, [[-21, -5, 20, 31], [-24, -3, 17, 33], [3, 12, 
 const SHRUBS = scatter(342, 26, [[-22, -4, 18, 32], [4, 14, 18, 28], [-14, -4, -28, -18], [4, 14, -28, -18]], [2.2, 3.2], () => 0, keepOut);
 const ROCKS: {p: V3; s: number; r: number}[] = [[-6.5, 14.6, 1.1], [5.8, 14.9, 0.9], [9.5, 15.1, 1.3], [-11, 14.8, 0.8], [-5.5, -14.7, 1.2], [7, -14.9, 1], [-9.8, -15.2, 0.9], [12, -14.6, 1.1]]
   .map(([x, z, s], i) => ({p: [x, -0.45 - (16 - Math.abs(z)) * 0.3, z] as V3, s, r: i * 2.1}));
+
+/** close-up meadow of single blades over the lawn where the camera comes near the ground: the swing bank and both bridge feet */
+const MEADOW: Patch[] = [{c: [-13, 25], r: 11}, {c: [-5, 20.5], r: 8.5}, {c: [7, 21], r: 9}, {c: [-20, 19.5], r: 7}, {c: [18, 20], r: 7},
+  {c: [-7, -21], r: 9}, {c: [7, -21], r: 9}, {c: [0, 34], r: 7}, {c: [0, -34], r: 7}];
+const meadowOut = (x: number, z: number) => Math.abs(z) < 16.45 || (Math.abs(x) < 2.85 && Math.abs(z) < 44.5) || (Math.abs(x) < 11.5 && z > 43.6);
+const MEADOW_H: [number, number] = [0.2, 0.46];
+export const Meadow: React.FC<{t: number}> = ({t}) => <GrassField t={t} patches={MEADOW} perM2={140} seed={77} h={MEADOW_H} out={meadowOut} />;
 
 /** the swing: a big tree on the north bank, two ropes and a board; theta = swing angle (radians, along x) */
 export const SWING_PIVOT: V3 = [-12, 3.9, 25];
