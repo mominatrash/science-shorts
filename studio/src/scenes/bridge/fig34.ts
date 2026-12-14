@@ -182,7 +182,9 @@ function legs(c: Ctx, p: Pose, look: Look) {
       let px = -dy / d, py = dx / d; // a perpendicular to the hip-ankle line
       const want = gt.dir * sb + s * 0.35 * (1 - sb);
       if (px * want < 0) { px = -px; py = -py; }
-      const kx = hx + dx / 2 + px * h, ky = hy + dy / 2 + py * h;
+      // the knee bends toward where he walks; from the front that bend points at the viewer and almost vanishes in the drawing
+      const hv = h * (0.18 + 0.82 * sb);
+      const kx = hx + dx / 2 + px * hv, ky = hy + dy / 2 + py * hv;
       // a curve that passes through the knee: soft, never a hard corner
       c.moveTo(X(hx), Y(hy));
       c.quadraticCurveTo(X(2 * kx - (2 * hx + dx) / 2), Y(2 * ky - (2 * hy + dy) / 2), X(hx + dx), Y(hy + dy));
