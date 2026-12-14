@@ -292,16 +292,19 @@ const K = (time: number, target: V3, yawDeg: number, pitchDeg: number, dist: num
 };
 const fz = frontZ;
 const KEYS: Key[] = [
-  K(0, [0, 1.45, fz(0) - 0.4], 180, 7, 3.3, 40), // close on the first soldier, walking at the lens
-  K(bs(1), [0.6, 1.3, fz(bs(1)) + 1], 215, 6, 4.4, 40, -0.03), // slide along the column
+  K(0, [0, 0.9, fz(0) + 3.5], 192, 40, 17, 46), // from above: the column on the road
+  K(bs(1) - 0.1, [0, 1.45, fz(bs(1) - 0.1) - 0.4], 180, 7, 3.6, 40), // dive down and in to the first soldier, walking at the lens
+  K(bs(1) + 1.1, [0.6, 1.3, fz(bs(1) + 1.1) + 1], 212, 6, 3.4, 40, -0.03), // slide along the column, still closing in
   K(bs(2) + 0.4, [0, 1, 10], 200, 24, 24, 46), // rise: the iron bridge over the river, the column coming on to it
   K(bs(3) + 0.5, [0, 0.9, fz(bs(3) + 0.5)], 165, 4, 5.5, 42), // down onto the deck: it starts to bounce under their feet
-  K(bs(4) + 0.6, [0, 0, 8], 16, 32, 26, 50), // up behind the column: the whole span ahead of them, bouncing on its own beat
+  K(bs(4) + 0.2, [0, 0, 8], 16, 32, 26, 50), // quick up behind the column: the whole span ahead of them
+  K(bs(4) + 1.9, [0, 0.2, 4], 22, 27, 17, 48), // push in on the span, bouncing on its own beat
   K(bs(5) + 0.6, [0, 0.6, fz(bs(5) + 0.6) + 3], 120, 30, 9, 46), // round the side of the column, over their heads
   K(bs(6) + 0.3, [0.2, 0.75, fz(bs(6) + 0.3) - 0.3], 200, 10, 5.4, 42, 0.04), // down in front of them, low on the boots and the planks: same beat
-  K(bs(7) + 1.2, [0, 0.7, fz(bs(7) + 1.2) + 2], 115, 14, 13, 44), // back out: each step lands as the deck goes down
+  K(bs(7) + 0.3, [0, 0.7, fz(bs(7) + 0.3) + 2], 120, 14, 8.5, 44), // up and out a little: each step lands as the deck goes down
+  K(bs(7) + 1.7, [0, 0.6, fz(bs(7) + 1.7) + 1.6], 108, 11, 6.6, 42), // and in on it
   K(bs(8) + 0.9, [SWING_PIVOT[0] + 0.4, 1.7, SWING_PIVOT[2]], 34, 7, 10.5, 44), // whip over to the swing on the bank
-  K(be(9) + 0.1, [SWING_PIVOT[0] + 0.2, 2.2, SWING_PIVOT[2]], 50, 11, 11, 44), // higher every push
+  K(be(9) + 0.1, [SWING_PIVOT[0] + 0.3, 2.1, SWING_PIVOT[2]], 64, 10, 9.6, 44), // higher every push
   K(bs(10) + 1.0, [0, 0.8, fz(bs(10) + 1.0) + 2.5], 100, 16, 11, 42), // back to the bridge: out of step, the bounce dies
   K(bs(12) + 0.3, [0.6, 0.8, fz(bs(12) + 0.3) + 1.8], 75, 6, 6.5, 40), // in step again
   K(bs(13) + 0.4, [0, 1.1, fz(bs(13) + 0.4) + 2], 150, -3, 5.2, 44, -0.05), // low: they stomp for fun
@@ -315,9 +318,10 @@ const KEYS: Key[] = [
   K(bs(19) + 0.5, [MX, 1, 0], 300, 32, 42, 48), // dive onto today's city and the new footbridge, full of people
   K(bs(21) - 0.2, [MX, 1.4, 3], 90, 8, 9, 42), // track along: everyone on his own step
   K(bs(22) + 0.4, [MX, 1.2, 3], 6, 6, 10, 44), // swing round to look down the deck: it sways sideways
-  K(be(23), [MX, 1.3, 1], -10, 5, 7.5, 44), // in on them leaning with it
-  K(be(25) - 0.3, [MX, 1, 0], 20, 15, 19, 46, 0.03), // wider: all on the same beat now
-  K(bs(26) + 0.6, [MX, 0.5, 0], 35, 30, 32, 46), // up: it sways more and more
+  K(be(23), [MX, 1.2, 1], -22, 5, 6.2, 43), // in on them leaning with it
+  K(bs(25) - 0.2, [MX, 0.95, 0.5], 28, 5, 5.2, 42), // down on their feet: all on the bridge's beat now
+  K(be(25) - 0.1, [MX, 0.9, 0.2], 40, 6, 4.4, 40, 0.03), // closer, the steps in time
+  K(bs(26) + 0.9, [MX, 0.5, 0], 35, 30, 31, 46), // fast up and out: it sways more and more
   K(bs(27) + 0.2, [MX, 0, 0], 50, 42, 42, 46), // high: emptied and shut
   K(be(27) + 0.15, [MX, 1, 17.4], 25, 12, 8.5, 42), // down on the barrier
   K(bs(28) + 0.9, [MX + 2.3, 0.2, 1], 90, -3, 5.2, 46), // out beside the deck edge, just under it: the dampers going in
