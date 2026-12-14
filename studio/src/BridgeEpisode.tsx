@@ -121,6 +121,45 @@ const walkPose = (ph: number, stride: number, base: Pose, swingL = true, swingR 
   L: swingL ? {a1: base.L.a1 + 0.24 * Math.sin(ph) * stride, a2: base.L.a2} : base.L,
   R: swingR ? {a1: base.R.a1 - 0.24 * Math.sin(ph) * stride, a2: base.R.a2} : base.R,
 });
+/*
+ * planted feet (kit sheet §11): the card draws each foot at +-0.14*stride m on a sine of the walk phase, so a fixed stride
+ * slid the feet against the ground. Here the phase is bent so the foot on the ground moves at a constant speed, and the
+ * stride is worked out from how fast the walker crosses the screen, so that foot stays put while the body passes over it.
+ * Walking toward or away from the camera the feet barely move sideways, so they step up and down instead.
+ */
+const GAIT_DT = 1 / 30;
+const triPhase = (ph: number) => {
+  const tri = (2 / Math.PI) * Math.asin(clamp(Math.sin(ph), -1, 1));
+  const a = Math.asin(tri);
+  return {tri, m: Math.cos(ph) >= 0 ? a : Math.PI - a};
+};
+function gait(p: Pose, w: Who, n: Who | undefined, cp: V3): Pose {
+  if (!w.dir || !n || p.walk === undefined || !p.stride) return p;
+  const ph = p.walk, om = ((n.pose.walk ?? ph) - ph) / GAIT_DT;
+  if (Math.abs(om) < 0.5 || Math.abs(om) > 40) return p;
+  const vx = cp[0] - w.pos[0], vz = cp[2] - w.pos[2], l = Math.hypot(vx, vz) || 1;
+  const along = ((n.pos[0] - w.pos[0]) * w.dir[0] + (n.pos[2] - w.pos[2]) * w.dir[1]) / GAIT_DT;
+  const vs = along * (w.dir[0] * (vz / l) - w.dir[1] * (vx / l)); // m/s across the screen, + = right
+  const sc = w.scale ?? 1, sNom = p.stride;
+  const st = Math.min(2.2, (Math.abs(vs) * Math.PI) / (Math.abs(om) * 0.28 * sc));
+  const sgn = (vs >= 0 ? 1 : -1) * (om >= 0 ? 1 : -1);
+  const {tri, m} = triPhase(ph);
+  const walk = sgn * m;
+  // feet always clear the ground a little, even when the step is all depth and no sideways swing
+  const extra = Math.max(0, 0.075 - st * 0.08);
+  const up = Math.cos(walk);
+  const s0 = Math.sin(ph);
+  const flip = sgn < 0;
+  return {
+    ...p, walk, stride: st,
+    stepL: (p.stepL ?? 0) + extra * Math.max(0, up), stepR: (p.stepR ?? 0) + extra * Math.max(0, -up),
+    // highest as the free foot passes the planted one, lowest on each footfall
+    bob: (p.bob ?? 0) - 0.024 * Math.abs(s0) * sNom + 0.026 * (1 - Math.abs(tri)) * Math.min(1, 0.4 + st / 1.6),
+    tilt: flip ? p.tilt - 2 * 0.03 * s0 * sNom : p.tilt,
+    L: flip ? {...p.L, a1: p.L.a1 - 2 * 0.24 * s0 * sNom} : p.L,
+    R: flip && !w.gun ? {...p.R, a1: p.R.a1 + 2 * 0.24 * s0 * sNom} : p.R,
+  };
+}
 /** the musket on the right shoulder, drawn in the figure style on the card after the figure */
 const PPM = 480, CW = 1.5, CH = 2.5;
 const cx = (x: number) => (x + CW / 2) * PPM, cy = (y: number) => (CH - 0.05 - y) * PPM;
@@ -586,6 +625,7 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
   const sunYaw = (p: V3) => Math.atan2(sunP[0] - p[0], sunP[2] - p[2]);
   const boltGlow = seg(t, A(14, 0.1), BREAK) * (0.8 + 0.2 * Math.sin(t * 30));
   const cast: Who[] = old ? [...soldiers(t, d), ...swingCast(t)] : [...crowd(t, nd), ...platoon(t)];
+  const next: Who[] = old ? [...soldiers(t + GAIT_DT, d), ...swingCast(t + GAIT_DT)] : [...crowd(t + GAIT_DT, nd), ...platoon(t + GAIT_DT)];
   return (
     <>
       <Sky34 env={g.env} bg={g.bg} fog={g.fog} />
@@ -616,7 +656,7 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
           w = {...w, pos: [w.pos[0] + (dx / L) * w.nudge, w.pos[1], w.pos[2] + (dz / L) * w.nudge]};
         }
         const f = facing(cp, w.pos, w.dir);
-        const pose: Pose = w.dir ? {...w.pose, side: f.side, back: f.back} : w.pose;
+        const pose: Pose = w.dir ? gait({...w.pose, side: f.side, back: f.back}, cast[i], next.length === cast.length ? next[i] : undefined, cp) : w.pose;
         return <Fig key={i} look={w.look} pose={pose} face={w.face} position={w.pos} scale={w.scale ?? 1} castShadow sunYaw={sunYaw(w.pos)} pool={0.1}
           extra={w.gun ? musket(pose) : undefined} />;
       })}
