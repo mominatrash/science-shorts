@@ -8,8 +8,8 @@ import {Real} from './scenes/crumple/real';
 import {CapLine} from './components/Captions';
 import {ChunkCaptions} from './components/ChunkCaptions';
 import {clamp, lerp} from './lib/anim';
-import {CamPos, Fig} from './scenes/crumple/card';
-import {Face, LOOKS, Look, Pose, REST, handAt} from './scenes/crumple/fig';
+import {CamPos, Fig} from './scenes/bridge/card34';
+import {Face, LOOKS, Look, Pose, REST, handAt} from './scenes/bridge/fig34';
 import {texReady} from './scenes/crumple/office';
 import {ready34} from './scenes/bridge/real34';
 import {
@@ -122,17 +122,15 @@ const walkPose = (ph: number, stride: number, base: Pose, swingL = true, swingR 
   R: swingR ? {a1: base.R.a1 - 0.24 * Math.sin(ph) * stride, a2: base.R.a2} : base.R,
 });
 /*
- * planted feet (kit sheet §11): the card draws each foot at +-0.14*stride m on a sine of the walk phase, so a fixed stride
- * slid the feet against the ground. Here the phase is bent so the foot on the ground moves at a constant speed, and the
- * stride is worked out from how fast the walker crosses the screen, so that foot stays put while the body passes over it.
- * Walking toward or away from the camera the feet barely move sideways, so they step up and down instead.
+ * the walk, from the cartoon kit (sheet §11 and stepWalk in kit/character/motion.ts): on each step one foot stays planted
+ * where it landed while the body passes over it, and the other swings forward on an eased curve with the lift peaking just
+ * before half way; the body is lowest as a foot lands and highest as the free foot passes the planted one; the arms swing
+ * against the legs. The step length comes from how fast the walker crosses the screen, so the planted foot never slides.
+ * The rhythm stays each walker's own (the soldiers' 0.6 s beat and the crowd's sway are the story). Walking toward or away
+ * from the camera the step is all depth, so the feet step up and down in place.
  */
 const GAIT_DT = 1 / 30;
-const triPhase = (ph: number) => {
-  const tri = (2 / Math.PI) * Math.asin(clamp(Math.sin(ph), -1, 1));
-  const a = Math.asin(tri);
-  return {tri, m: Math.cos(ph) >= 0 ? a : Math.PI - a};
-};
+const smooth01 = (x: number) => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 function gait(p: Pose, w: Who, n: Who | undefined, cp: V3): Pose {
   if (!w.dir || !n || p.walk === undefined || !p.stride) return p;
   const ph = p.walk, om = ((n.pose.walk ?? ph) - ph) / GAIT_DT;
@@ -140,24 +138,32 @@ function gait(p: Pose, w: Who, n: Who | undefined, cp: V3): Pose {
   const vx = cp[0] - w.pos[0], vz = cp[2] - w.pos[2], l = Math.hypot(vx, vz) || 1;
   const along = ((n.pos[0] - w.pos[0]) * w.dir[0] + (n.pos[2] - w.pos[2]) * w.dir[1]) / GAIT_DT;
   const vs = along * (w.dir[0] * (vz / l) - w.dir[1] * (vx / l)); // m/s across the screen, + = right
-  const sc = w.scale ?? 1, sNom = p.stride;
-  const st = Math.min(2.2, (Math.abs(vs) * Math.PI) / (Math.abs(om) * 0.28 * sc));
-  const sgn = (vs >= 0 ? 1 : -1) * (om >= 0 ? 1 : -1);
-  const {tri, m} = triPhase(ph);
-  const walk = sgn * m;
-  // feet always clear the ground a little, even when the step is all depth and no sideways swing
-  const extra = Math.max(0, 0.075 - st * 0.08);
-  const up = Math.cos(walk);
-  const s0 = Math.sin(ph);
-  const flip = sgn < 0;
+  const sc = w.scale ?? 1, sNom = p.stride, sb = Math.abs(p.side ?? 0);
+  const Ts = Math.PI / Math.abs(om); // seconds per step
+  const dir = vs >= 0 ? 1 : -1;
+  const h = Math.min(0.32, (Math.abs(vs) * Ts) / 2 / sc); // half a step, card metres
+  const u = (om >= 0 ? ph : -ph) / Math.PI + 2000, k = Math.floor(u), q = u - k; // + an even count keeps the legs' order
+  const lift = 0.075 + 0.1 * Math.min(1, h / 0.3);
+  const swing = (): [number, number, number] => {
+    const e = smooth01(q);
+    const toe = 0.5 * Math.sin(Math.PI * q) * (1 - q) - 0.3 * Math.sin(Math.PI * clamp((q - 0.62) / 0.38, 0, 1));
+    return [dir * (-h + 2 * h * e), lift * Math.sin(Math.PI * Math.pow(q, 0.8)), toe];
+  };
+  const planted = (): [number, number, number] => [dir * (h - 2 * h * q), 0, 0];
+  const Lsw = k % 2 === 0;
+  const gL = Lsw ? swing() : planted(), gR = Lsw ? planted() : swing();
+  // arms against the legs: each hand goes the opposite way to the foot on its own side (a1 + = outward)
+  const armL = clamp(gL[0] / 0.3, -1, 1), armR = clamp(gR[0] / 0.3, -1, 1);
+  const amp = 0.18 + 0.22 * sb;
+  const oldL = 0.24 * Math.sin(ph) * sNom, oldR = -0.24 * Math.sin(ph) * sNom;
+  const drop = 0.045 * Math.pow(Math.cos(Math.PI * q), 2);
   return {
-    ...p, walk, stride: st,
-    stepL: (p.stepL ?? 0) + extra * Math.max(0, up), stepR: (p.stepR ?? 0) + extra * Math.max(0, -up),
-    // highest as the free foot passes the planted one, lowest on each footfall
-    bob: (p.bob ?? 0) - 0.024 * Math.abs(s0) * sNom + 0.026 * (1 - Math.abs(tri)) * Math.min(1, 0.4 + st / 1.6),
-    tilt: flip ? p.tilt - 2 * 0.03 * s0 * sNom : p.tilt,
-    L: flip ? {...p.L, a1: p.L.a1 - 2 * 0.24 * s0 * sNom} : p.L,
-    R: flip && !w.gun ? {...p.R, a1: p.R.a1 + 2 * 0.24 * s0 * sNom} : p.R,
+    ...p, walk: 0, stride: 0, gait: {L: gL, R: gR, dir},
+    bob: (p.bob ?? 0) - 0.024 * Math.abs(Math.sin(ph)) * sNom + 0.02 - drop,
+    tilt: p.tilt - 0.03 * Math.sin(ph) * sNom,
+    lean: p.lean + dir * sb * 0.05,
+    L: {...p.L, a1: p.L.a1 - oldL + amp * armL},
+    R: w.gun ? p.R : {...p.R, a1: p.R.a1 - oldR - amp * armR},
   };
 }
 /** the musket on the right shoulder, drawn in the figure style on the card after the figure */
