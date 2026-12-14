@@ -1,8 +1,6 @@
-# round 4: the models with their geometry (.bin); the trees get light versions on the runner (all Poly Haven CC0)
-ph island_tree_01 1k
-ph island_tree_02 1k
-ph tree_small_02 1k
-ph shrub_04 1k
-ph grass_medium_01 1k
-ph boulder_01 1k
-ph street_lamp_01 1k
+# round 5: picture quality (all Poly Haven CC0): stone towers, real river banks and bed, older wood for the deck sides
+ph stone_block_wall 1k
+ph brown_mud_rocks_01 1k
+ph river_small_rocks 1k
+ph weathered_brown_planks 1k
+ph concrete_wall_008 1k
