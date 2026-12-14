@@ -36,7 +36,7 @@ for line in open('studio/assets34.txt', encoding='utf-8'):
             if 'hdri' in files:
                 save(f'{dst}/{slug}_{res}.hdr', get(files['hdri'][res]['hdr']['url']))
                 if 'tonemapped' in files: save(f'{dst}/{slug}_tonemapped.jpg', get(files['tonemapped']['url']))
-            elif 'gltf' in files and 'Diffuse' not in files:
+            elif json.loads(get(f'https://api.polyhaven.com/info/{slug}')).get('type') == 2:
                 g = files['gltf'][res]['gltf']
                 save(f'{dst}/{os.path.basename(g["url"])}', get(g['url']))
                 for rel, f in g.get('include', {}).items(): save(f'{dst}/{rel}', get(f['url']))

@@ -1,4 +1,4 @@
-# round 2: trees, grass tufts, bushes, rocks, lamps, cobbles (all Poly Haven CC0)
+# round 3: the models again, this time as glTF (all Poly Haven CC0)
 ph island_tree_01 1k
 ph island_tree_02 1k
 ph tree_small_02 1k
@@ -6,4 +6,3 @@ ph shrub_04 1k
 ph grass_medium_01 1k
 ph boulder_01 1k
 ph street_lamp_01 1k
-ph cobblestone_floor_01 1k
