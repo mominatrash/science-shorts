@@ -1,0 +1,30 @@
+island_tree_01/lite island_tree_01: -> 34787 tris
+island_tree_01/lite island_tree_01_leaves: 1060032 tris, 44168 cards, keep 0.085, scale 2.30
+island_tree_01/lite island_tree_01_leaves: -> 89736 tris
+island_tree_01/lite island_tree_01_branches: 504584 tris, 8357 pieces, kept 342
+island_tree_01/lite island_tree_01_branches: -> 39992 tris
+island_tree_01/far island_tree_01: -> 34787 tris
+island_tree_01/far island_tree_01_leaves: 1060032 tris, 44168 cards, keep 0.021, scale 2.30
+island_tree_01/far island_tree_01_leaves: -> 22728 tris
+island_tree_01/far island_tree_01_branches: 504584 tris, 8357 pieces, kept 65
+island_tree_01/far island_tree_01_branches: -> 7908 tris
+island_tree_02/lite island_tree_02: -> 27298 tris
+island_tree_02/lite island_tree_02_leaves: 714744 tris, 29781 cards, keep 0.126, scale 2.30
+island_tree_02/lite island_tree_02_leaves: -> 90432 tris
+island_tree_02/lite island_tree_02_branches: 330171 tris, 5541 pieces, kept 368
+island_tree_02/lite island_tree_02_branches: -> 39920 tris
+island_tree_02/far island_tree_02: -> 27298 tris
+island_tree_02/far island_tree_02_leaves: 714744 tris, 29781 cards, keep 0.031, scale 2.30
+island_tree_02/far island_tree_02_leaves: -> 21864 tris
+island_tree_02/far island_tree_02_branches: 330171 tris, 5541 pieces, kept 67
+island_tree_02/far island_tree_02_branches: -> 7916 tris
+tree_small_02/lite tree_small_02_branches: 94814 tris, 751 pieces, kept 155
+tree_small_02/lite tree_small_02_branches: -> 39966 tris
+tree_small_02/lite tree_small_02_leaves: 1939380 tris, 30250 cards, keep 0.046, scale 2.30
+tree_small_02/lite tree_small_02_leaves: -> 89978 tris
+tree_small_02/lite tree_small_02_trunk: -> 28293 tris
+tree_small_02/far tree_small_02_branches: 94814 tris, 751 pieces, kept 20
+tree_small_02/far tree_small_02_branches: -> 7920 tris
+tree_small_02/far tree_small_02_leaves: 1939380 tris, 30250 cards, keep 0.011, scale 2.30
+tree_small_02/far tree_small_02_leaves: -> 23837 tris
+tree_small_02/far tree_small_02_trunk: -> 28293 tris
