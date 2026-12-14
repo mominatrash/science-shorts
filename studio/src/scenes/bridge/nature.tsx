@@ -1,0 +1,113 @@
+import React, {useLayoutEffect, useMemo, useRef} from 'react';
+import * as THREE from 'three';
+import {useThree} from '@react-three/fiber';
+import {continueRender, staticFile} from 'remotion';
+import {useGLB} from '../../three/glb';
+import {rnd} from '../crumple/pbr';
+
+/*
+ * Real scanned plants and props for ep34, all Poly Haven CC0 (see public/ep34_bridge/ASSETS.md):
+ * island_tree_01 / island_tree_02 / tree_small_02 (light versions made on the runner: "lite" near, "far" for the background),
+ * grass_medium_01 tufts, shrub_04 ground plants, boulder_01, street_lamp_01.
+ */
+type V3 = [number, number, number];
+const url = (slug: string, file: string) => staticFile(`ep34_bridge/ph/${slug}/${file}`);
+
+/** release the frame hold once the loaded model has been drawn once */
+function useRelease(ready: boolean, hold: number) {
+  const {advance} = useThree();
+  const done = useRef(false);
+  useLayoutEffect(() => {
+    if (!ready || done.current) return;
+    done.current = true;
+    requestAnimationFrame(() => requestAnimationFrame(() => { advance(performance.now()); continueRender(hold); }));
+  });
+}
+/** leaves and grass come as alpha-blended cards: draw them alpha-tested instead (no sorting, they take shadows) */
+function fixMats(root: THREE.Object3D, shadow: boolean) {
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    m.castShadow = shadow; m.receiveShadow = true;
+    const mats = Array.isArray(m.material) ? m.material : [m.material];
+    mats.forEach((mm) => {
+      const s = mm as THREE.MeshStandardMaterial;
+      if (s.transparent || s.alphaTest > 0 || /leaves|grass|shrub/.test(s.name)) { s.transparent = false; s.alphaTest = 0.45; s.depthWrite = true; s.side = THREE.DoubleSide; }
+    });
+  });
+}
+
+export type TreeKind = 'island_tree_01' | 'island_tree_02' | 'tree_small_02';
+export type TreeSpot = {p: V3; h: number; kind: TreeKind; rot?: number};
+/** a group of scanned trees sharing one loaded model per kind; h = height in metres */
+export const Trees: React.FC<{spots: TreeSpot[]; lod: 'lite' | 'far'; shadow?: boolean}> = ({spots, lod, shadow = true}) => {
+  const kinds = useMemo(() => Array.from(new Set(spots.map((s) => s.kind))), [spots]);
+  return <>{kinds.map((k) => <TreeKindGroup key={k} kind={k} lod={lod} shadow={shadow} spots={spots.filter((s) => s.kind === k)} />)}</>;
+};
+const TreeKindGroup: React.FC<{kind: TreeKind; lod: 'lite' | 'far'; shadow: boolean; spots: TreeSpot[]}> = ({kind, lod, shadow, spots}) => {
+  const {gltf, hold} = useGLB(url(kind, `${kind}_${lod}.gltf`));
+  const objs = useMemo(() => {
+    if (!gltf) return null;
+    fixMats(gltf.scene, shadow);
+    const box = new THREE.Box3().setFromObject(gltf.scene);
+    const H = box.max.y - box.min.y;
+    return spots.map((s) => {
+      const o = gltf.scene.clone(true);
+      const k = s.h / H;
+      o.scale.setScalar(k); o.position.set(s.p[0], s.p[1] - box.min.y * k, s.p[2]); o.rotation.set(0, s.rot ?? 0, 0);
+      return o;
+    });
+  }, [gltf, spots, shadow]);
+  useRelease(!!objs, hold);
+  return <group>{objs?.map((o, i) => <primitive key={i} object={o} />)}</group>;
+};
+
+/** many copies of a small scanned plant/prop as instanced meshes (one per sub-mesh of the model) */
+export type Scatter = {p: V3; s: number; r: number};
+export const Instanced: React.FC<{slug: string; items: Scatter[]; shadow?: boolean; variants?: boolean}> = ({slug, items, shadow = false, variants = false}) => {
+  const {gltf, hold} = useGLB(url(slug, `${slug}_1k.gltf`));
+  const meshes = useMemo(() => {
+    if (!gltf) return null;
+    fixMats(gltf.scene, shadow);
+    gltf.scene.updateMatrixWorld(true);
+    const parts: THREE.Mesh[] = [];
+    gltf.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) parts.push(o as THREE.Mesh); });
+    // variants: the model holds several separate tufts side by side; give each item one of them, recentred
+    const groups = variants ? parts.map((m) => [m]) : [parts];
+    const out: THREE.InstancedMesh[] = [];
+    const tmp = new THREE.Object3D();
+    groups.forEach((ms, gi) => {
+      const mine = variants ? items.filter((_, i) => i % groups.length === gi) : items;
+      if (!mine.length) return;
+      ms.forEach((m) => {
+        const geo = m.geometry.clone();
+        geo.applyMatrix4(m.matrixWorld);
+        if (variants) { geo.computeBoundingBox(); const b = geo.boundingBox!; geo.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); }
+        const im = new THREE.InstancedMesh(geo, m.material, mine.length);
+        mine.forEach((it, i) => { tmp.position.set(...it.p); tmp.rotation.set(0, it.r, 0); tmp.scale.setScalar(it.s); tmp.updateMatrix(); im.setMatrixAt(i, tmp.matrix); });
+        im.instanceMatrix.needsUpdate = true; im.castShadow = shadow; im.receiveShadow = true; im.frustumCulled = false;
+        out.push(im);
+      });
+    });
+    return out;
+  }, [gltf, items, shadow, variants]);
+  useRelease(!!meshes, hold);
+  return <group>{meshes?.map((m, i) => <primitive key={i} object={m} />)}</group>;
+};
+
+/** scatter n items over rectangles [x0, x1, z0, z1], skipping anything a keep-out test rejects */
+export function scatter(seed: number, n: number, rects: [number, number, number, number][], s: [number, number], y: (x: number, z: number) => number, out?: (x: number, z: number) => boolean): Scatter[] {
+  const r = rnd(seed), res: Scatter[] = [];
+  const area = rects.map(([a, b, c, d]) => Math.abs((b - a) * (d - c)));
+  const tot = area.reduce((p, q) => p + q, 0);
+  let tries = 0;
+  while (res.length < n && tries++ < n * 20) {
+    let u = r() * tot, k = 0;
+    while (u > area[k] && k < rects.length - 1) { u -= area[k]; k++; }
+    const [x0, x1, z0, z1] = rects[k];
+    const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0);
+    if (out && out(x, z)) continue;
+    res.push({p: [x, y(x, z), z], s: s[0] + r() * (s[1] - s[0]), r: r() * Math.PI * 2});
+  }
+  return res;
+}

@@ -3,9 +3,10 @@ import * as THREE from 'three';
 import {useThree} from '@react-three/fiber';
 import {tex, canvasTex} from '../crumple/office';
 import {paintTex, speckle, rnd} from '../crumple/pbr';
-import {Tree} from '../crumple/street';
+import {Instanced, TreeSpot, Trees, scatter} from './nature';
 import {Ink} from '../crumple/ink';
 import {WaterSurface} from '../../three/common';
+import {COBBLE, GRASS, SKY_HDR} from './real34';
 import {clamp, lerp} from '../../lib/anim';
 
 /*
@@ -57,16 +58,14 @@ export const newDeckY = (z: number) => {
 };
 
 // ---------------- materials ----------------
-const grassMap = () => paintTex('grass34', 512, 512, (c) => {
-  c.fillStyle = '#5f8a3e'; c.fillRect(0, 0, 512, 512);
-  speckle(c, 9000, 0.8, 2.6, (r) => ['#4d7a31', '#6f9b47', '#557f36', '#7ba552', '#46702b', '#86ad5a'][Math.floor(r() * 6)], 7);
-  speckle(c, 260, 6, 22, () => 'rgba(60,90,30,0.18)', 9);
-  speckle(c, 160, 4, 16, () => 'rgba(140,150,70,0.16)', 11);
-}, [90, 40]);
 function useGround() {
   return useMemo(() => {
-    const grass = new THREE.MeshStandardMaterial({map: grassMap(), normalMap: tex('gravel_floor_02_nor_gl.jpg', [160, 70], false), normalScale: new THREE.Vector2(0.55, 0.55),
-      roughnessMap: tex('concrete_floor_worn_001_rough.jpg', [60, 25], false), roughness: 1, color: '#e6f0d8'});
+    // real scanned lawn (ambientCG Grass004), one tile ~2.5 m
+    const grass = new THREE.MeshStandardMaterial({...GRASS([304, 104]), normalScale: new THREE.Vector2(1.1, 1.1), roughness: 1, color: '#eef2e2'});
+    // far hills: the same lawn, bigger tiles
+    const hill = new THREE.MeshStandardMaterial({...GRASS([40, 20]), roughness: 1, color: '#dfe6cf'});
+    // the 1831 road: real cobbles (Poly Haven cobblestone_floor_01), ~2.2 m a tile
+    const cobble = new THREE.MeshStandardMaterial({...COBBLE([2.5, 13]), normalScale: new THREE.Vector2(1.2, 1.2), roughness: 1, color: '#e9dfcf'});
     const dirt = new THREE.MeshStandardMaterial({map: tex('concrete_floor_worn_001_diff.jpg', [3, 14]), normalMap: tex('gravel_floor_02_nor_gl.jpg', [4, 18], false), normalScale: new THREE.Vector2(1.1, 1.1),
       roughnessMap: tex('concrete_floor_worn_001_rough.jpg', [3, 14], false), color: '#c9a77e', roughness: 1});
     const mud = new THREE.MeshStandardMaterial({map: tex('concrete_floor_worn_001_diff.jpg', [60, 3]), normalMap: tex('gravel_floor_02_nor_gl.jpg', [90, 4], false), normalScale: new THREE.Vector2(1.3, 1.3),
@@ -83,20 +82,24 @@ function useGround() {
     const alu = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [2, 14]), normalMap: tex('metal_plate_nor_gl.jpg', [2, 14], false), roughnessMap: tex('metal_plate_rough.jpg', [2, 14], false), color: '#f4f6f8', metalness: 0.2, roughness: 0.5});
     const pave = new THREE.MeshStandardMaterial({map: tex('concrete_pavement_diff.jpg', [40, 6]), normalMap: tex('concrete_pavement_nor_gl.jpg', [40, 6], false), roughnessMap: tex('concrete_pavement_rough.jpg', [40, 6], false), roughness: 1});
     const wall = new THREE.MeshStandardMaterial({map: tex('concrete_pavement_diff.jpg', [60, 1]), normalMap: tex('concrete_pavement_nor_gl.jpg', [60, 1], false), color: '#d8cbb4', roughness: 1});
-    return {grass, dirt, mud, bed, stone, brick, slate, planks, iron, chain, steel, alu, pave, wall};
+    return {grass, hill, cobble, dirt, mud, bed, stone, brick, slate, planks, iron, chain, steel, alu, pave, wall};
   }, []);
 }
 export type Mats = ReturnType<typeof useGround>;
 
-/** sky gradient + long fog (the camera climbs over the clouds, so the far world must fade, not cut) */
-export const Sky34: React.FC = () => {
+/** the real sky photo (Poly Haven kloofendal puresky, CC0) as the background and as the light and reflections;
+ *  long fog in the photo's horizon colour so the far land melts into it (the camera climbs over the clouds) */
+export const Sky34: React.FC<{rot?: number; env?: number}> = ({rot = 2.2, env = 0.65}) => {
   const {scene} = useThree();
-  const bg = useMemo(() => canvasTex('sky34', 8, 512, (c) => {
-    const g = c.createLinearGradient(0, 0, 0, 512);
-    g.addColorStop(0, '#2a74d2'); g.addColorStop(0.55, '#62a8ea'); g.addColorStop(1, '#cfe6f6');
-    c.fillStyle = g; c.fillRect(0, 0, 8, 512);
-  }), []);
-  useLayoutEffect(() => { scene.background = bg; scene.fog = new THREE.Fog('#c3dcef', 70, 330); return () => { scene.fog = null; }; }, [scene, bg]);
+  useLayoutEffect(() => {
+    if (SKY_HDR) { scene.background = SKY_HDR; scene.environment = SKY_HDR; }
+    scene.fog = new THREE.Fog('#b4c0d2', 80, 360);
+    return () => { scene.fog = null; };
+  }, [scene]);
+  useLayoutEffect(() => {
+    scene.backgroundIntensity = 1.05; scene.backgroundBlurriness = 0; scene.backgroundRotation.set(0, rot, 0);
+    scene.environmentIntensity = env; scene.environmentRotation.set(0, rot, 0);
+  });
   return null;
 };
 
@@ -111,10 +114,10 @@ export const Land: React.FC<{t: number; m: Mats}> = ({t, m}) => {
         </group>
       ))}
       <mesh material={m.bed} rotation={[-Math.PI / 2, 0, 0]} position={[150, BED, 0]} receiveShadow><planeGeometry args={[760, 24]} /></mesh>
-      <WaterSurface t={t} size={[760, 31]} position={[150, WY, 0]} repeat={60} color="#3f7d96" opacity={1} speed={0.012} env={0.3} clearcoat={0.35} />
+      <WaterSurface t={t} size={[760, 31]} position={[150, WY, 0]} repeat={60} color="#2f6c84" opacity={1} speed={0.012} env={1.1} clearcoat={0.7} />
       {/* far hills */}
       {[[-60, -150, 60], [40, -170, 80], [150, 160, 70], [-80, 140, 55], [240, -190, 90], [420, 170, 80]].map(([x, z, r], i) => (
-        <mesh key={i} material={m.grass} position={[x, -r * 0.72, z]} scale={[1.6, 1, 1]}><sphereGeometry args={[r, 32, 16]} /></mesh>
+        <mesh key={i} material={m.hill} position={[x, -r * 0.72, z]} scale={[1.6, 1, 1]}><sphereGeometry args={[r, 32, 16]} /></mesh>
       ))}
     </group>
   );
@@ -167,8 +170,8 @@ const House: React.FC<{position: V3; w: number; d: number; h: number; rotY?: num
 export const Town1831: React.FC<{m: Mats}> = ({m}) => (
   <group>
     {/* dirt road: barracks -> bridge -> on past the south bank */}
-    <mesh material={m.dirt} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 30]} receiveShadow><planeGeometry args={[5.4, 28]} /></mesh>
-    <mesh material={m.dirt} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, -30]} receiveShadow><planeGeometry args={[5.4, 28]} /></mesh>
+    <mesh material={m.cobble} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 30]} receiveShadow><planeGeometry args={[5.4, 28]} /></mesh>
+    <mesh material={m.cobble} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, -30]} receiveShadow><planeGeometry args={[5.4, 28]} /></mesh>
     {/* the barracks: long brick block with a slate roof and a yard wall */}
     <House position={[0, 0, 50]} w={22} d={9} h={7} rotY={0} m={m} wins={7} />
     <mesh material={m.brick} position={[-9, 0.9, 44]} castShadow receiveShadow><boxGeometry args={[12, 1.8, 0.5]} /></mesh>
@@ -177,22 +180,38 @@ export const Town1831: React.FC<{m: Mats}> = ({m}) => (
     <House position={[15, 0, 26]} w={7} d={5} h={4.4} rotY={-Math.PI / 2} m={m} wins={2} />
     <House position={[-14, 0, -27]} w={7} d={5} h={4.2} rotY={Math.PI / 2} m={m} wins={2} />
     <House position={[16, 0, -32]} w={6} d={5} h={3.8} rotY={-Math.PI / 2} m={m} wins={2} />
-    {[[-7, 20, 1.1, 2], [8, 21, 1.3, 3], [-22, 18, 1.4, 4], [22, 19, 1.2, 5], [-8, -21, 1.2, 6], [9, -22, 1.4, 7], [-26, -19, 1.3, 8], [27, -20, 1.1, 9],
-      [-35, 26, 1.5, 10], [34, 30, 1.4, 11], [-40, -30, 1.6, 12], [44, -26, 1.3, 13], [60, 22, 1.5, 14], [-60, 24, 1.4, 15], [70, -24, 1.6, 16]].map(([x, z, s, seed], i) => (
-      <Tree key={i} position={[x, 0, z]} s={s} seed={seed} />
-    ))}
+    {/* real scanned trees (Poly Haven island_tree_01/02): light versions near the bridge, lighter ones further out */}
+    <Trees spots={TOWN_NEAR} lod="lite" />
+    <Trees spots={TOWN_FAR} lod="far" shadow={false} />
+    {/* real grass tufts, ground plants and river boulders around the bridge and the swing */}
+    <Instanced slug="grass_medium_01" items={TUFTS} variants />
+    <Instanced slug="shrub_04" items={SHRUBS} />
+    <Instanced slug="boulder_01" items={ROCKS} shadow />
   </group>
 );
+const TOWN_TREES: [number, number, number, number][] = [[-7, 20, 1.1, 2], [8, 21, 1.3, 3], [-22, 18, 1.4, 4], [22, 19, 1.2, 5], [-8, -21, 1.2, 6], [9, -22, 1.4, 7], [-26, -19, 1.3, 8], [27, -20, 1.1, 9],
+  [-35, 26, 1.5, 10], [34, 30, 1.4, 11], [-40, -30, 1.6, 12], [44, -26, 1.3, 13], [60, 22, 1.5, 14], [-60, 24, 1.4, 15], [70, -24, 1.6, 16]];
+const townSpot = ([x, z, s, seed]: [number, number, number, number]): TreeSpot => ({p: [x, 0, z], h: 4.6 * s, kind: seed % 2 ? 'island_tree_01' : 'island_tree_02', rot: seed * 1.7});
+const TOWN_NEAR = TOWN_TREES.slice(0, 8).map(townSpot);
+const TOWN_FAR = TOWN_TREES.slice(8).map(townSpot);
+// keep the road, the tower feet, the swing's arc and the people's feet clear
+const keepOut = (x: number, z: number) => (Math.abs(x) < 3.4 && Math.abs(z) < 46) || (Math.abs(z) < 16.2)
+  || (x > -15.5 && x < -8.5 && Math.abs(z - 25) < 1.1) || Math.hypot(x + 14.3, z - 25.35) < 0.9 || (Math.abs(x) < 12 && z > 43);
+const TUFTS = scatter(341, 760, [[-24, -3, 17, 33], [3, 12, 17, 30], [-12, -3, -30, -17], [3, 12, -30, -17], [-34, 34, 16.2, 18.5], [-34, 34, -18.5, -16.2]], [1.3, 2.1], () => 0, keepOut);
+const SHRUBS = scatter(342, 26, [[-22, -4, 18, 32], [4, 14, 18, 28], [-14, -4, -28, -18], [4, 14, -28, -18]], [2.2, 3.2], () => 0, keepOut);
+const ROCKS: {p: V3; s: number; r: number}[] = [[-6.5, 14.6, 1.1], [5.8, 14.9, 0.9], [9.5, 15.1, 1.3], [-11, 14.8, 0.8], [-5.5, -14.7, 1.2], [7, -14.9, 1], [-9.8, -15.2, 0.9], [12, -14.6, 1.1]]
+  .map(([x, z, s], i) => ({p: [x, -0.45 - (16 - Math.abs(z)) * 0.3, z] as V3, s, r: i * 2.1}));
 
 /** the swing: a big tree on the north bank, two ropes and a board; theta = swing angle (radians, along x) */
 export const SWING_PIVOT: V3 = [-12, 3.9, 25];
 export const SWING_L = 2.7;
 export const swingSeat = (theta: number): V3 => [SWING_PIVOT[0] + Math.sin(theta) * SWING_L, SWING_PIVOT[1] - Math.cos(theta) * SWING_L, SWING_PIVOT[2]];
+const SWING_TREE: TreeSpot[] = [{p: [SWING_PIVOT[0] - 2.0, 0, SWING_PIVOT[2] - 0.9], h: 7.6, kind: 'island_tree_01', rot: 0.6}];
 export const Swing: React.FC<{theta: number; m: Mats}> = ({theta, m}) => {
   const rope = useMemo(() => new THREE.MeshStandardMaterial({map: tex('fabric_leather_02_diff.jpg', [1, 6]), color: '#c9b58a', roughness: 1}), []);
   return (
     <group>
-      <Tree position={[SWING_PIVOT[0] - 0.6, 0, SWING_PIVOT[2] - 0.8]} s={1.7} seed={21} />
+      <Trees spots={SWING_TREE} lod="lite" />
       <mesh material={m.iron} position={[SWING_PIVOT[0], SWING_PIVOT[1] + 0.12, SWING_PIVOT[2]]} rotation={[Math.PI / 2, 0, 0]} castShadow visible={false}><cylinderGeometry args={[0.05, 0.05, 1, 8]} /></mesh>
       {/* the branch the swing hangs from */}
       <mesh position={[SWING_PIVOT[0] - 0.3, SWING_PIVOT[1] + 0.12, SWING_PIVOT[2]]} rotation={[0, 0, Math.PI / 2 - 0.12]} castShadow>
@@ -354,6 +373,9 @@ const CITY: {p: V3; s: V3}[] = (() => {
   }
   return out;
 })();
+const CITY_TREES: TreeSpot[] = [1, -1].flatMap((s) => Array.from({length: 13}, (_, i) => ({p: [MX - 90 + i * 15, 0, s * 26] as V3, h: 7 + ((i * 7) % 3), kind: 'tree_small_02' as const, rot: i * 1.3 + s})));
+const LAMPS = [1, -1].flatMap((s) => Array.from({length: 12}, (_, i) => MX - 66 + i * 12).filter((x) => Math.abs(x - MX) > 4)
+  .map((x) => ({p: [x, 0, s * 14.3] as V3, s: 1.1, r: s > 0 ? Math.PI : 0})));
 export const City: React.FC<{m: Mats}> = ({m}) => (
   <group>
     {/* stone embankment walls and riverside walks */}
@@ -361,10 +383,12 @@ export const City: React.FC<{m: Mats}> = ({m}) => (
       <group key={s}>
         <mesh material={m.wall} position={[MX, BED / 2 + 0.1, s * 13.2]} receiveShadow castShadow><boxGeometry args={[200, -BED + 0.2, 0.8]} /></mesh>
         <mesh material={m.pave} rotation={[-Math.PI / 2, 0, 0]} position={[MX, 0.02, s * 21]} receiveShadow><planeGeometry args={[200, 15]} /></mesh>
-        {Array.from({length: 13}, (_, i) => <Tree key={i} position={[MX - 90 + i * 15, 0, s * 26]} s={1.2} seed={40 + i + (s > 0 ? 0 : 20)} />)}
       </group>
     ))}
     {CITY.map((b, i) => <Block key={i} p={b.p} s={b.s} seed={i} m={m} />)}
+    {/* real street trees (Poly Haven tree_small_02) and riverside lamps (street_lamp_01) */}
+    <Trees spots={CITY_TREES} lod="far" shadow={false} />
+    <Instanced slug="street_lamp_01" items={LAMPS} shadow />
     {/* a domed cathedral on the north bank, the way the real bridge lines up with one */}
     <Ink width={0.05}>
       <group position={[MX - 22, 0, 52]}>
@@ -431,14 +455,15 @@ export const NewBridge: React.FC<{d: NewDeck; m: Mats; t: number}> = ({d, m, t})
                 <mesh material={glass} position={[s * 2.0, 0.55, 0]}><boxGeometry args={[0.03, 1.05, 3.9]} /></mesh>
               </group>
             ))}
-            {/* the dampers: yellow cylinders with chrome rods fitted under each side of the deck */}
+            {/* the dampers: big yellow cylinders with chrome rods, bolted along the outside edge just under the deck so they read from the side */}
             {d.dampers > 0 && [-1, 1].map((s) => {
               const k = clamp(d.dampers * 9 - ((z + 16) / 4) * 0.9);
               if (k <= 0) return null;
               return (
-                <group key={`d${s}`} position={[s * 1.55, -0.62, 0]} rotation={[0, 0, s * 0.25]} scale={[k, k, k]}>
-                  <mesh material={damper} rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.14, 0.14, 1.6, 16]} /></mesh>
-                  <mesh material={rod} position={[0, 0, 1.35]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.04, 0.04, 1.2, 10]} /></mesh>
+                <group key={`d${s}`} position={[s * 2.25, -0.42, 0]} scale={[k, k, k]}>
+                  <mesh material={damper} rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.2, 0.2, 2.0, 20]} /></mesh>
+                  <mesh material={rod} position={[0, 0, 1.6]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.06, 0.06, 1.3, 12]} /></mesh>
+                  <mesh material={rod} position={[0, 0.24, 0]}><boxGeometry args={[0.08, 0.3, 0.3]} /></mesh>
                 </group>
               );
             })}

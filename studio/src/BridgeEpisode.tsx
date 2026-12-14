@@ -10,7 +10,7 @@ import {clamp, lerp} from './lib/anim';
 import {CamPos, Fig} from './scenes/crumple/card';
 import {Face, LOOKS, Look, Pose, REST, handAt} from './scenes/crumple/fig';
 import {texReady} from './scenes/crumple/office';
-import {HdriSky} from './scenes/crumple/street';
+import {ready34} from './scenes/bridge/real34';
 import {
   BED, BOLT, BankSlopes, Barrier, City, HALF, Land, MDECK, MHALF, MX, NewBridge, NewDeck, OldBridge, OldDeck, SWING_PIVOT, Sky34, Splash, Swing,
   Town1831, V3, groundY, newDeckX, newDeckY, oldDeckY, swingSeat, useGround,
@@ -201,8 +201,9 @@ const DAD: Look = {shirt: '#e3d8bf', shirtDk: '#bfb398', legs: '#5a4636', hair: 
 function swingCast(t: number): Who[] {
   const th = swingTheta(t), seat = swingSeat(th);
   const hi = Math.abs(th) > 0.7;
-  const kid: Who = {pos: [seat[0], seat[1] + 0.03, seat[2]], scale: 0.72, look: KID, dir: null,
-    pose: {...REST, L: {a1: 2.75, a2: 0.15}, R: {a1: 2.75, a2: 0.15}, stance: 0.1, lean: -th * 0.3, tilt: -th * 0.3},
+  // sitting on the board (hip seated at 0.48 card m, x0.72), both hands up on the ropes, legs swinging with the arc
+  const kid: Who = {pos: [seat[0], seat[1] + 0.03 - 0.48 * 0.72, seat[2]], scale: 0.72, look: KID, dir: null,
+    pose: {...REST, sit: 1, L: {a1: 2.45, a2: 0.35}, R: {a1: 2.45, a2: 0.35}, stance: 0.1, lean: -th * 0.25, tilt: -th * 0.3},
     face: blink({eyes: hi ? 'closed' : 'open', mouth: hi ? 'laugh' : 'grin', brow: 0.5}, t, 61)};
   // the push lands as the board comes back to him
   const ph = (((t - SW0) / SW_T) % 1 + 1) % 1;
@@ -250,7 +251,7 @@ function crowd(t: number, d: NewDeck): Who[] {
     return {pos: [x, newDeckY(z), z] as V3, pose, face, look: crowdLook(c.i), dir: [0, c.dir] as [number, number]};
   });
 }
-const ARMY: Look = {shirt: '#6b7350', shirtDk: '#4f5638', legs: '#5d6446', shoe: '#2a2620', hair: 'side', hairCol: '#2a1f1c', hat: 'helmet', hatCol: '#5d6446', sleeves: 'long', pocket: true};
+const ARMY: Look = {shirt: '#6b7350', shirtDk: '#4f5638', legs: '#5d6446', shoe: '#2a2620', hair: 'none', hat: 'helmet', hatCol: '#5d6446', sleeves: 'long', pocket: true};
 const OFFICER: Look = {...ARMY, hat: 'cap', hatCol: '#4f5638', band: '#7a2a2a', stache: 'pencil', mustache: '#2a1f1c', tie: '#3a3f2a'};
 function platoon(t: number): Who[] {
   if (t < bs(29)) return [];
@@ -290,8 +291,8 @@ const KEYS: Key[] = [
   K(bs(1), [0.6, 1.3, fz(bs(1)) + 1], 215, 6, 4.4, 40, -0.03), // slide along the column
   K(bs(2) + 0.4, [0, 1, 10], 200, 24, 24, 46), // rise: the iron bridge over the river, the column coming on to it
   K(bs(3) + 0.5, [0, 0.9, fz(bs(3) + 0.5)], 165, 4, 5.5, 42), // down onto the deck: it starts to bounce under their feet
-  K(bs(4) + 0.6, [0, 0.2, 3], 58, 24, 22, 50), // up and out to three-quarter: the whole span bouncing on its own beat
-  K(bs(6) + 0.3, [0.1, 0.45, fz(bs(6) + 0.3) + 1.6], 38, 9, 2.7, 40, 0.04), // in on the boots and the planks: same beat
+  K(bs(4) + 0.6, [0, 0, 3], 20, 27, 24, 50), // up behind the column: the whole span ahead of them, bouncing on its own beat
+  K(bs(6) + 0.3, [0.2, 0.45, fz(bs(6) + 0.3) - 0.2], 200, 6, 3.4, 40, 0.04), // down in front of them, low on the boots and the planks: same beat
   K(bs(7) + 1.2, [0, 0.7, fz(bs(7) + 1.2) + 2], 115, 14, 13, 44), // back out: each step lands as the deck goes down
   K(bs(8) + 0.9, [SWING_PIVOT[0] - 0.9, 1.7, SWING_PIVOT[2]], 38, 7, 9.5, 44), // whip over to the swing on the bank
   K(be(9) + 0.1, [SWING_PIVOT[0] - 0.4, 2.2, SWING_PIVOT[2]], 52, 11, 10.5, 44), // higher every push
@@ -301,7 +302,7 @@ const KEYS: Key[] = [
   K(bs(14) + 0.3, BOLT, 235, 8, 2.4, 36), // swoop up onto the bolt, glowing
   K(BREAK + 0.45, [0, -0.6, -10], 245, 26, 24, 46), // it snaps: fast pull back and up
   K(be(15) - 0.2, [0, -1, -11], 225, 18, 17, 45), // the end in the river, the splash settling
-  K(bs(16) + 1.2, [0, -0.7, -11.5], 200, 9, 7.5, 42), // down to them, knee deep
+  K(bs(16) + 1.2, [0, -0.7, -11.5], 250, 12, 7.5, 42), // down to them, knee deep (from upstream, clear of the tower)
   K(be(17) + 0.2, [0, 0.3, -16], 195, 10, 7, 42), // climbing out alive
   K(bs(18) + 1.0, [50, 40, 0], 260, 6, 30, 50), // up and away over the clouds, down the river
   K(be(18) - 0.2, [230, 42, 0], 268, 10, 30, 50),
@@ -313,8 +314,8 @@ const KEYS: Key[] = [
   K(bs(26) + 0.6, [MX, 0.5, 0], 35, 30, 32, 46), // up: it sways more and more
   K(bs(27) + 0.2, [MX, 0, 0], 50, 42, 42, 46), // high: emptied and shut
   K(be(27) + 0.15, [MX, 1, 17.4], 25, 12, 8.5, 42), // down on the barrier
-  K(bs(28) + 0.9, [MX + 1.55, -0.05, 1], 82, 9, 4.4, 44), // beside the deck edge: the dampers going in
-  K(be(29), [MX + 1.55, -0.05, -7], 100, 8, 4.8, 44),
+  K(bs(28) + 0.9, [MX + 2.3, 0.2, 1], 90, -3, 5.2, 46), // out beside the deck edge, just under it: the dampers going in
+  K(be(29), [MX + 2.3, 0.2, -7], 110, -1, 5.6, 46),
   K(bs(30) + 0.6, [MX + 0.6, 1.3, -23.5], 120, 10, 7.5, 42), // up onto the south bank: a platoon at the bridge
   K(bs(31) + 0.4, [MX, 1.2, -19], 158, 13, 9.5, 44), // the order: break step, and over they go
   K(BRIDGE_DUR, [MX, 1.1, -16.5], 165, 15, 11.5, 45), // ease to a still frame, the bridge ahead of them
@@ -412,7 +413,6 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
   return (
     <>
       <Sky34 />
-      <HdriSky env={0.5} envRot={0.6} background={false} />
       <hemisphereLight args={['#d6e8ff', '#8a9a7a', 0.35]} />
       <primitive object={focus} />
       <directionalLight position={sunP} target={focus} intensity={5} color="#fff0da" castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
@@ -428,8 +428,6 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
       </Real>
       {!old && <Barrier z={MHALF + 0.6} show={nd.closed} />}
       {!old && <Barrier z={-MHALF - 0.6} show={nd.closed} />}
-      <CloudField count={30} seed={11} area={[460, 12, 50]} center={[150, 48, -125]} size={[24, 50]} opacity={0.9} drift={t * 1.2} />
-      <CloudField count={30} seed={12} area={[460, 12, 50]} center={[150, 52, 125]} size={[24, 50]} opacity={0.9} drift={t * 1.2} />
       {t > bs(17) && t < be(18) + 1 && <CloudField count={46} seed={34} area={[260, 10, 100]} center={[130, 36, 0]} size={[14, 34]} opacity={0.95} drift={t * 2} />}
       {old && <Sparks t={t} t0={BREAK} pos={BOLT} n={36} />}
       {old && <BoltBits t={t} />}
@@ -452,7 +450,7 @@ export const BridgeEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({n
   const cam = camAt(t);
   const [ready, setReady] = useState(false);
   const [hold] = useState(() => delayRender('ep34 textures'));
-  useEffect(() => { texReady.then(() => { setReady(true); continueRender(hold); }); }, [hold]);
+  useEffect(() => { Promise.all([texReady, ready34]).then(() => { setReady(true); continueRender(hold); }); }, [hold]);
   return (
     <AbsoluteFill style={{background: '#000', direction: 'ltr', fontFamily: 'Cairo, sans-serif'}}>
       {ready && (
