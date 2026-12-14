@@ -315,6 +315,8 @@ const P = (time: number, p: V3, t: V3, fov: number, roll = 0): Key => {
   const k = IN(fov);
   return [time, {x: t[0] + (p[0] - t[0]) * k, y: t[1] + (p[1] - t[1]) * k, z: t[2] + (p[2] - t[2]) * k, tx: t[0], ty: t[1], tz: t[2], fov: WIDE(fov), roll}];
 };
+/** a free key placed exactly where written (only the lens is widened) */
+const PA = (time: number, p: V3, t: V3, fov: number): Key => [time, {x: p[0], y: p[1], z: p[2], tx: t[0], ty: t[1], tz: t[2], fov: WIDE(fov), roll: 0}];
 /**
  * one shot, no cuts. Each line of the voice gets one framing that holds and drifts in; the speed is in the short moves between them.
  * The rules it is built on: a face to camera in every beat, the camera at the characters' height and inside the bridge with them,
@@ -355,8 +357,9 @@ const KEYS: Key[] = [
   // 8–9 «زي المرجيحة... كل مرة تطير أعلى»: the swing on the bank, a slow orbit as it climbs
   ...SH(A(8, 0.3), A(8, 0.95), [SWING_PIVOT[0] + 0.5, 1.9, SWING_PIVOT[2]], [SWING_PIVOT[0] + 0.5, 2.0, SWING_PIVOT[2]], [34, 44], [5, 5], [8.8, 7.9], [50, 50]),
   K(A(9, 0.85), [SWING_PIVOT[0] + 0.5, 2.2, SWING_PIVOT[2]], 56, 4, 7.0, 50),
-  P(A(10, 0.06), [-1.2, 13.5, 24], [0, 1, 4], 52), // over the top of the north portal // back high over the north tower
-  P(A(10, 0.2), [1.6, 8.5, 5], [0, 1, 0], 54),
+  // swing to bridge: round the outside of the north-west tower, low over the river, to the front of the column (no stone, no stays in the lens)
+  PA(A(10, 0.0), [-8.5, 6, 21], [0, 1.2, 6], 52),
+  PA(A(10, 0.22), [-6.5, 4.5, 6], [0, 1.2, 2], 52),
   // 10–11 «ولو كانوا ماشين كل واحد على كيفه...»: in front of them again: every man on his own beat, looking around
   ...SH(A(10, 0.5), A(11, 0.9), col(A(10, 0.5), 0, 1.0, 0.9), col(A(11, 0.9), 0, 1.05, 0.7), [172, 188], [13, 8], [7.2, 5.4], [54, 54]),
   // 12 «بس خطواتهم كلها وحدة»: the boots, together again

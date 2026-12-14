@@ -68,7 +68,7 @@ function useGround() {
     // patches of lusher and drier lawn over tens of metres, so the far fields don't show one tile repeating
     macroVary(grass, 18, [0.78, 0.8, 0.6], [1.06, 1.1, 0.98]);
     // far hills: the same lawn, bigger tiles
-    const hill = new THREE.MeshStandardMaterial({...GRASS([40, 20]), roughness: 1, color: '#7d8c68'});
+    const hill = new THREE.MeshStandardMaterial({...GRASS([40, 20]), roughness: 1, color: '#6a8452'}); // greener: the far hills read sand-white in the sun
     macroVary(hill, 40, [0.72, 0.78, 0.62], [1.05, 1.08, 0.95]);
     // the 1831 road: real cobbles (Poly Haven cobblestone_floor_01), ~2.2 m a tile
     const cobble = new THREE.MeshStandardMaterial({...COBBLE([2.5, 13]), normalScale: new THREE.Vector2(1.2, 1.2), roughness: 1, color: '#e9dfcf'});
