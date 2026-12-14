@@ -1,3 +1,3 @@
-100,315,580,700,880,985,1060,1120,1300,1640,1900,2000
-# kit cast round 1: every person is the cartoon kit character
+600,615,1000,1015,1060,1120,1140,1300,1700,1900,1950,2030
+# kit cast round 2: knee-deep in the river, spread out on the bank; swing, fall, officer close
 scale 0.5

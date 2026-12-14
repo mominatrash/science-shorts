@@ -13,7 +13,7 @@ import {Face, LOOKS, Look, Pose, REST, SEAT_HIP, handAt} from './scenes/bridge/f
 import {texReady} from './scenes/crumple/office';
 import {ready34} from './scenes/bridge/real34';
 import {
-  BED, BOLT, BankSlopes, Barrier, City, HALF, Land, MDECK, MHALF, MX, NewBridge, NewDeck, OldBridge, OldDeck, SWING_PIVOT, Sky34, Splash, Swing,
+  BED, BOLT, BankSlopes, WY, Barrier, City, HALF, Land, MDECK, MHALF, MX, NewBridge, NewDeck, OldBridge, OldDeck, SWING_PIVOT, Sky34, Splash, Swing,
   CHAIN_TOP, Meadow, TOWER_H, TOWER_X, TOWER_Z, Town1831, V3, groundY, newDeckX, newDeckY, oldDeckY, swingSeat, useGround,
 } from './scenes/bridge/world';
 import {Life} from './scenes/bridge/life';
@@ -387,11 +387,16 @@ function soldiers3(t: number, d: OldDeck): Actor[] {
         const zEnd = -17.4 - r * 0.7 - hsh(seed * 2);
         const at = (tau: number): XZ => {
           const k = seg(tau, w0, w1), zz = lerp(zb, land, Math.pow(seg(tau, FALL + 0.1, SPLASH + 0.2), 1.6)), xx = x0 * (1 + 0.25 * kF);
-          return k > 0 ? [lerp(xx, x0 * 1.6, k), lerp(zz, zEnd, k)] : [xx, zz];
+          // out of the river each takes his own line up the bank, so the rows don't pile into one another
+          return k > 0 ? [lerp(xx, c * 2.3 + (r % 2 ? 0.5 : -0.5) + (hsh(seed * 15) - 0.5) * 0.4, k), lerp(zz, zEnd, k)] : [xx, zz];
         };
         const [x, z] = at(t);
         const yDeck = z > -HALF ? oldDeckY(z, d) : -9;
-        const y = lerp(Math.max(groundY(z), yDeck, BED), groundY(z), seg(t, SPLASH - 0.1, SPLASH + 0.35));
+        // in the river they stand on the bed with the water up to the knees (the bed is deeper than that: they stand on the rubble)
+        // (at the water's edge the slope is just under the surface: they sink into the mud to the knee, and come up as they walk out)
+        const gz = groundY(z), out1 = seg(t, w0, lerp(w0, w1, 0.5));
+        const wade = Math.max(Math.min(gz, WY - 0.34), gz - 0.4 * (1 - out1));
+        const y = lerp(Math.max(groundY(z), yDeck, BED), wade, seg(t, SPLASH - 0.1, SPLASH + 0.35));
         const pos: V3 = [x, y, z];
         if (t < SPLASH + 0.5) {
           // falling: arms thrown up, legs kicking, each body turning his own way
