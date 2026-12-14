@@ -318,7 +318,7 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
     const G60 = Math.PI / 3, G90 = Math.PI / 2;
     const slide = a <= G60 ? K * Math.sin(a) : a <= G90 ? 0.433 + 0.42 * ((a - G60) / (G90 - G60)) : 0.853 + 0.17 * ((a - G90) / (Math.PI / 4)); // in R: k·sin up to 60°, then to the edge
     const comp = Math.max(0.3, 1 - K * Math.min(1, a <= Math.PI / 2 ? Math.sin(a) : 1 + (a - Math.PI / 2)));
-    const tex = faceTex(pose.face, (sg * slide) / 2, pose.head?.faceY ?? 0, comp, sty.skin, sty.mark); trash.push(tex);
+    const tex = faceTex(pose.face, (sg * slide) / 2, pose.head?.faceY ?? 0, comp, sty.skin, sty.mark, Math.asin(Math.max(-1, Math.min(1, toCam.dot(jt.headAxis))))); trash.push(tex); // ep34: camera height over the head
     const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false }); trash.push(mat);
     // with the camera closer than ~1.2 D to the head the face layer sat <0.05 m from the lens and the near plane clipped it:
     //  the face vanished. Now the layer never comes closer than 0.2 D (0.1 m) to the camera, without going behind the front of the head (≈ kc·(dist − 0.52)); the size on screen does not change.

@@ -1,3 +1,3 @@
-600,70600,1015,71015,1030,1900,71900,100,300,450,750,900,960,1200,1400,1550,1800,1990
-# round 4: tight swing-rope wraps, smaller splash drops, bus before/after at 1900 (7xxxx = before the kit props), plus new frames across the episode
+1700,81700,1300,1640,1400,1200
+# round 5: faces from a high camera move down onto the skin under the hair (8xxxx = before the fix)
 scale 0.5

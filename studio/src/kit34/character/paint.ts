@@ -408,8 +408,19 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
 export type FaceDrawer = (face: Face, dx: number, dy: number, comp: number, skin: string, mark?: Mark) => HTMLCanvasElement | null;
 let faceDrawer: FaceDrawer | null = null;
 export function setFaceDrawer(f: FaceDrawer | null) { faceDrawer = f; }
-export function faceTex(face: Face, dx: number, dy: number, comp: number, skin: string, mark?: Mark): THREE.Texture {
-  const t = new THREE.CanvasTexture((faceDrawer && faceDrawer(face, dx, dy, comp, skin, mark)) || drawFace(face, dx, dy, comp, skin, mark));
+/** ep34: seen from above, the features move down the head and close up toward the chin, as they would on a ball,
+ *  so a high camera shows them on the skin under the hair and not on the hair (pitch false: the kit's flat face as it was) */
+export const FACE_OPT = { pitch: true };
+function pitchFace(src: HTMLCanvasElement, el: number): HTMLCanvasElement {
+  const e = Math.min(0.87, el); // up to 50°: past that the features would sit on the chin's edge
+  if (!FACE_OPT.pitch || e < 0.03) return src;
+  const N = src.width, k = N / 1.05, c = canvas2d(N, N), x = c.getContext("2d")!;
+  x.save(); x.translate(N / 2, N / 2); x.beginPath(); x.ellipse(0, 0, 0.488 * k, 0.488 * 0.93 * k, 0, 0, Math.PI * 2); x.clip();
+  x.translate(0, 0.42 * Math.sin(e) * k); x.scale(1, Math.cos(e)); x.drawImage(src as unknown as CanvasImageSource, -N / 2, -N / 2); x.restore();
+  return c;
+}
+export function faceTex(face: Face, dx: number, dy: number, comp: number, skin: string, mark?: Mark, el = 0): THREE.Texture {
+  const t = new THREE.CanvasTexture(pitchFace((faceDrawer && faceDrawer(face, dx, dy, comp, skin, mark)) || drawFace(face, dx, dy, comp, skin, mark), el));
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
