@@ -90,7 +90,7 @@ const frontZ = (t: number) => {
 const SOLDIER: Look = {
   // the shako in deep navy, not black: black hats alone were 10-15 % of the frame under L* 5 (the kit allows 3 %)
   shirt: '#2f5a40', shirtDk: '#244531', legs: '#3d4256', shoe: '#2a2430', hair: 'side', hairCol: '#3a2a1e',
-  hat: 'shako', hatCol: '#3b4c78', band: '#d6ae52', suspenders: '#f1ece0', sleeves: 'long',
+  hat: 'shako', hatCol: '#4d64a0', band: '#d6ae52', suspenders: '#f1ece0', sleeves: 'long',
 };
 const STACHES: Look['stache'][] = [undefined, 'walrus', undefined, 'handlebar', 'chevron', undefined, 'toothbrush', 'bushy'];
 const MARKS: Look['marks'][] = [[], ['sideburns'], ['freckles'], ['bags'], ['stubble'], ['bigbrows'], ['nose'], ['mole'], ['wrinkles']];
@@ -347,7 +347,7 @@ const KEYS: Key[] = [
   // 5 «والصدفة إن خطوة الجنود جاية»: over the first rows, looking down the column
   ...MARCHING(A(5, 0.24), A(5, 0.88), 0, 1.0, [1.4, 1.4], [168, 173], [20, 17], [6.6, 5.8], [54, 54]),
   // 6 «على نفس إيقاعه بالضبط»: boots and planks on one beat
-  ...MARCHING(A(6, 0.25), A(6, 0.9), 0.1, 0.3, [1.4, 1.4], [122, 112], [34, 32], [4.4, 4.0], [46, 46], [0.04, 0.04]),
+  ...MARCHING(A(6, 0.25), A(6, 0.9), 0.1, 0.9, [2.6, 2.6], [104, 96], [7, 6], [9.5, 8.6], [46, 46], [0.03, 0.03]),
   // 7 «فكل خطوة تنزل باللحظة المناسبة وتزيد الهزة»: low in front of them while the bounce grows
   ...MARCHING(A(7, 0.15), A(7, 0.8), 0, 1.25, [0.8, 0.8], [186, 170], [2, 3], [5.2, 4.2], [56, 56], [-0.03, 0.03]),
   P(A(7, 0.97), [3.4, 6.4, 5], [0, 1.6, 12], 54), // up over the chain, past the north-east tower on its outer side
@@ -355,12 +355,12 @@ const KEYS: Key[] = [
   // 8–9 «زي المرجيحة... كل مرة تطير أعلى»: the swing on the bank, a slow orbit as it climbs
   ...SH(A(8, 0.3), A(8, 0.95), [SWING_PIVOT[0] + 0.5, 1.9, SWING_PIVOT[2]], [SWING_PIVOT[0] + 0.5, 2.0, SWING_PIVOT[2]], [34, 44], [5, 5], [8.8, 7.9], [50, 50]),
   K(A(9, 0.85), [SWING_PIVOT[0] + 0.5, 2.2, SWING_PIVOT[2]], 56, 4, 7.0, 50),
-  P(A(10, 0.06), [-1.2, 10, 23], [0, 1, 4], 52), // back high over the north tower
+  P(A(10, 0.06), [-1.2, 13.5, 24], [0, 1, 4], 52), // over the top of the north portal // back high over the north tower
   P(A(10, 0.2), [1.6, 8.5, 5], [0, 1, 0], 54),
   // 10–11 «ولو كانوا ماشين كل واحد على كيفه...»: in front of them again: every man on his own beat, looking around
   ...SH(A(10, 0.5), A(11, 0.9), col(A(10, 0.5), 0, 1.0, 0.9), col(A(11, 0.9), 0, 1.05, 0.7), [172, 188], [13, 8], [7.2, 5.4], [54, 54]),
   // 12 «بس خطواتهم كلها وحدة»: the boots, together again
-  ...MARCHING(A(12, 0.22), A(12, 0.88), 0, 0.3, [1.4, 1.4], [244, 252], [34, 32], [4.4, 4.0], [46, 46], [-0.04, -0.02]),
+  ...MARCHING(A(12, 0.22), A(12, 0.88), 0, 0.9, [2.6, 2.6], [258, 266], [7, 6], [9.5, 8.6], [46, 46], [-0.03, -0.02]),
   // 13 «تعجبهم الهزة، فيدوسون معها أكثر»: from below, their grins
   ...MARCHING(A(13, 0.16), A(13, 0.82), 0, 1.45, [0.5, 0.4], [174, 184], [-5, -6], [4.0, 3.2], [58, 58], [0.05, -0.03]),
   P(A(13, 1.0), [1.7, 7.9, -13.2], [BOLT[0], BOLT[1] - 0.4, BOLT[2]], 50), // up between the chains and over the east one
@@ -368,7 +368,7 @@ const KEYS: Key[] = [
   ...SH(A(14, 0.24), BREAK + 0.12, [BOLT[0], BOLT[1] - 0.08, BOLT[2] + 0.15], [BOLT[0], BOLT[1] - 0.08, BOLT[2] + 0.15], [-30, -24], [10, 8], [3.4, 2.8], [46, 46]),
   // 15 «ويطيح طرفه بالنهر، والجنود معه»: back and wide before it goes: the end drops into the river with everyone on it
   ...SH(FALL - 0.02, A(15, 0.9), [0, 0.4, -10.8], [0, -0.1, -11.5], [66, 58], [17, 15], [17.5, 13.5], [54, 54]),
-  P(A(16, 0.02), [11.5, 9.6, -23], [0, -0.2, -12.5], 54), // round the outside of the south-east tower
+  P(A(16, 0.02), [15.5, 9.6, -24], [0, -0.2, -12.5], 54), // round the outside of the south-east tower
   // 16 «ومن حظهم، النهر هذاك اليوم كان واطي»: from the south bank, between the towers: standing in it, knee deep
   ...SH(A(16, 0.28), A(16, 0.92), [0.1, -0.55, -13.0], [0.1, -0.5, -13.2], [170, 176], [33, 28], [7.4, 6.3], [50, 50]),
   // 17 «فيطلعون كلهم عايشين»: up the bank at us, all of them
@@ -382,22 +382,22 @@ const KEYS: Key[] = [
   // 20–21 «وهالمرة ما فيه جنود، كل واحد ماشي على كيفه»: beside the deck, walking along with the ones coming at us
   ...SH(A(20, 0.32), A(21, 0.9), [MX + 0.3, 1.35, 2.5], [MX + 0.3, 1.4, 3.5], [388, 398], [20, 17], [8.6, 6.9], [52, 52]),
   // 22 «بس الجسر يميل تحتهم شوي»: round to look straight down the deck as it starts to swing
-  ...SH(A(22, 0.22), A(22, 0.9), [MX, 1.4, 4], [MX, 1.4, 4], [366, 363], [15, 14], [11.5, 10], [54, 54]),
+  ...SH(A(22, 0.22), A(22, 0.9), [MX, 1.4, 4], [MX, 1.4, 4], [386, 382], [15, 14], [11.5, 10], [54, 54]),
   // 23 «فكل واحد يميل معه عشان ما يطيح»: in on them, leaning with it
-  ...SH(A(23, 0.2), A(23, 0.92), [MX, 1.6, 2.6], [MX, 1.6, 2.6], [369, 374], [17, 15], [7.4, 6.2], [54, 54], [0.02, -0.02]),
+  ...SH(A(23, 0.2), A(23, 0.92), [MX, 1.6, 2.6], [MX, 1.6, 2.6], [392, 398], [20, 18], [8.4, 7.4], [54, 54], [0.02, -0.02]),
   // 24 «تصير خطوات الآلاف كلها»: the feet from the side, falling into one step
-  ...SH(A(24, 0.2), A(24, 0.95), [MX + 0.7, 1.75, 0.5], [MX + 0.7, 1.75, -0.5], [426, 434], [9, 8], [6.8, 5.8], [46, 46]),
+  ...SH(A(24, 0.2), A(24, 0.95), [MX + 0.7, 1.75, 2.4], [MX + 0.7, 1.75, 1.6], [426, 434], [9, 8], [6.8, 5.8], [46, 46]),
   // 25 «على إيقاع الجسر، زي الجنود بالضبط»: the whole crowd as one body, swinging
-  ...SH(A(25, 0.22), A(25, 0.92), [MX, 1.4, 1.5], [MX, 1.4, 1.5], [363, 357], [19, 17], [9.4, 8.2], [58, 58], [0.03, -0.03]),
+  ...SH(A(25, 0.22), A(25, 0.92), [MX, 1.4, 1.5], [MX, 1.4, 1.5], [338, 332], [19, 17], [11, 10], [58, 58], [0.03, -0.03]),
   // 26 «والجسر يميل أكثر وأكثر»: up and out over the end: the whole span bending from side to side
   ...SH(A(26, 0.22), A(26, 0.9), [MX, 0.6, 1], [MX, 0.6, 2], [368, 362], [25, 22], [30, 25], [52, 52]),
   P(SHUT - 0.04, [MX + 5, 6.2, 26], [MX + 18, -1, 8], 50), // the camera looks off down the river; meanwhile the bridge empties
   P(SHUT + 0.06, [MX + 5, 5.8, 26], [MX + 17.5, -0.8, 8.4], 50),
   // 27 «لين يسكّرونه بعد يومين»: the barrier across the empty bridge
-  ...SH(A(27, 0.42), A(27, 0.95), [MX, 1.45, 17.6], [MX, 1.45, 17.6], [372, 366], [7, 6], [7.2, 6.0], [50, 50]),
+  ...SH(A(27, 0.25), A(27, 0.95), [MX, 1.45, 17.6], [MX, 1.45, 17.6], [372, 366], [7, 6], [7.2, 6.0], [50, 50]),
   P(A(28, 0.1), [MX + 8.5, 3, 15], [MX + 2.4, 0.6, 4], 52), // off the end and out over the water
   // 28–29 «ويصرفون ملايين... قطع تمسك تمايله»: along the side of the deck, the yellow dampers going on one after another
-  ...SH(A(28, 0.32), A(29, 0.92), [MX + 2.3, 0.35, 1.0], [MX + 2.3, 0.35, -1.0], [424, 432], [7, 6], [8.0, 7.0], [54, 54]),
+  ...SH(A(28, 0.32), A(29, 0.92), [MX + 2.3, 0.5, 1.0], [MX + 2.3, 0.5, -1.0], [424, 432], [8, 7], [6.2, 5.4], [54, 54]),
   P(A(30, 0.02), [MX + 5.5, 4.6, -11], [MX + 1.5, 1.4, -20], 54),
   // 30 «وعشان كذا، للحين، الجيوش تأمر جنودها»: from the bridge end: a platoon and its officer, facing us
   ...SH(A(30, 0.24), A(30, 0.94), [MX + 0.35, 1.5, -22.6], [MX + 0.45, 1.5, -22.4], [372, 366], [7, 5], [9.0, 7.6], [52, 52]),
