@@ -2,6 +2,28 @@
 
 Everything needed to finish the episode is on the branch `ep34-bridge`. Written 2026-12-14, when the work moved off the Windows laptop.
 
+## The mandate (the user's latest word, 2026-12-14)
+> بدي اياه يعدل كل شي ممكن بأفضل جودة ممكنة باستخدام السكل
+
+Improve **everything** that can be better, at the best quality possible, with the skill `cartoon-shorts-kit`. The numbered list below is where to start, not where to stop.
+
+**Free to redesign:** camera and framing, light and colour, set and materials, background life, water and splash, acting, poses and faces, clothes detail, foreground and depth, captions styling, sound effects, music and the mix.
+
+**Do not change:** the script text, the voice recording and its word timings, the one continuous shot (the skill allows cuts; this episode's brief does not), and the shared characters' defaults in `src/scenes/crumple/*` (ep33 uses them: pass options from ep34 instead).
+
+**How, following the skill:**
+1. Read `SKILL.md`, then each reference at its own step: `look_and_light.md`, `camera_and_cuts.md`, `acting_and_poses.md`, `character_techniques.md`, `sound_and_subtitles.md`, `known_errors.md`. This episode already has its own scene, so start at step 2 (production sheet, one row per voice line) and do not rebuild it from `examples/`.
+2. Measure the current stills against the targets in the references and write the gaps down, line by line, for all 32 voice lines.
+3. Fix in this order: set and light, acting, camera, background life, sound. Check stills after each block.
+4. Have a separate reviewer judge each block where one is available, as the skill asks; at most two rounds per block.
+5. Turn every note, including the numbered list below, into a PASS/FAIL line in `studio/ep34_RULES.md`.
+6. Render a half-size moving preview and watch it in motion. All judging so far was on stills 2 s apart.
+7. Run the checks. Then do the full render in 1080x1920, 30 fps, crf 16 or lower. No half-size or upscaled final.
+
+**Finished means:** every numbered item is fixed; every line has a readable subject with nothing crossing a face; the bolt, the fall and the sway read at once on a phone; near-black is at most 3 % of the frame by day; the flaw_scan events were all looked at and the real ones fixed; the mix is at -14 LUFS with true peak <= -1; the last frame runs into the first. Report what passes and what does not, with numbers. Never say done on a FAIL.
+
+**Ask the user only for:** approval of a contact sheet before the full render, and permission before starting GitHub Actions. Decide the rest with the references. Do not publish the video anywhere.
+
 ## What the user asked for
 - Run the skill `.claude/skills/cartoon-shorts-kit` (from github.com/WinkLore/cartoon-shorts-kit) on this video and let it fix and **redesign** anything it can do better. The focus now is the **design and the camera**. The voice is finished: leave it alone.
 - Final file: `studio/out/ep34_bridge.mp4`, 1080x1920, 30 fps. When it is done, say where it is, how long it is and how big it is.
@@ -19,6 +41,8 @@ Everything needed to finish the episode is on the branch `ep34-bridge`. Written 
 Stills: `previews/ep34_design/` (`current_every_60_frames.jpg` is the current code; `before_after_*.jpg` were made one step earlier, before the new facades).
 
 ## Seen on the current stills, not fixed yet
+A starting list from stills only. Expect to find more, and fix those too.
+
 1. 4.0 s and 28.0 s (feet shots, lines 1 and 12): the front man's head is cut at the top of the frame. Either frame feet only or show the whole man.
 2. 10-12 s (line 4): chains cross the soldiers, and the hill behind is blown out to near white.
 3. 22 s (swing to bridge): a moment of empty grass and river. Shorten the move or give it a subject.
