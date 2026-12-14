@@ -12,7 +12,7 @@ let chain = Promise.resolve();
 const push = (file) => { if (process.env.PUSH !== '1') return; chain = chain.then(() => { try {
   fs.mkdirSync('previews', {recursive: true}); fs.copyFileSync(file, path.join('previews', path.basename(file)));
   execSync(`git add previews && git commit -q -m "ep34 preview still ${path.basename(file)} [skip ci]"`, {stdio: 'ignore'});
-  for (let k = 0; k < 5; k++) { try { execSync('git pull -q --rebase origin ep34-bridge && git push -q origin HEAD:ep34-bridge', {stdio: 'ignore'}); break; } catch { execSync('sleep 3'); } }
+  for (let k = 0; k < 12; k++) { try { execSync("git pull -q --rebase origin ep34-bridge && git push -q origin HEAD:ep34-bridge", {stdio: "ignore"}); break; } catch { execSync(`sleep ${2 + Math.floor(Math.random() * 6)}`); } }
 } catch (e) { console.log('push failed', String(e).slice(0, 120)); } }); };
 const [list, sc = '0.5', capsArg = 'false'] = process.argv.slice(2);
 const frames = list.split(',').map(Number);

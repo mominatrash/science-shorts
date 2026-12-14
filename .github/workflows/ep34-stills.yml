@@ -9,9 +9,26 @@ on:
 permissions:
   contents: write
 jobs:
-  stills:
+  # each listed frame on its own machine (up to 20 at once); each still is pushed to previews/ the moment it is done
+  list:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    outputs:
+      frames: ${{ steps.f.outputs.frames }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: studio/stills.txt
+      - id: f
+        run: echo "frames=[$(head -1 studio/stills.txt | tr -d ' ')]" >> $GITHUB_OUTPUT
+  stills:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        frame: ${{ fromJson(needs.list.outputs.frames) }}
     defaults:
       run:
         working-directory: studio
@@ -30,27 +47,19 @@ jobs:
           key: remotion-browser-${{ hashFiles('studio/package-lock.json') }}
       - run: npx remotion browser ensure
       - run: node scripts/ep34-public.mjs
-      - name: Render the listed frames in one go from the small bundle, then push them all at once
+      - name: Render this frame and push it
         run: |
-          set -o pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
-          FR=$(head -1 stills.txt | tr -d ' ')
           SC=$(awk '$1=="scale"{print $2}' stills.txt); SC=${SC:-0.5}
           CAPS=$(awk '$1=="caps"{print "true"}' stills.txt); CAPS=${CAPS:-false}
-          mkdir -p previews out/stills out/pick
-          # one frame at a time (a few side by side): a frame that hangs fails alone and the others still come out
-          PUSH=1 node scripts/stills34.mjs "$FR" "$SC" "$CAPS" > out-log.txt 2>&1 || true
-          grep -E "^(OK|FAIL|done)" out-log.txt || tail -30 out-log.txt
+          PUSH=1 node scripts/stills34.mjs "${{ matrix.frame }}" "$SC" "$CAPS" > out-log.txt 2>&1 || true
+          grep -E "^(OK|FAIL|done|push)" out-log.txt || tail -30 out-log.txt
           ls out/stills/*.jpg >/dev/null 2>&1 || exit 1
-          cp out/stills/*.jpg previews/
-          git add previews && git commit -q -m "ep34 preview stills [skip ci]" || true
-          for i in 1 2 3 4; do git pull -q --rebase origin ep34-bridge && git push -q origin HEAD:ep34-bridge && break; sleep 5; done
-          tail -3 out-log.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: stills
+          name: still-${{ matrix.frame }}
           path: |
             studio/out/stills/*.jpg
             studio/out-log.txt
