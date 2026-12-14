@@ -139,8 +139,8 @@ export const Land: React.FC<{t: number; m: Mats}> = ({t, m}) => {
  *  (so no single tile repeats), rough enough that the sun makes a soft glitter instead of one white blob */
 const River: React.FC<{t: number}> = ({t}) => {
   const [a, b] = useMemo(() => {
-    const x = waterNormalTex().clone(); x.needsUpdate = true; x.repeat.set(70, 3); x.anisotropy = 8;
-    const y = waterNormalTex().clone(); y.needsUpdate = true; y.repeat.set(230, 9.5); y.rotation = 0.7; y.anisotropy = 8;
+    const x = waterNormalTex().clone(); x.needsUpdate = true; x.repeat.set(120, 5); x.anisotropy = 16;
+    const y = waterNormalTex().clone(); y.needsUpdate = true; y.repeat.set(330, 13.5); y.anisotropy = 16;
     return [x, y];
   }, []);
   a.offset.set(-t * 0.0045, t * 0.002);
@@ -148,8 +148,8 @@ const River: React.FC<{t: number}> = ({t}) => {
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[150, WY, 0]} receiveShadow>
       <planeGeometry args={[760, 31]} />
-      <meshPhysicalMaterial color="#2c4f52" roughness={0.16} metalness={0} normalMap={a} normalScale={new THREE.Vector2(0.32, 0.32)}
-        clearcoat={1} clearcoatRoughness={0.05} clearcoatNormalMap={b} clearcoatNormalScale={new THREE.Vector2(0.22, 0.22)} envMapIntensity={1.15} specularIntensity={0.7} />
+      <meshPhysicalMaterial color="#1f3836" roughness={0.2} metalness={0} normalMap={a} normalScale={new THREE.Vector2(0.26, 0.26)}
+        clearcoat={1} clearcoatRoughness={0.08} clearcoatNormalMap={b} clearcoatNormalScale={new THREE.Vector2(0.1, 0.1)} envMapIntensity={0.95} specularIntensity={0.6} />
     </mesh>
   );
 };
@@ -213,9 +213,9 @@ export const Town1831: React.FC<{m: Mats}> = ({m}) => (
     <House position={[16, 0, -32]} w={6} d={5} h={3.8} rotY={-Math.PI / 2} m={m} wins={2} />
     {/* real scanned trees (Poly Haven island_tree_01/02): light versions near the bridge, lighter ones further out */}
     <Trees spots={TOWN_NEAR} lod="lite" />
-    <Trees spots={TOWN_FAR} lod="far" shadow={false} />
+    <Trees spots={TOWN_FAR} lod="lite" shadow={false} />
     {/* hedgerows across the fields and a far wood line on both banks, so the land runs out to the horizon instead of a bare lawn */}
-    <Trees spots={FIELD_TREES} lod="far" shadow={false} />
+    <FarWood spots={FIELD_TREES} />
     {/* real grass tufts, ground plants and river boulders around the bridge and the swing */}
     <Instanced slug="grass_medium_01" items={TUFTS} variants />
     <Instanced slug="shrub_04" items={SHRUBS} />
@@ -225,6 +225,49 @@ export const Town1831: React.FC<{m: Mats}> = ({m}) => (
 const TOWN_TREES: [number, number, number, number][] = [[-7, 20, 1.1, 2], [8, 21, 1.3, 3], [-22, 18, 1.4, 4], [22, 19, 1.2, 5], [-8, -21, 1.2, 6], [9, -22, 1.4, 7], [-26, -19, 1.3, 8], [27, -20, 1.1, 9],
   [-35, 26, 1.5, 10], [34, 30, 1.4, 11], [-40, -30, 1.6, 12], [44, -26, 1.3, 13], [60, 22, 1.5, 14], [-60, 24, 1.4, 15], [70, -24, 1.6, 16]];
 const townSpot = ([x, z, s, seed]: [number, number, number, number]): TreeSpot => ({p: [x, 0, z], h: 4.6 * s, kind: seed % 2 ? 'island_tree_01' : 'island_tree_02', rot: seed * 1.7});
+/** distant trees as full leafy crowns: a few lumpy, leaf-textured blobs on a trunk, instanced (the scanned trees' far versions
+ *  keep too few leaves and read as bare winter branches at this distance) */
+const FarWood: React.FC<{spots: TreeSpot[]}> = ({spots}) => {
+  const {blob, trunk, mat, bark, crowns} = useMemo(() => {
+    const g = new THREE.IcosahedronGeometry(1, 4);
+    const P = g.attributes.position as THREE.BufferAttribute, v = new THREE.Vector3();
+    const n3 = (x: number, y: number, z: number) => Math.sin(x * 3.1 + y * 1.7) * Math.sin(y * 2.9 + z * 2.3) * Math.sin(z * 3.7 + x * 1.3);
+    for (let i = 0; i < P.count; i++) {
+      v.fromBufferAttribute(P, i).normalize();
+      const k = 1 + 0.16 * n3(v.x * 2, v.y * 2, v.z * 2) + 0.07 * n3(v.x * 6, v.y * 6, v.z * 6) + (v.y < -0.3 ? -0.18 * (-v.y - 0.3) : 0);
+      P.setXYZ(i, v.x * k, v.y * k, v.z * k);
+    }
+    g.computeVertexNormals();
+    const leaf = GRASS([3, 3]);
+    const mat = new THREE.MeshStandardMaterial({map: leaf.map, normalMap: leaf.normalMap, normalScale: new THREE.Vector2(2.2, 2.2), roughness: 1, color: '#ffffff'});
+    const bark = new THREE.MeshStandardMaterial({map: tex('bark_brown_02_diff.jpg', [1, 2]), color: '#8a7a68', roughness: 1});
+    const r = rnd(5150);
+    const crowns: {p: V3; s: V3; c: THREE.Color}[] = [];
+    spots.forEach((sp) => {
+      const h = sp.h, base = new THREE.Color().setHSL(0.22 + r() * 0.06, 0.22 + r() * 0.12, 0.6 + r() * 0.12);
+      const parts: [number, number, number, number][] = [[0, 0.64, 0, 0.34], [0.22, 0.52, 0.12, 0.24], [-0.2, 0.55, -0.1, 0.25], [0.05, 0.8, -0.05, 0.22]];
+      parts.forEach(([dx, dy, dz, sc]) => {
+        const k = sc * h * (0.9 + r() * 0.2);
+        crowns.push({p: [sp.p[0] + dx * h, sp.p[1] + dy * h, sp.p[2] + dz * h], s: [k, k * 0.85, k], c: base.clone().offsetHSL(0, 0, (r() - 0.5) * 0.06)});
+      });
+    });
+    return {blob: g, trunk: new THREE.CylinderGeometry(0.6, 1, 1, 7), mat, bark, crowns};
+  }, [spots]);
+  const crownRef = React.useRef<THREE.InstancedMesh>(null), trunkRef = React.useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const o = new THREE.Object3D();
+    crowns.forEach((c, i) => { o.position.set(...c.p); o.scale.set(...c.s); o.rotation.set(0, i * 2.3, 0); o.updateMatrix(); crownRef.current!.setMatrixAt(i, o.matrix); crownRef.current!.setColorAt(i, c.c); });
+    crownRef.current!.instanceMatrix.needsUpdate = true; if (crownRef.current!.instanceColor) crownRef.current!.instanceColor.needsUpdate = true;
+    spots.forEach((sp, i) => { o.position.set(sp.p[0], sp.p[1] + sp.h * 0.25, sp.p[2]); o.scale.set(sp.h * 0.045, sp.h * 0.5, sp.h * 0.045); o.rotation.set(0, 0, 0); o.updateMatrix(); trunkRef.current!.setMatrixAt(i, o.matrix); });
+    trunkRef.current!.instanceMatrix.needsUpdate = true;
+  }, [crowns, spots]);
+  return (
+    <>
+      <instancedMesh ref={crownRef} args={[blob, mat, crowns.length]} frustumCulled={false} />
+      <instancedMesh ref={trunkRef} args={[trunk, bark, spots.length]} frustumCulled={false} />
+    </>
+  );
+};
 const FIELD_TREES: TreeSpot[] = (() => {
   const r = rnd(3401), out: TreeSpot[] = [];
   const put = (x: number, z: number, h: number) => out.push({p: [x, 0, z], h, kind: r() > 0.5 ? 'island_tree_01' : 'island_tree_02', rot: r() * 6.28});
@@ -441,7 +484,7 @@ export const City: React.FC<{m: Mats}> = ({m}) => (
     ))}
     {CITY.map((b, i) => <Block key={i} p={b.p} s={b.s} seed={i} m={m} />)}
     {/* real street trees (Poly Haven tree_small_02) and riverside lamps (street_lamp_01) */}
-    <Trees spots={CITY_TREES} lod="far" shadow={false} />
+    <FarWood spots={CITY_TREES} />
     <Instanced slug="street_lamp_01" items={LAMPS} shadow />
     {/* a domed cathedral on the north bank, the way the real bridge lines up with one */}
     <Ink width={0.05}>
