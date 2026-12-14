@@ -102,6 +102,8 @@ jobs:
         working-directory: studio
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -147,5 +149,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
           git add -f previews/${{ needs.plan.outputs.tag }}.mp4
-          git commit -q -m "ep34 render ${{ needs.plan.outputs.tag }} [skip ci]"
-          for i in 1 2 3; do git pull -q --rebase origin ep34-bridge && git push -q origin HEAD:ep34-bridge && break; sleep 5; done
+          git commit -m "ep34 render ${{ needs.plan.outputs.tag }} [skip ci]"
+          ok=0
+          for i in 1 2 3 4 5; do
+            git fetch origin ep34-bridge && git rebase origin/ep34-bridge && git push origin HEAD:ep34-bridge && { ok=1; break; }
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 4))
+          done
+          [ $ok = 1 ] || { echo "could not push the video"; exit 1; }

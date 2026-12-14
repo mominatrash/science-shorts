@@ -1,0 +1,44 @@
+name: ep34 fetch
+# studio/fetch34.txt: "run <run id>" and "name <artifact name>": copies a finished
+# render's artifact onto the branch as studio/previews/<name>.mp4
+on:
+  push:
+    branches: [ep34-bridge]
+    paths: [studio/fetch34.txt]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: p
+        run: |
+          echo "run=$(awk '$1=="run"{print $2}' studio/fetch34.txt)" >> "$GITHUB_OUTPUT"
+          echo "name=$(awk '$1=="name"{print $2}' studio/fetch34.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.p.outputs.name }}
+          run-id: ${{ steps.p.outputs.run }}
+          github-token: ${{ github.token }}
+          path: got
+      - name: commit the video to the branch
+        run: |
+          ls -la got
+          mkdir -p studio/previews
+          cp got/*.mp4 studio/previews/${{ steps.p.outputs.name }}.mp4
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git add -f studio/previews/${{ steps.p.outputs.name }}.mp4
+          git commit -m "ep34 video ${{ steps.p.outputs.name }} [skip ci]"
+          ok=0
+          for i in 1 2 3 4 5; do
+            git fetch origin ep34-bridge && git rebase origin/ep34-bridge && git push origin HEAD:ep34-bridge && { ok=1; break; }
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 4))
+          done
+          [ $ok = 1 ] || { echo "could not push the video"; exit 1; }
