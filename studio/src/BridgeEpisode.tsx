@@ -86,7 +86,7 @@ const SOLDIER: Look = {
 const STACHES: Look['stache'][] = [undefined, 'walrus', undefined, 'handlebar', 'chevron', undefined, 'toothbrush', 'bushy'];
 const MARKS: Look['marks'][] = [[], ['sideburns'], ['freckles'], ['bags'], ['stubble'], ['bigbrows'], ['nose'], ['mole'], ['wrinkles']];
 const soldierLook = (i: number): Look => ({...SOLDIER, stache: STACHES[i % STACHES.length], mustache: ['#2a1f1c', '#6b4a2a', '#3a2a1e'][i % 3],
-  marks: MARKS[(i * 5) % MARKS.length], hairCol: ['#3a2a1e', '#6b4a2a', '#1d1718', '#a8622c'][(i * 3) % 4]});
+  marks: MARKS[(i * 5) % MARKS.length], hairCol: ['#3a2a1e', '#2a1f1c', '#1d1718', '#4a3424'][(i * 3) % 4]});
 
 /** blinks: 2-frame closures every few seconds, only over open eyes */
 const blink = (f: Face, t: number, seed: number): Face => {
@@ -237,7 +237,7 @@ const crowdLook = (i: number): Look => {
 // eight lanes (four each way), one walking speed per lane and 7.5 m between walkers in a lane: nobody ever walks through anybody
 const CROWD = Array.from({length: 64}, (_, i) => {
   const dir = i % 2 ? 1 : -1, ln = Math.floor(i / 2) % 4, k = Math.floor(i / 8);
-  return {i, dir, lane: dir * (0.32 + ln * 0.42), z0: -30 + k * 7.5 + ln * 1.9 + (dir > 0 ? 0 : 3.7) + (hsh(i * 11) - 0.5) * 1.2, v: 0.98 + ((ln * 7 + (dir > 0 ? 3 : 0)) % 5) * 0.06, own: hsh(i * 13) * 2 * Math.PI};
+  return {i, dir, lane: dir * (0.28 + ln * 0.38), z0: -30 + k * 7.5 + ln * 1.9 + (dir > 0 ? 0 : 3.7) + (hsh(i * 11) - 0.5) * 1.2, v: 0.98 + ((ln * 7 + (dir > 0 ? 3 : 0)) % 5) * 0.06, own: hsh(i * 13) * 2 * Math.PI};
 });
 function crowd(t: number, d: NewDeck): Who[] {
   if (t < LONDON - 0.5 || t > bs(27) + 0.75) return [];

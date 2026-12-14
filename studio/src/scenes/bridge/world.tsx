@@ -61,7 +61,7 @@ export const newDeckY = (z: number) => {
 function useGround() {
   return useMemo(() => {
     // real scanned lawn (ambientCG Grass004), one tile ~2.5 m
-    const grass = new THREE.MeshStandardMaterial({...GRASS([304, 104]), normalScale: new THREE.Vector2(1.1, 1.1), roughness: 1, color: '#dfe9cc'});
+    const grass = new THREE.MeshStandardMaterial({...GRASS([304, 104]), normalScale: new THREE.Vector2(1.1, 1.1), roughness: 1, color: '#cde2ae'});
     // far hills: the same lawn, bigger tiles
     const hill = new THREE.MeshStandardMaterial({...GRASS([40, 20]), roughness: 1, color: '#a9b89a'});
     // the 1831 road: real cobbles (Poly Haven cobblestone_floor_01), ~2.2 m a tile
