@@ -292,7 +292,7 @@ const K = (time: number, target: V3, yawDeg: number, pitchDeg: number, dist: num
 };
 const fz = frontZ;
 const KEYS: Key[] = [
-  K(0, [0, 0.9, fz(0) + 3.5], 192, 40, 17, 46), // from above: the column on the road
+  K(0, [0, 0.9, fz(0) + 3.5], 192, 68, 19, 46), // from above: the column on the road
   K(bs(1) - 0.1, [0, 1.45, fz(bs(1) - 0.1) - 0.4], 180, 7, 3.6, 40), // dive down and in to the first soldier, walking at the lens
   K(bs(1) + 1.1, [0.6, 1.3, fz(bs(1) + 1.1) + 1], 212, 6, 3.4, 40, -0.03), // slide along the column, still closing in
   K(bs(2) + 0.4, [0, 1, 10], 200, 24, 24, 46), // rise: the iron bridge over the river, the column coming on to it
