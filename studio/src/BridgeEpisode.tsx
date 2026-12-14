@@ -355,6 +355,9 @@ export const KIT_CAST = true;
 /** the faces (Momin, Dec 14): half the people wear our old ep34 face features on the kit's head, half the kit's own face.
  *  0 = everyone the skill's face, 1 = everyone our face, 0.5 = a mix */
 export const OLD_FACE_SHARE = 0.5;
+/** stills only (frame numbers ≥ 10000 in stills.txt: variant = n / 10000): 1 old cards, 2 no people, 3 no hats or muskets,
+ *  4 people cast no shadows, 5 no splash, 6 the kit's faces only. 0 = the episode as it is. */
+export const DBG = {v: 0};
 const dl = (turn: number, r: number, u: number, f: number): K3 => local([0, 0, 0], turn, r, u, f);
 const fwdLean = (turn: number, a: number): [number, number] => [Math.sin(turn) * a, Math.cos(turn) * a];
 /** hands that swing against the legs, each walker with his own swing, and a little sideways sway of his own */
@@ -802,8 +805,9 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
   const sunP: V3 = [fx + g.off[0], g.off[1], fzc + g.off[2]];
   const sunYaw = (p: V3) => Math.atan2(sunP[0] - p[0], sunP[2] - p[2]);
   const boltGlow = seg(t, A(14, 0.1), BREAK) * (0.8 + 0.2 * Math.sin(t * 30));
-  const cast: Who[] = KIT_CAST ? [] : old ? [...soldiers(t, d), ...swingCast(t)] : [...crowd(t, nd), ...platoon(t)];
-  const next: Who[] = KIT_CAST ? [] : old ? [...soldiers(t + GAIT_DT, d), ...swingCast(t + GAIT_DT)] : [...crowd(t + GAIT_DT, nd), ...platoon(t + GAIT_DT)];
+  const kitOn = KIT_CAST && DBG.v !== 1;
+  const cast: Who[] = kitOn ? [] : old ? [...soldiers(t, d), ...swingCast(t)] : [...crowd(t, nd), ...platoon(t)];
+  const next: Who[] = kitOn ? [] : old ? [...soldiers(t + GAIT_DT, d), ...swingCast(t + GAIT_DT)] : [...crowd(t + GAIT_DT, nd), ...platoon(t + GAIT_DT)];
   return (
     <>
       <Sky34 env={g.env} bg={g.bg} fog={g.fog} />
@@ -827,9 +831,9 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
       {t > bs(17) && t < be(18) + 1 && <CloudField count={46} seed={34} area={[260, 10, 100]} center={[130, 36, 0]} size={[14, 34]} opacity={0.95} drift={t * 2} />}
       {old && <Sparks t={t} t0={BREAK} pos={BOLT} n={36} />}
       {old && <BoltBits t={t} />}
-      {old && <Splash t={t} t0={SPLASH} pos={[0, -1, -12.5]} size={1.3} />}
-      {KIT_CAST && <KitActors actors={old ? [...soldiers3(t, d), ...swing3(t)] : [...crowd3(t, nd), ...platoon3(t)]} sunDir={g.off} site={{color: g.sun}} oldShare={OLD_FACE_SHARE} />}
-      {!KIT_CAST && cast.map((w, i) => {
+      {old && DBG.v !== 5 && <Splash t={t} t0={SPLASH} pos={[0, -1, -12.5]} size={1.3} />}
+      {kitOn && <KitActors actors={DBG.v === 2 ? [] : (old ? [...soldiers3(t, d), ...swing3(t)] : [...crowd3(t, nd), ...platoon3(t)]).map((a) => DBG.v === 3 ? {...a, hat: undefined, musket: undefined} : a)} sunDir={g.off} site={{color: g.sun}} oldShare={DBG.v === 6 ? 0 : OLD_FACE_SHARE} noShadow={DBG.v === 4} />}
+      {!kitOn && cast.map((w, i) => {
         if (w.nudge) {
           const dx = cp[0] - w.pos[0], dz = cp[2] - w.pos[2], L = Math.hypot(dx, dz) || 1;
           w = {...w, pos: [w.pos[0] + (dx / L) * w.nudge, w.pos[1], w.pos[2] + (dz / L) * w.nudge]};

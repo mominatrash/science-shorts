@@ -48,7 +48,7 @@ function oldLook(st: Style3) {
 /** does this person wear the old face? share 0 = everyone the kit's, 1 = everyone the old one */
 export const wearsOld = (st: Style3, share: number) => share > 0 && hs((st.seed ?? 1) * 7.3 + 0.5) < share;
 
-export const KitActors: React.FC<{actors: Actor[]; sunDir: V3W; site: SiteLight; oldShare?: number}> = ({actors, sunDir, site, oldShare = 0}) => {
+export const KitActors: React.FC<{actors: Actor[]; sunDir: V3W; site: SiteLight; oldShare?: number; noShadow?: boolean}> = ({actors, sunDir, site, oldShare = 0, noShadow = false}) => {
   const scene = useThree((s) => s.scene), camera = useThree((s) => s.camera), invalidate = useThree((s) => s.invalidate);
   const root = useMemo(() => new THREE.Group(), []);
   useLayoutEffect(() => { scene.add(root); return () => { scene.remove(root); }; }, [scene, root]);
@@ -76,7 +76,7 @@ export const KitActors: React.FC<{actors: Actor[]; sunDir: V3W; site: SiteLight;
         const m = makeMusket(light); m.position.copy(hand.addScaledVector(d, -0.32)); m.quaternion.setFromUnitVectors(Y, d); grp.add(m);
       }
       applySiteLight(grp, site);
-      grp.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !(m.material as THREE.Material).transparent) m.castShadow = true; });
+      if (!noShadow) grp.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !(m.material as THREE.Material).transparent) m.castShadow = true; });
       built.push(c);
     }
     invalidate();

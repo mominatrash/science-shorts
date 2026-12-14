@@ -34,9 +34,10 @@ jobs:
           SC=$(awk '$1=="scale"{print $2}' stills.txt); SC=${SC:-0.5}
           CAPS=$(awk '$1=="caps"{print "true"}' stills.txt); CAPS=${CAPS:-false}
           mkdir -p previews out/stills out/pick
-          npx remotion render src/ep34.tsx BridgePick out/pick --props="{\"frames\":[$FR],\"caps\":$CAPS}" --public-dir=out/ep34_public \
-            --sequence --image-format=jpeg --jpeg-quality=88 --scale=$SC --gl=swangle --concurrency=$(nproc) --muted --timeout=300000 > out-log.txt 2>&1 || { tail -30 out-log.txt; exit 1; }
-          i=1; for f in $(ls out/pick/*.jpeg | sort -V); do n=$(echo "$FR" | cut -d, -f$i); cp "$f" "out/stills/BridgeEpisode_$(printf %04d $n).jpg"; i=$((i+1)); done
+          # one frame at a time (a few side by side): a frame that hangs fails alone and the others still come out
+          node scripts/stills34.mjs "$FR" "$SC" "$CAPS" > out-log.txt 2>&1 || true
+          grep -E "^(OK|FAIL|done)" out-log.txt || tail -30 out-log.txt
+          ls out/stills/*.jpg >/dev/null 2>&1 || exit 1
           cp out/stills/*.jpg previews/
           git add previews && git commit -q -m "ep34 preview stills [skip ci]" || true
           for i in 1 2 3 4; do git pull -q --rebase origin ep34-bridge && git push -q origin HEAD:ep34-bridge && break; sleep 5; done

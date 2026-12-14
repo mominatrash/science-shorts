@@ -1,13 +1,14 @@
 import React from 'react';
 import {Composition, registerRoot, useCurrentFrame} from 'remotion';
-import {BridgeEpisode, BRIDGE_FRAMES, BR_FPS} from './BridgeEpisode';
+import {BridgeEpisode, BRIDGE_FRAMES, BR_FPS, DBG} from './BridgeEpisode';
 
 /** ep34 on its own: a small, fast bundle (render it with --public-dir=out/ep34_public, see scripts/ep34-public.mjs) */
 const Clean: React.FC = () => <BridgeEpisode noCaps />;
 /** chosen frames only, for stills: --props='{"frames":[120,840]}' renders frame i of the list as its i-th frame */
 const Pick: React.FC<{frames: number[]; caps?: boolean}> = ({frames, caps = false}) => {
-  const i = useCurrentFrame();
-  return <BridgeEpisode noCaps={!caps} atFrame={frames[Math.min(i, frames.length - 1)]} />;
+  const i = useCurrentFrame(), n = frames[Math.min(i, frames.length - 1)];
+  DBG.v = Math.floor(n / 10000); // a test variant (see DBG); 0 for ordinary frame numbers
+  return <BridgeEpisode noCaps={!caps} atFrame={n % 10000} />;
 };
 registerRoot(() => (
   <>
