@@ -291,11 +291,12 @@ const KEYS: Key[] = [
   K(bs(1), [0.6, 1.3, fz(bs(1)) + 1], 215, 6, 4.4, 40, -0.03), // slide along the column
   K(bs(2) + 0.4, [0, 1, 10], 200, 24, 24, 46), // rise: the iron bridge over the river, the column coming on to it
   K(bs(3) + 0.5, [0, 0.9, fz(bs(3) + 0.5)], 165, 4, 5.5, 42), // down onto the deck: it starts to bounce under their feet
-  K(bs(4) + 0.6, [0, 0, 3], 20, 27, 24, 50), // up behind the column: the whole span ahead of them, bouncing on its own beat
+  K(bs(4) + 0.6, [0, 0, 8], 16, 32, 26, 50), // up behind the column: the whole span ahead of them, bouncing on its own beat
+  K(bs(5) + 0.6, [0, 0.6, fz(bs(5) + 0.6) + 3], 120, 30, 9, 46), // round the side of the column, over their heads
   K(bs(6) + 0.3, [0.2, 0.45, fz(bs(6) + 0.3) - 0.2], 200, 6, 3.4, 40, 0.04), // down in front of them, low on the boots and the planks: same beat
   K(bs(7) + 1.2, [0, 0.7, fz(bs(7) + 1.2) + 2], 115, 14, 13, 44), // back out: each step lands as the deck goes down
-  K(bs(8) + 0.9, [SWING_PIVOT[0] - 0.9, 1.7, SWING_PIVOT[2]], 38, 7, 9.5, 44), // whip over to the swing on the bank
-  K(be(9) + 0.1, [SWING_PIVOT[0] - 0.4, 2.2, SWING_PIVOT[2]], 52, 11, 10.5, 44), // higher every push
+  K(bs(8) + 0.9, [SWING_PIVOT[0] + 0.4, 1.7, SWING_PIVOT[2]], 34, 7, 10.5, 44), // whip over to the swing on the bank
+  K(be(9) + 0.1, [SWING_PIVOT[0] + 0.2, 2.2, SWING_PIVOT[2]], 50, 11, 11, 44), // higher every push
   K(bs(10) + 1.0, [0, 0.8, fz(bs(10) + 1.0) + 2.5], 100, 16, 11, 42), // back to the bridge: out of step, the bounce dies
   K(bs(12) + 0.3, [0.6, 0.8, fz(bs(12) + 0.3) + 1.8], 75, 6, 6.5, 40), // in step again
   K(bs(13) + 0.4, [0, 1.1, fz(bs(13) + 0.4) + 2], 150, -3, 5.2, 44, -0.05), // low: they stomp for fun
@@ -396,7 +397,7 @@ const BoltBits: React.FC<{t: number}> = ({t}) => {
 };
 
 // ---------------- the scene ----------------
-const SUN_OFF: V3 = [-34, 46, 30];
+const SUN_OFF: V3 = [-40, 31, 36]; // a warm, lower afternoon sun: long, crisp shadows
 const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
   const m = useGround();
   const cp: V3 = [cam.x, cam.y, cam.z];
@@ -413,9 +414,9 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
   return (
     <>
       <Sky34 />
-      <hemisphereLight args={['#d6e8ff', '#8a9a7a', 0.35]} />
+      <hemisphereLight args={['#c4e2ff', '#7d8f4e', 0.3]} />
       <primitive object={focus} />
-      <directionalLight position={sunP} target={focus} intensity={5} color="#fff0da" castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
+      <directionalLight position={sunP} target={focus} intensity={5.6} color="#ffd7a3" castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
         shadow-camera-left={-24} shadow-camera-right={24} shadow-camera-top={24} shadow-camera-bottom={-24} shadow-camera-near={1} shadow-camera-far={160} />
       <Real>
         <Land t={t} m={m} />
@@ -460,7 +461,7 @@ export const BridgeEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({n
             <World t={t} cam={cam} />
           </CamPos.Provider>
           {/* deep focus, everything sharp (Rick keeps the whole frame readable) */}
-          <Post dof={false} ao={0.8} aoRadius={0.8} bloom={0.35} bloomThreshold={1.05} vignette={0.06} sat={-0.06} />
+          <Post dof={false} ao={1.25} aoRadius={0.8} bloom={0.42} bloomThreshold={1.0} vignette={0.14} sat={0.16} />
         </ThreeCanvas>
       )}
       {!noCaps && <Captions lines={LINES} t={t} top={300} light colors={{o: '#ff8a2a', c: '#2ec0ff', r: '#ff5468'}}

@@ -63,7 +63,7 @@ function useGround() {
     // real scanned lawn (ambientCG Grass004), one tile ~2.5 m
     const grass = new THREE.MeshStandardMaterial({...GRASS([304, 104]), normalScale: new THREE.Vector2(1.1, 1.1), roughness: 1, color: '#eef2e2'});
     // far hills: the same lawn, bigger tiles
-    const hill = new THREE.MeshStandardMaterial({...GRASS([40, 20]), roughness: 1, color: '#dfe6cf'});
+    const hill = new THREE.MeshStandardMaterial({...GRASS([40, 20]), roughness: 1, color: '#a9b89a'});
     // the 1831 road: real cobbles (Poly Haven cobblestone_floor_01), ~2.2 m a tile
     const cobble = new THREE.MeshStandardMaterial({...COBBLE([2.5, 13]), normalScale: new THREE.Vector2(1.2, 1.2), roughness: 1, color: '#e9dfcf'});
     const dirt = new THREE.MeshStandardMaterial({map: tex('concrete_floor_worn_001_diff.jpg', [3, 14]), normalMap: tex('gravel_floor_02_nor_gl.jpg', [4, 18], false), normalScale: new THREE.Vector2(1.1, 1.1),
@@ -89,7 +89,7 @@ export type Mats = ReturnType<typeof useGround>;
 
 /** the real sky photo (Poly Haven kloofendal puresky, CC0) as the background and as the light and reflections;
  *  long fog in the photo's horizon colour so the far land melts into it (the camera climbs over the clouds) */
-export const Sky34: React.FC<{rot?: number; env?: number}> = ({rot = 2.2, env = 0.65}) => {
+export const Sky34: React.FC<{rot?: number; env?: number}> = ({rot = 2.2, env = 0.8}) => {
   const {scene} = useThree();
   useLayoutEffect(() => {
     if (SKY_HDR) { scene.background = SKY_HDR; scene.environment = SKY_HDR; }
@@ -114,7 +114,7 @@ export const Land: React.FC<{t: number; m: Mats}> = ({t, m}) => {
         </group>
       ))}
       <mesh material={m.bed} rotation={[-Math.PI / 2, 0, 0]} position={[150, BED, 0]} receiveShadow><planeGeometry args={[760, 24]} /></mesh>
-      <WaterSurface t={t} size={[760, 31]} position={[150, WY, 0]} repeat={60} color="#2f6c84" opacity={1} speed={0.012} env={1.1} clearcoat={0.7} />
+      <WaterSurface t={t} size={[760, 31]} position={[150, WY, 0]} repeat={190} repeatY={8} color="#2f6c84" opacity={1} speed={0.012} env={1.1} clearcoat={0.7} />
       {/* far hills */}
       {[[-60, -150, 60], [40, -170, 80], [150, 160, 70], [-80, 140, 55], [240, -190, 90], [420, 170, 80]].map(([x, z, r], i) => (
         <mesh key={i} material={m.hill} position={[x, -r * 0.72, z]} scale={[1.6, 1, 1]}><sphereGeometry args={[r, 32, 16]} /></mesh>
@@ -197,7 +197,7 @@ const TOWN_FAR = TOWN_TREES.slice(8).map(townSpot);
 // keep the road, the tower feet, the swing's arc and the people's feet clear
 const keepOut = (x: number, z: number) => (Math.abs(x) < 3.4 && Math.abs(z) < 46) || (Math.abs(z) < 16.2)
   || (x > -15.5 && x < -8.5 && Math.abs(z - 25) < 1.1) || Math.hypot(x + 14.3, z - 25.35) < 0.9 || (Math.abs(x) < 12 && z > 43);
-const TUFTS = scatter(341, 760, [[-24, -3, 17, 33], [3, 12, 17, 30], [-12, -3, -30, -17], [3, 12, -30, -17], [-34, 34, 16.2, 18.5], [-34, 34, -18.5, -16.2]], [1.3, 2.1], () => 0, keepOut);
+const TUFTS = scatter(341, 1100, [[-21, -5, 20, 31], [-24, -3, 17, 33], [3, 12, 17, 30], [-12, -3, -30, -17], [3, 12, -30, -17], [-34, 34, 16.2, 18.5], [-34, 34, -18.5, -16.2]], [1.3, 2.1], () => 0, keepOut);
 const SHRUBS = scatter(342, 26, [[-22, -4, 18, 32], [4, 14, 18, 28], [-14, -4, -28, -18], [4, 14, -28, -18]], [2.2, 3.2], () => 0, keepOut);
 const ROCKS: {p: V3; s: number; r: number}[] = [[-6.5, 14.6, 1.1], [5.8, 14.9, 0.9], [9.5, 15.1, 1.3], [-11, 14.8, 0.8], [-5.5, -14.7, 1.2], [7, -14.9, 1], [-9.8, -15.2, 0.9], [12, -14.6, 1.1]]
   .map(([x, z, s], i) => ({p: [x, -0.45 - (16 - Math.abs(z)) * 0.3, z] as V3, s, r: i * 2.1}));

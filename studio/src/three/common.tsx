@@ -247,7 +247,7 @@ const waterNormalTex = (() => {
 })();
 
 /** سطح مي (بحر أو حوض). t بالثواني عشان الأمواج تمشي مع الفريم */
-export const WaterSurface: React.FC<{t: number; size: [number, number]; repeat?: number; color?: string; opacity?: number; position?: [number, number, number]; speed?: number; env?: number; clearcoat?: number}> = ({t, size, repeat = 12, color = '#0d4f86', opacity = 1, position = [0, 0, 0], speed = 0.02, env = 1.4, clearcoat = 1}) => {
+export const WaterSurface: React.FC<{t: number; size: [number, number]; repeat?: number; repeatY?: number; color?: string; opacity?: number; position?: [number, number, number]; speed?: number; env?: number; clearcoat?: number}> = ({t, size, repeat = 12, repeatY, color = '#0d4f86', opacity = 1, position = [0, 0, 0], speed = 0.02, env = 1.4, clearcoat = 1}) => {
   const tex = useMemo(() => {
     const a = waterNormalTex().clone();
     a.needsUpdate = true;
@@ -255,7 +255,7 @@ export const WaterSurface: React.FC<{t: number; size: [number, number]; repeat?:
     b.needsUpdate = true;
     return [a, b];
   }, []);
-  tex[0].repeat.set(repeat, repeat);
+  tex[0].repeat.set(repeat, repeatY ?? repeat);
   tex[0].offset.set(t * speed, t * speed * 0.6);
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={position} receiveShadow>
