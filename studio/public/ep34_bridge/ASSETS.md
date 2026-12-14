@@ -14,3 +14,4 @@
 - river_small_rocks (1k): Poly Haven, CC0, https://polyhaven.com/a/river_small_rocks
 - weathered_brown_planks (1k): Poly Haven, CC0, https://polyhaven.com/a/weathered_brown_planks
 - concrete_wall_008 (1k): Poly Haven, CC0, https://polyhaven.com/a/concrete_wall_008
+- large_sandstone_blocks (1k): Poly Haven, CC0, https://polyhaven.com/a/large_sandstone_blocks
