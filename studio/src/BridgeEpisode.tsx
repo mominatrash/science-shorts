@@ -318,7 +318,7 @@ const KEYS: Key[] = [
   K(bs(19) + 0.5, [MX, 1, 0], 300, 32, 42, 48), // dive onto today's city and the new footbridge, full of people
   K(bs(21) - 0.2, [MX, 1.4, 3], 90, 8, 9, 42), // track along: everyone on his own step
   K(bs(22) + 0.4, [MX, 1.2, 3], 6, 6, 10, 44), // swing round to look down the deck: it sways sideways
-  K(be(23), [MX, 1.2, 1], -22, 14, 6.2, 43), // in on them leaning with it
+  K(be(23), [MX, 1.2, 1], 22, 24, 6.5, 43), // in on them leaning with it
   K(bs(25) - 0.2, [MX, 0.95, 0.5], 12, 24, 5.4, 42), // down on their feet: all on the bridge's beat now
   K(be(25) - 0.1, [MX, 0.9, 0.2], 20, 26, 4.6, 40, 0.03), // closer, the steps in time
   K(bs(26) + 0.9, [MX, 0.5, 0], 35, 30, 31, 46), // fast up and out: it sways more and more
