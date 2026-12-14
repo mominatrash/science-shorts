@@ -6,6 +6,14 @@ import {renderStill, selectComposition, openBrowser} from '@remotion/renderer';
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
+import {execSync} from 'node:child_process';
+// PUSH=1: each still is committed to previews/ and pushed the moment it is done (one by one, in order of finishing)
+let chain = Promise.resolve();
+const push = (file) => { if (process.env.PUSH !== '1') return; chain = chain.then(() => { try {
+  fs.mkdirSync('previews', {recursive: true}); fs.copyFileSync(file, path.join('previews', path.basename(file)));
+  execSync(`git add previews && git commit -q -m "ep34 preview still ${path.basename(file)} [skip ci]"`, {stdio: 'ignore'});
+  for (let k = 0; k < 5; k++) { try { execSync('git pull -q --rebase origin ep34-bridge && git push -q origin HEAD:ep34-bridge', {stdio: 'ignore'}); break; } catch { execSync('sleep 3'); } }
+} catch (e) { console.log('push failed', String(e).slice(0, 120)); } }); };
 const [list, sc = '0.5', capsArg = 'false'] = process.argv.slice(2);
 const frames = list.split(',').map(Number);
 const inputProps = {frames, caps: capsArg === 'true'};
@@ -22,10 +30,12 @@ const one = async () => {
       await renderStill({composition, serveUrl, frame: i, inputProps, puppeteerInstance, imageFormat: 'jpeg', jpegQuality: 88, scale: Number(sc),
         timeoutInMilliseconds: 240000, output: `out/stills/BridgeEpisode_${String(n).padStart(4, '0')}.jpg`});
       console.log('OK', n, Date.now() - t0, 'ms');
+      push(`out/stills/BridgeEpisode_${String(n).padStart(4, '0')}.jpg`);
     } catch (e) { bad++; console.log('FAIL', n, Date.now() - t0, 'ms', String(e).split('\n')[0].slice(0, 200)); }
   }
 };
 await Promise.all(Array.from({length: Math.max(1, Math.min(4, os.cpus().length))}, one));
+await chain;
 await puppeteerInstance.close({silent: true}).catch(() => {});
 console.log(`done: ${frames.length - bad} ok, ${bad} failed`);
 process.exit(0);

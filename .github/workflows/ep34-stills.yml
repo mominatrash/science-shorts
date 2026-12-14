@@ -23,6 +23,11 @@ jobs:
           cache: npm
           cache-dependency-path: studio/package-lock.json
       - run: npm ci
+      # the headless browser is kept between runs (npm ci empties node_modules, so it is restored after it)
+      - uses: actions/cache@v4
+        with:
+          path: studio/node_modules/.remotion
+          key: remotion-browser-${{ hashFiles('studio/package-lock.json') }}
       - run: npx remotion browser ensure
       - run: node scripts/ep34-public.mjs
       - name: Render the listed frames in one go from the small bundle, then push them all at once
@@ -35,7 +40,7 @@ jobs:
           CAPS=$(awk '$1=="caps"{print "true"}' stills.txt); CAPS=${CAPS:-false}
           mkdir -p previews out/stills out/pick
           # one frame at a time (a few side by side): a frame that hangs fails alone and the others still come out
-          node scripts/stills34.mjs "$FR" "$SC" "$CAPS" > out-log.txt 2>&1 || true
+          PUSH=1 node scripts/stills34.mjs "$FR" "$SC" "$CAPS" > out-log.txt 2>&1 || true
           grep -E "^(OK|FAIL|done)" out-log.txt || tail -30 out-log.txt
           ls out/stills/*.jpg >/dev/null 2>&1 || exit 1
           cp out/stills/*.jpg previews/
