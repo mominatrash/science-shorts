@@ -33,7 +33,13 @@ jobs:
       run:
         working-directory: studio
     steps:
+      # skip the old preview videos and stills (about 540 MB), which no render needs
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studio/previews/
       - uses: actions/setup-node@v4
         with:
           node-version: 22
