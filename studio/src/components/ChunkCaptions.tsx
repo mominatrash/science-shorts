@@ -25,15 +25,15 @@ const chunksOf = (lines: CapLine[]) => {
   return c;
 };
 
-export const ChunkCaptions: React.FC<{lines: CapLine[]; t: number; y?: number; size?: number}> = ({lines, t, y = 1344, size = 104}) => {
+export const ChunkCaptions: React.FC<{lines: CapLine[]; t: number; y?: number; size?: number}> = ({lines, t, y = 1360, size = 70}) => {
   const c = chunksOf(lines).find((k) => t >= k.s && t < k.e);
   if (!c) return null;
   const p = Math.min(1, (t - c.s) / 0.12);
   const sc = 0.86 + 0.14 * (1 - Math.pow(1 - p, 3)) + 0.03 * Math.sin(Math.PI * p);
   return (
     <div dir="rtl" lang="ar" style={{position: 'absolute', left: 40, right: 40, top: y - size * 0.7, display: 'flex', justifyContent: 'center',
-      fontFamily: 'Cairo, sans-serif', fontSize: size, fontWeight: 900, lineHeight: 1.2, color: '#fff', whiteSpace: 'nowrap',
-      WebkitTextStroke: '5px #000', paintOrder: 'stroke fill', textShadow: '0 5px 16px rgba(0,0,0,0.55)',
+      fontFamily: 'Cairo, sans-serif', fontSize: size, fontWeight: 800, lineHeight: 1.2, color: '#fff', whiteSpace: 'nowrap',
+      WebkitTextStroke: '3.5px #000', paintOrder: 'stroke fill', textShadow: '0 3px 10px rgba(0,0,0,0.5)',
       transform: `scale(${sc})`, opacity: Math.min(1, p * 3)}}>
       {c.text}
     </div>

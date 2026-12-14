@@ -320,23 +320,25 @@ const KEYS: Key[] = [
   ...SH(12.1, 13.05, col(12.1, 0.2, 0.5, -0.3), col(13.05, 0.2, 0.5, -0.3), [200, 206], [8, 8], [4.3, 3.9], [40, 40], [0.03, 0.03]),
   // 7 «فكل خطوة تنزل باللحظة المناسبة وتزيد الهزة»: medium, from the side, slow push
   ...SH(13.6, 15.4, col(13.6, 0, 1.0, 2), col(15.4, 0, 1.0, 1.6), [118, 112], [20, 18], [8.6, 6.8], [44, 42]),
-  [15.9, {x: 4.6, y: 3.6, z: 19.5, tx: 0, ty: 1.5, tz: 22, fov: 44, roll: 0}], // out past the north-east tower, outside the chain
+  [15.9, {x: 7.5, y: 3.8, z: 19.5, tx: 0, ty: 1.5, tz: 22, fov: 44, roll: 0}], // out past the north-east tower, outside the chain
   // 8–9 «زي المرجيحة... كل مرة تطير أعلى»: the swing on the bank, a slow orbit as it climbs
   ...SH(16.4, 18.0, [SWING_PIVOT[0] + 0.4, 1.7, SWING_PIVOT[2]], [SWING_PIVOT[0] + 0.4, 1.9, SWING_PIVOT[2]], [36, 46], [7, 8], [10.5, 9.7], [44, 44]),
   K(19.15, [SWING_PIVOT[0] + 0.3, 2.1, SWING_PIVOT[2]], 58, 10, 9.0, 44),
   [19.7, {x: 3.5, y: 10, z: 22, tx: 0, ty: 1, tz: 6, fov: 44, roll: 0}], // whip back high over the north tower
   // 10–11 «ولو كانوا ماشين كل واحد على كيفه...»: back on the bridge, a slow orbit while they go out of step
-  ...SH(20.35, 23.3, col(20.35, 0, 0.8, 2.5), col(23.3, 0.3, 0.8, 2), [100, 86], [16, 15], [11, 9.2], [42, 42]),
+  ...SH(20.35, 23.3, col(20.35, 0, 0.8, 2.5), col(23.3, 0.3, 0.8, 2), [100, 86], [27, 25], [11, 9.6], [42, 42]),
   // 12 «بس خطواتهم كلها وحدة»: from above the side rail, all the boots in step again
   ...SH(23.85, 24.75, col(23.85, 0.4, 0.4, 2.2), col(24.75, 0.4, 0.4, 2.2), [72, 68], [36, 34], [6.4, 6.0], [40, 40]),
-  // 13 «تعجبهم الهزة، فيدوسون معها أكثر»: low beside them, outside the rail: their grins
-  ...SH(25.35, 26.85, col(25.35, 0, 1.1, 2), col(26.85, 0, 1.1, 2), [118, 124], [8, 7], [5.6, 5.0], [44, 44], [-0.04, -0.03]),
-  // 14 «لين ينكسر برغي بالجسر»: up the outside of the east chain onto the bolt, held still for the snap (macro)
-  ...SH(27.55, 27.95, BOLT, BOLT, [38, 41], [5, 5], [3.4, 3.2], [36, 36]),
+  // 13 «تعجبهم الهزة، فيدوسون معها أكثر»: low in front of them, inside the rails: their grins
+  K(25.05, col(25.05, 0, 1.1, 2), 150, 40, 6, 44), // over the chain and down inside the rails
+  ...SH(25.35, 26.7, col(25.35, 0, 1.1, 2), col(26.7, 0, 1.1, 2), [166, 160], [3, 3], [5.0, 4.6], [42, 42], [-0.04, -0.03]),
+  [27.05, {x: 1.5, y: 6.6, z: fz(27.05) - 1, tx: BOLT[0], ty: BOLT[1], tz: BOLT[2], fov: 40, roll: 0}], // up inside the chains, whipping to the bolt
+  // 14 «لين ينكسر برغي بالجسر»: up over the east chain onto the bolt where the chain comes out of the tower, held still through the snap (macro)
+  ...SH(27.45, BREAK + 0.15, [BOLT[0] - 0.1, BOLT[1] - 0.1, BOLT[2]], [BOLT[0] - 0.1, BOLT[1] - 0.1, BOLT[2]], [14, 17], [10, 9], [2.7, 2.45], [36, 36]),
   // 15 «ويطيح طرفه بالنهر»: snap, the camera jumps back and up over the river side to see the end go in
-  ...SH(28.5, 30.3, [-0.5, -0.2, -11.5], [-0.5, -0.6, -11.5], [70, 64], [21, 18], [16, 14], [46, 45]),
+  ...SH(28.6, 30.3, [-0.5, -0.2, -11.5], [-0.5, -0.6, -11.5], [70, 64], [21, 18], [16, 14], [46, 45]),
   // 16 «ومن حظهم، النهر هذاك اليوم كان واطي»: down to them, knee deep
-  ...SH(30.95, 32.5, [0, -0.7, -11.5], [0, -0.7, -11.8], [76, 84], [12, 11], [7.6, 6.7], [42, 42]),
+  ...SH(30.95, 32.5, [0, -0.7, -11.5], [0, -0.7, -11.8], [76, 84], [26, 24], [7.8, 7.0], [42, 42]),
   // 17 «فيطلعون كلهم عايشين»: climbing out alive
   ...SH(33.0, 33.85, [0, 0.3, -15.5], [0, 0.3, -15.5], [104, 110], [10, 10], [7, 6.5], [42, 42]),
   // 18 «وبعد سنين طويلة»: up and away over the clouds, down the river...
