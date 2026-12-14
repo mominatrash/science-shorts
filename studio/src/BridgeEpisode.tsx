@@ -1,3 +1,4 @@
+import {Horizon, WORLD} from './scenes/bridge/horizon34';
 import React, {useEffect, useMemo, useState} from 'react';
 import * as THREE from 'three';
 import {ThreeCanvas} from '@remotion/three';
@@ -811,6 +812,7 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
   return (
     <>
       <Sky34 env={g.env} bg={g.bg} fog={g.fog} />
+      {WORLD.kit && <Horizon fog={g.fog} old={old} />}
       <hemisphereLight args={[g.sky, g.gnd, g.hi]} />
       <primitive object={focus} />
       <directionalLight position={sunP} target={focus} intensity={g.si} color={g.sun} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}

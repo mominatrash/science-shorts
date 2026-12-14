@@ -1,3 +1,3 @@
-1900,1640,1700,0750,1030,0900,1400,1250
-# round 8: faces back (round 6 lost the line that draws the features whenever the camera is above the head)
+0300,1030,0600,1550,1400,0900,91030,90600
+# round 9: the far world per the kit look sheet: mountains, hills, a tree line with farms and a church (1831), a city skyline (London), all in the haze (9xxxx = the world before)
 scale 0.5
