@@ -416,7 +416,8 @@ function pitchFace(src: HTMLCanvasElement, el: number): HTMLCanvasElement {
   if (!FACE_OPT.pitch || e < 0.03) return src;
   const N = src.width, k = N / 1.05, c = canvas2d(N, N), x = c.getContext("2d")!;
   x.save(); x.translate(N / 2, N / 2); x.beginPath(); x.ellipse(0, 0, 0.488 * k, 0.488 * 0.93 * k, 0, 0, Math.PI * 2); x.clip();
-  x.translate(0, 0.34 * Math.sin(e) * k); x.scale(1, Math.max(0.72, Math.cos(e))); // below the crown, small enough to stay readable x.drawImage(src as unknown as CanvasImageSource, -N / 2, -N / 2); x.restore();
+  x.translate(0, 0.34 * Math.sin(e) * k); x.scale(1, Math.max(0.72, Math.cos(e))); // below the crown, small enough to stay readable
+  x.drawImage(src as unknown as CanvasImageSource, -N / 2, -N / 2); x.restore();
   return c;
 }
 export function faceTex(face: Face, dx: number, dy: number, comp: number, skin: string, mark?: Mark, el = 0): THREE.Texture {
