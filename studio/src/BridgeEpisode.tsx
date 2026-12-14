@@ -31,7 +31,7 @@ loadFont({family: 'Cairo', url: staticFile('fonts/Cairo.ttf'), weight: '200 1000
  * وكل المشاهد والكاميرا بتمشي مع الصوت لحالها.
  */
 export const BR_FPS = 30;
-const HAS_VO = false;
+export const HAS_VO = false;
 const LINES = caps as unknown as CapLine[];
 export const BRIDGE_DUR = LINES[LINES.length - 1].e + 0.9;
 export const BRIDGE_FRAMES = Math.ceil(BRIDGE_DUR * BR_FPS);
@@ -457,7 +457,7 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
   );
 };
 
-const SFX34: [number, string, number][] = [
+export const SFX34: [number, string, number][] = [
   [BREAK - 0.05, 'iron_thud', 0.4], // the bolt gives
   [BREAK + 0.08, 'crash_hard', 0.22], // the deck comes down
   [LONDON + 0.4, 'street_amb', 0.06], // today's city

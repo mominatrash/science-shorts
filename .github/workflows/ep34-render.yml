@@ -66,7 +66,7 @@ jobs:
     # the sound track (sound effects; the voice joins later), rendered once for the whole episode, alongside the parts
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: studio
@@ -78,12 +78,18 @@ jobs:
           cache: npm
           cache-dependency-path: studio/package-lock.json
       - run: npm ci
-      - run: npx remotion browser ensure
-      - run: npx remotion render src/index.ts BridgeEpisode out/audio.mp3 --codec=mp3 --gl=swangle --timeout=300000 2>&1 | tail -5 || true
+      - name: mix the sound with ffmpeg from the episode's own sound list (no browser, about a minute)
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
+          mkdir -p out
+          npx esbuild ../tools/ep34_sound.ts --bundle --platform=node --format=cjs --outfile=out/sound.cjs --log-level=error
+          node ../tools/ep34_stub.cjs "$PWD/out/sound.cjs" > out/sound.txt
+          cat out/sound.txt
+          bash ../tools/ep34_mix.sh out/sound.txt public out/audio.m4a
       - uses: actions/upload-artifact@v4
         with:
           name: audio
-          path: studio/out/audio.mp3
+          path: studio/out/audio.m4a
           retention-days: 3
           if-no-files-found: ignore
   join:
@@ -119,8 +125,8 @@ jobs:
           ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy out/video.mp4
           T=${{ needs.plan.outputs.tag }}
           mkdir -p previews
-          if [ -s out/audio.mp3 ]; then
-            ffmpeg -y -loglevel error -i out/video.mp4 -i out/audio.mp3 -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest previews/$T.mp4
+          if [ -s out/audio.m4a ]; then
+            ffmpeg -y -loglevel error -i out/video.mp4 -i out/audio.m4a -map 0:v -map 1:a -c:v copy -c:a copy -shortest previews/$T.mp4
           else
             cp out/video.mp4 previews/$T.mp4
           fi
