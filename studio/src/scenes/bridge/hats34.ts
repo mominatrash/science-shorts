@@ -9,7 +9,9 @@ export type Hat34 =
   | {t: 'shako'; color: string; plate: string; pom: string} // 1831 infantry: tall black cap with a peak, a brass plate and a pompom
   | {t: 'helmet'; color: string} // today's army
   | {t: 'peaked'; color: string; band: string} // the officer's cap
-  | {t: 'ball'; color: string; brim: string}; // a baseball cap in the crowd
+  | {t: 'ball'; color: string; brim: string} // a baseball cap in the crowd
+  | {t: 'beanie'; color: string; band: string; pom?: string} // a knitted hat, its edge turned up
+  | {t: 'flat'; color: string}; // a tweed flat cap
 
 const cache = new Map<string, THREE.Object3D>();
 
@@ -53,6 +55,9 @@ const SHAKO: P2[] = [[0, 0.66], [0.44, 0.66], [0.49, 0.64], [0.5, 0.6], [0.47, 0
 const HELMET: P2[] = [[0, 0.44], [0.2, 0.42], [0.38, 0.34], [0.5, 0.2], [0.56, 0.06], [0.62, 0.0], [0.64, -0.03], [0.58, -0.04], [0, -0.04]];
 const PEAKED: P2[] = [[0, 0.3], [0.5, 0.3], [0.58, 0.27], [0.56, 0.22], [0.47, 0.13], [0.45, 0.0], [0, 0.0]];
 const BALL: P2[] = [[0, 0.3], [0.22, 0.28], [0.37, 0.2], [0.46, 0.08], [0.47, 0.0], [0, 0.0]];
+const BEANIE: P2[] = [[0, 0.4], [0.2, 0.38], [0.36, 0.3], [0.46, 0.16], [0.49, 0.02], [0.49, -0.02], [0, -0.02]];
+const BEANIE_BAND: P2[] = [[0, 0.14], [0.5, 0.14], [0.52, 0.1], [0.52, -0.04], [0.5, -0.06], [0, -0.06]];
+const FLAT: P2[] = [[0, 0.2], [0.3, 0.2], [0.46, 0.15], [0.52, 0.07], [0.5, 0.0], [0, 0.0]];
 
 export function makeHat34(o: Hat34, light: K3): THREE.Object3D {
   const k = JSON.stringify([o, light]); const y = cache.get(k); if (y) return y.clone();
@@ -71,6 +76,16 @@ export function makeHat34(o: Hat34, light: K3): THREE.Object3D {
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.462, 0.455, 0.1, 40, 1, true), painted(o.band, light)); band.position.y = 0.06; g.add(band);
     peak(g, 0.4, 0.0, 0.12, 0.3, '#2a2622', light);
     g.position.y = 0.22; g.rotation.x = -0.1;
+  } else if (o.t === 'beanie') {
+    shell(g, BEANIE, o.color, light, [0.7, 0.6, 0.7]);
+    shell(g, BEANIE_BAND, o.band, light, [0.7, 0.6, 0.7]);
+    if (o.pom) blob(g, [0, 0.44, 0], [0.11, 0.1, 0.11], o.pom, light);
+    g.position.y = 0.17; g.rotation.x = -0.12;
+  } else if (o.t === 'flat') {
+    // tipped forward, its front pulled down to a short stiff peak
+    const c = new THREE.Group(); shell(c, FLAT, o.color, light, [0.68, 0.6, 0.72]); c.scale.set(1, 1, 1.08); c.position.z = 0.03; g.add(c);
+    peak(g, 0.4, 0.02, 0.1, 0.16, o.color, light);
+    g.position.y = 0.26; g.rotation.x = -0.2;
   } else {
     shell(g, BALL, o.color, light);
     peak(g, 0.42, 0.01, 0.2, 0.12, o.brim, light);
