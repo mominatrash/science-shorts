@@ -279,6 +279,12 @@ const FIELD_TREES: TreeSpot[] = (() => {
     if (Math.abs(x) < 26) continue; // the road and the town stay open
     put(x, s * (58 + r() * 30), 5.5 + r() * 3);
   }
+  // trees along both river banks away from the bridge, in uneven clumps, so the river reads as a river and not a straight canal
+  for (const s of [1, -1]) for (let i = 0; i < 26; i++) {
+    const x = -220 + i * 17 + (r() - 0.5) * 10;
+    if (Math.abs(x) < 45 || r() < 0.3) continue; // open around the bridge and the town, and gaps between clumps
+    put(x, s * (18.5 + r() * 6), 6 + r() * 4);
+  }
   // the far wood: big trees in a loose line 120-160 m out, beyond the fields
   for (const s of [1, -1]) for (let i = 0; i < 13; i++) put(-170 + i * 30 + (r() - 0.5) * 12, s * (125 + r() * 35), 10 + r() * 5);
   return out;
