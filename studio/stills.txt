@@ -1,2 +1,3 @@
-90,480,660,777,838,951,1110,1380,1734
-# rick round 1: shots per line, light per act, captions, dof
+0,120,315,678,840,948,1005,1065,1560,1620,1815,1995
+# handoff list check after the camera pass (batch 1)
+scale 0.5
