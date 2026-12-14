@@ -8,6 +8,7 @@ import {Ink} from '../crumple/ink';
 import {waterNormalTex} from '../../three/common';
 import {COBBLE, GRASS, PH, SKY_HDR, macroVary} from './real34';
 import {clamp, lerp} from '../../lib/anim';
+import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /*
  * Ep34 world: one river along x, crossed twice.
@@ -229,7 +230,8 @@ const townSpot = ([x, z, s, seed]: [number, number, number, number]): TreeSpot =
  *  keep too few leaves and read as bare winter branches at this distance) */
 const FarWood: React.FC<{spots: TreeSpot[]}> = ({spots}) => {
   const {blob, trunk, mat, bark, crowns} = useMemo(() => {
-    const g = new THREE.IcosahedronGeometry(1, 4);
+    const g0 = new THREE.IcosahedronGeometry(1, 4); g0.deleteAttribute('normal');
+    const g = mergeVertices(g0); // shared corners, so the lumpy crown shades smooth instead of faceted
     const P = g.attributes.position as THREE.BufferAttribute, v = new THREE.Vector3();
     const n3 = (x: number, y: number, z: number) => Math.sin(x * 3.1 + y * 1.7) * Math.sin(y * 2.9 + z * 2.3) * Math.sin(z * 3.7 + x * 1.3);
     for (let i = 0; i < P.count; i++) {
