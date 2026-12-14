@@ -166,14 +166,14 @@ function legs(c: Ctx, p: Pose, look: Look) {
       // kick (-1..1): legs straighten out forward on the forward swing, tuck back under the seat on the back swing.
       const hy = hy0 - SIT_DROP * sq, dS = sd >= 0 ? 1 : -1, kk = p.kick ?? 0;
       const far = sb > 0.3 && s === -dS ? -1 : 1; // the far leg sits a touch higher and behind
-      const thL = 0.3 * sb + 0.05 * (1 - sb), thUp = 0.035 * Math.max(0, kk);
-      const kx = dS * thL * sb + s * 0.11 * (1 - sb) + (far < 0 ? -dS * 0.03 : 0), ky = hy - 0.025 + thUp + (far < 0 ? 0.012 : 0);
-      const a = (0.22 + 0.75 * Math.max(0, kk) - 0.4 * Math.max(0, -kk)) * sb, shin = 0.36 * sq;
+      const thL = 0.34 * sb + 0.05 * (1 - sb), thUp = 0.02 * Math.max(0, kk);
+      const kx = dS * thL * sb + s * 0.11 * (1 - sb) + (far < 0 ? -dS * 0.03 : 0), ky = hy - 0.012 + thUp + (far < 0 ? 0.012 : 0);
+      const a = (0.24 + 0.32 * Math.max(0, kk) - 0.36 * Math.max(0, -kk)) * sb, shin = 0.36 * sq;
       footX = kx + dS * Math.sin(a) * shin + swing * 0.5; footY = Math.max(0.012, ky - Math.cos(a) * shin);
       footRot = sb > 0.3 ? dS * (0.15 + a * 0.6) : s * -0.1;
-      const hx = hx0 * (1 - sb) - dS * 0.04 * sb;
+      const hx = hx0 * (1 - sb) - dS * 0.06 * sb;
       c.moveTo(X(hx), Y(hy)); c.quadraticCurveTo(X((hx + kx) / 2), Y(Math.max(hy, ky) + 0.012), X(kx), Y(ky));
-      c.quadraticCurveTo(X(kx + dS * 0.015 * sb), Y(ky - 0.02), X(footX), Y(footY + 0.03));
+      c.lineTo(X(footX), Y(footY + 0.03)); // a clear knee: the round line join keeps it soft, not a sharp corner
     } else if (kq <= 0) {
       c.moveTo(X(hx0), Y(hy0)); c.quadraticCurveTo(X(s * (0.075 + kn * 1.6) + swing * 0.4), Y(0.42 + gaitLift * 0.6 + kn * 1.5), X(fx + s * kn * 0.3), Y(fy + 0.04));
     } else {

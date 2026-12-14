@@ -206,7 +206,7 @@ function swingCast(t: number): Who[] {
   // he faces the way the swing goes (+x, away from his dad), so the camera sees him side-on: thighs along the seat,
   // knees bent, shins down; legs straighten out on the forward swing and tuck under on the way back, like a real kid pumping
   const kick = clamp(th / (0.7 * Math.max(swingAmp(t), 0.35)), -1, 1) * 0.9;
-  const kid: Who = {pos: [seat[0] - 0.06, seat[1] + 0.025 - 0.48 * 0.72, seat[2]], scale: 0.72, look: KID, dir: [1, 0], nudge: 0.5,
+  const kid: Who = {pos: [seat[0] - 0.02, seat[1] + 0.025 - 0.48 * 0.72, seat[2]], scale: 0.72, look: KID, dir: [1, 0], nudge: 0.5,
     pose: {...REST, sit: 1, kick, L: {a1: 2.45, a2: 0.35}, R: {a1: 2.45, a2: 0.35}, stance: 0.1, lean: -th * 0.25, tilt: -th * 0.3},
     face: blink({eyes: hi ? 'closed' : 'open', mouth: hi ? 'laugh' : 'grin', brow: 0.5}, t, 61)};
   // the push lands as the board comes back to him
