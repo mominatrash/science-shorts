@@ -1,12 +1,19 @@
 import React from 'react';
-import {Composition, registerRoot} from 'remotion';
+import {Composition, registerRoot, useCurrentFrame} from 'remotion';
 import {BridgeEpisode, BRIDGE_FRAMES, BR_FPS} from './BridgeEpisode';
 
 /** ep34 on its own: a small, fast bundle (render it with --public-dir=out/ep34_public, see scripts/ep34-public.mjs) */
 const Clean: React.FC = () => <BridgeEpisode noCaps />;
+/** chosen frames only, for stills: --props='{"frames":[120,840]}' renders frame i of the list as its i-th frame */
+const Pick: React.FC<{frames: number[]; caps?: boolean}> = ({frames, caps = false}) => {
+  const i = useCurrentFrame();
+  return <BridgeEpisode noCaps={!caps} atFrame={frames[Math.min(i, frames.length - 1)]} />;
+};
 registerRoot(() => (
   <>
     <Composition id="BridgeEpisode" component={BridgeEpisode} durationInFrames={BRIDGE_FRAMES} fps={BR_FPS} width={1080} height={1920} />
     <Composition id="BridgeClean" component={Clean} durationInFrames={BRIDGE_FRAMES} fps={BR_FPS} width={1080} height={1920} />
+    <Composition id="BridgePick" component={Pick} durationInFrames={BRIDGE_FRAMES} fps={BR_FPS} width={1080} height={1920} defaultProps={{frames: [0]}}
+      calculateMetadata={({props}) => ({durationInFrames: Math.max(1, (props.frames as number[]).length)})} />
   </>
 ));

@@ -88,8 +88,9 @@ const frontZ = (t: number) => {
   return FRONT[FRONT.length - 1][1];
 };
 const SOLDIER: Look = {
-  shirt: '#2f4f3a', shirtDk: '#22392b', legs: '#2b2e38', shoe: '#17141a', hair: 'side', hairCol: '#3a2a1e',
-  hat: 'shako', hatCol: '#1e1d24', band: '#c9a24a', suspenders: '#f1ece0', sleeves: 'long',
+  // the shako in deep navy, not black: black hats alone were 10-15 % of the frame under L* 5 (the kit allows 3 %)
+  shirt: '#2f5a40', shirtDk: '#244531', legs: '#3d4256', shoe: '#2a2430', hair: 'side', hairCol: '#3a2a1e',
+  hat: 'shako', hatCol: '#3b4c78', band: '#d6ae52', suspenders: '#f1ece0', sleeves: 'long',
 };
 const STACHES: Look['stache'][] = [undefined, 'walrus', undefined, 'handlebar', 'chevron', undefined, 'toothbrush', 'bushy'];
 const MARKS: Look['marks'][] = [[], ['sideburns'], ['freckles'], ['bags'], ['stubble'], ['bigbrows'], ['nose'], ['mole'], ['wrinkles']];
@@ -109,7 +110,9 @@ function facing(cp: V3, p: V3, dir: [number, number] | null): {side: number; bac
   const toward = dir[0] * v[0] + dir[1] * v[1]; // 1 = walking at the camera
   // screen-right on the ground is (v.z, -v.x); + side = facing screen-right
   const r2 = dir[0] * v[1] - dir[1] * v[0];
-  return {side: clamp(r2 * 1.1, -1, 1), back: toward < -0.45};
+  // the kit's rule: the face is always to camera. Walking away, the card turns to profile instead of showing its back
+  if (toward < -0.3) return {side: (r2 >= 0 ? 1 : -1) * lerp(0.75, 1, clamp((-toward - 0.3) / 0.7)), back: false};
+  return {side: clamp(r2 * 1.1, -1, 1), back: false};
 }
 const walkPose = (ph: number, stride: number, base: Pose, swingL = true, swingR = true): Pose => ({
   ...base, walk: ph, stride,
@@ -126,7 +129,7 @@ const musket = (p: Pose) => (c: CanvasRenderingContext2D) => {
   const sq = p.side ?? 0;
   const x0 = h.hx - 0.02 - 0.05 * sq, y0 = h.hy - 0.16, x1 = h.hx + 0.1 + 0.04 * sq, y1 = h.hy + 0.92;
   c.save(); c.lineCap = 'round';
-  c.strokeStyle = '#221a20'; c.lineWidth = 0.05 * PPM; c.beginPath(); c.moveTo(cx(x0), cy(y0)); c.lineTo(cx(x1), cy(y1)); c.stroke();
+  c.strokeStyle = '#3a2c30'; c.lineWidth = 0.05 * PPM; c.beginPath(); c.moveTo(cx(x0), cy(y0)); c.lineTo(cx(x1), cy(y1)); c.stroke();
   c.strokeStyle = '#7a4a26'; c.lineWidth = 0.028 * PPM; c.beginPath(); c.moveTo(cx(x0), cy(y0)); c.lineTo(cx(lerp(x0, x1, 0.55)), cy(lerp(y0, y1, 0.55))); c.stroke();
   c.strokeStyle = '#9aa3ad'; c.lineWidth = 0.016 * PPM; c.beginPath(); c.moveTo(cx(lerp(x0, x1, 0.55)), cy(lerp(y0, y1, 0.55))); c.lineTo(cx(x1), cy(y1)); c.stroke();
   c.strokeStyle = '#d8dee4'; c.lineWidth = 0.008 * PPM; c.beginPath(); c.moveTo(cx(x1), cy(y1)); c.lineTo(cx(x1 + 0.03), cy(y1 + 0.18)); c.stroke();
@@ -295,12 +298,23 @@ function platoon(t: number): Who[] {
 // ---------------- the one shot ----------------
 type Key = [number, Cam];
 /** a key from a target and where the camera sits around it (yaw 0 = camera on the +z side; pitch up from level) */
-const K = (time: number, target: V3, yawDeg: number, pitchDeg: number, dist: number, fov: number, roll = 0): Key => {
+/*
+ * the kit's lens (camera_and_cuts.md §1): wide and close, base 87.7°, tight 74°, never under 70°.
+ * The keys below were framed with long lenses (42-58°); each one is turned into a wide lens and the camera moved in along
+ * its own line of sight until the subject is the same size: same framing, more world around it, real perspective.
+ */
+const WIDE = (fov: number) => clamp(fov * 1.45, 72, 86);
+const IN = (fov: number) => Math.tan((fov * Math.PI) / 360) / Math.tan((WIDE(fov) * Math.PI) / 360);
+const K = (time: number, target: V3, yawDeg: number, pitchDeg: number, dist0: number, fov0: number, roll = 0): Key => {
+  const dist = dist0 * IN(fov0), fov = WIDE(fov0);
   const y = (yawDeg * Math.PI) / 180, p = (pitchDeg * Math.PI) / 180;
   return [time, {x: target[0] + dist * Math.sin(y) * Math.cos(p), y: target[1] + dist * Math.sin(p), z: target[2] + dist * Math.cos(y) * Math.cos(p), tx: target[0], ty: target[1], tz: target[2], fov, roll}];
 };
 /** a free key: where the camera is, what it looks at (the passes between shots, kept clear of chains, towers and people) */
-const P = (time: number, p: V3, t: V3, fov: number, roll = 0): Key => [time, {x: p[0], y: p[1], z: p[2], tx: t[0], ty: t[1], tz: t[2], fov, roll}];
+const P = (time: number, p: V3, t: V3, fov: number, roll = 0): Key => {
+  const k = IN(fov);
+  return [time, {x: t[0] + (p[0] - t[0]) * k, y: t[1] + (p[1] - t[1]) * k, z: t[2] + (p[2] - t[2]) * k, tx: t[0], ty: t[1], tz: t[2], fov: WIDE(fov), roll}];
+};
 /**
  * one shot, no cuts. Each line of the voice gets one framing that holds and drifts in; the speed is in the short moves between them.
  * The rules it is built on: a face to camera in every beat, the camera at the characters' height and inside the bridge with them,
@@ -321,19 +335,19 @@ const KEYS: Key[] = [
   ...MARCHING(0, A(0, 0.4), 0, 1.5, [0, 0], [184, 187], [1, 2], [2.3, 2.7], [52, 52]),
   K(A(0, 0.92), col(A(0, 0.92), 0, 1.1, 2.2), 200, 17, 8.6, 54),
   // 1 «يسار، يمين، يسار»: the boots, all landing together
-  ...MARCHING(A(1, 0.2), A(1, 0.92), 0.2, 0.4, [0.5, 0.5], [206, 214], [3, 3], [2.3, 2.0], [42, 42]),
+  ...MARCHING(A(1, 0.2), A(1, 0.92), 0.2, 0.3, [0.9, 0.9], [204, 214], [36, 34], [2.6, 2.3], [46, 46]),
   // 2 «يطلعون على جسر حديد معلّق فوق النهر»: back along the deck: the whole bridge, the column at its far end
   ...SH(A(2, 0.22), A(2, 0.9), [0, 1.9, 10], [0, 1.9, 9], [185, 183], [11, 9], [25, 21.5], [54, 54]),
   // 3 «والجسر يبدأ يهتز تحت رجولهم»: in front of them, at their height, and the planks start to move
   ...MARCHING(A(3, 0.2), A(3, 0.88), 0, 1.15, [0.4, 0.4], [168, 163], [4, 3], [5.4, 4.5], [54, 54]),
   K(A(3, 1.05), col(A(3, 1.05), 0, 1, 0), 160, 52, 6.4, 54), // up over the chain
   // 4 «له إيقاع خاص يهتز عليه»: out to the side, the column small on a span that rises and falls
-  ...SH(A(4, 0.2), A(4, 0.92), [0, 1.0, 9.6], [0, 1.0, 7.4], [146, 134], [13, 11], [20, 16.5], [56, 56]),
+  ...SH(A(4, 0.2), A(4, 0.92), [0, 1.2, 9.6], [0, 1.2, 7.4], [128, 118], [3, 2], [17, 14.5], [56, 56]),
   K(A(5, -0.02), col(A(5, -0.02), 0.2, 1, 1), 152, 46, 8, 54), // back over the chain, inside
   // 5 «والصدفة إن خطوة الجنود جاية»: over the first rows, looking down the column
   ...MARCHING(A(5, 0.24), A(5, 0.88), 0, 1.0, [1.4, 1.4], [168, 173], [20, 17], [6.6, 5.8], [54, 54]),
   // 6 «على نفس إيقاعه بالضبط»: boots and planks on one beat
-  ...MARCHING(A(6, 0.25), A(6, 0.9), 0.1, 0.36, [0.1, 0.1], [160, 154], [5, 5], [2.5, 2.1], [42, 42], [0.04, 0.04]),
+  ...MARCHING(A(6, 0.25), A(6, 0.9), 0.1, 0.3, [0.6, 0.6], [160, 152], [36, 34], [2.6, 2.2], [46, 46], [0.04, 0.04]),
   // 7 «فكل خطوة تنزل باللحظة المناسبة وتزيد الهزة»: low in front of them while the bounce grows
   ...MARCHING(A(7, 0.15), A(7, 0.8), 0, 1.25, [0.8, 0.8], [186, 170], [2, 3], [5.2, 4.2], [56, 56], [-0.03, 0.03]),
   P(A(7, 0.97), [3.4, 6.4, 5], [0, 1.6, 12], 54), // up over the chain, past the north-east tower on its outer side
@@ -346,12 +360,12 @@ const KEYS: Key[] = [
   // 10–11 «ولو كانوا ماشين كل واحد على كيفه...»: in front of them again: every man on his own beat, looking around
   ...SH(A(10, 0.5), A(11, 0.9), col(A(10, 0.5), 0, 1.0, 0.9), col(A(11, 0.9), 0, 1.05, 0.7), [172, 188], [13, 8], [7.2, 5.4], [54, 54]),
   // 12 «بس خطواتهم كلها وحدة»: the boots, together again
-  ...MARCHING(A(12, 0.22), A(12, 0.88), 0, 0.42, [0.2, 0.2], [190, 182], [4, 4], [3.0, 2.5], [42, 42], [-0.04, -0.02]),
+  ...MARCHING(A(12, 0.22), A(12, 0.88), 0, 0.3, [0.7, 0.7], [192, 182], [36, 34], [2.8, 2.4], [46, 46], [-0.04, -0.02]),
   // 13 «تعجبهم الهزة، فيدوسون معها أكثر»: from below, their grins
   ...MARCHING(A(13, 0.16), A(13, 0.82), 0, 1.45, [0.5, 0.4], [174, 184], [-5, -6], [4.0, 3.2], [58, 58], [0.05, -0.03]),
   P(A(13, 1.0), [1.7, 7.9, -13.2], [BOLT[0], BOLT[1] - 0.4, BOLT[2]], 50), // up between the chains and over the east one
   // 14 «لين ينكسر برغي بالجسر»: the pin through the tower that holds the whole chain, held still through the snap
-  ...SH(A(14, 0.24), BREAK + 0.12, [BOLT[0] + 0.42, BOLT[1], BOLT[2]], [BOLT[0] + 0.46, BOLT[1], BOLT[2]], [58, 54], [8, 6], [2.0, 1.6], [46, 46]),
+  ...SH(A(14, 0.24), BREAK + 0.12, [BOLT[0], BOLT[1] - 0.08, BOLT[2] + 0.15], [BOLT[0], BOLT[1] - 0.08, BOLT[2] + 0.15], [-30, -24], [10, 8], [2.6, 2.1], [46, 46]),
   // 15 «ويطيح طرفه بالنهر، والجنود معه»: back and wide before it goes: the end drops into the river with everyone on it
   ...SH(FALL - 0.02, A(15, 0.9), [0, 0.4, -10.8], [0, -0.1, -11.5], [66, 58], [17, 15], [17.5, 13.5], [54, 54]),
   P(A(16, 0.02), [11.5, 9.6, -23], [0, -0.2, -12.5], 54), // round the outside of the south-east tower
@@ -372,7 +386,7 @@ const KEYS: Key[] = [
   // 23 «فكل واحد يميل معه عشان ما يطيح»: in on them, leaning with it
   ...SH(A(23, 0.2), A(23, 0.92), [MX, 1.6, 2.6], [MX, 1.6, 2.6], [369, 374], [17, 15], [7.4, 6.2], [54, 54], [0.02, -0.02]),
   // 24 «تصير خطوات الآلاف كلها»: the feet from the side, falling into one step
-  ...SH(A(24, 0.2), A(24, 0.95), [MX + 0.7, 1.0, 0.5], [MX + 0.7, 1.0, -0.5], [426, 436], [12, 10], [5.0, 4.2], [46, 46]),
+  ...SH(A(24, 0.2), A(24, 0.95), [MX + 0.7, 1.75, 0.5], [MX + 0.7, 1.75, -0.5], [426, 434], [9, 8], [6.8, 5.8], [46, 46]),
   // 25 «على إيقاع الجسر، زي الجنود بالضبط»: the whole crowd as one body, swinging
   ...SH(A(25, 0.22), A(25, 0.92), [MX, 1.4, 1.5], [MX, 1.4, 1.5], [363, 357], [19, 17], [9.4, 8.2], [58, 58], [0.03, -0.03]),
   // 26 «والجسر يميل أكثر وأكثر»: up and out over the end: the whole span bending from side to side
@@ -508,8 +522,8 @@ const BoltBits: React.FC<{t: number}> = ({t}) => {
   return (
     <>
       {[-1, 1].map((s) => (
-        <mesh key={s} position={[BOLT[0] + s * (0.4 + 2.2 * k), BOLT[1] + 2.5 * k - 4.9 * k * k, BOLT[2] - 1.2 * k]} rotation={[k * 9 * s, k * 6, Math.PI / 2 + k * 12]}>
-          <cylinderGeometry args={[0.07, 0.07, 0.6, 10]} /><meshStandardMaterial color="#4a403c" metalness={0.8} roughness={0.35} emissive="#ff4a1a" emissiveIntensity={Math.max(0, 2 - k * 3)} />
+        <mesh key={s} position={[BOLT[0] + s * (0.4 + 2.2 * k), BOLT[1] + 2.5 * k - 4.9 * k * k, BOLT[2] + 1.4 * k]} rotation={[k * 9 * s, k * 6, Math.PI / 2 + k * 12]}>
+          <cylinderGeometry args={[0.1, 0.1, 0.65, 14]} /><meshStandardMaterial color="#c9ccd0" metalness={0.55} roughness={0.35} emissive="#ff4a1a" emissiveIntensity={Math.max(0, 2 - k * 3)} />
         </mesh>
       ))}
     </>
@@ -529,7 +543,7 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
   const g = gradeAt(t);
   const sunP: V3 = [fx + g.off[0], g.off[1], fzc + g.off[2]];
   const sunYaw = (p: V3) => Math.atan2(sunP[0] - p[0], sunP[2] - p[2]);
-  const boltGlow = seg(t, bs(13) + 0.6, BREAK) * (0.75 + 0.25 * Math.sin(t * 30));
+  const boltGlow = seg(t, A(14, 0.1), BREAK) * (0.8 + 0.2 * Math.sin(t * 30));
   const cast: Who[] = old ? [...soldiers(t, d), ...swingCast(t)] : [...crowd(t, nd), ...platoon(t)];
   return (
     <>

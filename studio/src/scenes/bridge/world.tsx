@@ -27,7 +27,9 @@ export const CHAIN_TOP = TOWER_H - 0.7;
 export const MX = 300; // the modern bridge, downstream
 export const MHALF = 17;
 export const MDECK = 0.6;
-export const BOLT: V3 = [TOWER_X, CHAIN_TOP, -TOWER_Z]; // south-east tower: the side the camera stays on for the whole fall
+// south-east tower: the side the camera stays on for the whole fall. The pin sits in a clevis bolted to the tower's lit north face,
+// in the open, so it reads at once: the chain ends on it
+export const BOLT: V3 = [TOWER_X, CHAIN_TOP, -TOWER_Z + 0.85];
 
 /** ground height across the river (banks at 0, slope from |z| 12 to 15.5 down to the bed) */
 export const groundY = (z: number) => {
@@ -84,8 +86,8 @@ function useGround() {
     const brick = new THREE.MeshStandardMaterial({map: tex('red_brick_diff.jpg', [4, 2]), normalMap: tex('red_brick_nor_gl.jpg', [4, 2], false), roughnessMap: tex('red_brick_rough.jpg', [4, 2], false), roughness: 1});
     const slate = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [3, 2]), normalMap: tex('metal_plate_nor_gl.jpg', [3, 2], false), color: '#5d6573', roughness: 0.75, metalness: 0.15});
     const planks = new THREE.MeshStandardMaterial({map: tex('weathered_planks_diff.jpg', [1.4, 9]), normalMap: tex('weathered_planks_nor_gl.jpg', [1.4, 9], false), normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.92, color: '#d9c7ad'});
-    const iron = new THREE.MeshStandardMaterial({map: tex('rust_coarse_01_diff.jpg', [14, 1]), normalMap: tex('rust_coarse_01_nor_gl.jpg', [14, 1], false), color: '#9a8576', roughness: 0.75, metalness: 0.3});
-    const chain = new THREE.MeshStandardMaterial({map: tex('rust_coarse_01_diff.jpg', [30, 1]), normalMap: tex('rust_coarse_01_nor_gl.jpg', [30, 1], false), color: '#57504e', roughness: 0.6, metalness: 0.7});
+    const iron = new THREE.MeshStandardMaterial({map: tex('rust_coarse_01_diff.jpg', [14, 1]), normalMap: tex('rust_coarse_01_nor_gl.jpg', [14, 1], false), color: '#c4aa98', roughness: 0.8, metalness: 0.1});
+    const chain = new THREE.MeshStandardMaterial({map: tex('rust_coarse_01_diff.jpg', [30, 1]), normalMap: tex('rust_coarse_01_nor_gl.jpg', [30, 1], false), color: '#8c7c74', roughness: 0.62, metalness: 0.3});
     const steel = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [8, 1]), normalMap: tex('metal_plate_nor_gl.jpg', [8, 1], false), roughnessMap: tex('metal_plate_rough.jpg', [8, 1], false), color: '#d6dbe0', metalness: 0.8, roughness: 0.35});
     const alu = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [5, 40]), normalMap: tex('metal_plate_nor_gl.jpg', [5, 40], false), normalScale: new THREE.Vector2(0.45, 0.45), roughnessMap: tex('metal_plate_rough.jpg', [5, 40], false), color: '#e9ecef', metalness: 0.35, roughness: 0.55});
     const pave = new THREE.MeshStandardMaterial({map: tex('concrete_pavement_diff.jpg', [40, 6]), normalMap: tex('concrete_pavement_nor_gl.jpg', [40, 6], false), roughnessMap: tex('concrete_pavement_rough.jpg', [40, 6], false), roughness: 1});
@@ -362,7 +364,7 @@ const Tube: React.FC<{pts: THREE.Vector3[]; r: number; m: THREE.Material; id: st
 /** chain points from the north tower top over the deck to the south tower top (or to the fallen deck end) */
 export function chainPts(side: 1 | -1, d: OldDeck): THREE.Vector3[] {
   const x = side * TOWER_X, out: THREE.Vector3[] = [];
-  const southTop = new THREE.Vector3(x, CHAIN_TOP, -TOWER_Z);
+  const southTop = new THREE.Vector3(x, CHAIN_TOP, BOLT[2]);
   const southFallen = new THREE.Vector3(x, DROP_END + 0.9, -HALF + 0.6);
   const south = southTop.clone().lerp(southFallen, d.drop);
   const n = 18;
@@ -385,9 +387,9 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
   bend(girL, (z) => [0, oldDeckY(z, d) + 0.47]);
   bend(girR, (z) => [0, oldDeckY(z, d) + 0.47]);
   const cL = chainPts(-1, d), cR = chainPts(1, d);
-  const boltMat = useMemo(() => new THREE.MeshStandardMaterial({color: '#4a403c', metalness: 0.8, roughness: 0.4, emissive: new THREE.Color('#ff3a1a'), emissiveIntensity: 0}), []);
-  boltMat.emissiveIntensity = boltGlow * 1.6;
-  const nutMat = useMemo(() => new THREE.MeshStandardMaterial({color: '#3a3532', metalness: 0.85, roughness: 0.38}), []);
+  const boltMat = useMemo(() => new THREE.MeshStandardMaterial({color: '#c9ccd0', metalness: 0.55, roughness: 0.35, emissive: new THREE.Color('#ff3a1a'), emissiveIntensity: 0}), []);
+  boltMat.emissiveIntensity = boltGlow * 2.6;
+  const nutMat = useMemo(() => new THREE.MeshStandardMaterial({color: '#6c6660', metalness: 0.5, roughness: 0.4}), []);
   const hangerZ = useMemo(() => Array.from({length: 15}, (_, i) => -14 + i * 2), []);
   return (
     <group>
@@ -430,17 +432,22 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
       {/* the bolt that gives way: through the chain's eye at the top of the south-east tower */}
       {!boltGone && (
         <group position={BOLT}>
-          <mesh material={boltMat} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.07, 0.07, 1.25, 14]} /></mesh>
-          {[-0.62, 0.62].map((x) => <mesh key={x} material={nutMat} position={[x, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.13, 0.13, 0.09, 6]} /></mesh>)}
-          {/* the chain's last links: iron eye-bars hung on the bolt, so it reads as the pin holding the whole chain */}
-          {[-0.36, -0.12, 0.12, 0.36].map((x) => (
+          {/* the iron bracket bolted to the stone, and the two cheeks of the clevis */}
+          <mesh material={m.iron} position={[0, 0, -0.27]} castShadow receiveShadow><boxGeometry args={[1.05, 1.0, 0.09]} /></mesh>
+          {[-0.4, 0.4].map((x) => <mesh key={x} material={m.iron} position={[x, -0.02, -0.06]} castShadow><boxGeometry args={[0.08, 0.5, 0.44]} /></mesh>)}
+          {[[-0.42, 0.38], [0.42, 0.38], [-0.42, -0.38], [0.42, -0.38]].map(([x, y]) => <mesh key={`r${x}${y}`} material={nutMat} position={[x, y, -0.2]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.05, 0.05, 0.06, 6]} /></mesh>)}
+          {/* the pin: bright steel, sticking well out of both cheeks */}
+          <mesh material={boltMat} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.1, 0.1, 1.3, 18]} /></mesh>
+          {[-0.62, 0.62].map((x) => <mesh key={x} material={nutMat} position={[x, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.17, 0.17, 0.1, 6]} /></mesh>)}
+          {/* the chain's last links: two eye-bars hung on the pin, running down toward the deck */}
+          {[-0.14, 0.14].map((x) => (
             <group key={`e${x}`} position={[x, 0, 0]}>
-              <mesh material={m.chain} position={[0, -0.05, 0.55]} rotation={[0.18, 0, 0]} castShadow><boxGeometry args={[0.07, 0.24, 1.1]} /></mesh>
-              <mesh material={m.chain} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.17, 0.17, 0.07, 18]} /></mesh>
+              <mesh material={m.chain} position={[0, -0.3, 0.62]} rotation={[0.5, 0, 0]} castShadow><boxGeometry args={[0.08, 0.26, 1.3]} /></mesh>
+              <mesh material={m.chain} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.2, 0.2, 0.08, 20]} /></mesh>
             </group>
           ))}
           {/* the crack opening in the pin as it heats */}
-          <mesh position={[0.53, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.078, 0.078, 0.015 + 0.05 * boltGlow, 14]} /><meshBasicMaterial color={new THREE.Color(3, 1.2, 0.3)} toneMapped={false} /></mesh>
+          <mesh position={[0.25, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.104, 0.104, 0.015 + 0.05 * boltGlow, 18]} /><meshBasicMaterial color={new THREE.Color(3, 1.2, 0.3)} toneMapped={false} /></mesh>
         </group>
       )}
     </group>
@@ -468,7 +475,7 @@ const officeWin = (seed: number) => paintTex(`offwin_b${seed}`, 512, 512, (c) =>
 }, [1, 1]);
 const Block: React.FC<{p: V3; s: V3; seed: number; m: Mats}> = ({p, s, seed, m}) => {
   const mat = useMemo(() => {
-    const t = officeWin(seed).clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, Math.round(s[0] / 11)), Math.max(1, Math.round(s[1] / 13)));
+    const t = officeWin(seed).clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, Math.round(s[0] / 8)), Math.max(1, Math.round(s[1] / 9.6))); // ~2.4 m a floor, windows the size of a door
     return new THREE.MeshStandardMaterial({map: t, normalMap: tex('concrete_pavement_nor_gl.jpg', [2, 4], false), normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.8});
   }, [seed, s[0], s[1]]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
