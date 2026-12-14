@@ -337,7 +337,7 @@ const KEYS: Key[] = [
   ...MARCHING(0, A(0, 0.4), 0, 1.5, [0, 0], [184, 187], [1, 2], [2.3, 2.7], [52, 52]),
   K(A(0, 0.92), col(A(0, 0.92), 0, 1.1, 2.2), 200, 17, 8.6, 54),
   // 1 «يسار، يمين، يسار»: the left file from just ahead, low on the boots, the lens moving back with them (outside the file, clear of the tower)
-  ...MARCHING(A(1, 0.2), A(1, 0.92), -1.15, 0.6, [0.2, 0.2], [208, 214], [8, 7], [3.2, 3.0], [46, 46]),
+  ...MARCHING(A(1, 0.2), A(1, 0.92), -1.15, 0.55, [0.2, 0.2], [208, 214], [10, 9], [3.2, 3.0], [46, 46]),
   // 2 «يطلعون على جسر حديد معلّق فوق النهر»: back along the deck: the whole bridge, the column at its far end
   ...SH(A(2, 0.22), A(2, 0.9), [0, 1.9, 10], [0, 1.9, 9], [185, 183], [11, 9], [25, 21.5], [54, 54]),
   // 3 «والجسر يبدأ يهتز تحت رجولهم»: in front of them, at their height, and the planks start to move
@@ -497,12 +497,12 @@ export function camAt(t: number): Cam {
  * a cool hazy morning in today's London, and a golden end. Each change happens inside a camera move.
  * sun: colour, strength, where it sits (lower = longer shadows); sky light; haze colour; a colour wash over the frame.
  */
-type Grade = {sun: string; si: number; off: V3; sky: string; gnd: string; hi: number; fog: string; env: number; bg: number; wash: string; wo: number; haze: string; ho: number; bloom: number};
-const DAY: Grade = {sun: '#ffd7a3', si: 5.6, off: [-40, 31, 36], sky: '#c4e2ff', gnd: '#8a8f5e', hi: 0.72, fog: '#b9c6d6', env: 1.0, bg: 1.05, wash: '#ffffff', wo: 0, haze: '#ffffff', ho: 0, bloom: 0.38};
-const GOLD: Grade = {sun: '#ffb267', si: 5.8, off: [-48, 17, 38], sky: '#ffdcb5', gnd: '#7a6a48', hi: 0.78, fog: '#e2c7a2', env: 0.85, bg: 0.95, wash: '#ffd49c', wo: 0.12, haze: '#ffb25e', ho: 0.07, bloom: 0.5};
-const DUSK: Grade = {sun: '#ffb98a', si: 5.0, off: [-50, 15, 30], sky: '#a9c0da', gnd: '#5d6570', hi: 1.08, fog: '#b4c2cf', env: 0.92, bg: 0.92, wash: '#bccbdc', wo: 0.2, haze: '#8fa9c4', ho: 0.06, bloom: 0.45};
-const HAZE: Grade = {sun: '#fff0dc', si: 5.2, off: [-40, 33, 34], sky: '#d2e4ff', gnd: '#7f8a8a', hi: 0.76, fog: '#c9d3de', env: 1.0, bg: 1.0, wash: '#e2ebf5', wo: 0.14, haze: '#b6cbe6', ho: 0.08, bloom: 0.42};
-const GLOW: Grade = {sun: '#ffd09a', si: 5.2, off: [-30, 20, 40], sky: '#cfe2ff', gnd: '#77806f', hi: 0.62, fog: '#d9d6cc', env: 0.95, bg: 1.0, wash: '#ffe9c8', wo: 0.14, haze: '#f0cf94', ho: 0.05, bloom: 0.45};
+type Grade = {sun: string; si: number; off: V3; sky: string; gnd: string; hi: number; fog: string; env: number; bg: number; wash: string; wo: number; haze: string; ho: number; bloom: number; ex: number; ct: number};
+const DAY: Grade = {sun: '#ffd7a3', si: 5.6, off: [-40, 31, 36], sky: '#c4e2ff', gnd: '#8a8f5e', hi: 0.72, fog: '#b9c6d6', env: 1.0, bg: 1.05, wash: '#ffffff', wo: 0, haze: '#ffffff', ho: 0, bloom: 0.38, ex: 1.08, ct: 0.92};
+const GOLD: Grade = {sun: '#ffb267', si: 5.8, off: [-48, 17, 38], sky: '#ffdcb5', gnd: '#7a6a48', hi: 0.78, fog: '#e2c7a2', env: 0.85, bg: 0.95, wash: '#ffd49c', wo: 0.12, haze: '#ffb25e', ho: 0.07, bloom: 0.5, ex: 1.28, ct: 0.92};
+const DUSK: Grade = {sun: '#ffb98a', si: 5.0, off: [-50, 15, 30], sky: '#a9c0da', gnd: '#5d6570', hi: 1.08, fog: '#b4c2cf', env: 0.92, bg: 0.92, wash: '#bccbdc', wo: 0.2, haze: '#8fa9c4', ho: 0.06, bloom: 0.45, ex: 1.25, ct: 0.92};
+const HAZE: Grade = {sun: '#fff0dc', si: 5.2, off: [-40, 33, 34], sky: '#d2e4ff', gnd: '#7f8a8a', hi: 0.76, fog: '#c9d3de', env: 1.0, bg: 1.0, wash: '#e2ebf5', wo: 0.14, haze: '#b6cbe6', ho: 0.08, bloom: 0.42, ex: 1.12, ct: 0.93};
+const GLOW: Grade = {sun: '#ffd09a', si: 5.2, off: [-30, 20, 40], sky: '#cfe2ff', gnd: '#77806f', hi: 0.62, fog: '#d9d6cc', env: 0.95, bg: 1.0, wash: '#ffe9c8', wo: 0.14, haze: '#f0cf94', ho: 0.05, bloom: 0.45, ex: 1.08, ct: 0.93};
 const GRADES: [number, Grade][] = [[0, DAY], [A(7, -0.1), DAY], [A(7, 0.12), GOLD], [BREAK, GOLD], [BREAK + 0.5, DUSK], [A(18, 0.45), DUSK], [A(18, 0.85), HAZE], [A(30, -0.08), HAZE], [A(30, 0.15), GLOW]];
 const mixC = (a: string, b: string, k: number) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
 function gradeAt(t: number): Grade {
@@ -511,7 +511,7 @@ function gradeAt(t: number): Grade {
   const k = A === B ? 0 : ez(seg(t, ta, tb));
   const n = (x: number, y: number) => lerp(x, y, k);
   return {sun: mixC(A.sun, B.sun, k), si: n(A.si, B.si), off: [n(A.off[0], B.off[0]), n(A.off[1], B.off[1]), n(A.off[2], B.off[2])], sky: mixC(A.sky, B.sky, k), gnd: mixC(A.gnd, B.gnd, k),
-    hi: n(A.hi, B.hi), fog: mixC(A.fog, B.fog, k), env: n(A.env, B.env), bg: n(A.bg, B.bg), wash: mixC(A.wash, B.wash, k), wo: n(A.wo, B.wo), haze: mixC(A.haze, B.haze, k), ho: n(A.ho, B.ho), bloom: n(A.bloom, B.bloom)};
+    hi: n(A.hi, B.hi), fog: mixC(A.fog, B.fog, k), env: n(A.env, B.env), bg: n(A.bg, B.bg), wash: mixC(A.wash, B.wash, k), wo: n(A.wo, B.wo), haze: mixC(A.haze, B.haze, k), ho: n(A.ho, B.ho), bloom: n(A.bloom, B.bloom), ex: n(A.ex, B.ex), ct: n(A.ct, B.ct)};
 }
 
 // ---------------- whip blur ----------------
@@ -679,7 +679,7 @@ export const BridgeEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({n
   return (
     <AbsoluteFill style={{background: '#000', direction: 'ltr', fontFamily: 'Cairo, sans-serif'}}>
       {ready && (
-        <div style={{position: 'absolute', inset: 0, filter: blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : undefined,
+        <div style={{position: 'absolute', inset: 0, filter: `brightness(${g.ex.toFixed(3)}) contrast(${g.ct.toFixed(3)})` + (blurPx > 0.05 ? ` blur(${blurPx.toFixed(2)}px)` : ''), // a lift of the mids and a touch off the blacks: the picture reads in the sun
           transform: gl > 0 ? `translate(${(Math.sin(t * 173) * 14 * gl).toFixed(1)}px, ${(Math.cos(t * 131) * 8 * gl).toFixed(1)}px)` : undefined}}>
           <ThreeCanvas width={1080} height={1920} shadows gl={{antialias: false, preserveDrawingBuffer: true}} dpr={1}>
             <CamRig cam={cam} offsetY={-60} />
