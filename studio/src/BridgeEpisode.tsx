@@ -336,15 +336,15 @@ const KEYS: Key[] = [
   // 0 «جنود راجعين للثكنة، ماشين صفوف»: a soldier's face coming at us, then a pull-back that finds the whole column behind him
   ...MARCHING(0, A(0, 0.4), 0, 1.5, [0, 0], [184, 187], [1, 2], [2.3, 2.7], [52, 52]),
   K(A(0, 0.92), col(A(0, 0.92), 0, 1.1, 2.2), 200, 17, 8.6, 54),
-  // 1 «يسار، يمين، يسار»: the boots, all landing together
-  ...MARCHING(A(1, 0.2), A(1, 0.92), 0.2, 0.3, [0.9, 0.9], [212, 226], [36, 34], [2.8, 2.5], [46, 46]),
+  // 1 «يسار، يمين، يسار»: the left file from just ahead, low on the boots, the lens moving back with them (outside the file, clear of the tower)
+  ...MARCHING(A(1, 0.2), A(1, 0.92), -1.15, 0.6, [0.2, 0.2], [208, 214], [8, 7], [3.2, 3.0], [46, 46]),
   // 2 «يطلعون على جسر حديد معلّق فوق النهر»: back along the deck: the whole bridge, the column at its far end
   ...SH(A(2, 0.22), A(2, 0.9), [0, 1.9, 10], [0, 1.9, 9], [185, 183], [11, 9], [25, 21.5], [54, 54]),
   // 3 «والجسر يبدأ يهتز تحت رجولهم»: in front of them, at their height, and the planks start to move
   ...MARCHING(A(3, 0.2), A(3, 0.88), 0, 1.15, [0.4, 0.4], [168, 163], [4, 3], [5.4, 4.5], [54, 54]),
   K(A(3, 1.05), col(A(3, 1.05), 0, 1, 0), 160, 52, 6.4, 54), // up over the chain
   // 4 «له إيقاع خاص يهتز عليه»: out to the side, the column small on a span that rises and falls
-  ...SH(A(4, 0.2), A(4, 0.92), [0, 1.2, 9.6], [0, 1.2, 7.4], [128, 118], [3, 2], [17, 14.5], [56, 56]),
+  ...SH(A(4, 0.2), A(4, 0.92), col(A(4, 0.2), 0, 1.3, 2.2), col(A(4, 0.92), 0, 1.3, 2.2), [122, 114], [8, 7], [13, 11.5], [56, 56]),
   K(A(5, -0.02), col(A(5, -0.02), 0.2, 1, 1), 152, 46, 8, 54), // back over the chain, inside
   // 5 «والصدفة إن خطوة الجنود جاية»: over the first rows, looking down the column
   ...MARCHING(A(5, 0.24), A(5, 0.88), 0, 1.0, [1.4, 1.4], [168, 173], [20, 17], [6.6, 5.8], [54, 54]),
@@ -362,8 +362,8 @@ const KEYS: Key[] = [
   PA(A(10, 0.3), [-6.8, 4.2, -1.5], [0, 1.1, -0.5], 52),
   // 10–11 «ولو كانوا ماشين كل واحد على كيفه...»: in front of them again: every man on his own beat, looking around
   ...SH(A(10, 0.5), A(11, 0.9), col(A(10, 0.5), 0, 1.0, 0.9), col(A(11, 0.9), 0, 1.05, 0.7), [172, 188], [13, 8], [7.2, 5.4], [54, 54]),
-  // 12 «بس خطواتهم كلها وحدة»: the boots, together again
-  ...MARCHING(A(12, 0.22), A(12, 0.88), 0, 0.9, [2.6, 2.6], [258, 266], [7, 6], [9.5, 8.6], [46, 46], [-0.03, -0.02]),
+  // 12 «بس خطواتهم كلها وحدة»: the boots together again, seen from above over the west rail (no rail across a face)
+  ...MARCHING(A(12, 0.22), A(12, 0.88), -0.4, 0.2, [1.2, 1.2], [262, 268], [56, 52], [6.2, 5.6], [46, 46]),
   // 13 «تعجبهم الهزة، فيدوسون معها أكثر»: from below, their grins
   ...MARCHING(A(13, 0.16), A(13, 0.82), 0, 1.45, [0.5, 0.4], [174, 184], [-5, -6], [4.0, 3.2], [58, 58], [0.05, -0.03]),
   P(A(13, 1.0), [1.7, 7.9, -13.2], [BOLT[0], BOLT[1] - 0.4, BOLT[2]], 50), // up between the chains and over the east one
@@ -402,7 +402,7 @@ const KEYS: Key[] = [
   ...SH(A(27, 0.25), A(27, 0.95), [MX, 1.45, 17.6], [MX, 1.45, 17.6], [372, 366], [7, 6], [7.2, 6.0], [50, 50]),
   P(A(28, 0.1), [MX + 8.5, 3, 15], [MX + 2.4, 0.6, 4], 52), // off the end and out over the water
   // 28–29 «ويصرفون ملايين... قطع تمسك تمايله»: along the side of the deck, the yellow dampers going on one after another
-  ...SH(A(28, 0.32), A(29, 0.92), [MX + 2.3, 0.5, 1.0], [MX + 2.3, 0.5, -1.0], [424, 432], [8, 7], [6.2, 5.4], [54, 54]),
+  ...SH(A(28, 0.32), A(29, 0.92), [MX + 2.3, 0.45, 1.0], [MX + 2.3, 0.45, -1.0], [406, 414], [3, 2], [5.4, 4.8], [54, 54]),
   P(A(30, 0.02), [MX + 5.5, 4.6, -11], [MX + 1.5, 1.4, -20], 54),
   // 30 «وعشان كذا، للحين، الجيوش تأمر جنودها»: from the bridge end: a platoon and its officer, facing us
   ...SH(A(30, 0.24), A(30, 0.94), [MX + 0.35, 1.5, -22.6], [MX + 0.45, 1.5, -22.4], [372, 366], [7, 5], [9.0, 7.6], [52, 52]),
