@@ -27,7 +27,7 @@ export const CHAIN_TOP = TOWER_H - 0.7;
 export const MX = 300; // the modern bridge, downstream
 export const MHALF = 17;
 export const MDECK = 0.6;
-export const BOLT: V3 = [-TOWER_X, CHAIN_TOP, -TOWER_Z];
+export const BOLT: V3 = [TOWER_X, CHAIN_TOP, -TOWER_Z]; // south-east tower: the side the camera stays on for the whole fall
 
 /** ground height across the river (banks at 0, slope from |z| 12 to 15.5 down to the bed) */
 export const groundY = (z: number) => {
@@ -103,7 +103,7 @@ export type Mats = ReturnType<typeof useGround>;
 
 /** the real sky photo (Poly Haven kloofendal puresky, CC0) as the background and as the light and reflections;
  *  long fog in the photo's horizon colour so the far land melts into it (the camera climbs over the clouds) */
-export const Sky34: React.FC<{rot?: number; env?: number}> = ({rot = 2.2, env = 0.8}) => {
+export const Sky34: React.FC<{rot?: number; env?: number; bg?: number; fog?: string}> = ({rot = 2.2, env = 0.8, bg = 1.05, fog = '#b9c6d6'}) => {
   const {scene} = useThree();
   useLayoutEffect(() => {
     if (SKY_HDR) { scene.background = SKY_HDR; scene.environment = SKY_HDR; }
@@ -111,7 +111,8 @@ export const Sky34: React.FC<{rot?: number; env?: number}> = ({rot = 2.2, env = 
     return () => { scene.fog = null; };
   }, [scene]);
   useLayoutEffect(() => {
-    scene.backgroundIntensity = 1.05; scene.backgroundBlurriness = 0; scene.backgroundRotation.set(0, rot, 0);
+    scene.backgroundIntensity = bg; scene.backgroundBlurriness = 0; scene.backgroundRotation.set(0, rot, 0);
+    if (scene.fog) (scene.fog as THREE.Fog).color.set(fog); // the light of each act: the haze takes its colour
     scene.environmentIntensity = env; scene.environmentRotation.set(0, rot, 0);
   });
   return null;
@@ -426,7 +427,7 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
           </group>
         ))}
       </Ink>
-      {/* the bolt that gives way: through the chain's eye at the top of the south-west tower */}
+      {/* the bolt that gives way: through the chain's eye at the top of the south-east tower */}
       {!boltGone && (
         <group position={BOLT}>
           <mesh material={boltMat} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.07, 0.07, 1.25, 14]} /></mesh>

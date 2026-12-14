@@ -5,7 +5,8 @@ import {AbsoluteFill, Html5Audio, Sequence, continueRender, delayRender, staticF
 import {loadFont} from '@remotion/fonts';
 import {CamRig, Cam, Post, CloudField} from './three/common';
 import {Real} from './scenes/crumple/real';
-import {Captions, CapLine} from './components/Captions';
+import {CapLine} from './components/Captions';
+import {ChunkCaptions} from './components/ChunkCaptions';
 import {clamp, lerp} from './lib/anim';
 import {CamPos, Fig} from './scenes/crumple/card';
 import {Face, LOOKS, Look, Pose, REST, handAt} from './scenes/crumple/fig';
@@ -33,7 +34,7 @@ loadFont({family: 'Cairo', url: staticFile('fonts/Cairo.ttf'), weight: '200 1000
 export const BR_FPS = 30;
 export const HAS_VO = false;
 const LINES = caps as unknown as CapLine[];
-export const BRIDGE_DUR = LINES[LINES.length - 1].e + 0.9;
+export const BRIDGE_DUR = LINES[LINES.length - 1].e + 0.35; // end on the last picture and cut (Rick's: no outro)
 export const BRIDGE_FRAMES = Math.ceil(BRIDGE_DUR * BR_FPS);
 const bs = (i: number) => LINES[i].s;
 const be = (i: number) => LINES[i].e;
@@ -291,51 +292,84 @@ const K = (time: number, target: V3, yawDeg: number, pitchDeg: number, dist: num
   return [time, {x: target[0] + dist * Math.sin(y) * Math.cos(p), y: target[1] + dist * Math.sin(p), z: target[2] + dist * Math.cos(y) * Math.cos(p), tx: target[0], ty: target[1], tz: target[2], fov, roll}];
 };
 const fz = frontZ;
+/**
+ * one shot: the camera holds a framing for the whole line and only drifts (a slow push, a few degrees of orbit),
+ * like Rick's: nearly still while the line lands, the speed only in the short moves between shots.
+ * [target at the start, at the end], [yaw], [pitch], [distance], [lens]
+ */
+type Pair = [number, number];
+const SH = (a: number, b: number, tA: V3, tB: V3, yaw: Pair, pitch: Pair, dist: Pair, fov: Pair, roll: Pair = [0, 0]): Key[] =>
+  [K(a, tA, yaw[0], pitch[0], dist[0], fov[0], roll[0]), K(b, tB, yaw[1], pitch[1], dist[1], fov[1], roll[1])];
+/** a point on the head of the column, at time s */
+const col = (s: number, x: number, y: number, dz: number): V3 => [x, y, fz(s) + dz];
 const KEYS: Key[] = [
-  K(0, [0, 0.9, fz(0) + 3.5], 192, 68, 19, 46), // from above: the column on the road
-  K(0.75, [0, 1.1, fz(0.75) + 1.5], 192, 50, 5.4, 44), // drop in front of the column, under the tower's beam
-  K(bs(1) - 0.1, [0, 1.45, fz(bs(1) - 0.1) - 0.4], 180, 7, 3.6, 40), // dive down and in to the first soldier, walking at the lens
-  K(bs(1) + 1.1, [0.6, 1.3, fz(bs(1) + 1.1) + 1], 212, 6, 3.4, 40, -0.03), // slide along the column, still closing in
-  K(bs(2) + 0.4, [0, 1, 10], 200, 24, 24, 46), // rise: the iron bridge over the river, the column coming on to it
-  K(bs(3) + 0.5, [0, 0.9, fz(bs(3) + 0.5)], 165, 4, 5.5, 42), // down onto the deck: it starts to bounce under their feet
-  K(bs(4) + 0.2, [0, 0, 8], 150, 32, 26, 50), // quick up behind the column: the whole span ahead of them
-  K(bs(4) + 1.9, [0, 0.2, 4], 138, 27, 17, 48), // push in on the span, bouncing on its own beat
-  K(bs(5) + 0.6, [0, 0.6, fz(bs(5) + 0.6) + 3], 120, 30, 9, 46), // round the side of the column, over their heads
-  K(bs(6) + 0.3, [0.2, 0.75, fz(bs(6) + 0.3) - 0.3], 200, 10, 5.4, 42, 0.04), // down in front of them, low on the boots and the planks: same beat
-  K(bs(7) + 0.3, [0, 1.1, fz(bs(7) + 0.3) + 2], 120, 24, 8.5, 44), // up and out a little: each step lands as the deck goes down
-  K(bs(7) + 1.7, [0, 1.1, fz(bs(7) + 1.7) + 1.6], 112, 21, 6.4, 42), // and in on it
-  K(bs(8) + 0.9, [SWING_PIVOT[0] + 0.4, 1.7, SWING_PIVOT[2]], 34, 7, 10.5, 44), // whip over to the swing on the bank
-  K(be(9) + 0.1, [SWING_PIVOT[0] + 0.3, 2.1, SWING_PIVOT[2]], 64, 10, 9.6, 44), // higher every push
-  K(bs(10) + 1.0, [0, 0.8, fz(bs(10) + 1.0) + 2.5], 100, 16, 11, 42), // back to the bridge: out of step, the bounce dies
-  K(bs(12) + 0.3, [0.6, 0.8, fz(bs(12) + 0.3) + 1.8], 75, 6, 6.5, 40), // in step again
-  K(bs(13) + 0.4, [0, 1.1, fz(bs(13) + 0.4) + 2], 150, -3, 5.2, 44, -0.05), // low: they stomp for fun
-  K(bs(14) + 0.3, BOLT, 235, 8, 3.6, 38), // swoop up onto the bolt, glowing
-  K(BREAK + 0.45, [-1.5, 1.5, -13], 238, 22, 16, 46), // it snaps: fast pull back and up
-  K(be(15) - 0.2, [0, -1, -11], 225, 18, 17, 45), // the end in the river, the splash settling
-  K(bs(16) + 1.2, [0, -0.7, -11.5], 250, 12, 7.5, 42), // down to them, knee deep (from upstream, clear of the tower)
-  K(be(17) + 0.2, [0, 0.3, -16], 195, 10, 7, 42), // climbing out alive
-  K(bs(18) + 1.0, [70, 34, 0], 262, 14, 55, 50), // up and away over the clouds, down the river
-  K(be(18) - 0.2, [215, 30, 0], 268, 18, 55, 50),
-  K(bs(19) + 0.5, [MX, 1, 0], 300, 32, 42, 48), // dive onto today's city and the new footbridge, full of people
-  K(bs(21) - 0.2, [MX, 1.4, 3], 322, 14, 9, 42), // track along: everyone on his own step
-  K(bs(22) + 0.4, [MX, 1.2, 3], 6, 6, 10, 44), // swing round to look down the deck: it sways sideways
-  K(be(23), [MX, 1.2, 1], 22, 24, 6.5, 43), // in on them leaning with it
-  K(bs(25) - 0.2, [MX, 0.95, 0.5], 12, 30, 5.8, 42), // down on their feet: all on the bridge's beat now
-  K(be(25) - 0.1, [MX, 0.9, 0.2], 20, 32, 5.0, 40, 0.03), // closer, the steps in time
-  K(bs(26) + 0.9, [MX, 0.5, 0], 32, 30, 22, 46), // fast up and out: it sways more and more
-  K(bs(27) + 0.2, [MX, 0.5, 4], 40, 38, 28, 46), // high: emptied and shut
-  K(be(27) + 0.15, [MX, 1, 17.4], 25, 12, 8.5, 42), // down on the barrier
-  K(bs(28) + 0.9, [MX + 2.3, 0.2, 1], 90, -3, 5.2, 46), // out beside the deck edge, just under it: the dampers going in
-  K(be(29), [MX + 2.3, 0.2, -7], 110, -1, 5.6, 46),
-  K(bs(30) + 0.6, [MX + 0.6, 1.3, -23.5], 120, 10, 7.5, 42), // up onto the south bank: a platoon at the bridge
-  K(bs(31) + 0.4, [MX, 1.2, -19], 158, 13, 9.5, 44), // the order: break step, and over they go
-  K(BRIDGE_DUR, [MX, 1.1, -16.5], 165, 15, 11.5, 45), // ease to a still frame, the bridge ahead of them
+  // 0 «جنود راجعين للثكنة»: from high above, a slow crane down on the column on the road
+  ...SH(0, 1.45, col(0, 0, 0.9, 3.5), col(1.45, 0, 1.0, 3), [192, 190], [66, 54], [19, 14.5], [46, 45]),
+  // 1 «يسار، يمين، يسار»: down to the boots, all landing together (macro)
+  ...SH(2.25, 3.4, col(2.25, 0.3, 0.45, 0.4), col(3.4, 0.3, 0.45, 0.4), [204, 210], [7, 6], [2.9, 2.55], [38, 37]),
+  // 2 «يطلعون على جسر حديد معلّق فوق النهر»: pull back and up, the whole iron bridge and the column coming on
+  ...SH(4.2, 5.55, [0, 1, 10], [0, 1, 8.5], [186, 184], [24, 22], [24, 21], [46, 46]),
+  // 3 «والجسر يبدأ يهتز تحت رجولهم»: low on the deck in front of them, it starts to bounce
+  ...SH(6.2, 7.35, col(6.2, 0, 0.6, 0), col(7.35, 0, 0.6, 0), [166, 160], [5, 5], [5.6, 5.0], [42, 42]),
+  K(7.62, col(7.62, 0, 0.6, 0), 160, 46, 5.6, 42), // rise over the side rail before going out
+  // 4 «له إيقاع خاص يهتز عليه»: out to the side, the whole span bouncing on its own beat
+  ...SH(8.05, 9.85, [0, 0, 6], [0, 0.2, 3.5], [126, 121], [22, 20], [30, 25.5], [48, 48]),
+  // 5 «والصدفة إن خطوة الجنود جاية»: over their heads, from the side
+  ...SH(10.45, 11.6, col(10.45, 0, 0.9, 2), col(11.6, 0, 0.9, 2), [124, 118], [22, 21], [9, 8.2], [44, 44]),
+  // 6 «على نفس إيقاعه بالضبط»: down on the boots and the planks, same beat (macro)
+  ...SH(12.1, 13.05, col(12.1, 0.2, 0.5, -0.3), col(13.05, 0.2, 0.5, -0.3), [200, 206], [8, 8], [4.3, 3.9], [40, 40], [0.03, 0.03]),
+  // 7 «فكل خطوة تنزل باللحظة المناسبة وتزيد الهزة»: medium, from the side, slow push
+  ...SH(13.6, 15.4, col(13.6, 0, 1.0, 2), col(15.4, 0, 1.0, 1.6), [118, 112], [20, 18], [8.6, 6.8], [44, 42]),
+  [15.9, {x: 4.6, y: 3.6, z: 19.5, tx: 0, ty: 1.5, tz: 22, fov: 44, roll: 0}], // out past the north-east tower, outside the chain
+  // 8–9 «زي المرجيحة... كل مرة تطير أعلى»: the swing on the bank, a slow orbit as it climbs
+  ...SH(16.4, 18.0, [SWING_PIVOT[0] + 0.4, 1.7, SWING_PIVOT[2]], [SWING_PIVOT[0] + 0.4, 1.9, SWING_PIVOT[2]], [36, 46], [7, 8], [10.5, 9.7], [44, 44]),
+  K(19.15, [SWING_PIVOT[0] + 0.3, 2.1, SWING_PIVOT[2]], 58, 10, 9.0, 44),
+  [19.7, {x: 3.5, y: 10, z: 22, tx: 0, ty: 1, tz: 6, fov: 44, roll: 0}], // whip back high over the north tower
+  // 10–11 «ولو كانوا ماشين كل واحد على كيفه...»: back on the bridge, a slow orbit while they go out of step
+  ...SH(20.35, 23.3, col(20.35, 0, 0.8, 2.5), col(23.3, 0.3, 0.8, 2), [100, 86], [16, 15], [11, 9.2], [42, 42]),
+  // 12 «بس خطواتهم كلها وحدة»: from above the side rail, all the boots in step again
+  ...SH(23.85, 24.75, col(23.85, 0.4, 0.4, 2.2), col(24.75, 0.4, 0.4, 2.2), [72, 68], [36, 34], [6.4, 6.0], [40, 40]),
+  // 13 «تعجبهم الهزة، فيدوسون معها أكثر»: low beside them, outside the rail: their grins
+  ...SH(25.35, 26.85, col(25.35, 0, 1.1, 2), col(26.85, 0, 1.1, 2), [118, 124], [8, 7], [5.6, 5.0], [44, 44], [-0.04, -0.03]),
+  // 14 «لين ينكسر برغي بالجسر»: up the outside of the east chain onto the bolt, held still for the snap (macro)
+  ...SH(27.55, 27.95, BOLT, BOLT, [38, 41], [5, 5], [3.4, 3.2], [36, 36]),
+  // 15 «ويطيح طرفه بالنهر»: snap, the camera jumps back and up over the river side to see the end go in
+  ...SH(28.5, 30.3, [-0.5, -0.2, -11.5], [-0.5, -0.6, -11.5], [70, 64], [21, 18], [16, 14], [46, 45]),
+  // 16 «ومن حظهم، النهر هذاك اليوم كان واطي»: down to them, knee deep
+  ...SH(30.95, 32.5, [0, -0.7, -11.5], [0, -0.7, -11.8], [76, 84], [12, 11], [7.6, 6.7], [42, 42]),
+  // 17 «فيطلعون كلهم عايشين»: climbing out alive
+  ...SH(33.0, 33.85, [0, 0.3, -15.5], [0, 0.3, -15.5], [104, 110], [10, 10], [7, 6.5], [42, 42]),
+  // 18 «وبعد سنين طويلة»: up and away over the clouds, down the river...
+  K(34.85, [70, 34, 0], 262, 14, 55, 50),
+  K(35.75, [215, 30, 0], 268, 18, 55, 50),
+  // 18–19 «لندن تفتح جسر جديد للمشاة، ويمشي عليه آلاف»: ...and out of them over today's city, a slow push on the new bridge
+  ...SH(36.45, 37.5, [MX, 1, 0], [MX, 1, 0.5], [302, 308], [30, 27], [44, 38], [48, 47]),
+  // 20–21 «وهالمرة ما فيه جنود، كل واحد ماشي على كيفه»: along the deck, high over their heads
+  ...SH(38.1, 40.25, [MX, 1.4, 4], [MX, 1.4, 1.5], [322, 330], [16, 16], [9.5, 8.6], [42, 42]),
+  // 22 «بس الجسر يميل تحتهم شوي»: round to look down the deck, it sways sideways
+  ...SH(40.85, 41.8, [MX, 1.2, 3], [MX, 1.2, 3], [4, 9], [19, 18], [10.8, 9.8], [44, 44]),
+  // 23 «فكل واحد يميل معه»: in on them leaning with it
+  ...SH(42.35, 43.75, [MX, 1.2, 1.2], [MX, 1.2, 1], [18, 24], [24, 23], [7, 6.3], [43, 43]),
+  // 24 «تصير خطوات الآلاف كلها»: down on their feet (macro, from above their heads)
+  ...SH(44.35, 46.2, [MX, 0.5, 0.6], [MX, 0.5, 0.4], [12, 17], [36, 34], [5.8, 5.1], [40, 40], [0.02, 0.03]),
+  // 25 «على إيقاع الجسر، زي الجنود بالضبط»: out beside the bridge, the whole crowd in profile, stepping as one
+  ...SH(46.75, 48.3, [MX, 1.2, 0], [MX, 1.2, 0], [80, 74], [7, 7], [14, 12.6], [44, 44]),
+  // 26 «والجسر يميل أكثر وأكثر»: up and out, high
+  ...SH(48.9, 49.8, [MX, 0.5, 0], [MX, 0.5, 0], [60, 54], [29, 30], [24, 22.5], [46, 46]),
+  // 27 «لين يسكّرونه بعد يومين»: down on the barrier
+  ...SH(50.4, 51.25, [MX, 1, 17.4], [MX, 1, 17.4], [30, 25], [12, 12], [9, 8.2], [42, 42]),
+  // 28–29 «ويصرفون ملايين... قطع تمسك تمايله»: beside the deck edge, just under it: the dampers (macro)
+  ...SH(51.8, 54.25, [MX + 2.3, 0.2, 1], [MX + 2.3, 0.2, -0.8], [92, 104], [-3, -1], [5.2, 4.9], [46, 46]),
+  // 30 «وعشان كذا، للحين، الجيوش تأمر جنودها»: the south bank, a platoon at the bridge
+  ...SH(54.95, 56.4, [MX + 0.6, 1.3, -23.5], [MX + 0.6, 1.3, -23.3], [128, 136], [10, 10], [7.8, 7.0], [42, 42]),
+  // 31 «يكسرون خطوتهم، كل ما يقطعون جسر»: the order, and over they go: the last picture
+  ...SH(56.95, BRIDGE_DUR, [MX, 1.2, -19], [MX, 1.2, -18.2], [160, 164], [13, 13], [9.5, 8.6], [44, 44]),
 ];
 
 // smooth camera: every channel (position, target, lens, roll) goes through the keys on a monotone cubic in time
 // (no overshoot), then the whole path is low-passed with a gaussian, so speed and turning change gently everywhere:
 // no jumps, no jerks, no sudden stops. Sampled once per frame and read back with a cubic between samples.
-const CAM_SIGMA = 0.45; // seconds
+const CAM_SIGMA = 0.2; // seconds: light, so the holds stay holds
 function monoSlopes(xs: number[], ys: number[]) {
   const n = xs.length, d: number[] = [], m: number[] = new Array(n).fill(0);
   for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
@@ -375,6 +409,52 @@ export function camAt(t: number): Cam {
   return {x, y: Math.max(y, floor), z, tx, ty, tz, fov, roll};
 }
 
+// ---------------- the light of each act ----------------
+/*
+ * Rick's moves the time of day with the story. Here it is one day and then another:
+ * bright day on the road and the bridge, golden afternoon while the bounce builds, dusk the moment the bolt goes,
+ * a cool hazy morning in today's London, and a golden end. Each change happens inside a camera move.
+ * sun: colour, strength, where it sits (lower = longer shadows); sky light; haze colour; a colour wash over the frame.
+ */
+type Grade = {sun: string; si: number; off: V3; sky: string; gnd: string; hi: number; fog: string; env: number; bg: number; wash: string; wo: number; haze: string; ho: number; bloom: number};
+const DAY: Grade = {sun: '#ffd7a3', si: 5.6, off: [-40, 31, 36], sky: '#c4e2ff', gnd: '#8a8f5e', hi: 0.5, fog: '#b9c6d6', env: 1.0, bg: 1.05, wash: '#ffffff', wo: 0, haze: '#ffffff', ho: 0, bloom: 0.38};
+const GOLD: Grade = {sun: '#ffb267', si: 5.2, off: [-48, 17, 38], sky: '#ffdcb5', gnd: '#7a6a48', hi: 0.48, fog: '#e2c7a2', env: 0.85, bg: 0.95, wash: '#ffd49c', wo: 0.32, haze: '#ffb25e', ho: 0.07, bloom: 0.5};
+const DUSK: Grade = {sun: '#ff8f72', si: 3.6, off: [-52, 9, 40], sky: '#a396a6', gnd: '#4a3e48', hi: 0.62, fog: '#c5b6b9', env: 0.72, bg: 0.78, wash: '#c9a9bc', wo: 0.5, haze: '#8d6f8a', ho: 0.08, bloom: 0.55};
+const HAZE: Grade = {sun: '#fff0dc', si: 5.2, off: [-40, 33, 34], sky: '#d2e4ff', gnd: '#7f8a8a', hi: 0.55, fog: '#c9d3de', env: 1.0, bg: 1.0, wash: '#e2ebf5', wo: 0.22, haze: '#b6cbe6', ho: 0.08, bloom: 0.42};
+const GLOW: Grade = {sun: '#ffbe6a', si: 5.0, off: [-46, 15, 40], sky: '#ffe2bd', gnd: '#7a6a48', hi: 0.5, fog: '#e1c79a', env: 0.88, bg: 0.95, wash: '#ffd99c', wo: 0.34, haze: '#e1b665', ho: 0.09, bloom: 0.52};
+const GRADES: [number, Grade][] = [[0, DAY], [13.05, DAY], [13.6, GOLD], [BREAK, GOLD], [BREAK + 0.5, DUSK], [35.6, DUSK], [36.4, HAZE], [54.25, HAZE], [54.95, GLOW]];
+const mixC = (a: string, b: string, k: number) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
+function gradeAt(t: number): Grade {
+  let i = 0; while (i < GRADES.length - 2 && t >= GRADES[i + 1][0]) i++;
+  const [ta, A] = GRADES[i], [tb, B] = GRADES[i + 1];
+  const k = A === B ? 0 : ez(seg(t, ta, tb));
+  const n = (x: number, y: number) => lerp(x, y, k);
+  return {sun: mixC(A.sun, B.sun, k), si: n(A.si, B.si), off: [n(A.off[0], B.off[0]), n(A.off[1], B.off[1]), n(A.off[2], B.off[2])], sky: mixC(A.sky, B.sky, k), gnd: mixC(A.gnd, B.gnd, k),
+    hi: n(A.hi, B.hi), fog: mixC(A.fog, B.fog, k), env: n(A.env, B.env), bg: n(A.bg, B.bg), wash: mixC(A.wash, B.wash, k), wo: n(A.wo, B.wo), haze: mixC(A.haze, B.haze, k), ho: n(A.ho, B.ho), bloom: n(A.bloom, B.bloom)};
+}
+
+// ---------------- whip blur ----------------
+/** how fast the picture moves (frame heights per second): turning plus zooming, from the camera path itself */
+const MOTION = (() => {
+  const N = CAM_SAMPLES[0].length, out: number[] = new Array(N).fill(0);
+  const at = (i: number) => {
+    const [x, y, z, tx, ty, tz, fov] = CAM_SAMPLES.map((c) => c[i]);
+    const d = new THREE.Vector3(tx - x, ty - y, tz - z), L = d.length();
+    return {d: d.normalize(), s: L * Math.tan((fov * Math.PI) / 360), h: Math.tan((fov * Math.PI) / 360)};
+  };
+  for (let i = 1; i < N; i++) {
+    const a = at(i - 1), b = at(i);
+    out[i] = (Math.acos(clamp(a.d.dot(b.d), -1, 1)) / (2 * a.h) + 0.5 * Math.abs(Math.log(b.s / a.s))) * CAM_HZ;
+  }
+  out[0] = out[1];
+  // a touch of smoothing so the blur breathes in and out with the move
+  return out.map((_, i) => { let a = 0, w = 0; for (let k = -3; k <= 3; k++) { const j = clamp(i + k, 0, N - 1), g = Math.exp(-0.5 * (k / 1.5) ** 2); a += out[j] * g; w += g; } return a / w; });
+})();
+/** blur in px (1080 wide): none while a shot holds, rising only inside the fast moves between shots (Rick's whip-blur) */
+const whipBlur = (t: number) => { const m = MOTION[clamp(Math.round(t * CAM_HZ), 0, MOTION.length - 1)]; return clamp((m - 0.55) * 4.5, 0, 13); };
+/** the one stylised glitch, on the biggest beat: the bolt snapping */
+const glitch = (t: number) => { const k = t - BREAK; return k < 0 || k > 0.32 ? 0 : (1 - k / 0.32) * (0.6 + 0.4 * Math.sin(k * 90)); };
+
 // ---------------- effects ----------------
 const sparkGeo = new THREE.BoxGeometry(1, 1, 1);
 const sparkMat = new THREE.MeshBasicMaterial({color: new THREE.Color(4, 2.6, 1.1), toneMapped: false, transparent: true});
@@ -411,7 +491,6 @@ const BoltBits: React.FC<{t: number}> = ({t}) => {
 };
 
 // ---------------- the scene ----------------
-const SUN_OFF: V3 = [-40, 31, 36]; // a warm, lower afternoon sun: long, crisp shadows
 const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
   const m = useGround();
   const cp: V3 = [cam.x, cam.y, cam.z];
@@ -421,16 +500,17 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
   const focus = useMemo(() => new THREE.Object3D(), []);
   const fx = clamp(cam.tx, -40, MX + 40), fzc = clamp(cam.tz, -40, 40);
   focus.position.set(fx, 0, fzc); focus.updateMatrixWorld();
-  const sunP: V3 = [fx + SUN_OFF[0], SUN_OFF[1], fzc + SUN_OFF[2]];
+  const g = gradeAt(t);
+  const sunP: V3 = [fx + g.off[0], g.off[1], fzc + g.off[2]];
   const sunYaw = (p: V3) => Math.atan2(sunP[0] - p[0], sunP[2] - p[2]);
   const boltGlow = seg(t, bs(13) + 0.6, BREAK) * (0.75 + 0.25 * Math.sin(t * 30));
   const cast: Who[] = old ? [...soldiers(t, d), ...swingCast(t)] : [...crowd(t, nd), ...platoon(t)];
   return (
     <>
-      <Sky34 env={1.0} />
-      <hemisphereLight args={['#c4e2ff', '#8a8f5e', 0.5]} />
+      <Sky34 env={g.env} bg={g.bg} fog={g.fog} />
+      <hemisphereLight args={[g.sky, g.gnd, g.hi]} />
       <primitive object={focus} />
-      <directionalLight position={sunP} target={focus} intensity={5.6} color="#ffd7a3" castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
+      <directionalLight position={sunP} target={focus} intensity={g.si} color={g.sun} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
         shadow-camera-left={-24} shadow-camera-right={24} shadow-camera-top={24} shadow-camera-bottom={-24} shadow-camera-near={1} shadow-camera-far={160} />
       <Real>
         <Land t={t} m={m} />
@@ -462,11 +542,43 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
   );
 };
 
+/*
+ * the sound under the voice, so there is never a silent moment (Rick's: a bed all the way, a whoosh on every fast move):
+ * a river bed for 1831, the march on the beat of the bridge, a whoosh in each whip, wind in the clouds, today's street.
+ * [start, file (a bare name is one of the ep33 recorded sounds; a path is under public/), volume]
+ */
+const WHOOSHES: [number, number][] = (() => {
+  const out: [number, number][] = [];
+  for (let i = 2; i < MOTION.length - 2; i++) {
+    const m = MOTION[i];
+    if (m < 1.1 || m < MOTION[i - 1] || m < MOTION[i + 1]) continue;
+    const t = i / CAM_HZ;
+    if (Math.abs(t - BREAK) < 0.8 || (t > bs(18) && t < 36.4)) continue; // the bolt has its own sound; the clouds have wind
+    if (out.length && t - out[out.length - 1][0] < 0.6) { if (m > out[out.length - 1][1]) out[out.length - 1] = [t, m]; continue; }
+    out.push([t, m]);
+  }
+  return out;
+})();
+const MARCH: [number, string, number][] = (() => {
+  const out: [number, string, number][] = [];
+  for (let t = 0.3; t < BREAK - 0.05; t += STEP) {
+    const loose = outOfStep(t);
+    const swing = t > 15.6 && t < 19.6; // the swing on the bank: the march far off
+    const v = (swing ? 0.06 : t > bs(13) ? 0.34 : 0.22);
+    if (loose > 0.5) { for (let k = 0; k < 3; k++) out.push([t + hsh(t * 10 + k) * STEP, 'ep34_bridge/step.mp3', v * 0.45]); }
+    else out.push([t, 'ep34_bridge/step.mp3', v]);
+  }
+  return out;
+})();
 export const SFX34: [number, string, number][] = [
-  [BREAK - 0.05, 'iron_thud', 0.4], // the bolt gives
-  [BREAK + 0.08, 'crash_hard', 0.22], // the deck comes down
-  [LONDON + 0.4, 'street_amb', 0.06], // today's city
-  [bs(31) + 0.2, 'boss_steps', 0.2], // the platoon walks over, loose
+  [0, 'ep34_bridge/river_bed.mp3', 0.55], // the river under the old bridge
+  ...MARCH,
+  ...WHOOSHES.map(([t, m]): [number, string, number] => [t - 0.38, 'ep34_bridge/whoosh.mp3', clamp(0.12 + 0.08 * m, 0.15, 0.42)]),
+  [BREAK - 0.05, 'iron_thud', 0.45], // the bolt gives
+  [BREAK + 0.08, 'crash_hard', 0.26], // the deck comes down
+  [bs(18) - 0.1, 'ep34_bridge/wind_high.mp3', 0.5], // up through the clouds
+  ...[0, 1, 2, 3, 4].map((k): [number, string, number] => [LONDON + 0.9 + k * 4.85, 'street_amb', 0.12]), // today's city
+  [bs(31) + 0.2, 'boss_steps', 0.22], // the platoon walks over, loose
 ];
 export const BridgeEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({noCaps = false, atFrame}) => {
   const now = useCurrentFrame();
@@ -474,29 +586,39 @@ export const BridgeEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({n
   const {fps} = useVideoConfig();
   const t = frame / fps;
   const cam = camAt(t);
+  const g = gradeAt(t);
+  const blurPx = whipBlur(t), gl = glitch(t);
+  // depth of field only on the close shots (Rick's macro shots of the mechanism); wide shots stay sharp to the horizon
+  const camD = Math.hypot(cam.tx - cam.x, cam.ty - cam.y, cam.tz - cam.z);
+  const focusRange = camD < 8 ? camD * 1.3 : camD * 1.3 + (camD - 8) * 12;
   const [ready, setReady] = useState(false);
   const [hold] = useState(() => delayRender('ep34 textures'));
   useEffect(() => { Promise.all([texReady, ready34]).then(() => { setReady(true); continueRender(hold); }); }, [hold]);
   return (
     <AbsoluteFill style={{background: '#000', direction: 'ltr', fontFamily: 'Cairo, sans-serif'}}>
       {ready && (
-        <ThreeCanvas width={1080} height={1920} shadows gl={{antialias: false, preserveDrawingBuffer: true}} dpr={1}>
-          <CamRig cam={cam} offsetY={170} />
-          <CamPos.Provider value={[cam.x, cam.y, cam.z]}>
-            <World t={t} cam={cam} />
-          </CamPos.Provider>
-          {/* deep focus, everything sharp (Rick keeps the whole frame readable) */}
-          <Post dof={false} ao={1.25} aoRadius={0.8} bloom={0.38} bloomThreshold={1.25} vignette={0.16} sat={0.1} />
-        </ThreeCanvas>
+        <div style={{position: 'absolute', inset: 0, filter: blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : undefined,
+          transform: gl > 0 ? `translate(${(Math.sin(t * 173) * 14 * gl).toFixed(1)}px, ${(Math.cos(t * 131) * 8 * gl).toFixed(1)}px)` : undefined}}>
+          <ThreeCanvas width={1080} height={1920} shadows gl={{antialias: false, preserveDrawingBuffer: true}} dpr={1}>
+            <CamRig cam={cam} offsetY={-60} />
+            <CamPos.Provider value={[cam.x, cam.y, cam.z]}>
+              <World t={t} cam={cam} />
+            </CamPos.Provider>
+            <Post dof focus={[cam.tx, cam.ty, cam.tz]} focusRange={focusRange} bokeh={2.2} blurDim={0.1} aberration={0.0015 + gl * 0.012}
+              ao={1.25} aoRadius={0.8} bloom={g.bloom} bloomThreshold={1.15} vignette={0.2} sat={0.1} />
+          </ThreeCanvas>
+        </div>
       )}
-      {!noCaps && <Captions lines={LINES} t={t} top={300} light colors={{o: '#ff8a2a', c: '#2ec0ff', r: '#ff5468'}}
-        accentEdge="0 0 2px #0a0f18, 0 0 5px #0a0f18ee, 0 2px 6px #0a0f18dd, 0 6px 22px #0a0f1899"
-        edge="0 0 2px #0a0f18, 0 0 5px #0a0f18dd, 0 2px 6px #0a0f18cc, 0 6px 22px #0a0f1899" />}
+      {/* the colour of the act: a wash over the whole picture, and a soft glow of haze from the top of the frame */}
+      {g.wo > 0.002 && <AbsoluteFill style={{background: g.wash, mixBlendMode: 'multiply', opacity: g.wo}} />}
+      {g.ho > 0.002 && <AbsoluteFill style={{background: `radial-gradient(120% 70% at 30% 0%, ${g.haze} 0%, ${g.haze}00 75%)`, mixBlendMode: 'screen', opacity: g.ho * 4}} />}
+      {gl > 0 && <AbsoluteFill style={{background: `linear-gradient(transparent ${(40 + 30 * Math.sin(t * 60)).toFixed(0)}%, #ffffff55 ${(42 + 30 * Math.sin(t * 60)).toFixed(0)}%, transparent ${(46 + 30 * Math.sin(t * 60)).toFixed(0)}%)`, mixBlendMode: 'screen', opacity: gl}} />}
+      {!noCaps && <ChunkCaptions lines={LINES} t={t} />}
       {HAS_VO && <Html5Audio src={staticFile('ep34_bridge/vo.wav')} />}
       {/* real recorded SFX (Freesound CC0, the ep33 set; see public/ep33_crumple/sfx/SOURCES.md), low under the voice */}
       {SFX34.map(([sec, file, vol]) => (
         <Sequence key={file + sec} from={Math.round(sec * BR_FPS)} layout="none">
-          <Html5Audio src={staticFile(`ep33_crumple/sfx/${file}.mp3`)} volume={vol} />
+          <Html5Audio src={staticFile(file.includes('/') ? file : `ep33_crumple/sfx/${file}.mp3`)} volume={vol} />
         </Sequence>
       ))}
     </AbsoluteFill>
