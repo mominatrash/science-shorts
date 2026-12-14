@@ -1,5 +1,6 @@
 chunks 20
-range 0 1785
-scale 0.25
-crf 22
-tag ep34_camera_preview
+range 0 2050
+scale 1
+crf 16
+comp BridgeEpisode
+tag ep34_bridge_final
