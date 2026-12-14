@@ -1,7 +1,7 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import * as THREE from 'three';
 import {ThreeCanvas} from '@remotion/three';
-import {AbsoluteFill, Html5Audio, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Html5Audio, Sequence, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {loadFont} from '@remotion/fonts';
 import {CamRig, Cam, Post, CloudField} from './three/common';
 import {Real} from './scenes/crumple/real';
@@ -126,7 +126,8 @@ const musket = (p: Pose) => (c: CanvasRenderingContext2D) => {
 };
 const CARRY: Pose = {...REST, R: {a1: 0.15, a2: 2.5}, L: {a1: 0.2, a2: 0.1}};
 
-type Who = {pos: V3; pose: Pose; face: Face; look: Look; dir: [number, number] | null; scale?: number; gun?: boolean};
+/** nudge: metres to slide the card toward the camera (a flat card on a seat must sit in front of the board, not through it) */
+type Who = {pos: V3; pose: Pose; face: Face; look: Look; dir: [number, number] | null; scale?: number; gun?: boolean; nudge?: number};
 function soldiers(t: number, d: OldDeck): Who[] {
   const out: Who[] = [];
   const out0 = outOfStep(t);
@@ -193,7 +194,7 @@ const swingAmp = (t: number) => {
   const n = (t - SW0) / SW_T;
   if (n < 0) return 0.32;
   const k = Math.floor(n), f = n - k;
-  return Math.min(1.15, 0.32 + 0.2 * k + 0.2 * ez(seg(f, 0, 0.25)));
+  return Math.min(1.0, 0.32 + 0.2 * k + 0.2 * ez(seg(f, 0, 0.25)));
 };
 const swingTheta = (t: number) => -swingAmp(t) * Math.cos(((t - SW0) / SW_T) * 2 * Math.PI);
 const KID: Look = {shirt: '#d8442e', shirtDk: '#a82f20', legs: '#4a3a2c', hair: 'pomp', hairCol: '#8a5228', marks: ['freckles'], shoe: '#2b1f1a'};
@@ -202,13 +203,13 @@ function swingCast(t: number): Who[] {
   const th = swingTheta(t), seat = swingSeat(th);
   const hi = Math.abs(th) > 0.7;
   // sitting on the board (hip seated at 0.48 card m, x0.72), both hands up on the ropes, legs swinging with the arc
-  const kid: Who = {pos: [seat[0], seat[1] + 0.03 - 0.48 * 0.72, seat[2]], scale: 0.72, look: KID, dir: null,
+  const kid: Who = {pos: [seat[0], seat[1] + 0.025 - 0.48 * 0.72, seat[2]], scale: 0.72, look: KID, dir: null, nudge: 0.5,
     pose: {...REST, sit: 1, L: {a1: 2.45, a2: 0.35}, R: {a1: 2.45, a2: 0.35}, stance: 0.1, lean: -th * 0.25, tilt: -th * 0.3},
     face: blink({eyes: hi ? 'closed' : 'open', mouth: hi ? 'laugh' : 'grin', brow: 0.5}, t, 61)};
   // the push lands as the board comes back to him
   const ph = (((t - SW0) / SW_T) % 1 + 1) % 1;
   const push = Math.exp(-Math.pow((ph - 0.02) / 0.09, 2)) + Math.exp(-Math.pow((ph - 1.02) / 0.09, 2));
-  const dad: Who = {pos: [SWING_PIVOT[0] - 2.3, 0, SWING_PIVOT[2] + 0.35], look: DAD, dir: null,
+  const dad: Who = {pos: [SWING_PIVOT[0] - 3.0, 0, SWING_PIVOT[2] + 0.6], look: DAD, dir: null,
     pose: {...REST, stance: 0.4, lean: 0.1 * push, L: {a1: 1.15 + 0.35 * push, a2: -0.15}, R: {a1: 1.15 + 0.35 * push, a2: -0.15}, tilt: 0.05 * push},
     face: blink({eyes: 'lid', mouth: 'smile', brow: 0.3, look: 0.5}, t, 62)};
   return [dad, kid];
@@ -230,9 +231,10 @@ const crowdLook = (i: number): Look => {
     hat: i % 6 === 3 ? 'cap' : 'none', hatCol: '#c9423a', marks: MARKS[(i * 4) % MARKS.length], stache: i % 7 === 3 ? 'pencil' : undefined, mustache: '#2a1f1c',
     pattern: (['plaid', undefined, 'pin', undefined, 'denim'] as Look['pattern'][])[i % 5], shoe: '#2b1f1a'};
 };
+// eight lanes (four each way), one walking speed per lane and 7.5 m between walkers in a lane: nobody ever walks through anybody
 const CROWD = Array.from({length: 64}, (_, i) => {
-  const dir = i % 2 ? 1 : -1;
-  return {i, dir, lane: dir * (0.25 + hsh(i * 3) * 1.4), z0: -30 + hsh(i * 11) * 60, v: 0.95 + hsh(i * 5) * 0.3, own: hsh(i * 13) * 2 * Math.PI};
+  const dir = i % 2 ? 1 : -1, ln = Math.floor(i / 2) % 4, k = Math.floor(i / 8);
+  return {i, dir, lane: dir * (0.32 + ln * 0.42), z0: -30 + k * 7.5 + ln * 1.9 + (dir > 0 ? 0 : 3.7) + (hsh(i * 11) - 0.5) * 1.2, v: 0.98 + ((ln * 7 + (dir > 0 ? 3 : 0)) % 5) * 0.06, own: hsh(i * 13) * 2 * Math.PI};
 });
 function crowd(t: number, d: NewDeck): Who[] {
   if (t < LONDON - 0.5 || t > bs(27) + 0.75) return [];
@@ -293,7 +295,7 @@ const KEYS: Key[] = [
   K(bs(3) + 0.5, [0, 0.9, fz(bs(3) + 0.5)], 165, 4, 5.5, 42), // down onto the deck: it starts to bounce under their feet
   K(bs(4) + 0.6, [0, 0, 8], 16, 32, 26, 50), // up behind the column: the whole span ahead of them, bouncing on its own beat
   K(bs(5) + 0.6, [0, 0.6, fz(bs(5) + 0.6) + 3], 120, 30, 9, 46), // round the side of the column, over their heads
-  K(bs(6) + 0.3, [0.2, 0.45, fz(bs(6) + 0.3) - 0.2], 200, 6, 3.4, 40, 0.04), // down in front of them, low on the boots and the planks: same beat
+  K(bs(6) + 0.3, [0.2, 0.75, fz(bs(6) + 0.3) - 0.3], 200, 10, 5.4, 42, 0.04), // down in front of them, low on the boots and the planks: same beat
   K(bs(7) + 1.2, [0, 0.7, fz(bs(7) + 1.2) + 2], 115, 14, 13, 44), // back out: each step lands as the deck goes down
   K(bs(8) + 0.9, [SWING_PIVOT[0] + 0.4, 1.7, SWING_PIVOT[2]], 34, 7, 10.5, 44), // whip over to the swing on the bank
   K(be(9) + 0.1, [SWING_PIVOT[0] + 0.2, 2.2, SWING_PIVOT[2]], 50, 11, 11, 44), // higher every push
@@ -434,6 +436,10 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
       {old && <BoltBits t={t} />}
       {old && <Splash t={t} t0={SPLASH} pos={[0, -1, -12.5]} size={1.3} />}
       {cast.map((w, i) => {
+        if (w.nudge) {
+          const dx = cp[0] - w.pos[0], dz = cp[2] - w.pos[2], L = Math.hypot(dx, dz) || 1;
+          w = {...w, pos: [w.pos[0] + (dx / L) * w.nudge, w.pos[1], w.pos[2] + (dz / L) * w.nudge]};
+        }
         const f = facing(cp, w.pos, w.dir);
         const pose: Pose = w.dir ? {...w.pose, side: f.side, back: f.back} : w.pose;
         return <Fig key={i} look={w.look} pose={pose} face={w.face} position={w.pos} scale={w.scale ?? 1} castShadow sunYaw={sunYaw(w.pos)} pool={0.1}
@@ -443,6 +449,12 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
   );
 };
 
+const SFX34: [number, string, number][] = [
+  [BREAK - 0.05, 'iron_thud', 0.4], // the bolt gives
+  [BREAK + 0.08, 'crash_hard', 0.22], // the deck comes down
+  [LONDON + 0.4, 'street_amb', 0.06], // today's city
+  [bs(31) + 0.2, 'boss_steps', 0.2], // the platoon walks over, loose
+];
 export const BridgeEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({noCaps = false, atFrame}) => {
   const now = useCurrentFrame();
   const frame = atFrame ?? now;
@@ -468,6 +480,12 @@ export const BridgeEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({n
         accentEdge="0 0 2px #0a0f18, 0 0 5px #0a0f18ee, 0 2px 6px #0a0f18dd, 0 6px 22px #0a0f1899"
         edge="0 0 2px #0a0f18, 0 0 5px #0a0f18dd, 0 2px 6px #0a0f18cc, 0 6px 22px #0a0f1899" />}
       {HAS_VO && <Html5Audio src={staticFile('ep34_bridge/vo.wav')} />}
+      {/* real recorded SFX (Freesound CC0, the ep33 set; see public/ep33_crumple/sfx/SOURCES.md), low under the voice */}
+      {SFX34.map(([sec, file, vol]) => (
+        <Sequence key={file + sec} from={Math.round(sec * BR_FPS)} layout="none">
+          <Html5Audio src={staticFile(`ep33_crumple/sfx/${file}.mp3`)} volume={vol} />
+        </Sequence>
+      ))}
     </AbsoluteFill>
   );
 };

@@ -1,0 +1,120 @@
+# Full render of BridgeEpisode, split across parallel runners, joined and committed to the ep34-bridge branch.
+# studio/render34.txt: "chunks <n>", "range <first> <last>" (frames to render, inclusive),
+# and "tag <name>" for the output name (studio/previews/<tag>.mp4).
+name: ep34 render
+on:
+  push:
+    branches: [ep34-bridge]
+    paths: [studio/render34.txt]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      tag: ${{ steps.p.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          cfg = {}
+          for line in open('studio/render34.txt'):
+              w = line.split()
+              if w: cfg[w[0]] = w[1:]
+          a, b = int(cfg['range'][0]), int(cfg['range'][1])
+          n = int(cfg.get('chunks', ['20'])[0])
+          step = -(-(b - a + 1) // n)
+          chunks = [{'i': i, 'a': a + i * step, 'b': min(b, a + (i + 1) * step - 1)} for i in range(n) if a + i * step <= b]
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('matrix=' + json.dumps({'include': chunks}) + '\n')
+              f.write('tag=' + cfg.get('tag', ['ep34_bridge_full'])[0] + '\n')
+          print(chunks)
+          PY
+  part:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - name: render frames ${{ matrix.a }}-${{ matrix.b }} (video only)
+        run: |
+          npx remotion render src/index.ts BridgeEpisode out/part_${{ matrix.i }}.mp4 --frames=${{ matrix.a }}-${{ matrix.b }} \
+            --gl=swangle --concurrency=2 --codec=h264 --crf=14 --pixel-format=yuv420p --muted --timeout=300000 --log=info 2>&1 | grep -v "THREE.Clock" | tail -40
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part_${{ matrix.i }}
+          path: studio/out/part_${{ matrix.i }}.mp4
+          retention-days: 3
+  join:
+    needs: [plan, part]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          path: studio/parts
+          pattern: part_*
+          merge-multiple: true
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - name: the sound track (sound effects; the voice joins later), rendered once for the whole episode
+        run: |
+          npx remotion render src/index.ts BridgeEpisode out/audio.mp3 --codec=mp3 --gl=swangle --timeout=300000 2>&1 | tail -5 || true
+      - name: join the parts and add the sound
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
+          ls parts | sort -t_ -k2 -n | sed 's/^/file parts\//' > list.txt
+          cat list.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy out/video.mp4
+          T=${{ needs.plan.outputs.tag }}
+          mkdir -p previews
+          if [ -s out/audio.mp3 ]; then
+            ffmpeg -y -loglevel error -i out/video.mp4 -i out/audio.mp3 -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest previews/$T.mp4
+          else
+            cp out/video.mp4 previews/$T.mp4
+          fi
+          # keep the file under GitHub's 100 MB limit
+          S=$(stat -c %s previews/$T.mp4)
+          if [ $S -gt 95000000 ]; then
+            ffmpeg -y -loglevel error -i previews/$T.mp4 -c:v libx264 -preset slow -crf 19 -pix_fmt yuv420p -c:a copy previews/${T}_s.mp4 && mv previews/${T}_s.mp4 previews/$T.mp4
+          fi
+          ls -la previews/$T.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of compact previews/$T.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ needs.plan.outputs.tag }}
+          path: studio/previews/${{ needs.plan.outputs.tag }}.mp4
+          retention-days: 7
+      - name: commit the video to the branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git add -f previews/${{ needs.plan.outputs.tag }}.mp4
+          git commit -q -m "ep34 render ${{ needs.plan.outputs.tag }} [skip ci]"
+          for i in 1 2 3; do git pull -q --rebase origin ep34-bridge && git push -q origin HEAD:ep34-bridge && break; sleep 5; done

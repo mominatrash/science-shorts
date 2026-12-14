@@ -214,8 +214,9 @@ export const Swing: React.FC<{theta: number; m: Mats}> = ({theta, m}) => {
       <Trees spots={SWING_TREE} lod="lite" />
       <mesh material={m.iron} position={[SWING_PIVOT[0], SWING_PIVOT[1] + 0.12, SWING_PIVOT[2]]} rotation={[Math.PI / 2, 0, 0]} castShadow visible={false}><cylinderGeometry args={[0.05, 0.05, 1, 8]} /></mesh>
       {/* the branch the swing hangs from */}
-      <mesh position={[SWING_PIVOT[0] - 0.3, SWING_PIVOT[1] + 0.12, SWING_PIVOT[2]]} rotation={[0, 0, Math.PI / 2 - 0.12]} castShadow>
-        <cylinderGeometry args={[0.09, 0.15, 3.2, 10]} /><meshStandardMaterial map={tex('bark_brown_02_diff.jpg', [1, 2])} normalMap={tex('bark_brown_02_nor_gl.jpg', [1, 2], false)} roughness={1} />
+      {/* a slim branch from the trunk out over the board, thinning toward the tip like the scanned tree's own limbs */}
+      <mesh position={[SWING_PIVOT[0] - 0.45, SWING_PIVOT[1] + 0.06, SWING_PIVOT[2]]} rotation={[0, 0, -(Math.PI / 2 - 0.22)]} castShadow>
+        <cylinderGeometry args={[0.035, 0.11, 3.4, 10]} /><meshStandardMaterial map={tex('bark_brown_02_diff.jpg', [1, 2])} normalMap={tex('bark_brown_02_nor_gl.jpg', [1, 2], false)} roughness={1} />
       </mesh>
       <group position={SWING_PIVOT} rotation={[0, 0, theta]}>
         {[-0.3, 0.3].map((z) => <mesh key={z} material={rope} position={[0, -SWING_L / 2, z]} castShadow><cylinderGeometry args={[0.018, 0.018, SWING_L, 6]} /></mesh>)}
