@@ -11,6 +11,8 @@ import {waterNormalTex} from '../../three/common';
 import {COBBLE, GRASS, PH, SKY_HDR, macroVary} from './real34';
 import {clamp, lerp} from '../../lib/anim';
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {WORLD} from './horizon34';
+import {antiTile, flowersIn, kitTowers, Wildflowers} from './kitworld34';
 
 /*
  * Ep34 world: one river along x, crossed twice.
@@ -69,9 +71,11 @@ function useGround() {
     const grass = new THREE.MeshStandardMaterial({...GRASS([304, 104]), normalScale: new THREE.Vector2(1.1, 1.1), roughness: 1, color: '#cde2ae'});
     // patches of lusher and drier lawn over tens of metres, so the far fields don't show one tile repeating
     macroVary(grass, 18, [0.78, 0.8, 0.6], [1.06, 1.1, 0.98]);
+    if (WORLD.kit) antiTile(grass); // kit pass: no tile repeating from far away
     // far hills: the same lawn, bigger tiles
     const hill = new THREE.MeshStandardMaterial({...GRASS([40, 20]), roughness: 1, color: '#6a8452'}); // greener: the far hills read sand-white in the sun
     macroVary(hill, 40, [0.72, 0.78, 0.62], [1.05, 1.08, 0.95]);
+    if (WORLD.kit) antiTile(hill);
     // the 1831 road: real cobbles (Poly Haven cobblestone_floor_01), ~2.2 m a tile
     const cobble = new THREE.MeshStandardMaterial({...COBBLE([2.5, 13]), normalScale: new THREE.Vector2(1.2, 1.2), roughness: 1, color: '#e9dfcf'});
     const dirt = new THREE.MeshStandardMaterial({map: tex('concrete_floor_worn_001_diff.jpg', [3, 14]), normalMap: tex('gravel_floor_02_nor_gl.jpg', [4, 18], false), normalScale: new THREE.Vector2(1.1, 1.1),
@@ -309,7 +313,13 @@ const MEADOW: Patch[] = [{c: [-13, 25], r: 11}, {c: [-5, 20.5], r: 8.5}, {c: [7,
   {c: [-7, -21], r: 9}, {c: [7, -21], r: 9}, {c: [0, 34], r: 7}, {c: [0, -34], r: 7}];
 const meadowOut = (x: number, z: number) => Math.abs(z) < 16.45 || (Math.abs(x) < 2.85 && Math.abs(z) < 44.5) || (Math.abs(x) < 11.5 && z > 43.6);
 const MEADOW_H: [number, number] = [0.2, 0.46];
-export const Meadow: React.FC<{t: number}> = ({t}) => <GrassField t={t} patches={MEADOW} perM2={140} seed={77} h={MEADOW_H} out={meadowOut} />;
+const FLOWERS = flowersIn([...MEADOW, ...MEADOW.map((p) => ({c: p.c, r: p.r * 1.25}))], 1.6, 901, meadowOut);
+export const Meadow: React.FC<{t: number}> = ({t}) => (
+  <>
+    <GrassField t={t} patches={MEADOW} perM2={140} seed={77} h={MEADOW_H} out={meadowOut} />
+    {WORLD.kit && <Wildflowers items={FLOWERS} />}
+  </>
+);
 
 /** the swing: a big tree on the north bank, two ropes and a board; theta = swing angle (radians, along x) */
 export const SWING_PIVOT: V3 = [-12, 3.9, 25];
@@ -411,6 +421,7 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
   boltMat.emissiveIntensity = boltGlow * 2.6;
   const nutMat = useMemo(() => new THREE.MeshStandardMaterial({color: '#6c6660', metalness: 0.5, roughness: 0.4}), []);
   const hangerZ = useMemo(() => Array.from({length: 15}, (_, i) => -14 + i * 2), []);
+  const kitT = useMemo(() => kitTowers({X: TOWER_X, Z: TOWER_Z, H: TOWER_H, HALF, DECK_W}), []);
   return (
     <group>
       <mesh geometry={deck.g} material={m.planks} castShadow receiveShadow />
@@ -433,7 +444,8 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
         <Tube key={`${s}${e}`} id={`bs${s}${e}`} r={0.07} m={m.chain}
           pts={[new THREE.Vector3(s * TOWER_X, CHAIN_TOP, e * TOWER_Z), new THREE.Vector3(s * TOWER_X, CHAIN_TOP * 0.45, e * (TOWER_Z + 4.2)), new THREE.Vector3(s * TOWER_X, 0.2, e * (TOWER_Z + 7.5))]} />
       )))}
-      {/* stone towers, abutments and anchor blocks */}
+      {/* stone towers, abutments and anchor blocks: the kit's painted stone with plinth, bands, cornice, cap and sign (WORLD.kit), or as they were */}
+      {WORLD.kit ? <Ink width={0.03}><primitive object={kitT} /></Ink> : (
       <Ink width={0.03}>
         {[-1, 1].map((e) => (
           <group key={e}>
@@ -449,6 +461,7 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
           </group>
         ))}
       </Ink>
+      )}
       {/* the bolt that gives way: through the chain's eye at the top of the south-east tower */}
       {!boltGone && (
         <group position={BOLT}>

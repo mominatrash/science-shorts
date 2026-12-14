@@ -1,4 +1,5 @@
 import {Horizon, WORLD} from './scenes/bridge/horizon34';
+import {KitBanks} from './scenes/bridge/kitworld34';
 import React, {useEffect, useMemo, useState} from 'react';
 import * as THREE from 'three';
 import {ThreeCanvas} from '@remotion/three';
@@ -822,6 +823,7 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
         <BankSlopes m={m} />
         {old && <Town1831 m={m} />}
         {old && <Meadow t={t} />}
+        {old && WORLD.kit && <KitBanks t={t} />}
         {old && <Swing theta={swingTheta(t)} m={m} />}
         {old && <OldBridge d={d} m={m} boltGlow={boltGlow} boltGone={t >= BREAK} />}
         {!old && <City m={m} />}
