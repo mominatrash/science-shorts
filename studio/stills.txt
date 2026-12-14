@@ -1,3 +1,3 @@
-1700,81700,1300,1640,1400,1200
-# round 5: faces from a high camera move down onto the skin under the hair (8xxxx = before the fix)
+1700,81700,1640,600,1900,71900,1300,71300,1400,1200
+# round 6: faces from above a little higher and less squashed; swing ropes run into the branch; kit army truck; city blocks with ledges, cornice, shop fronts and awnings (7xxxx = props before the kit, 8xxxx = faces before the fix)
 scale 0.5

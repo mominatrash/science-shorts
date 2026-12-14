@@ -1,6 +1,7 @@
 import React, {useLayoutEffect, useMemo} from 'react';
 import * as THREE from 'three';
 import {Ropes, ropeMat} from '../../kit34/rope';
+import {Builder} from '../../kit34/builder';
 import {useThree} from '@react-three/fiber';
 import {tex, canvasTex} from '../crumple/office';
 import {paintTex, speckle, rnd} from '../crumple/pbr';
@@ -324,7 +325,7 @@ const kitRopes = (() => {
   const mat = ropeMat('#cdb07a', {pitch: 0.045, contrast: 0.42, rough: 0.9});
   const hang = new Ropes(), wrap = new Ropes();
   for (const z of [-0.3, 0.3]) {
-    hang.line([new THREE.Vector3(0, 0.1, z), new THREE.Vector3(0, -SWING_L * 0.5, z), new THREE.Vector3(0, -SWING_L + 0.03, z)], 0.02, 7);
+    hang.line([new THREE.Vector3(0, 0.16, z), new THREE.Vector3(0, -SWING_L * 0.5, z), new THREE.Vector3(0, -SWING_L + 0.03, z)], 0.02, 7);
     const pts: THREE.Vector3[] = [];
     // two turns tight round the branch where it passes over the pivot (its centre 0.16 up, about 0.06 thick there), following its slope
     for (let i = 0; i <= 48; i++) { const a = -Math.PI / 2 + (i / 24) * Math.PI * 2, u = -0.05 + 0.1 * (i / 48); pts.push(new THREE.Vector3(u, 0.16 + 0.223 * u + 0.08 * Math.sin(a), z + 0.08 * Math.cos(a))); }
@@ -343,7 +344,7 @@ export const Swing: React.FC<{theta: number; m: Mats}> = ({theta, m}) => {
       <mesh position={[SWING_PIVOT[0] - 0.45, SWING_PIVOT[1] + 0.06, SWING_PIVOT[2]]} rotation={[0, 0, -(Math.PI / 2 - 0.22)]} castShadow>
         <cylinderGeometry args={[0.035, 0.11, 3.4, 10]} /><meshStandardMaterial map={tex('bark_brown_02_diff.jpg', [1, 2])} normalMap={tex('bark_brown_02_nor_gl.jpg', [1, 2], false)} roughness={1} />
       </mesh>
-      {PROPS.kit && <primitive object={kitRopes.wrap} position={SWING_PIVOT} />}
+      {/* the wrap turns read as loose rings from the swing's camera: the ropes run up into the branch instead */}
       <group position={SWING_PIVOT} rotation={[0, 0, theta]}>
         {PROPS.kit ? <primitive object={kitRopes.hang} /> : [-0.3, 0.3].map((z) => <mesh key={z} material={rope} position={[0, -SWING_L / 2, z]} castShadow><cylinderGeometry args={[0.018, 0.018, SWING_L, 6]} /></mesh>)}
         <Ink width={0.03}><mesh material={m.planks} position={[0, -SWING_L, 0]} castShadow><boxGeometry args={[0.32, 0.05, 0.78]} /></mesh></Ink>
@@ -497,6 +498,13 @@ const Block: React.FC<{p: V3; s: V3; seed: number; m: Mats}> = ({p, s, seed, m})
     const t = officeWin(seed).clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, Math.round(s[0] / 8)), Math.max(1, Math.round(s[1] / 9.6))); // ~2.4 m a floor, windows the size of a door
     return new THREE.MeshStandardMaterial({map: t, normalMap: tex('concrete_pavement_nor_gl.jpg', [2, 4], false), normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.8});
   }, [seed, s[0], s[1]]); // eslint-disable-line react-hooks/exhaustive-deps
+  const relief = useMemo(() => kitRelief(s, seed, p[2] > 0 ? -1 : 1, m), [seed, s[0], s[1], s[2], p[2], m]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (PROPS.kit) return (
+    <group position={p}>
+      <Ink width={0.06}><mesh material={mat} position={[0, s[1] / 2, 0]} castShadow receiveShadow><boxGeometry args={s} /></mesh></Ink>
+      <Ink width={0.05}><primitive object={relief} /></Ink>
+    </group>
+  );
   return (
     <group position={p}>
       <mesh material={mat} position={[0, s[1] / 2, 0]} castShadow receiveShadow><boxGeometry args={s} /></mesh>
@@ -504,6 +512,32 @@ const Block: React.FC<{p: V3; s: V3; seed: number; m: Mats}> = ({p, s, seed, m})
     </group>
   );
 };
+/** the kit's way to give a painted block depth (Builder, inked): a ledge standing out at every floor, a deep cornice, a darker
+ *  shop floor with a striped awning on the street side, and a few boxes and a water tank on the roof */
+const AWN = ['#c8202c', '#23395b', '#2f6b4f', '#d98b1f', '#6b3a7a'];
+const awnMats = AWN.map((c) => new THREE.MeshStandardMaterial({color: c, roughness: 0.75}));
+const shopMat = new THREE.MeshStandardMaterial({color: '#3a3430', roughness: 0.6});
+const shopGlass = new THREE.MeshStandardMaterial({color: '#2b4a60', roughness: 0.15, metalness: 0.3});
+const roofMat = new THREE.MeshStandardMaterial({color: '#8d8a84', roughness: 0.9});
+const tankMat = new THREE.MeshStandardMaterial({color: '#9a6a3e', roughness: 0.85});
+function kitRelief(s: V3, seed: number, street: number, m: Mats) {
+  const B = new Builder(), r = rnd(seed * 13 + 5), [w, h, d] = s;
+  const floors = Math.max(1, Math.round(h / 9.6)) * 4, fh = h / floors;
+  for (let k = 1; k < floors; k++) B.box(w + 0.3, 0.14, d + 0.3, m.stone, 0, k * fh + 0.05, 0, 0.03);          // a ledge at every floor
+  B.box(w + 0.7, 0.55, d + 0.7, m.stone, 0, h + 0.1, 0, 0.08); B.box(w + 0.45, 0.25, d + 0.45, m.stone, 0, h - 0.25, 0, 0.04);   // cornice
+  const zf = street * (d / 2);
+  B.box(w + 0.06, fh * 0.92, 0.12, shopMat, 0, fh * 0.46, zf, 0.03);                                                // shop floor front
+  const n = Math.max(2, Math.round(w / 3.2));
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + (i + 0.5) * (w / n);
+    B.box(w / n - 0.5, fh * 0.6, 0.06, shopGlass, x, fh * 0.42, zf + street * 0.07, 0.03);                         // shop windows
+  }
+  const am = awnMats[Math.floor(r() * awnMats.length)];
+  B.box(w * 0.92, 0.09, 1.1, am, 0, fh * 0.9, zf + street * 0.55, 0.03, [street * 0.28, 0, 0]);                    // awning
+  for (let i = 0; i < 1 + Math.floor(r() * 3); i++) B.box(1 + r() * 1.6, 0.8 + r() * 0.8, 1 + r() * 1.4, roofMat, (r() - 0.5) * (w - 3), h + 0.75, (r() - 0.5) * (d - 3), 0.06);   // roof boxes
+  if (r() < 0.5) { const x = (r() - 0.5) * (w - 4), z = (r() - 0.5) * (d - 4); B.cyl(0.9, 1.5, tankMat, x, h + 2.1, z, [0, 0, 0], 14); for (const [a, b] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) B.box(0.1, 1.1, 0.1, shopMat, x + a, h + 0.9, z + b, 0); }   // water tank
+  return B.done();
+}
 const CITY: {p: V3; s: V3}[] = (() => {
   const r = rnd(34), out: {p: V3; s: V3}[] = [];
   for (const side of [1, -1]) for (let i = 0; i < 11; i++) {

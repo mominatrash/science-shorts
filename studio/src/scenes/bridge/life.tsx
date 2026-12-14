@@ -114,7 +114,49 @@ const OldBus: React.FC<{t: number; m: M}> = ({t, m}) => (
 );
 
 /** the platoon came in this: a canvas-backed army truck parked behind them */
+/** the army truck built with the kit's Builder: a rounded cab and bonnet, slatted grille, mudguards with lamps, split windscreen,
+ *  a canvas tilt over hoops, bed with planks, bumper and plate, six wheels with hubs; one mesh per material, inked */
+const tiltShape = () => { const s = new THREE.Shape(); s.moveTo(-1.15, 0); s.lineTo(-1.15, 1.15); s.quadraticCurveTo(-1.1, 1.75, 0, 1.8); s.quadraticCurveTo(1.1, 1.75, 1.15, 1.15); s.lineTo(1.15, 0); s.closePath(); return s; };
+const kitTruck = (m: M) => {
+  const B = new Builder(), dark = new THREE.MeshStandardMaterial({color: '#46532c', roughness: 0.7});
+  const tilt = new THREE.ExtrudeGeometry(tiltShape(), {depth: 3.9, bevelEnabled: false, curveSegments: 16}); tilt.translate(0, 0, -1.95);
+  B.put(tilt, m.canvas, [0, 1.36, -1.3]);                                             // canvas tilt
+  const rib = new THREE.ExtrudeGeometry(tiltShape(), {depth: 0.09, bevelEnabled: false, curveSegments: 16}); rib.translate(0, 0, -0.045);
+  for (const z of [-3.2, -1.95, -0.65, 0.6]) B.put(rib, dark, [0, 1.34, z], [0, 0, 0], [1.035, 1.03, 1]);   // hoops showing through
+  B.box(2.4, 0.6, 4.0, m.army, 0, 1.08, -1.3, 0.08);                                  // bed
+  for (const y of [0.92, 1.12, 1.3]) for (const sd of [1, -1]) B.box(0.02, 0.03, 3.9, dark, sd * 1.205, y, -1.3, 0);   // planks
+  B.box(2.3, 0.28, 6.9, m.black, 0, 0.72, 0.3, 0.04);                                 // chassis
+  B.box(2.3, 1.55, 1.6, m.army, 0, 1.86, 1.65, 0.18);                                 // cab
+  B.box(2.38, 0.1, 1.72, dark, 0, 2.66, 1.65, 0.05);                                  // cab roof lip
+  for (const sd of [1, -1]) {
+    B.box(0.86, 0.6, 0.05, m.glass, sd * 0.47, 2.15, 2.46, 0.06);                     // split windscreen
+    B.box(0.05, 0.52, 0.8, m.glass, sd * 1.16, 2.15, 1.75, 0.05);                     // side window
+    B.box(0.06, 0.05, 0.2, m.black, sd * 1.17, 1.62, 1.25, 0.02);                     // door handle
+    B.box(0.32, 0.06, 0.62, m.black, sd * 1.26, 0.92, 1.6, 0.02);                     // step
+    B.box(0.58, 0.12, 1.35, dark, sd * 1.0, 1.12, 2.95, 0.06);                        // mudguard
+    B.cyl(0.17, 0.16, dark, sd * 0.97, 1.38, 3.6, [Math.PI / 2, 0, 0], 18);           // lamp
+    B.ball(0.13, m.light, sd * 0.97, 1.38, 3.68, [1, 1, 0.45]);
+    for (const z of [2.7, -0.6, -2.3]) {
+      B.cyl(0.52, 0.36, m.black, sd * 1.05, 0.52, z, [0, 0, Math.PI / 2], 22);        // tyre
+      B.cyl(0.25, 0.38, m.hub, sd * 1.05, 0.52, z, [0, 0, Math.PI / 2], 16);          // hub
+      B.cyl(0.1, 0.4, dark, sd * 1.05, 0.52, z, [0, 0, Math.PI / 2], 10);
+    }
+  }
+  B.box(1.7, 0.85, 1.35, m.army, 0, 1.36, 3.05, 0.2);                                 // bonnet
+  B.box(0.05, 0.04, 1.3, dark, 0, 1.8, 3.05, 0);                                      // bonnet seam
+  B.box(1.4, 0.74, 0.06, m.black, 0, 1.3, 3.74, 0.05);                                // grille
+  for (let i = 0; i < 7; i++) B.box(0.07, 0.64, 0.04, dark, -0.54 + i * 0.18, 1.3, 3.78, 0);
+  B.box(2.5, 0.2, 0.18, m.black, 0, 0.74, 3.86, 0.05);                                // bumper
+  B.box(0.56, 0.16, 0.03, m.white, 0, 0.74, 3.96, 0.02);                              // plate
+  B.box(2.36, 0.62, 0.06, dark, 0, 1.08, -3.32, 0.04);                                // tailboard
+  return B.done();
+};
 const Truck: React.FC<{p: V3; r: number; m: M}> = ({p, r, m}) => {
+  const kt = useMemo(() => kitTruck(m), [m]);
+  if (PROPS.kit) return <group position={p} rotation={[0, r, 0]}><Ink width={0.045}><primitive object={kt} /></Ink></group>;
+  return <OldTruck p={p} r={r} m={m} />;
+};
+const OldTruck: React.FC<{p: V3; r: number; m: M}> = ({p, r, m}) => {
   const tilt = useMemo(() => {
     const s = new THREE.Shape(); s.moveTo(-1.15, 0); s.lineTo(-1.15, 1.15); s.quadraticCurveTo(-1.1, 1.75, 0, 1.8); s.quadraticCurveTo(1.1, 1.75, 1.15, 1.15); s.lineTo(1.15, 0); s.closePath();
     const g = new THREE.ExtrudeGeometry(s, {depth: 3.9, bevelEnabled: false}); g.translate(0, 0, -1.95); return g;
