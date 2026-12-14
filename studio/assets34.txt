@@ -1,4 +1,4 @@
-# round 3: the models again, this time as glTF (all Poly Haven CC0)
+# round 4: the models with their geometry (.bin); the trees get light versions on the runner (all Poly Haven CC0)
 ph island_tree_01 1k
 ph island_tree_02 1k
 ph tree_small_02 1k

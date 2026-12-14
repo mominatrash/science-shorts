@@ -3,7 +3,7 @@ name: ep34 assets
 on:
   push:
     branches: [ep34-bridge]
-    paths: [studio/assets34.txt, tools/ep34_fetch_assets.py]
+    paths: [studio/assets34.txt, tools/ep34_fetch_assets.py, tools/ep34_lite_tree.py]
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,9 +14,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/ep34_fetch_assets.py
+      - name: light versions of the scanned trees (the originals are 1-2M triangles and 60-120 MB)
+        run: |
+          pip install -q numpy
+          for t in island_tree_01 island_tree_02 tree_small_02; do
+            d=studio/public/ep34_bridge/ph/$t
+            if [ -f $d/$t.bin ]; then
+              python3 tools/ep34_lite_tree.py $d $t lite 90000 40000
+              python3 tools/ep34_lite_tree.py $d $t far 22000 8000
+              rm -f $d/$t.bin $d/${t}_1k.gltf
+            fi
+          done
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
-          git add studio/public/ep34_bridge studio/previews
+          git add -f studio/public/ep34_bridge studio/previews
           git commit -m "ep34 assets [skip ci]" || exit 0
           git pull --rebase origin ep34-bridge && git push origin HEAD:ep34-bridge
