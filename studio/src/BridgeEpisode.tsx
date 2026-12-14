@@ -14,7 +14,7 @@ import {texReady} from './scenes/crumple/office';
 import {ready34} from './scenes/bridge/real34';
 import {
   BED, BOLT, BankSlopes, Barrier, City, HALF, Land, MDECK, MHALF, MX, NewBridge, NewDeck, OldBridge, OldDeck, SWING_PIVOT, Sky34, Splash, Swing,
-  Meadow, Town1831, V3, groundY, newDeckX, newDeckY, oldDeckY, swingSeat, useGround,
+  CHAIN_TOP, Meadow, TOWER_H, TOWER_X, TOWER_Z, Town1831, V3, groundY, newDeckX, newDeckY, oldDeckY, swingSeat, useGround,
 } from './scenes/bridge/world';
 import {Life} from './scenes/bridge/life';
 import caps from './captions/ep34_bridge.words.json';
@@ -356,10 +356,10 @@ const KEYS: Key[] = [
   P(A(8, 0.06), [7.8, 5.2, 19.5], [-6, 1.8, 25], 52),
   // 8–9 «زي المرجيحة... كل مرة تطير أعلى»: the swing on the bank, a slow orbit as it climbs
   ...SH(A(8, 0.3), A(8, 0.95), [SWING_PIVOT[0] + 0.5, 1.9, SWING_PIVOT[2]], [SWING_PIVOT[0] + 0.5, 2.0, SWING_PIVOT[2]], [34, 44], [5, 5], [8.8, 7.9], [50, 50]),
-  K(A(9, 0.85), [SWING_PIVOT[0] + 0.5, 2.2, SWING_PIVOT[2]], 56, 4, 7.0, 50),
+  K(A(9, 0.5), [SWING_PIVOT[0] + 0.5, 2.2, SWING_PIVOT[2]], 56, 4, 7.0, 50),
   // swing to bridge: round the outside of the north-west tower, low over the river, to the front of the column (no stone, no stays in the lens)
-  PA(A(10, 0.0), [-8.5, 6, 21], [0, 1.2, 6], 52),
-  PA(A(10, 0.22), [-6.5, 4.5, 6], [0, 1.2, 2], 52),
+  PA(A(9, 0.98), [-8.5, 6, 21], [0, 1.2, 6], 52),
+  PA(A(10, 0.3), [-6.8, 4.2, -1.5], [0, 1.1, -0.5], 52),
   // 10–11 «ولو كانوا ماشين كل واحد على كيفه...»: in front of them again: every man on his own beat, looking around
   ...SH(A(10, 0.5), A(11, 0.9), col(A(10, 0.5), 0, 1.0, 0.9), col(A(11, 0.9), 0, 1.05, 0.7), [172, 188], [13, 8], [7.2, 5.4], [54, 54]),
   // 12 «بس خطواتهم كلها وحدة»: the boots, together again
@@ -372,6 +372,7 @@ const KEYS: Key[] = [
   // 15 «ويطيح طرفه بالنهر، والجنود معه»: back and wide before it goes: the end drops into the river with everyone on it
   ...SH(FALL - 0.02, A(15, 0.9), [0, 0.4, -10.8], [0, -0.1, -11.5], [66, 58], [17, 15], [17.5, 13.5], [54, 54]),
   P(A(16, 0.02), [15.5, 9.6, -24], [0, -0.2, -12.5], 54), // round the outside of the south-east tower
+  PA(A(16, 0.12), [3.4, 3.0, -21.8], [0.1, -0.5, -13], 50), // behind the south-east tower, not through it
   // 16 «ومن حظهم، النهر هذاك اليوم كان واطي»: from the south bank, between the towers: standing in it, knee deep
   ...SH(A(16, 0.28), A(16, 0.92), [0.1, -0.55, -13.0], [0.1, -0.5, -13.2], [170, 176], [33, 28], [7.4, 6.3], [50, 50]),
   // 17 «فيطلعون كلهم عايشين»: up the bank at us, all of them
@@ -390,6 +391,7 @@ const KEYS: Key[] = [
   ...SH(A(23, 0.2), A(23, 0.92), [MX, 1.6, 2.6], [MX, 1.6, 2.6], [392, 398], [20, 18], [8.4, 7.4], [54, 54], [0.02, -0.02]),
   // 24 «تصير خطوات الآلاف كلها»: the feet from the side, falling into one step
   ...SH(A(24, 0.2), A(24, 0.95), [MX + 0.7, 1.75, 2.4], [MX + 0.7, 1.75, 1.6], [426, 434], [9, 8], [6.8, 5.8], [46, 46]),
+  PA(A(25, 0.0), [MX + 1.6, 4.4, 4.6], [MX, 1.4, 1.5], 56), // over the heads, never through them
   // 25 «على إيقاع الجسر، زي الجنود بالضبط»: the whole crowd as one body, swinging
   ...SH(A(25, 0.22), A(25, 0.92), [MX, 1.4, 1.5], [MX, 1.4, 1.5], [338, 332], [19, 17], [11, 10], [58, 58], [0.03, -0.03]),
   // 26 «والجسر يميل أكثر وأكثر»: up and out over the end: the whole span bending from side to side
@@ -409,10 +411,11 @@ const KEYS: Key[] = [
   K(BRIDGE_DUR - 0.1, [LAST[0], LAST[1] + 1.5, LAST[2]], 364, 1, 2.3, 52),
 ];
 
+const PATH: Key[] = [...KEYS].sort((a, b) => a[0] - b[0]);
 // smooth camera: every channel (position, target, lens, roll) goes through the keys on a monotone cubic in time
 // (no overshoot), then the whole path is low-passed with a gaussian, so speed and turning change gently everywhere:
 // no jumps, no jerks, no sudden stops. Sampled once per frame and read back with a cubic between samples.
-const CAM_SIGMA = 0.2; // seconds: light, so the holds stay holds
+const CAM_SIGMA = 0.35; // seconds: light, so the holds stay holds
 function monoSlopes(xs: number[], ys: number[]) {
   const n = xs.length, d: number[] = [], m: number[] = new Array(n).fill(0);
   for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
@@ -429,16 +432,51 @@ function hermite(xs: number[], ys: number[], m: number[], t: number) {
 }
 const CAM_HZ = 30;
 const CAM_SAMPLES = (() => {
-  const xs = KEYS.map((k) => k[0]);
-  const ch = (f: (k: Cam) => number) => {const ys = KEYS.map(([, k]) => f(k)); return {ys, m: monoSlopes(xs, ys)};};
+  const xs = PATH.map((k) => k[0]);
+  const ch = (f: (k: Cam) => number) => {const ys = PATH.map(([, k]) => f(k)); return {ys, m: monoSlopes(xs, ys)};};
   const chans = [ch((k) => k.x), ch((k) => k.y), ch((k) => k.z), ch((k) => k.tx), ch((k) => k.ty), ch((k) => k.tz), ch((k) => k.fov), ch((k) => k.roll ?? 0)];
   const pad = Math.ceil(CAM_SIGMA * 3 * CAM_HZ), N = Math.ceil(BRIDGE_DUR * CAM_HZ) + 1;
   const raw = chans.map((c) => Array.from({length: N + 2 * pad}, (_, i) => hermite(xs, c.ys, c.m, (i - pad) / CAM_HZ)));
   // keep the raw path out of the ground before smoothing too
   for (let i = 0; i < N + 2 * pad; i++) raw[1][i] = Math.max(raw[1][i], groundY(raw[2][i]) + 0.25, -0.75);
+  // the old bridge is solid: a move never passes through a tower (the chain crossings are lifted after the smoothing, below)
+  const OLD_END = A(18, 0.1);
+  for (let i = 0; i < N + 2 * pad; i++) {
+    if ((i - pad) / CAM_HZ > OLD_END) break;
+    let x = raw[0][i], z = raw[2][i];
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const cx = sx * TOWER_X, cz = sz * TOWER_Z, hx = 0.48 + 1.0, hz = 0.55 + 1.0;
+      if (raw[1][i] < TOWER_H + 0.8 && Math.abs(x - cx) < hx && Math.abs(z - cz) < hz) {
+        const px = hx - Math.abs(x - cx), pz = hz - Math.abs(z - cz);
+        if (px < pz) x = cx + Math.sign(x - cx || sx) * hx; else z = cz + Math.sign(z - cz || sz) * hz;
+      }
+    }
+    raw[0][i] = x; raw[2][i] = z;
+  }
   const w: number[] = []; let ws = 0;
   for (let k = -pad; k <= pad; k++) {const v = Math.exp(-0.5 * (k / (CAM_SIGMA * CAM_HZ)) ** 2); w.push(v); ws += v;}
-  return raw.map((r) => Array.from({length: N}, (_, i) => {let a = 0; for (let k = 0; k < w.length; k++) a += w[k] * r[i + k]; return a / ws;}));
+  const sm = raw.map((r) => Array.from({length: N}, (_, i) => {let a = 0; for (let k = 0; k < w.length; k++) a += w[k] * r[i + k]; return a / ws;}));
+  // where a move crosses the side of the old span it goes over the chain, never through it or past a hanger at the lens:
+  // each crossing gets a smooth rise and fall in time (raised cosine, 0.4 s each side), just high enough
+  const chainY = (z: number) => CHAIN_TOP - 5.85 * Math.sin(Math.PI * clamp((TOWER_Z - z) / (2 * TOWER_Z), 0, 1));
+  for (let pass = 0; pass < 3; pass++) {
+    const low = (i: number) => {
+      const x = sm[0][i], y = sm[1][i], z = sm[2][i];
+      if (i / CAM_HZ > OLD_END || Math.abs(z) > TOWER_Z || Math.abs(Math.abs(x) - TOWER_X) > 0.65 || y < -0.2) return 0;
+      return Math.max(0, chainY(z) + 0.7 - y);
+    };
+    for (let i = 0; i < N; i++) {
+      if (low(i) <= 0) continue;
+      let j = i, amp = 0; while (j < N && low(j) > 0) {amp = Math.max(amp, low(j)); j++;}
+      const R = 12;
+      for (let k = Math.max(0, i - R); k < Math.min(N, j + R); k++) {
+        const e = k < i ? (k - (i - R)) / R : k >= j ? (j + R - k) / R : 1;
+        sm[1][k] += amp * 0.5 * (1 - Math.cos(Math.PI * clamp(e, 0, 1)));
+      }
+      i = j + R;
+    }
+  }
+  return sm;
 })();
 export function camAt(t: number): Cam {
   const N = CAM_SAMPLES[0].length;

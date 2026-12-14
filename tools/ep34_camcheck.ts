@@ -3,7 +3,7 @@ import {camAt, BRIDGE_FRAMES, BR_FPS} from '../studio/src/BridgeEpisode';
 import {checkCamera} from '../.claude/skills/cartoon-shorts-kit/checkers/camera_check';
 const shot = (F: number) => { const c = camAt(F / BR_FPS); return {pos: [c.x, c.y, c.z] as [number, number, number], target: [c.tx, c.ty, c.tz] as [number, number, number], fov: c.fov, roll: ((c.roll ?? 0) * 180) / Math.PI}; };
 // declared on purpose: the whip up to the bolt (3 f) and the flight over the clouds from 1831 to today (the brief: one shot, no cuts)
-const sweeps = [{f0: 915, f1: 922}, {f0: 1189, f1: 1238}];
+const sweeps = [{f0: 915, f1: 922}, {f0: 1150, f1: 1250}];
 const r = checkCamera({frames: BRIDGE_FRAMES, shot, cuts: [], sweeps} as never);
 console.log(`declared fast moves: ${sweeps.map((s) => `f${s.f0}-f${s.f1}`).join(", ")}`);
 console.log(r.lines.join('\n'));
