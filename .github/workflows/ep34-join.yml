@@ -1,0 +1,88 @@
+# Join parts rendered by earlier ep34 render runs (e.g. a full run plus a re-run of a few parts that failed),
+# add the sound, and commit the video to the branch like the render workflow does.
+# studio/join34.txt: "runs <run id> <run id> ..." (parts from later runs fill in what earlier runs lack),
+# "audio <run id>" (the run whose audio artifact to use) and "tag <name>".
+name: ep34 join
+on:
+  push:
+    branches: [ep34-bridge]
+    paths: [studio/join34.txt]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: p
+        run: |
+          python3 - <<'PY'
+          import os
+          cfg = {}
+          for line in open('join34.txt'):
+              w = line.split()
+              if w: cfg[w[0]] = w[1:]
+          runs = cfg['runs']
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('r1=' + runs[0] + '\n')
+              f.write('r2=' + (runs[1] if len(runs) > 1 else '') + '\n')
+              f.write('audio=' + cfg.get('audio', [runs[0]])[0] + '\n')
+              f.write('tag=' + cfg.get('tag', ['ep34_bridge_final'])[0] + '\n')
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          path: studio/parts
+          pattern: part_*
+          merge-multiple: true
+          run-id: ${{ steps.p.outputs.r1 }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: ${{ steps.p.outputs.r2 != '' }}
+        with:
+          path: studio/parts
+          pattern: part_*
+          merge-multiple: true
+          run-id: ${{ steps.p.outputs.r2 }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: audio
+          path: studio/out
+          run-id: ${{ steps.p.outputs.audio }}
+          github-token: ${{ github.token }}
+      - name: join the parts and add the sound
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
+          ls parts | sort -t_ -k2 -n | sed 's/^/file parts\//' > list.txt
+          cat list.txt
+          n=$(wc -l < list.txt); echo "parts: $n"; [ "$n" -eq 20 ] || { echo "expected 20 parts"; exit 1; }
+          mkdir -p out previews
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy out/video.mp4
+          T=${{ steps.p.outputs.tag }}
+          ffmpeg -y -loglevel error -i out/video.mp4 -i out/audio.m4a -map 0:v -map 1:a -c:v copy -c:a copy -shortest previews/$T.mp4
+          ls -la previews/$T.mp4
+          ffprobe -v error -count_frames -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,nb_read_frames -of compact previews/$T.mp4
+          if [ $(stat -c %s previews/$T.mp4) -gt 95000000 ]; then
+            sha256sum previews/$T.mp4 | awk '{print $1}' > previews/$T.mp4.sha256
+            split -b 90m -d previews/$T.mp4 previews/$T.mp4.part_
+            rm previews/$T.mp4
+          fi
+      - name: commit the video to the branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git add -f previews/${{ steps.p.outputs.tag }}.mp4*
+          git commit -m "ep34 render ${{ steps.p.outputs.tag }} [skip ci]"
+          for i in 1 2 3 4 5; do
+            git fetch origin ep34-bridge && git rebase origin/ep34-bridge && git push origin HEAD:ep34-bridge && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 4))
+          done
+          exit 1
