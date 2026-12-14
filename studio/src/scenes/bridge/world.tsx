@@ -1,5 +1,6 @@
 import React, {useLayoutEffect, useMemo} from 'react';
 import * as THREE from 'three';
+import {Ropes, ropeMat} from '../../kit34/rope';
 import {useThree} from '@react-three/fiber';
 import {tex, canvasTex} from '../crumple/office';
 import {paintTex, speckle, rnd} from '../crumple/pbr';
@@ -314,6 +315,20 @@ export const SWING_PIVOT: V3 = [-12, 3.9, 25];
 export const SWING_L = 2.7;
 export const swingSeat = (theta: number): V3 => [SWING_PIVOT[0] + Math.sin(theta) * SWING_L, SWING_PIVOT[1] - Math.cos(theta) * SWING_L, SWING_PIVOT[2]];
 const SWING_TREE: TreeSpot[] = [{p: [SWING_PIVOT[0] - 2.0, 0, SWING_PIVOT[2] - 0.9], h: 7.6, kind: 'island_tree_01', rot: 0.6}];
+/** the swing's ropes from the cartoon kit (kit34/rope.ts): twisted strands painted in the shader, and each rope wound twice
+ *  round the branch, in place of the plain leather-textured cylinders (KIT_PROPS = false brings those back) */
+export const KIT_PROPS = true;
+const kitRopes = (() => {
+  const mat = ropeMat('#cdb07a', {pitch: 0.045, contrast: 0.42, rough: 0.9});
+  const hang = new Ropes(), wrap = new Ropes();
+  for (const z of [-0.3, 0.3]) {
+    hang.line([new THREE.Vector3(0, -0.02, z), new THREE.Vector3(0, -SWING_L * 0.5, z), new THREE.Vector3(0, -SWING_L + 0.03, z)], 0.02, 7);
+    const pts: THREE.Vector3[] = [];
+    for (let i = 0; i <= 48; i++) { const a = -Math.PI / 2 + (i / 24) * Math.PI * 2; pts.push(new THREE.Vector3(-0.05 + 0.1 * (i / 48), 0.12 + 0.085 * Math.sin(a), z + 0.085 * Math.cos(a))); }
+    wrap.line(pts, 0.02, 7);
+  }
+  return {hang: hang.mesh(mat), wrap: wrap.mesh(mat)};
+})();
 export const Swing: React.FC<{theta: number; m: Mats}> = ({theta, m}) => {
   const rope = useMemo(() => new THREE.MeshStandardMaterial({map: tex('fabric_leather_02_diff.jpg', [1, 6]), color: '#c9b58a', roughness: 1}), []);
   return (
@@ -325,8 +340,9 @@ export const Swing: React.FC<{theta: number; m: Mats}> = ({theta, m}) => {
       <mesh position={[SWING_PIVOT[0] - 0.45, SWING_PIVOT[1] + 0.06, SWING_PIVOT[2]]} rotation={[0, 0, -(Math.PI / 2 - 0.22)]} castShadow>
         <cylinderGeometry args={[0.035, 0.11, 3.4, 10]} /><meshStandardMaterial map={tex('bark_brown_02_diff.jpg', [1, 2])} normalMap={tex('bark_brown_02_nor_gl.jpg', [1, 2], false)} roughness={1} />
       </mesh>
+      {KIT_PROPS && <primitive object={kitRopes.wrap} position={SWING_PIVOT} />}
       <group position={SWING_PIVOT} rotation={[0, 0, theta]}>
-        {[-0.3, 0.3].map((z) => <mesh key={z} material={rope} position={[0, -SWING_L / 2, z]} castShadow><cylinderGeometry args={[0.018, 0.018, SWING_L, 6]} /></mesh>)}
+        {KIT_PROPS ? <primitive object={kitRopes.hang} /> : [-0.3, 0.3].map((z) => <mesh key={z} material={rope} position={[0, -SWING_L / 2, z]} castShadow><cylinderGeometry args={[0.018, 0.018, SWING_L, 6]} /></mesh>)}
         <Ink width={0.03}><mesh material={m.planks} position={[0, -SWING_L, 0]} castShadow><boxGeometry args={[0.32, 0.05, 0.78]} /></mesh></Ink>
       </group>
     </group>

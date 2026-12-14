@@ -1,3 +1,4 @@
-1000,1015,1060,1120
-# kit cast round 2b: find the stuck frame
+600,615,1000,1015,1060,1120,1300,1640,1700,1900,1950,2030
+before 4874066
+# kit cast round 3: mixed faces, kit swing ropes, coarse light step
 scale 0.5
