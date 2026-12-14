@@ -9,3 +9,8 @@
 - grass_medium_01 (1k): Poly Haven, CC0, https://polyhaven.com/a/grass_medium_01
 - boulder_01 (1k): Poly Haven, CC0, https://polyhaven.com/a/boulder_01
 - street_lamp_01 (1k): Poly Haven, CC0, https://polyhaven.com/a/street_lamp_01
+- stone_block_wall (1k): Poly Haven, CC0, https://polyhaven.com/a/stone_block_wall
+- brown_mud_rocks_01 (1k): Poly Haven, CC0, https://polyhaven.com/a/brown_mud_rocks_01
+- river_small_rocks (1k): Poly Haven, CC0, https://polyhaven.com/a/river_small_rocks
+- weathered_brown_planks (1k): Poly Haven, CC0, https://polyhaven.com/a/weathered_brown_planks
+- concrete_wall_008 (1k): Poly Haven, CC0, https://polyhaven.com/a/concrete_wall_008
