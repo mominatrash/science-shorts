@@ -18,6 +18,10 @@ import {
 } from './scenes/bridge/world';
 import {Life} from './scenes/bridge/life';
 import caps from './captions/ep34_bridge.words.json';
+import {Actor, KitActors, S_ADULT, stepFeet, type K3, type XZ} from './scenes/bridge/actors34';
+import {ARMY_HAT, DAD_STYLE, F, KID_STYLE, OFFICER_HAT, OFFICER_STYLE, SOLDIER_HAT, armyStyle, blinking, crowdStyle, soldierStyle} from './scenes/bridge/cast34';
+import {local, type Face as Face3} from './kit34/character/skeleton';
+import {MOUTHS, mix, mix3} from './kit34/character/motion';
 
 loadFont({family: 'Cairo', url: staticFile('fonts/Cairo.ttf'), weight: '200 1000'});
 
@@ -340,6 +344,166 @@ function platoon(t: number): Who[] {
   return out;
 }
 
+
+// ---------------- the cast drawn with the cartoon kit's own characters (KIT_CAST) ----------------
+/*
+ * KIT_CAST = true: every person is the kit's character (kit34/character), built from scratch per frame: its body, face, hands,
+ * hook feet and walk with planted feet (actors34.tsx). The timing, the places and the story are the ones above.
+ * KIT_CAST = false: back to the flat cards of the first version (the video rendered on Dec 14), nothing else changes.
+ */
+export const KIT_CAST = true;
+const dl = (turn: number, r: number, u: number, f: number): K3 => local([0, 0, 0], turn, r, u, f);
+const fwdLean = (turn: number, a: number): [number, number] => [Math.sin(turn) * a, Math.cos(turn) * a];
+/** hands that swing against the legs, each walker with his own swing, and a little sideways sway of his own */
+const swingHands = (hips: K3, turn: number, fwdR: number, amp: number, out = 0.5, up = 0.3): [K3, K3] =>
+  [local(hips, turn, out, up, 0.12 - amp * fwdR), local(hips, turn, -out, up, 0.12 + amp * fwdR)];
+
+function soldiers3(t: number, d: OldDeck): Actor[] {
+  const out: Actor[] = [], f = t * BR_FPS, s = S_ADULT;
+  COLS.forEach((c, ci) => {
+    for (let r = 0; r < ROWS; r++) {
+      const i = r * 3 + ci, seed = i + 1, style = soldierStyle(i);
+      const x0 = c * COL_GAP + (hsh(seed * 3) - 0.5) * 0.12;
+      const zb = frontZ(BREAK) + r * ROW_GAP;
+      const own = (hsh(seed * 17) - 0.5) * 0.08; // nobody is a copy: a hair of his own in each sway and swing
+      if (t < BREAK) {
+        const ph = (tau: number) => (2 * Math.PI * tau) / (STEP * 2) + (hsh(seed) - 0.5) * 2 * Math.PI * 0.9 * outOfStep(tau);
+        const z = frontZ(t) + r * ROW_GAP;
+        const y = z < HALF && z > -HALF ? oldDeckY(z, d) : 0;
+        const pos: V3 = [x0, y, z], turn = Math.PI + own;
+        const stomp = seg(t, bs(13), bs(13) + 0.5);
+        const w = stepFeet({t, hip: (tau) => [x0, frontZ(tau) + r * ROW_GAP], ph, pos, s, turn, lift: 0.4 + 0.12 * stomp + own, drop: 0.12 + 0.06 * stomp, width: 0.16});
+        const fun = seg(t, bs(13) - 0.2, bs(13) + 0.3), o0 = outOfStep(t);
+        const face = fun > 0.5 ? (i % 3 === 0 ? F.grin : {...F.happy, mouth: i % 2 ? 'laugh' : 'smile', mouthOpen: 0.5} as Face3)
+          : o0 > 0.5 ? {...F.calm, mouth: i % 2 ? 'line' : 'smirk' } as Face3 : i % 4 === 1 ? F.stern : F.calm;
+        const [, handL] = swingHands(w.hips, turn, w.fwdR, 0.26 + 0.08 * hsh(seed * 5));
+        out.push({pos, s, style, hat: SOLDIER_HAT, musket: dl(turn, 0.1, 0.9, -0.42),
+          pose: {hips: w.hips, turn, lean: fwdLean(turn, 0.12 + 0.05 * hsh(seed * 7)), head: {tilt: own * 1.5 + 0.03 * Math.sin(f * 0.21 + seed)},
+            footR: w.footR, footL: w.footL, handR: local(w.hips, turn, 0.4, 0.4, 0.2), handL, face: blinking(face, f, seed)}});
+      } else {
+        const kF = Math.pow(seg(t, FALL + 0.1, SPLASH + 0.2), 1.6);
+        const land = Math.max(-13.4 + ci * 0.35, zb - 3.6 - r * 0.15);
+        const w0 = A(16, 0.75) + hsh(seed * 5) * 0.4, w1 = be(17) + 0.1 + hsh(seed * 9) * 0.7;
+        const zEnd = -17.4 - r * 0.7 - hsh(seed * 2);
+        const at = (tau: number): XZ => {
+          const k = seg(tau, w0, w1), zz = lerp(zb, land, Math.pow(seg(tau, FALL + 0.1, SPLASH + 0.2), 1.6)), xx = x0 * (1 + 0.25 * kF);
+          return k > 0 ? [lerp(xx, x0 * 1.6, k), lerp(zz, zEnd, k)] : [xx, zz];
+        };
+        const [x, z] = at(t);
+        const yDeck = z > -HALF ? oldDeckY(z, d) : -9;
+        const y = lerp(Math.max(groundY(z), yDeck, BED), groundY(z), seg(t, SPLASH - 0.1, SPLASH + 0.35));
+        const pos: V3 = [x, y, z];
+        if (t < SPLASH + 0.5) {
+          // falling: arms thrown up, legs kicking, each body turning his own way
+          const wob = Math.sin(t * 13 + seed), turn = Math.PI + (hsh(seed * 4) - 0.5) * 2.2 * kF;
+          const hips: K3 = [0, 1.25, 0];
+          out.push({pos, s, style, hat: SOLDIER_HAT, air: kF > 0.05,
+            pose: {hips, turn, lean: [(hsh(seed) - 0.5) * 0.7 * kF, (hsh(seed * 6) - 0.5) * 0.7 * kF],
+              footR: {p: local(hips, turn, 0.22, -1.05 + 0.2 * wob, 0.25 * wob), heading: turn, toe: 0.3}, footL: {p: local(hips, turn, -0.24, -1.0 - 0.2 * wob, -0.2 * wob), heading: turn, toe: 0.2},
+              handR: local(hips, turn, 0.62 + 0.1 * wob, 1.55 - 0.15 * wob, 0.1), handL: local(hips, turn, -0.6 - 0.1 * wob, 1.5 + 0.15 * wob, 0.05),
+              kneePoleR: dl(turn, 0.3, 0.2, 1), kneePoleL: dl(turn, -0.3, 0.2, 1), face: {...F.scared, mouthOpen: 0.8 + 0.2 * Math.sin(t * 25 + seed)}}});
+        } else {
+          // in the river to the knees, then out up the south bank
+          const relief = seg(t, be(16), be(16) + 0.5);
+          const walking = seg(t, w0, w1) > 0 && seg(t, w0, w1) < 1;
+          const turn = walking ? Math.PI + own * 3 : Math.PI + (hsh(seed * 8) - 0.5) * 1.4;
+          const ph = (tau: number) => ((tau - w0) / (0.9 + 0.12 * hsh(seed * 2))) * 2 * Math.PI;
+          const w = stepFeet({t, hip: at, ph, pos, s, turn, lift: 0.3, drop: 0.1, width: 0.2});
+          const shake = t < be(16) ? 0.04 * Math.sin(t * 30 + seed) : 0;
+          const [hR, hL] = swingHands(w.hips, turn, w.fwdR, 0.24, 0.5 + 0.12 * (1 - relief), 0.3 + 0.35 * (1 - relief));
+          const face = relief > 0.5 ? (i % 4 === 0 ? F.grin : i % 3 === 0 ? F.happy : F.smile) : (i % 2 ? F.worried : F.frown);
+          out.push({pos, s, style, hat: i % 5 === 2 ? undefined : SOLDIER_HAT, // the river took a few shakos
+            pose: {hips: w.hips, turn, lean: walking ? fwdLean(turn, 0.2) : [shake, 0], head: {tilt: shake * 2 + own},
+              footR: w.footR, footL: w.footL, handR: hR, handL: hL, face: blinking(face, f, seed)}});
+        }
+      }
+    }
+  });
+  return out;
+}
+
+function swing3(t: number): Actor[] {
+  const f = t * BR_FPS, th = swingTheta(t), seat = swingSeat(th);
+  const hi = Math.abs(th) > 0.7, ks = 0.36;
+  const kick = clamp(th / (0.7 * Math.max(swingAmp(t), 0.35)), -1, 1) * 0.9;
+  // the kid rides the board: the whole body turns with the ropes; he faces the way the swing goes (+x), hands up on the ropes
+  const turn = Math.PI / 2, hips: K3 = [0, 0.06, 0], rope = 0.3 / ks;
+  const kid: Actor = {pos: [seat[0], seat[1] + 0.025, seat[2]], s: ks, rotZ: th, style: KID_STYLE,
+    pose: {hips, turn, lean: [-0.12 * kick, 0], head: {tilt: 0.1 * kick},
+      footR: {p: local(hips, turn, 0.17, -0.62 + 0.42 * Math.max(0, kick), 0.62 + 0.4 * kick), heading: turn, toe: -0.2 * kick},
+      footL: {p: local(hips, turn, -0.17, -0.62 + 0.42 * Math.max(0, kick), 0.6 + 0.4 * kick), heading: turn, toe: -0.2 * kick},
+      kneePoleR: dl(turn, 0.1, 0.6, 1), kneePoleL: dl(turn, -0.1, 0.6, 1),
+      handR: [0.02, 1.15, rope - 0.04], handL: [0.02, 1.15, -rope + 0.04], elbowPoleR: dl(turn, 1, -0.4, -0.3), elbowPoleL: dl(turn, -1, -0.4, -0.3),
+      face: blinking(hi ? F.grin : F.happy, f, 61)}};
+  const ph = (((t - SW0) / SW_T) % 1 + 1) % 1;
+  const push = Math.exp(-Math.pow((ph - 0.02) / 0.09, 2)) + Math.exp(-Math.pow((ph - 1.02) / 0.09, 2));
+  const dt = Math.PI / 2, dh: K3 = local([0, 1.18, 0], dt, 0, 0, 0.06 * push);
+  const dad: Actor = {pos: [SWING_PIVOT[0] - 3.0, 0, SWING_PIVOT[2] + 0.6], s: S_ADULT, style: DAD_STYLE,
+    pose: {hips: dh, turn: dt, lean: fwdLean(dt, 0.08 + 0.16 * push),
+      footR: {p: dl(dt, 0.2, 0.034, 0.32), heading: dt - 0.15}, footL: {p: dl(dt, -0.2, 0.034, -0.34), heading: dt + 0.3, toe: 0.2},
+      handR: local(dh, dt, 0.26, 0.78 + 0.08 * push, 0.5 + 0.42 * push), handL: local(dh, dt, -0.26, 0.78 + 0.08 * push, 0.5 + 0.42 * push),
+      face: blinking(push > 0.4 ? F.grin : F.smile, f, 62)}};
+  return [dad, kid];
+}
+
+function crowd3(t: number, d: NewDeck): Actor[] {
+  if (t < LONDON - 0.5 || t >= SHUT) return [];
+  const f = t * BR_FPS, S = d.S;
+  return CROWD.map((c) => {
+    const seed = 80 + c.i, {style, hat} = crowdStyle(c.i), s = S_ADULT * (0.9 + hsh(c.i * 19) * 0.16);
+    const zAt = (tau: number) => c.z0 + c.dir * c.v * (tau - LONDON);
+    const z = zAt(t), xd = MX + c.lane;
+    const turn = (c.dir > 0 ? 0 : Math.PI) + (hsh(c.i * 23) - 0.5) * 0.12;
+    // as the deck swings each walker widens the stance and times the steps to it: everyone ends up on the bridge's beat
+    const tempo = 1 + (hsh(c.i * 29) - 0.5) * 0.12;
+    const ph = (tau: number) => (2 * Math.PI * tau * lerp(tempo, 1, syncK(tau))) / SWAY_T + lerp(c.own, c.dir > 0 ? 0 : Math.PI, syncK(tau));
+    const w = stepFeet({t, hip: (tau) => [xd, zAt(tau)], ph, pos: [xd, 0, z], s, turn, width: 0.16 + S * 0.3, lift: 0.26 + 0.12 * hsh(c.i * 31), drop: 0.1 + 0.05 * hsh(c.i * 37)});
+    const sway = -Math.sin(d.ph) * clamp(S * 4, 0, 0.5);
+    const bal = clamp(S * 2.5);
+    const amp = 0.2 + 0.14 * hsh(c.i * 41);
+    const [sR, sL] = swingHands(w.hips, turn, w.fwdR, amp * (1 - bal));
+    const handR = mix3(sR, local(w.hips, turn, 0.8, 0.85, 0.1), bal), handL = mix3(sL, local(w.hips, turn, -0.8, 0.85, 0.1), bal);
+    const calm = [F.smile, F.calm, F.smirk, F.happy, {...F.calm, mouth: 'talk', talk: {w: 0.16, h: 0.1 * Math.abs(Math.sin(f * 0.7 + c.i))}} as Face3][c.i % 5];
+    const face = S > 0.2 ? (c.i % 3 === 0 ? F.scared : c.i % 3 === 1 ? F.worried : F.frown) : S > 0.05 ? (c.i % 2 ? F.calm : F.stern) : calm;
+    return {pos: [xd + newDeckX(z, d) + 0.05 * Math.sin(d.ph) * (0.3 + syncK(t)), newDeckY(z), z], s, style, hat,
+      pose: {hips: w.hips, turn, lean: [Math.sin(turn) * 0.2 + sway * 0.5, Math.cos(turn) * (0.14 + 0.1 * hsh(c.i * 43))],
+        head: {tilt: sway * 0.4 + (hsh(c.i * 47) - 0.5) * 0.16, turn: turn + (hsh(c.i * 53) - 0.5) * 0.6},
+        footR: w.footR, footL: w.footL, handR, handL, face: blinking(face, f, seed)}} as Actor;
+  });
+}
+
+function platoon3(t: number): Actor[] {
+  if (t < bs(29)) return [];
+  const out: Actor[] = [], f = t * BR_FPS, s = S_ADULT;
+  const go = bs(31) + 0.15;
+  for (let r = 0; r < 3; r++) for (const c of [-1, 0, 1]) {
+    const i = r * 3 + c + 1, seed = 200 + i;
+    const v = 0.92 + hsh(seed) * 0.2, own = hsh(seed * 3) * 2 * Math.PI, g0 = go + hsh(seed * 7) * 0.35; // each on his own beat, on purpose
+    const x = MX + c * 1.05 + (hsh(seed * 5) - 0.5) * 0.12, z0 = -23.2 - r * 1.3;
+    const zAt = (tau: number) => z0 + v * Math.max(0, tau - g0);
+    const z = zAt(t), pos: V3 = [x, newDeckY(z), z], turn = (hsh(seed * 11) - 0.5) * 0.1;
+    const ph = (tau: number) => (Math.max(0, tau - g0) / (1.0 + 0.2 * hsh(seed * 13))) * 2 * Math.PI + own;
+    const w = stepFeet({t, hip: (tau) => [x, zAt(tau)], ph, pos, s, turn, lift: 0.32 + 0.1 * hsh(seed * 17)});
+    const [hR, hL] = swingHands(w.hips, turn, w.fwdR, 0.24 + 0.1 * hsh(seed * 19));
+    const face = t > g0 ? (i % 3 === 0 ? F.smirk : i % 3 === 1 ? F.smile : F.calm) : i % 2 ? F.stern : F.calm;
+    out.push({pos, s, style: armyStyle(i), hat: ARMY_HAT,
+      pose: {hips: w.hips, turn, lean: fwdLean(turn, 0.06 + 0.12 * w.e), head: {tilt: (hsh(seed * 23) - 0.5) * 0.12}, footR: w.footR, footL: w.footL, handR: hR, handL: hL, face: blinking(face, f, seed)}});
+  }
+  // the officer: a raised hand, then a wave that sends them over loose, talking as he waves
+  const up = seg(t, bs(30) + 0.4, bs(30) + 0.8) * (1 - seg(t, be(31), be(31) + 0.4));
+  const wave = Math.sin(Math.max(0, t - go) * 7) * seg(t, go, go + 0.3);
+  const turn = -0.75, hips: K3 = [0, 1.21, 0];
+  const SHAPES = ['A', 'E', 'closed', 'O', 'I', 'M', 'A', 'closed'];
+  const talking = t > go && t < go + 1.6;
+  out.push({pos: [MX + 2.15, 0, -21.9], s: S_ADULT * 1.04, style: OFFICER_STYLE, hat: OFFICER_HAT,
+    pose: {hips, turn, lean: fwdLean(turn, 0.04), head: {tilt: -0.05},
+      footR: {p: dl(turn, 0.24, 0.034, 0.02), heading: turn - 0.4}, footL: {p: dl(turn, -0.24, 0.034, -0.04), heading: turn + 0.35},
+      handR: local(hips, turn, 0.45 + 0.22 * wave * up - 0.15 * up, mix(0.35, 2.25, up), 0.12 + 0.1 * up), handL: local(hips, turn, -0.42, 0.42, -0.02),
+      elbowPoleL: dl(turn, -1, 0, -0.4), elbowPoleR: dl(turn, 1, -0.3, -0.2),
+      face: blinking(talking ? {...F.stern, mouth: 'talk', talk: MOUTHS[SHAPES[Math.floor(f / 3) % SHAPES.length]]} : up > 0.5 ? F.stern : F.calm, f, 300)}});
+  return out;
+}
+
 // ---------------- the one shot ----------------
 type Key = [number, Cam];
 /** a key from a target and where the camera sits around it (yaw 0 = camera on the +z side; pitch up from level) */
@@ -630,8 +794,8 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
   const sunP: V3 = [fx + g.off[0], g.off[1], fzc + g.off[2]];
   const sunYaw = (p: V3) => Math.atan2(sunP[0] - p[0], sunP[2] - p[2]);
   const boltGlow = seg(t, A(14, 0.1), BREAK) * (0.8 + 0.2 * Math.sin(t * 30));
-  const cast: Who[] = old ? [...soldiers(t, d), ...swingCast(t)] : [...crowd(t, nd), ...platoon(t)];
-  const next: Who[] = old ? [...soldiers(t + GAIT_DT, d), ...swingCast(t + GAIT_DT)] : [...crowd(t + GAIT_DT, nd), ...platoon(t + GAIT_DT)];
+  const cast: Who[] = KIT_CAST ? [] : old ? [...soldiers(t, d), ...swingCast(t)] : [...crowd(t, nd), ...platoon(t)];
+  const next: Who[] = KIT_CAST ? [] : old ? [...soldiers(t + GAIT_DT, d), ...swingCast(t + GAIT_DT)] : [...crowd(t + GAIT_DT, nd), ...platoon(t + GAIT_DT)];
   return (
     <>
       <Sky34 env={g.env} bg={g.bg} fog={g.fog} />
@@ -656,7 +820,8 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
       {old && <Sparks t={t} t0={BREAK} pos={BOLT} n={36} />}
       {old && <BoltBits t={t} />}
       {old && <Splash t={t} t0={SPLASH} pos={[0, -1, -12.5]} size={1.3} />}
-      {cast.map((w, i) => {
+      {KIT_CAST && <KitActors actors={old ? [...soldiers3(t, d), ...swing3(t)] : [...crowd3(t, nd), ...platoon3(t)]} sunDir={g.off} site={{color: g.sun}} />}
+      {!KIT_CAST && cast.map((w, i) => {
         if (w.nudge) {
           const dx = cp[0] - w.pos[0], dz = cp[2] - w.pos[2], L = Math.hypot(dx, dz) || 1;
           w = {...w, pos: [w.pos[0] + (dx / L) * w.nudge, w.pos[1], w.pos[2] + (dz / L) * w.nudge]};

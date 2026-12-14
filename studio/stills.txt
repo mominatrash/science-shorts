@@ -1,3 +1,3 @@
-100,106,315,678,840,948,1005,1065,1300,1356,1362,1815
-# batch 4: the figure fixed to the kit's sheet (hook feet, legs 1.3 heads, hand balls, ink colour, walk lean); before frames come from the final render
+100,315,580,700,880,985,1060,1120,1300,1640,1900,2000
+# kit cast round 1: every person is the cartoon kit character
 scale 0.5
