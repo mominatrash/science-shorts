@@ -5,8 +5,8 @@ import {tex, canvasTex} from '../crumple/office';
 import {paintTex, speckle, rnd} from '../crumple/pbr';
 import {GrassField, Instanced, Patch, TreeSpot, Trees, scatter} from './nature';
 import {Ink} from '../crumple/ink';
-import {WaterSurface} from '../../three/common';
-import {COBBLE, GRASS, SKY_HDR} from './real34';
+import {waterNormalTex} from '../../three/common';
+import {COBBLE, GRASS, PH, SKY_HDR, macroVary} from './real34';
 import {clamp, lerp} from '../../lib/anim';
 
 /*
@@ -62,27 +62,40 @@ function useGround() {
   return useMemo(() => {
     // real scanned lawn (ambientCG Grass004), one tile ~2.5 m
     const grass = new THREE.MeshStandardMaterial({...GRASS([304, 104]), normalScale: new THREE.Vector2(1.1, 1.1), roughness: 1, color: '#cde2ae'});
+    // patches of lusher and drier lawn over tens of metres, so the far fields don't show one tile repeating
+    macroVary(grass, 18, [0.78, 0.8, 0.6], [1.06, 1.1, 0.98]);
     // far hills: the same lawn, bigger tiles
     const hill = new THREE.MeshStandardMaterial({...GRASS([40, 20]), roughness: 1, color: '#a9b89a'});
+    macroVary(hill, 40, [0.72, 0.78, 0.62], [1.05, 1.08, 0.95]);
     // the 1831 road: real cobbles (Poly Haven cobblestone_floor_01), ~2.2 m a tile
     const cobble = new THREE.MeshStandardMaterial({...COBBLE([2.5, 13]), normalScale: new THREE.Vector2(1.2, 1.2), roughness: 1, color: '#e9dfcf'});
     const dirt = new THREE.MeshStandardMaterial({map: tex('concrete_floor_worn_001_diff.jpg', [3, 14]), normalMap: tex('gravel_floor_02_nor_gl.jpg', [4, 18], false), normalScale: new THREE.Vector2(1.1, 1.1),
       roughnessMap: tex('concrete_floor_worn_001_rough.jpg', [3, 14], false), color: '#c9a77e', roughness: 1});
-    const mud = new THREE.MeshStandardMaterial({map: tex('concrete_floor_worn_001_diff.jpg', [60, 3]), normalMap: tex('gravel_floor_02_nor_gl.jpg', [90, 4], false), normalScale: new THREE.Vector2(1.3, 1.3),
-      color: '#8a7458', roughness: 0.95});
-    const bed = new THREE.MeshStandardMaterial({map: tex('concrete_floor_worn_001_diff.jpg', [50, 5]), normalMap: tex('gravel_floor_02_nor_gl.jpg', [80, 8], false), color: '#5e5040', roughness: 1});
+    const mudPH = PH('brown_mud_rocks_01', [190, 1.3]);
+    const mud = mudPH.map ? new THREE.MeshStandardMaterial({...mudPH, normalScale: new THREE.Vector2(1.4, 1.4), color: '#cbbba0', roughness: 1})
+      : new THREE.MeshStandardMaterial({map: tex('concrete_floor_worn_001_diff.jpg', [60, 3]), normalMap: tex('gravel_floor_02_nor_gl.jpg', [90, 4], false), normalScale: new THREE.Vector2(1.3, 1.3), color: '#8a7458', roughness: 0.95});
+    macroVary(mud, 9, [0.7, 0.74, 0.62], [1.08, 1.04, 0.98]);
+    const bedPH = PH('river_small_rocks', [250, 8]);
+    const bed = bedPH.map ? new THREE.MeshStandardMaterial({...bedPH, color: '#8f8a76', roughness: 1})
+      : new THREE.MeshStandardMaterial({map: tex('concrete_floor_worn_001_diff.jpg', [50, 5]), normalMap: tex('gravel_floor_02_nor_gl.jpg', [80, 8], false), color: '#5e5040', roughness: 1});
     const stone = new THREE.MeshStandardMaterial({map: tex('concrete_pavement_diff.jpg', [1, 3]), normalMap: tex('concrete_pavement_nor_gl.jpg', [1, 3], false),
       roughnessMap: tex('concrete_pavement_rough.jpg', [1, 3], false), color: '#e8d3ad', roughness: 1});
     const brick = new THREE.MeshStandardMaterial({map: tex('red_brick_diff.jpg', [4, 2]), normalMap: tex('red_brick_nor_gl.jpg', [4, 2], false), roughnessMap: tex('red_brick_rough.jpg', [4, 2], false), roughness: 1});
     const slate = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [3, 2]), normalMap: tex('metal_plate_nor_gl.jpg', [3, 2], false), color: '#5d6573', roughness: 0.75, metalness: 0.15});
     const planks = new THREE.MeshStandardMaterial({map: tex('weathered_planks_diff.jpg', [1.4, 9]), normalMap: tex('weathered_planks_nor_gl.jpg', [1.4, 9], false), normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.92, color: '#d9c7ad'});
-    const iron = new THREE.MeshStandardMaterial({map: tex('rust_coarse_01_diff.jpg', [6, 1]), normalMap: tex('rust_coarse_01_nor_gl.jpg', [6, 1], false), color: '#6a5a52', roughness: 0.7, metalness: 0.55});
+    const iron = new THREE.MeshStandardMaterial({map: tex('rust_coarse_01_diff.jpg', [14, 1]), normalMap: tex('rust_coarse_01_nor_gl.jpg', [14, 1], false), color: '#9a8576', roughness: 0.75, metalness: 0.3});
     const chain = new THREE.MeshStandardMaterial({map: tex('rust_coarse_01_diff.jpg', [30, 1]), normalMap: tex('rust_coarse_01_nor_gl.jpg', [30, 1], false), color: '#57504e', roughness: 0.6, metalness: 0.7});
     const steel = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [8, 1]), normalMap: tex('metal_plate_nor_gl.jpg', [8, 1], false), roughnessMap: tex('metal_plate_rough.jpg', [8, 1], false), color: '#d6dbe0', metalness: 0.8, roughness: 0.35});
-    const alu = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [2, 14]), normalMap: tex('metal_plate_nor_gl.jpg', [2, 14], false), roughnessMap: tex('metal_plate_rough.jpg', [2, 14], false), color: '#f4f6f8', metalness: 0.2, roughness: 0.5});
+    const alu = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [5, 40]), normalMap: tex('metal_plate_nor_gl.jpg', [5, 40], false), normalScale: new THREE.Vector2(0.45, 0.45), roughnessMap: tex('metal_plate_rough.jpg', [5, 40], false), color: '#e9ecef', metalness: 0.35, roughness: 0.55});
     const pave = new THREE.MeshStandardMaterial({map: tex('concrete_pavement_diff.jpg', [40, 6]), normalMap: tex('concrete_pavement_nor_gl.jpg', [40, 6], false), roughnessMap: tex('concrete_pavement_rough.jpg', [40, 6], false), roughness: 1});
     const wall = new THREE.MeshStandardMaterial({map: tex('concrete_pavement_diff.jpg', [60, 1]), normalMap: tex('concrete_pavement_nor_gl.jpg', [60, 1], false), color: '#d8cbb4', roughness: 1});
-    return {grass, hill, cobble, dirt, mud, bed, stone, brick, slate, planks, iron, chain, steel, alu, pave, wall};
+    const blk = (rep: [number, number]) => {
+      const p = PH('large_sandstone_blocks', rep);
+      return p.map ? new THREE.MeshStandardMaterial({...p, color: '#f4ede2', roughness: 1}) : stone;
+    };
+    // one tile of the photo is ~2.4 m of wall (blocks ~0.6 x 0.35 m)
+    const towerSt = blk([0.4, 3.2]), capSt = blk([0.5, 0.1]), beamSt = blk([2.7, 0.3]), abutSt = blk([2.8, 0.7]), anchorSt = blk([0.5, 0.3]);
+    return {grass, hill, cobble, dirt, mud, bed, stone, brick, slate, planks, iron, chain, steel, alu, pave, wall, towerSt, capSt, beamSt, abutSt, anchorSt};
   }, []);
 }
 export type Mats = ReturnType<typeof useGround>;
@@ -93,7 +106,7 @@ export const Sky34: React.FC<{rot?: number; env?: number}> = ({rot = 2.2, env = 
   const {scene} = useThree();
   useLayoutEffect(() => {
     if (SKY_HDR) { scene.background = SKY_HDR; scene.environment = SKY_HDR; }
-    scene.fog = new THREE.Fog('#b4c0d2', 80, 360);
+    scene.fog = new THREE.Fog('#b9c6d6', 60, 330);
     return () => { scene.fog = null; };
   }, [scene]);
   useLayoutEffect(() => {
@@ -114,12 +127,30 @@ export const Land: React.FC<{t: number; m: Mats}> = ({t, m}) => {
         </group>
       ))}
       <mesh material={m.bed} rotation={[-Math.PI / 2, 0, 0]} position={[150, BED, 0]} receiveShadow><planeGeometry args={[760, 24]} /></mesh>
-      <WaterSurface t={t} size={[760, 31]} position={[150, WY, 0]} repeat={190} repeatY={8} color="#2f6c84" opacity={1} speed={0.012} env={1.1} clearcoat={0.7} />
+      <River t={t} />
       {/* far hills */}
       {[[-60, -150, 60], [40, -170, 80], [150, 160, 70], [-80, 140, 55], [240, -190, 90], [420, 170, 80]].map(([x, z, r], i) => (
         <mesh key={i} material={m.hill} position={[x, -r * 0.72, z]} scale={[1.6, 1, 1]}><sphereGeometry args={[r, 32, 16]} /></mesh>
       ))}
     </group>
+  );
+};
+/** a real-looking river: deep green-grey water that mirrors the sky, two layers of ripples drifting downstream at different sizes
+ *  (so no single tile repeats), rough enough that the sun makes a soft glitter instead of one white blob */
+const River: React.FC<{t: number}> = ({t}) => {
+  const [a, b] = useMemo(() => {
+    const x = waterNormalTex().clone(); x.needsUpdate = true; x.repeat.set(70, 3); x.anisotropy = 8;
+    const y = waterNormalTex().clone(); y.needsUpdate = true; y.repeat.set(230, 9.5); y.rotation = 0.7; y.anisotropy = 8;
+    return [x, y];
+  }, []);
+  a.offset.set(-t * 0.0045, t * 0.002);
+  b.offset.set(-t * 0.011, -t * 0.004);
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[150, WY, 0]} receiveShadow>
+      <planeGeometry args={[760, 31]} />
+      <meshPhysicalMaterial color="#2c4f52" roughness={0.16} metalness={0} normalMap={a} normalScale={new THREE.Vector2(0.32, 0.32)}
+        clearcoat={1} clearcoatRoughness={0.05} clearcoatNormalMap={b} clearcoatNormalScale={new THREE.Vector2(0.22, 0.22)} envMapIntensity={1.15} specularIntensity={0.7} />
+    </mesh>
   );
 };
 /** the banks slope down into the river: rotate each strip so its inner edge sits on the bed */
@@ -183,6 +214,8 @@ export const Town1831: React.FC<{m: Mats}> = ({m}) => (
     {/* real scanned trees (Poly Haven island_tree_01/02): light versions near the bridge, lighter ones further out */}
     <Trees spots={TOWN_NEAR} lod="lite" />
     <Trees spots={TOWN_FAR} lod="far" shadow={false} />
+    {/* hedgerows across the fields and a far wood line on both banks, so the land runs out to the horizon instead of a bare lawn */}
+    <Trees spots={FIELD_TREES} lod="far" shadow={false} />
     {/* real grass tufts, ground plants and river boulders around the bridge and the swing */}
     <Instanced slug="grass_medium_01" items={TUFTS} variants />
     <Instanced slug="shrub_04" items={SHRUBS} />
@@ -192,6 +225,19 @@ export const Town1831: React.FC<{m: Mats}> = ({m}) => (
 const TOWN_TREES: [number, number, number, number][] = [[-7, 20, 1.1, 2], [8, 21, 1.3, 3], [-22, 18, 1.4, 4], [22, 19, 1.2, 5], [-8, -21, 1.2, 6], [9, -22, 1.4, 7], [-26, -19, 1.3, 8], [27, -20, 1.1, 9],
   [-35, 26, 1.5, 10], [34, 30, 1.4, 11], [-40, -30, 1.6, 12], [44, -26, 1.3, 13], [60, 22, 1.5, 14], [-60, 24, 1.4, 15], [70, -24, 1.6, 16]];
 const townSpot = ([x, z, s, seed]: [number, number, number, number]): TreeSpot => ({p: [x, 0, z], h: 4.6 * s, kind: seed % 2 ? 'island_tree_01' : 'island_tree_02', rot: seed * 1.7});
+const FIELD_TREES: TreeSpot[] = (() => {
+  const r = rnd(3401), out: TreeSpot[] = [];
+  const put = (x: number, z: number, h: number) => out.push({p: [x, 0, z], h, kind: r() > 0.5 ? 'island_tree_01' : 'island_tree_02', rot: r() * 6.28});
+  // hedgerows: lines of trees along field edges at 55-90 m from the river
+  for (const s of [1, -1]) for (let i = 0; i < 12; i++) {
+    const x = -130 + i * 22 + (r() - 0.5) * 8;
+    if (Math.abs(x) < 26) continue; // the road and the town stay open
+    put(x, s * (58 + r() * 30), 5.5 + r() * 3);
+  }
+  // the far wood: big trees in a loose line 120-160 m out, beyond the fields
+  for (const s of [1, -1]) for (let i = 0; i < 13; i++) put(-170 + i * 30 + (r() - 0.5) * 12, s * (125 + r() * 35), 10 + r() * 5);
+  return out;
+})();
 const TOWN_NEAR = TOWN_TREES.slice(0, 8).map(townSpot);
 const TOWN_FAR = TOWN_TREES.slice(8).map(townSpot);
 // keep the road, the tower feet, the swing's arc and the people's feet clear
@@ -319,13 +365,13 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
           <group key={e}>
             {[-1, 1].map((s) => (
               <group key={s}>
-                <mesh material={m.stone} position={[s * TOWER_X, TOWER_H / 2, e * TOWER_Z]} castShadow receiveShadow><boxGeometry args={[0.95, TOWER_H, 1.1]} /></mesh>
-                <mesh material={m.stone} position={[s * TOWER_X, TOWER_H + 0.12, e * TOWER_Z]} castShadow><boxGeometry args={[1.2, 0.25, 1.35]} /></mesh>
-                <mesh material={m.stone} position={[s * TOWER_X, 0.35, e * (TOWER_Z + 7.5)]} castShadow receiveShadow><boxGeometry args={[1.2, 0.7, 1.2]} /></mesh>
+                <mesh material={m.towerSt} position={[s * TOWER_X, TOWER_H / 2, e * TOWER_Z]} castShadow receiveShadow><boxGeometry args={[0.95, TOWER_H, 1.1]} /></mesh>
+                <mesh material={m.capSt} position={[s * TOWER_X, TOWER_H + 0.12, e * TOWER_Z]} castShadow><boxGeometry args={[1.2, 0.25, 1.35]} /></mesh>
+                <mesh material={m.anchorSt} position={[s * TOWER_X, 0.35, e * (TOWER_Z + 7.5)]} castShadow receiveShadow><boxGeometry args={[1.2, 0.7, 1.2]} /></mesh>
               </group>
             ))}
-            <mesh material={m.stone} position={[0, TOWER_H - 0.35, e * TOWER_Z]} castShadow><boxGeometry args={[2 * TOWER_X + 0.9, 0.7, 1.0]} /></mesh>
-            <mesh material={m.stone} position={[0, -0.85, e * (HALF + 0.4)]} castShadow receiveShadow><boxGeometry args={[DECK_W + 2.4, 1.7, 1.6]} /></mesh>
+            <mesh material={m.beamSt} position={[0, TOWER_H - 0.35, e * TOWER_Z]} castShadow><boxGeometry args={[2 * TOWER_X + 0.9, 0.7, 1.0]} /></mesh>
+            <mesh material={m.abutSt} position={[0, -0.85, e * (HALF + 0.4)]} castShadow receiveShadow><boxGeometry args={[DECK_W + 2.4, 1.7, 1.6]} /></mesh>
           </group>
         ))}
       </Ink>

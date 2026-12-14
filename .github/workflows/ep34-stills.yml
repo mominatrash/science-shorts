@@ -39,7 +39,7 @@ jobs:
             # other runs (and the main work) push to the same branch: take theirs first, then push ours
             for i in 1 2 3; do git pull -q --rebase origin ep34-bridge && git push -q origin HEAD:ep34-bridge && break; sleep 4; done || true
           }
-          node scripts/stills.mjs BridgeEpisode "$(tr -d ' \n' < stills.txt)" > out-log.txt 2>&1 &
+          node scripts/stills.mjs BridgeEpisode "$(head -1 stills.txt | tr -d ' ')" > out-log.txt 2>&1 &
           pid=$!
           while kill -0 $pid 2>/dev/null; do sleep 10; push_new; done
           push_new
@@ -52,3 +52,41 @@ jobs:
             studio/out/stills/*.jpg
             studio/out-log.txt
           retention-days: 7
+
+  # "before <commit>" on the second line of stills.txt: the same frames drawn with that commit's scene code,
+  # saved as BridgeEpisode_NNNN_before.jpg, for side-by-side comparisons
+  before:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: b
+        run: echo "sha=$(sed -n 2p stills.txt | awk '$1=="before"{print $2}')" >> $GITHUB_OUTPUT
+      - if: steps.b.outputs.sha != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - if: steps.b.outputs.sha != ''
+        run: npm ci && npx remotion browser ensure
+      - if: steps.b.outputs.sha != ''
+        env:
+          SCALE: '0.5'
+          REMOTION_GL: swangle
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git checkout ${{ steps.b.outputs.sha }} -- src
+          mkdir -p previews out/stills
+          node scripts/stills.mjs BridgeEpisode "$(head -1 stills.txt | tr -d ' ')" > out-log.txt 2>&1 || true
+          grep -E "^frame|rror" out-log.txt | head -40
+          git checkout HEAD -- src
+          for f in out/stills/*.jpg; do [ -e "$f" ] && cp "$f" "previews/$(basename "${f%.jpg}")_before.jpg"; done
+          git add previews && git commit -q -m "ep34 before stills [skip ci]" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin ep34-bridge && git push -q origin HEAD:ep34-bridge && break; sleep 5; done

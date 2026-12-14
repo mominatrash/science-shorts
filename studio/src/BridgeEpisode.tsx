@@ -427,8 +427,8 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
   const cast: Who[] = old ? [...soldiers(t, d), ...swingCast(t)] : [...crowd(t, nd), ...platoon(t)];
   return (
     <>
-      <Sky34 />
-      <hemisphereLight args={['#c4e2ff', '#7d8f4e', 0.3]} />
+      <Sky34 env={1.0} />
+      <hemisphereLight args={['#c4e2ff', '#8a8f5e', 0.5]} />
       <primitive object={focus} />
       <directionalLight position={sunP} target={focus} intensity={5.6} color="#ffd7a3" castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
         shadow-camera-left={-24} shadow-camera-right={24} shadow-camera-top={24} shadow-camera-bottom={-24} shadow-camera-near={1} shadow-camera-far={160} />
@@ -486,7 +486,7 @@ export const BridgeEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({n
             <World t={t} cam={cam} />
           </CamPos.Provider>
           {/* deep focus, everything sharp (Rick keeps the whole frame readable) */}
-          <Post dof={false} ao={1.25} aoRadius={0.8} bloom={0.42} bloomThreshold={1.0} vignette={0.14} sat={0.16} />
+          <Post dof={false} ao={1.25} aoRadius={0.8} bloom={0.38} bloomThreshold={1.25} vignette={0.16} sat={0.1} />
         </ThreeCanvas>
       )}
       {!noCaps && <Captions lines={LINES} t={t} top={300} light colors={{o: '#ff8a2a', c: '#2ec0ff', r: '#ff5468'}}

@@ -211,7 +211,7 @@ export const useLabel = (text: string, opts: {size?: number; color?: string; wei
 };
 
 /** خريطة نتوء موجية للمي (noise ناعم) */
-const waterNormalTex = (() => {
+export const waterNormalTex = (() => {
   let cached: THREE.CanvasTexture | null = null;
   return () => {
     if (cached) return cached;
