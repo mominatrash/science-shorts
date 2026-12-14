@@ -1,5 +1,6 @@
 chunks 20
-range 0 1785
-scale 0.25
-crf 22
-tag ep34_camera_preview
+range 0 2050
+scale 0.5
+crf 18
+comp BridgeClean
+tag ep34_clean_half

@@ -17,5 +17,5 @@ done < "$LIST"
 # a silent bed the full length, so the track is never shorter than the picture
 args+=(-f lavfi -t "$DUR" -i "anullsrc=r=48000:cl=stereo")
 mix=""; for i in $(seq 0 $((n-1))); do mix+="[a$i]"; done
-filt+="${mix}[$n:a]amix=inputs=$((n+1)):duration=longest:normalize=0,atrim=0:$DUR,acompressor=threshold=-22dB:ratio=3:attack=8:release=150:makeup=2,loudnorm=I=$LUFS:LRA=7:TP=-1.5,aresample=48000[out]"
+filt+="${mix}[$n:a]amix=inputs=$((n+1)):duration=longest:normalize=0,atrim=0:$DUR,acompressor=threshold=-22dB:ratio=3:attack=8:release=150:makeup=2,loudnorm=I=$LUFS:LRA=7:TP=-2,aresample=48000,alimiter=limit=0.79:level=disabled[out]"
 ffmpeg -y -loglevel error "${args[@]}" -filter_complex "$filt" -map "[out]" -c:a aac -b:a 192k "$OUT"

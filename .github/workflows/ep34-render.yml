@@ -17,6 +17,7 @@ jobs:
       tag: ${{ steps.p.outputs.tag }}
       scale: ${{ steps.p.outputs.scale }}
       crf: ${{ steps.p.outputs.crf }}
+      comp: ${{ steps.p.outputs.comp }}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -36,6 +37,7 @@ jobs:
               f.write('tag=' + cfg.get('tag', ['ep34_bridge_full'])[0] + '\n')
               f.write('scale=' + cfg.get('scale', ['1'])[0] + '\n')
               f.write('crf=' + cfg.get('crf', ['14'])[0] + '\n')
+              f.write('comp=' + cfg.get('comp', ['BridgeEpisode'])[0] + '\n')
           print(chunks)
           PY
   part:
@@ -57,10 +59,19 @@ jobs:
           cache-dependency-path: studio/package-lock.json
       - run: npm ci
       - run: npx remotion browser ensure
-      - name: render frames ${{ matrix.a }}-${{ matrix.b }} (video only)
+      - run: node scripts/ep34-public.mjs
+      - name: render frames ${{ matrix.a }}-${{ matrix.b }} (video only; starts 5 frames early and drops them, so a new tab's first light never shows)
         run: |
-          npx remotion render src/index.ts BridgeEpisode out/part_${{ matrix.i }}.mp4 --frames=${{ matrix.a }}-${{ matrix.b }} \
-            --gl=swangle --concurrency=2 --codec=h264 --scale=${{ needs.plan.outputs.scale }} --crf=${{ needs.plan.outputs.crf }} --pixel-format=yuv420p --muted --timeout=300000 --log=info 2>&1 | grep -v "THREE.Clock" | tail -40
+          set -o pipefail
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
+          A=${{ matrix.a }}; B=${{ matrix.b }}; A0=$(( A > 5 ? A - 5 : 0 )); DROP=$(( A - A0 ))
+          npx remotion render src/ep34.tsx ${{ needs.plan.outputs.comp }} out/seq --frames=$A0-$B --public-dir=out/ep34_public --sequence --image-format=png \
+            --gl=swangle --concurrency=2 --scale=${{ needs.plan.outputs.scale }} --muted --timeout=300000 --log=info 2>&1 | grep -v "THREE.Clock" | tail -40
+          ls out/seq | sort -V | tail -n +$((DROP + 1)) > keep.txt
+          test "$(wc -l < keep.txt)" -eq $((B - A + 1))
+          mkdir -p out/keep; n=0; while read -r f; do ln -s "$PWD/out/seq/$f" "out/keep/$(printf %06d $n).png"; n=$((n + 1)); done < keep.txt
+          ffmpeg -y -loglevel error -framerate 30 -i out/keep/%06d.png -c:v libx264 -preset slow -crf ${{ needs.plan.outputs.crf }} -pix_fmt yuv420p -r 30 out/part_${{ matrix.i }}.mp4
+          ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames,width,height -of compact out/part_${{ matrix.i }}.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: part_${{ matrix.i }}

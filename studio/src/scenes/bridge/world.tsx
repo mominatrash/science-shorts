@@ -83,11 +83,11 @@ function useGround() {
       roughnessMap: tex('concrete_pavement_rough.jpg', [1, 3], false), color: '#e8d3ad', roughness: 1});
     const brick = new THREE.MeshStandardMaterial({map: tex('red_brick_diff.jpg', [4, 2]), normalMap: tex('red_brick_nor_gl.jpg', [4, 2], false), roughnessMap: tex('red_brick_rough.jpg', [4, 2], false), roughness: 1});
     const slate = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [3, 2]), normalMap: tex('metal_plate_nor_gl.jpg', [3, 2], false), color: '#5d6573', roughness: 0.75, metalness: 0.15});
-    const planks = new THREE.MeshStandardMaterial({map: tex('weathered_planks_diff.jpg', [1.4, 9]), normalMap: tex('weathered_planks_nor_gl.jpg', [1.4, 9], false), normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.92, color: '#d9c7ad'});
-    const iron = new THREE.MeshStandardMaterial({map: tex('rust_coarse_01_diff.jpg', [14, 1]), normalMap: tex('rust_coarse_01_nor_gl.jpg', [14, 1], false), color: '#9a8576', roughness: 0.75, metalness: 0.3});
-    const chain = new THREE.MeshStandardMaterial({map: tex('rust_coarse_01_diff.jpg', [30, 1]), normalMap: tex('rust_coarse_01_nor_gl.jpg', [30, 1], false), color: '#57504e', roughness: 0.6, metalness: 0.7});
-    const steel = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [8, 1]), normalMap: tex('metal_plate_nor_gl.jpg', [8, 1], false), roughnessMap: tex('metal_plate_rough.jpg', [8, 1], false), color: '#d6dbe0', metalness: 0.8, roughness: 0.35});
-    const alu = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [5, 40]), normalMap: tex('metal_plate_nor_gl.jpg', [5, 40], false), normalScale: new THREE.Vector2(0.45, 0.45), roughnessMap: tex('metal_plate_rough.jpg', [5, 40], false), color: '#e9ecef', metalness: 0.35, roughness: 0.55});
+    const planks = new THREE.MeshStandardMaterial({map: tex('weathered_planks_diff.jpg', [1.4, 9]), normalMap: tex('weathered_planks_nor_gl.jpg', [1.4, 9], false), normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.92, color: '#f2e2c8'});
+    const iron = new THREE.MeshStandardMaterial({map: tex('rust_coarse_01_diff.jpg', [14, 1]), normalMap: tex('rust_coarse_01_nor_gl.jpg', [14, 1], false), color: '#d8c4ae', roughness: 0.8, metalness: 0.1, emissive: new THREE.Color('#2a2420')});
+    const chain = new THREE.MeshStandardMaterial({map: tex('rust_coarse_01_diff.jpg', [30, 1]), normalMap: tex('rust_coarse_01_nor_gl.jpg', [30, 1], false), color: '#8a7e76', roughness: 0.62, metalness: 0.35});
+    const steel = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [8, 1]), normalMap: tex('metal_plate_nor_gl.jpg', [8, 1], false), roughnessMap: tex('metal_plate_rough.jpg', [8, 1], false), color: '#d6dbe0', metalness: 0.45, roughness: 0.45});
+    const alu = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [5, 40]), normalMap: tex('metal_plate_nor_gl.jpg', [5, 40], false), normalScale: new THREE.Vector2(0.45, 0.45), roughnessMap: tex('metal_plate_rough.jpg', [5, 40], false), color: '#e9ecef', metalness: 0.1, roughness: 0.55});
     const pave = new THREE.MeshStandardMaterial({map: tex('concrete_pavement_diff.jpg', [40, 6]), normalMap: tex('concrete_pavement_nor_gl.jpg', [40, 6], false), roughnessMap: tex('concrete_pavement_rough.jpg', [40, 6], false), roughness: 1});
     const wall = new THREE.MeshStandardMaterial({map: tex('concrete_pavement_diff.jpg', [60, 1]), normalMap: tex('concrete_pavement_nor_gl.jpg', [60, 1], false), color: '#d8cbb4', roughness: 1});
     const blk = (rep: [number, number]) => {
@@ -429,9 +429,11 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
       </Ink>
       {/* the bolt that gives way: through the chain's eye at the top of the south-east tower */}
       {!boltGone && (
-        <group position={BOLT}>
-          <mesh material={boltMat} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.07, 0.07, 1.25, 14]} /></mesh>
-          {[-0.62, 0.62].map((x) => <mesh key={x} material={nutMat} position={[x, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.13, 0.13, 0.09, 6]} /></mesh>)}
+        <group position={[BOLT[0], BOLT[1], BOLT[2] + 0.75]}>
+          <mesh material={boltMat} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.1, 0.1, 1.5, 14]} /></mesh>
+          {[-0.74, 0.74].map((x) => <mesh key={x} material={nutMat} position={[x, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.17, 0.17, 0.11, 6]} /></mesh>)}
+          {/* iron cheek plates that hold the pin out from the stone */}
+          {[-0.62, 0.62].map((x) => <mesh key={`c${x}`} material={m.iron} position={[x, 0, -0.2]} castShadow><boxGeometry args={[0.09, 0.5, 0.55]} /></mesh>)}
           {/* the chain's last links: iron eye-bars hung on the bolt, so it reads as the pin holding the whole chain */}
           {[-0.36, -0.12, 0.12, 0.36].map((x) => (
             <group key={`e${x}`} position={[x, 0, 0]}>
@@ -440,7 +442,7 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
             </group>
           ))}
           {/* the crack opening in the pin as it heats */}
-          <mesh position={[0.53, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.078, 0.078, 0.015 + 0.05 * boltGlow, 14]} /><meshBasicMaterial color={new THREE.Color(3, 1.2, 0.3)} toneMapped={false} /></mesh>
+          <mesh position={[0.53, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.108, 0.108, 0.015 + 0.05 * boltGlow, 14]} /><meshBasicMaterial color={new THREE.Color(3, 1.2, 0.3)} toneMapped={false} /></mesh>
         </group>
       )}
     </group>
@@ -468,7 +470,7 @@ const officeWin = (seed: number) => paintTex(`offwin_b${seed}`, 512, 512, (c) =>
 }, [1, 1]);
 const Block: React.FC<{p: V3; s: V3; seed: number; m: Mats}> = ({p, s, seed, m}) => {
   const mat = useMemo(() => {
-    const t = officeWin(seed).clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, Math.round(s[0] / 11)), Math.max(1, Math.round(s[1] / 13)));
+    const t = officeWin(seed).clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, Math.round(s[0] / 7)), Math.max(1, Math.round(s[1] / 9))); // smaller windows: people-sized, not house-sized
     return new THREE.MeshStandardMaterial({map: t, normalMap: tex('concrete_pavement_nor_gl.jpg', [2, 4], false), normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.8});
   }, [seed, s[0], s[1]]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
@@ -556,18 +558,20 @@ export const NewBridge: React.FC<{d: NewDeck; m: Mats; t: number}> = ({d, m, t})
   const damper = useMemo(() => new THREE.MeshStandardMaterial({color: '#e8b21c', roughness: 0.45, metalness: 0.3}), []);
   const rod = useMemo(() => new THREE.MeshStandardMaterial({color: '#e9edf0', roughness: 0.15, metalness: 1}), []);
   const armZ = useMemo(() => Array.from({length: 9}, (_, i) => -16 + i * 4), []);
+  // painted white steel (like the real footbridge): it stays light in shade instead of going near black
+  const paint = useMemo(() => new THREE.MeshStandardMaterial({color: '#eef1f4', roughness: 0.5, metalness: 0.1}), []);
   return (
     <group position={[MX, 0, 0]}>
       <mesh geometry={deck.g} material={m.alu} castShadow receiveShadow />
-      <mesh geometry={rail.g} material={m.steel} position={[-2.0, 0, 0]} />
-      <mesh geometry={railR.g} material={m.steel} position={[2.0, 0, 0]} />
+      <mesh geometry={rail.g} material={paint} position={[-2.0, 0, 0]} />
+      <mesh geometry={railR.g} material={paint} position={[2.0, 0, 0]} />
       {armZ.map((z) => {
         const x = newDeckX(z, d);
         return (
           <group key={z} position={[x, MDECK, z]}>
             {[-1, 1].map((s) => (
               <group key={s}>
-                <mesh material={m.steel} position={[s * 2.4, -0.25, 0]} rotation={[0, 0, s * 0.5]} castShadow><boxGeometry args={[0.12, 1.1, 0.12]} /></mesh>
+                <mesh material={paint} position={[s * 2.4, -0.25, 0]} rotation={[0, 0, s * 0.5]} castShadow><boxGeometry args={[0.12, 1.1, 0.12]} /></mesh>
                 <mesh material={glass} position={[s * 2.0, 0.55, 0]}><boxGeometry args={[0.03, 1.05, 3.9]} /></mesh>
               </group>
             ))}
@@ -587,7 +591,7 @@ export const NewBridge: React.FC<{d: NewDeck; m: Mats; t: number}> = ({d, m, t})
         );
       })}
       {[-1, 1].map((s) => (
-        <Tube key={s} id={`mc${s}`} r={0.05} m={m.steel}
+        <Tube key={s} id={`mc${s}`} r={0.05} m={paint}
           pts={Array.from({length: 9}, (_, i) => { const z = -MHALF - 2 + i * ((2 * MHALF + 4) / 8); return new THREE.Vector3(s * 2.75 + newDeckX(z, d), MDECK - 0.75 - 0.35 * Math.sin((Math.PI * i) / 8), z); })} />
       ))}
       {/* two river piers */}

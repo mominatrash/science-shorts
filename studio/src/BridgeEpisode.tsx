@@ -88,13 +88,13 @@ const frontZ = (t: number) => {
   return FRONT[FRONT.length - 1][1];
 };
 const SOLDIER: Look = {
-  shirt: '#2f4f3a', shirtDk: '#22392b', legs: '#2b2e38', shoe: '#17141a', hair: 'side', hairCol: '#3a2a1e',
-  hat: 'shako', hatCol: '#1e1d24', band: '#c9a24a', suspenders: '#f1ece0', sleeves: 'long',
+  shirt: '#2f4f3a', shirtDk: '#22392b', legs: '#3d4357', shoe: '#33292f', hair: 'side', hairCol: '#5a3a22',
+  hat: 'shako', hatCol: '#5d6699', band: '#c9a24a', suspenders: '#f1ece0', sleeves: 'long',
 };
 const STACHES: Look['stache'][] = [undefined, 'walrus', undefined, 'handlebar', 'chevron', undefined, 'toothbrush', 'bushy'];
 const MARKS: Look['marks'][] = [[], ['sideburns'], ['freckles'], ['bags'], ['stubble'], ['bigbrows'], ['nose'], ['mole'], ['wrinkles']];
 const soldierLook = (i: number): Look => ({...SOLDIER, stache: STACHES[i % STACHES.length], mustache: ['#2a1f1c', '#6b4a2a', '#3a2a1e'][i % 3],
-  marks: MARKS[(i * 5) % MARKS.length], hairCol: ['#3a2a1e', '#2a1f1c', '#1d1718', '#4a3424'][(i * 3) % 4]});
+  marks: MARKS[(i * 5) % MARKS.length], hairCol: ['#6b4a2a', '#5a3a22', '#4a3424', '#7a5230'][(i * 3) % 4]});
 
 /** blinks: 2-frame closures every few seconds, only over open eyes */
 const blink = (f: Face, t: number, seed: number): Face => {
@@ -234,12 +234,12 @@ const SWAY_T = 1.0; // the bridge sways about once a second, each footfall pushe
 export function newDeck(t: number): NewDeck {
   return {S: env(SWAY, t), ph: (2 * Math.PI * t) / SWAY_T, closed: t >= SHUT && t < A(28, 0.5) ? 1 : 0, dampers: seg(t, A(28, 0.25), A(29, 0.6))};
 }
-const SHIRTS = [['#e8b04a', '#c48a2e'], ['#56b7a0', '#3a8a78'], ['#3a6fb0', '#2a5288'], ['#c9423a', '#93281f'], ['#8a6fc0', '#6a4f9a'], ['#f2f3f4', '#c9d2de'], ['#5e8a3c', '#466a2c'], ['#e07a9a', '#b85a78'], ['#3a3f4a', '#262a33']];
+const SHIRTS = [['#e8b04a', '#c48a2e'], ['#56b7a0', '#3a8a78'], ['#3a6fb0', '#2a5288'], ['#c9423a', '#93281f'], ['#8a6fc0', '#6a4f9a'], ['#f2f3f4', '#c9d2de'], ['#5e8a3c', '#466a2c'], ['#e07a9a', '#b85a78'], ['#556079', '#3e4760']];
 const HAIRS: Look['hair'][] = ['side', 'pomp', 'bald', 'side', 'none'];
 const crowdLook = (i: number): Look => {
   const [a, b] = SHIRTS[(i * 7) % SHIRTS.length];
-  return {shirt: a, shirtDk: b, legs: ['#3b4252', '#5b4636', '#2c2f3a', '#7a6a58'][i % 4], hair: HAIRS[i % HAIRS.length], hairCol: ['#2a1f1c', '#a8622c', '#6b4a2a', '#d9b46a', '#1d1718'][(i * 3) % 5],
-    glasses: i % 5 === 2, jacket: i % 4 === 1 ? '#3a4256' : undefined, jacketDk: i % 4 === 1 ? '#262c3b' : undefined, sleeves: i % 3 ? 'long' : 'short',
+  return {shirt: a, shirtDk: b, legs: ['#4a5266', '#5b4636', '#454b60', '#7a6a58'][i % 4], hair: HAIRS[i % HAIRS.length], hairCol: ['#2a1f1c', '#a8622c', '#6b4a2a', '#d9b46a', '#1d1718'][(i * 3) % 5],
+    glasses: i % 5 === 2, jacket: i % 4 === 1 ? '#4d5a78' : undefined, jacketDk: i % 4 === 1 ? '#34405a' : undefined, sleeves: i % 3 ? 'long' : 'short',
     hat: i % 6 === 3 ? 'cap' : 'none', hatCol: '#c9423a', marks: MARKS[(i * 4) % MARKS.length], stache: i % 7 === 3 ? 'pencil' : undefined, mustache: '#2a1f1c',
     pattern: (['plaid', undefined, 'pin', undefined, 'denim'] as Look['pattern'][])[i % 5], shoe: '#2b1f1a'};
 };
@@ -318,40 +318,41 @@ const MARCHING = (a: number, b: number, x: number, y: number, dz: Pair, yaw: Pai
 const LAST = platoon(BRIDGE_DUR)[1].pos; // the front man of today's platoon, on the last frame
 const KEYS: Key[] = [
   // 0 «جنود راجعين للثكنة، ماشين صفوف»: a soldier's face coming at us, then a pull-back that finds the whole column behind him
-  ...MARCHING(0, A(0, 0.4), 0, 1.5, [0, 0], [184, 187], [1, 2], [2.3, 2.7], [52, 52]),
+  ...MARCHING(0, A(0, 0.4), 0, 1.5, [0, 0], [184, 187], [1, 2], [2.6, 2.9], [52, 52]),
   K(A(0, 0.92), col(A(0, 0.92), 0, 1.1, 2.2), 200, 17, 8.6, 54),
   // 1 «يسار، يمين، يسار»: the boots, all landing together
-  ...MARCHING(A(1, 0.2), A(1, 0.92), 0.2, 0.4, [0.5, 0.5], [206, 214], [3, 3], [2.3, 2.0], [42, 42]),
+  ...MARCHING(A(1, 0.2), A(1, 0.92), -0.2, 0.95, [0.3, 0.3], [204, 212], [-2, -3], [4.5, 4.0], [56, 56]), // low and close: the front man whole, boots landing at the bottom
   // 2 «يطلعون على جسر حديد معلّق فوق النهر»: back along the deck: the whole bridge, the column at its far end
   ...SH(A(2, 0.22), A(2, 0.9), [0, 1.9, 10], [0, 1.9, 9], [185, 183], [11, 9], [25, 21.5], [54, 54]),
   // 3 «والجسر يبدأ يهتز تحت رجولهم»: in front of them, at their height, and the planks start to move
   ...MARCHING(A(3, 0.2), A(3, 0.88), 0, 1.15, [0.4, 0.4], [168, 163], [4, 3], [5.4, 4.5], [54, 54]),
   K(A(3, 1.05), col(A(3, 1.05), 0, 1, 0), 160, 52, 6.4, 54), // up over the chain
   // 4 «له إيقاع خاص يهتز عليه»: out to the side, the column small on a span that rises and falls
-  ...SH(A(4, 0.2), A(4, 0.92), [0, 1.0, 9.6], [0, 1.0, 7.4], [146, 134], [13, 11], [20, 16.5], [56, 56]),
+  ...SH(A(4, 0.2), A(4, 0.92), [0, 1.0, 9.6], [0, 1.0, 7.4], [150, 140], [40, 36], [17, 14.5], [56, 56]), // high: the chains fall outside the column, no bright hill in frame
   K(A(5, -0.02), col(A(5, -0.02), 0.2, 1, 1), 152, 46, 8, 54), // back over the chain, inside
   // 5 «والصدفة إن خطوة الجنود جاية»: over the first rows, looking down the column
   ...MARCHING(A(5, 0.24), A(5, 0.88), 0, 1.0, [1.4, 1.4], [168, 173], [20, 17], [6.6, 5.8], [54, 54]),
   // 6 «على نفس إيقاعه بالضبط»: boots and planks on one beat
-  ...MARCHING(A(6, 0.25), A(6, 0.9), 0.1, 0.36, [0.1, 0.1], [160, 154], [5, 5], [2.5, 2.1], [42, 42], [0.04, 0.04]),
+  ...MARCHING(A(6, 0.25), A(6, 0.9), 0.1, 0.95, [0.3, 0.3], [160, 154], [-1, -2], [4.3, 3.8], [54, 54], [0.04, 0.04]), // whole men, boots on the planks
   // 7 «فكل خطوة تنزل باللحظة المناسبة وتزيد الهزة»: low in front of them while the bounce grows
   ...MARCHING(A(7, 0.15), A(7, 0.8), 0, 1.25, [0.8, 0.8], [186, 170], [2, 3], [5.2, 4.2], [56, 56], [-0.03, 0.03]),
   P(A(7, 0.97), [3.4, 6.4, 5], [0, 1.6, 12], 54), // up over the chain, past the north-east tower on its outer side
   P(A(8, 0.06), [7.8, 5.2, 19.5], [-6, 1.8, 25], 52),
   // 8–9 «زي المرجيحة... كل مرة تطير أعلى»: the swing on the bank, a slow orbit as it climbs
   ...SH(A(8, 0.3), A(8, 0.95), [SWING_PIVOT[0] + 0.5, 1.9, SWING_PIVOT[2]], [SWING_PIVOT[0] + 0.5, 2.0, SWING_PIVOT[2]], [34, 44], [5, 5], [8.8, 7.9], [50, 50]),
-  K(A(9, 0.85), [SWING_PIVOT[0] + 0.5, 2.2, SWING_PIVOT[2]], 56, 4, 7.0, 50),
+  K(A(9, 0.6), [SWING_PIVOT[0] + 0.5, 2.2, SWING_PIVOT[2]], 56, 4, 7.0, 50),
+  P(A(9, 0.95), [-5.7, 3.0, 28.9], [0, 1.5, 3], 52), // pan off the swing straight onto the column on the bridge: no empty grass
   P(A(10, 0.06), [3.2, 10, 22], [0, 1, 4], 52), // back high over the north tower
   P(A(10, 0.2), [1.6, 8.5, 5], [0, 1, 0], 54),
   // 10–11 «ولو كانوا ماشين كل واحد على كيفه...»: in front of them again: every man on his own beat, looking around
   ...SH(A(10, 0.5), A(11, 0.9), col(A(10, 0.5), 0, 1.0, 0.9), col(A(11, 0.9), 0, 1.05, 0.7), [172, 188], [13, 8], [7.2, 5.4], [54, 54]),
   // 12 «بس خطواتهم كلها وحدة»: the boots, together again
-  ...MARCHING(A(12, 0.22), A(12, 0.88), 0, 0.42, [0.2, 0.2], [190, 182], [4, 4], [3.0, 2.5], [42, 42], [-0.04, -0.02]),
+  ...MARCHING(A(12, 0.22), A(12, 0.88), 0, 0.95, [0.3, 0.3], [192, 184], [-2, -3], [4.0, 3.5], [54, 54], [-0.04, -0.02]),
   // 13 «تعجبهم الهزة، فيدوسون معها أكثر»: from below, their grins
   ...MARCHING(A(13, 0.16), A(13, 0.82), 0, 1.45, [0.5, 0.4], [174, 184], [-5, -6], [4.0, 3.2], [58, 58], [0.05, -0.03]),
   P(A(13, 1.0), [1.7, 7.9, -13.2], [BOLT[0], BOLT[1] - 0.4, BOLT[2]], 50), // up between the chains and over the east one
   // 14 «لين ينكسر برغي بالجسر»: the pin through the tower that holds the whole chain, held still through the snap
-  ...SH(A(14, 0.24), BREAK + 0.12, [BOLT[0] + 0.42, BOLT[1], BOLT[2]], [BOLT[0] + 0.46, BOLT[1], BOLT[2]], [58, 54], [8, 6], [2.0, 1.6], [46, 46]),
+  ...SH(A(14, 0.24), BREAK + 0.12, [BOLT[0], BOLT[1], BOLT[2] + 0.75], [BOLT[0], BOLT[1], BOLT[2] + 0.75], [16, 12], [26, 22], [3.1, 2.6], [50, 50]), // the sunlit span-side face: the pin, the eye-bars and the chain leading in
   // 15 «ويطيح طرفه بالنهر، والجنود معه»: back and wide before it goes: the end drops into the river with everyone on it
   ...SH(FALL - 0.02, A(15, 0.9), [0, 0.4, -10.8], [0, -0.1, -11.5], [66, 58], [17, 15], [17.5, 13.5], [54, 54]),
   P(A(16, 0.02), [11.5, 9.6, -23], [0, -0.2, -12.5], 54), // round the outside of the south-east tower
@@ -372,7 +373,7 @@ const KEYS: Key[] = [
   // 23 «فكل واحد يميل معه عشان ما يطيح»: in on them, leaning with it
   ...SH(A(23, 0.2), A(23, 0.92), [MX, 1.6, 2.6], [MX, 1.6, 2.6], [369, 374], [17, 15], [7.4, 6.2], [54, 54], [0.02, -0.02]),
   // 24 «تصير خطوات الآلاف كلها»: the feet from the side, falling into one step
-  ...SH(A(24, 0.2), A(24, 0.95), [MX + 0.7, 1.0, 0.5], [MX + 0.7, 1.0, -0.5], [426, 436], [12, 10], [5.0, 4.2], [46, 46]),
+  ...SH(A(24, 0.2), A(24, 0.95), [MX + 0.7, 1.3, 0.5], [MX + 0.7, 1.3, -0.5], [430, 440], [24, 22], [5.8, 5.2], [52, 52]), // whole people, heads in, the rail low in frame
   // 25 «على إيقاع الجسر، زي الجنود بالضبط»: the whole crowd as one body, swinging
   ...SH(A(25, 0.22), A(25, 0.92), [MX, 1.4, 1.5], [MX, 1.4, 1.5], [363, 357], [19, 17], [9.4, 8.2], [58, 58], [0.03, -0.03]),
   // 26 «والجسر يميل أكثر وأكثر»: up and out over the end: the whole span bending from side to side
@@ -389,7 +390,7 @@ const KEYS: Key[] = [
   ...SH(A(30, 0.24), A(30, 0.94), [MX + 0.35, 1.5, -22.6], [MX + 0.45, 1.5, -22.4], [372, 366], [7, 5], [9.0, 7.6], [52, 52]),
   // 31 «يكسرون خطوتهم، كل ما يقطعون جسر»: over they come, every man on his own beat; the last frame is the first one again
   K(A(31, 0.3), [MX + 0.2, 1.0, -21.9], 364, 6, 6.2, 53),
-  K(BRIDGE_DUR - 0.1, [LAST[0], LAST[1] + 1.5, LAST[2]], 364, 1, 2.3, 52),
+  K(BRIDGE_DUR - 0.1, [LAST[0], LAST[1] + 1.5, LAST[2]], 364, 1, 2.6, 52),
 ];
 
 // smooth camera: every channel (position, target, lens, roll) goes through the keys on a monotone cubic in time
@@ -443,11 +444,11 @@ export function camAt(t: number): Cam {
  * sun: colour, strength, where it sits (lower = longer shadows); sky light; haze colour; a colour wash over the frame.
  */
 type Grade = {sun: string; si: number; off: V3; sky: string; gnd: string; hi: number; fog: string; env: number; bg: number; wash: string; wo: number; haze: string; ho: number; bloom: number};
-const DAY: Grade = {sun: '#ffd7a3', si: 5.6, off: [-40, 31, 36], sky: '#c4e2ff', gnd: '#8a8f5e', hi: 0.5, fog: '#b9c6d6', env: 1.0, bg: 1.05, wash: '#ffffff', wo: 0, haze: '#ffffff', ho: 0, bloom: 0.38};
-const GOLD: Grade = {sun: '#ffb267', si: 5.2, off: [-48, 17, 38], sky: '#ffdcb5', gnd: '#7a6a48', hi: 0.48, fog: '#e2c7a2', env: 0.85, bg: 0.95, wash: '#ffd49c', wo: 0.2, haze: '#ffb25e', ho: 0.07, bloom: 0.5};
-const DUSK: Grade = {sun: '#ffb98a', si: 4.2, off: [-50, 15, 30], sky: '#a9c0da', gnd: '#4d5560', hi: 0.8, fog: '#b4c2cf', env: 0.85, bg: 0.82, wash: '#bccbdc', wo: 0.34, haze: '#8fa9c4', ho: 0.06, bloom: 0.45};
-const HAZE: Grade = {sun: '#fff0dc', si: 5.2, off: [-40, 33, 34], sky: '#d2e4ff', gnd: '#7f8a8a', hi: 0.55, fog: '#c9d3de', env: 1.0, bg: 1.0, wash: '#e2ebf5', wo: 0.22, haze: '#b6cbe6', ho: 0.08, bloom: 0.42};
-const GLOW: Grade = {sun: '#ffd09a', si: 5.2, off: [-30, 20, 40], sky: '#cfe2ff', gnd: '#77806f', hi: 0.62, fog: '#d9d6cc', env: 0.95, bg: 1.0, wash: '#ffe9c8', wo: 0.14, haze: '#f0cf94', ho: 0.05, bloom: 0.45};
+const DAY: Grade = {sun: '#ffd7a3', si: 5.6, off: [-40, 31, 36], sky: '#c4e2ff', gnd: '#8a8f5e', hi: 0.68, fog: '#b9c6d6', env: 1.0, bg: 1.05, wash: '#ffffff', wo: 0, haze: '#ffffff', ho: 0, bloom: 0.38};
+const GOLD: Grade = {sun: '#ffb267', si: 5.2, off: [-48, 17, 38], sky: '#ffdcb5', gnd: '#7a6a48', hi: 0.68, fog: '#e2c7a2', env: 0.85, bg: 0.95, wash: '#ffd49c', wo: 0.2, haze: '#ffb25e', ho: 0.07, bloom: 0.5};
+const DUSK: Grade = {sun: '#ffb98a', si: 4.2, off: [-50, 15, 30], sky: '#a9c0da', gnd: '#4d5560', hi: 0.95, fog: '#b4c2cf', env: 0.85, bg: 0.82, wash: '#bccbdc', wo: 0.34, haze: '#8fa9c4', ho: 0.06, bloom: 0.45};
+const HAZE: Grade = {sun: '#fff0dc', si: 5.2, off: [-40, 33, 34], sky: '#d2e4ff', gnd: '#7f8a8a', hi: 0.7, fog: '#c9d3de', env: 1.0, bg: 1.0, wash: '#e2ebf5', wo: 0.22, haze: '#b6cbe6', ho: 0.08, bloom: 0.42};
+const GLOW: Grade = {sun: '#ffd09a', si: 5.2, off: [-30, 20, 40], sky: '#cfe2ff', gnd: '#77806f', hi: 0.74, fog: '#d9d6cc', env: 0.95, bg: 1.0, wash: '#ffe9c8', wo: 0.14, haze: '#f0cf94', ho: 0.05, bloom: 0.45};
 const GRADES: [number, Grade][] = [[0, DAY], [A(7, -0.1), DAY], [A(7, 0.12), GOLD], [BREAK, GOLD], [BREAK + 0.5, DUSK], [A(18, 0.45), DUSK], [A(18, 0.85), HAZE], [A(30, -0.08), HAZE], [A(30, 0.15), GLOW]];
 const mixC = (a: string, b: string, k: number) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
 function gradeAt(t: number): Grade {
@@ -554,14 +555,15 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
       {t > bs(17) && t < be(18) + 1 && <CloudField count={46} seed={34} area={[260, 10, 100]} center={[130, 36, 0]} size={[14, 34]} opacity={0.95} drift={t * 2} />}
       {old && <Sparks t={t} t0={BREAK} pos={BOLT} n={36} />}
       {old && <BoltBits t={t} />}
-      {old && <Splash t={t} t0={SPLASH} pos={[0, -1, -12.5]} size={1.3} />}
+      {old && <Splash t={t} t0={SPLASH} pos={[0, -1, -11.2]} size={1.3} />}
+      {old && <Splash t={t} t0={SPLASH + 0.18} pos={[0.3, -1, -8]} size={1.0} n={50} />}
       {cast.map((w, i) => {
         if (w.nudge) {
           const dx = cp[0] - w.pos[0], dz = cp[2] - w.pos[2], L = Math.hypot(dx, dz) || 1;
           w = {...w, pos: [w.pos[0] + (dx / L) * w.nudge, w.pos[1], w.pos[2] + (dz / L) * w.nudge]};
         }
         const f = facing(cp, w.pos, w.dir);
-        const pose: Pose = w.dir ? {...w.pose, side: f.side, back: f.back} : w.pose;
+        const pose: Pose = w.dir ? {...w.pose, side: f.side, back: false} : w.pose; // the kit's rule: a card's face is always to camera, never its back
         return <Fig key={i} look={w.look} pose={pose} face={w.face} position={w.pos} scale={w.scale ?? 1} castShadow sunYaw={sunYaw(w.pos)} pool={0.1}
           extra={w.gun ? musket(pose) : undefined} />;
       })}
