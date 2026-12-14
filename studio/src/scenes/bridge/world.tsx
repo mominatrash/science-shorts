@@ -324,9 +324,10 @@ const kitRopes = (() => {
   const mat = ropeMat('#cdb07a', {pitch: 0.045, contrast: 0.42, rough: 0.9});
   const hang = new Ropes(), wrap = new Ropes();
   for (const z of [-0.3, 0.3]) {
-    hang.line([new THREE.Vector3(0, -0.02, z), new THREE.Vector3(0, -SWING_L * 0.5, z), new THREE.Vector3(0, -SWING_L + 0.03, z)], 0.02, 7);
+    hang.line([new THREE.Vector3(0, 0.1, z), new THREE.Vector3(0, -SWING_L * 0.5, z), new THREE.Vector3(0, -SWING_L + 0.03, z)], 0.02, 7);
     const pts: THREE.Vector3[] = [];
-    for (let i = 0; i <= 48; i++) { const a = -Math.PI / 2 + (i / 24) * Math.PI * 2; pts.push(new THREE.Vector3(-0.05 + 0.1 * (i / 48), 0.12 + 0.085 * Math.sin(a), z + 0.085 * Math.cos(a))); }
+    // two turns tight round the branch where it passes over the pivot (its centre 0.16 up, about 0.06 thick there), following its slope
+    for (let i = 0; i <= 48; i++) { const a = -Math.PI / 2 + (i / 24) * Math.PI * 2, u = -0.05 + 0.1 * (i / 48); pts.push(new THREE.Vector3(u, 0.16 + 0.223 * u + 0.08 * Math.sin(a), z + 0.08 * Math.cos(a))); }
     wrap.line(pts, 0.02, 7);
   }
   return {hang: hang.mesh(mat), wrap: wrap.mesh(mat)};
@@ -629,12 +630,18 @@ export const NewBridge: React.FC<{d: NewDeck; m: Mats; t: number}> = ({d, m, t})
 };
 
 /** splash: a white crown of drops thrown up where the deck hits the water */
+const dropTexKit = () => canvasTex('drop34k', 128, 128, (c) => {
+  const g = c.createRadialGradient(56, 56, 1, 64, 64, 60);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.62, 'rgba(244,250,253,0.95)'); g.addColorStop(0.8, 'rgba(200,226,240,0.55)'); g.addColorStop(1, 'rgba(200,226,240,0)');
+  c.fillStyle = g; c.fillRect(0, 0, 128, 128);
+});
 const dropTex = () => canvasTex('drop34', 128, 128, (c) => {
   const g = c.createRadialGradient(64, 64, 2, 64, 64, 62);
   g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.5, 'rgba(235,245,250,0.75)'); g.addColorStop(1, 'rgba(220,235,245,0)');
   c.fillStyle = g; c.fillRect(0, 0, 128, 128);
 });
-export const Splash: React.FC<{t: number; t0: number; pos: V3; n?: number; size?: number}> = ({t, t0, pos, n = 70, size = 1}) => {
+export const Splash: React.FC<{t: number; t0: number; pos: V3; n?: number; size?: number}> = ({t, t0, pos, n: n0 = 70, size = 1}) => {
+  const n = PROPS.kit ? Math.round(n0 * 1.8) : n0;
   const k = t - t0;
   if (k < 0 || k > 2.2) return null;
   const r = rnd(77);
@@ -645,8 +652,8 @@ export const Splash: React.FC<{t: number; t0: number; pos: V3; n?: number; size?
     const x = pos[0] + Math.cos(a) * sp * k * (0.6 + r() * 0.8), z = pos[2] + Math.sin(a) * sp * k * 0.9;
     const y = pos[1] + up * k - 4.9 * k * k;
     if (y < WY - 0.2) continue;
-    const s = (0.25 + 0.5 * (i % 5) / 4) * size * (1 + k);
-    out.push(<sprite key={i} position={[x, y, z]} scale={[s, s, 1]}><spriteMaterial map={dropTex()} transparent opacity={0.9 * (1 - k / life)} depthWrite={false} /></sprite>);
+    const s = PROPS.kit ? (0.1 + 0.24 * (i % 5) / 4) * size * (1 + 0.5 * k) : (0.25 + 0.5 * (i % 5) / 4) * size * (1 + k);
+    out.push(<sprite key={i} position={[x, y, z]} scale={[s, s, 1]}><spriteMaterial map={PROPS.kit ? dropTexKit() : dropTex()} transparent opacity={0.9 * (1 - k / life)} depthWrite={false} /></sprite>);
   }
   // the low white wash spreading over the water
   const ring = clamp(k / 1.6);
