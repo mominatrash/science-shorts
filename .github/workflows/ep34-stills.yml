@@ -24,26 +24,23 @@ jobs:
           cache-dependency-path: studio/package-lock.json
       - run: npm ci
       - run: npx remotion browser ensure
-      - name: Render stills, pushing each one to the branch as soon as it is drawn
-        env:
-          SCALE: '0.5'
-          REMOTION_GL: swangle
+      - run: node scripts/ep34-public.mjs
+      - name: Render the listed frames in one go from the small bundle, then push them all at once
         run: |
+          set -o pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
-          mkdir -p previews out/stills
-          push_new() {
-            for f in out/stills/*.jpg; do [ -e "$f" ] || continue; cmp -s "$f" "previews/$(basename "$f")" || cp "$f" previews/; done
-            git add previews
-            git commit -q -m "ep34 preview stills [skip ci]" || true
-            # other runs (and the main work) push to the same branch: take theirs first, then push ours
-            for i in 1 2 3; do git pull -q --rebase origin ep34-bridge && git push -q origin HEAD:ep34-bridge && break; sleep 4; done || true
-          }
-          node scripts/stills.mjs BridgeEpisode "$(head -1 stills.txt | tr -d ' ')" > out-log.txt 2>&1 &
-          pid=$!
-          while kill -0 $pid 2>/dev/null; do sleep 10; push_new; done
-          push_new
-          grep -E "^frame|rror" out-log.txt | head -60
+          FR=$(head -1 stills.txt | tr -d ' ')
+          SC=$(awk '$1=="scale"{print $2}' stills.txt); SC=${SC:-0.5}
+          CAPS=$(awk '$1=="caps"{print "true"}' stills.txt); CAPS=${CAPS:-false}
+          mkdir -p previews out/stills out/pick
+          npx remotion render src/ep34.tsx BridgePick out/pick --props="{\"frames\":[$FR],\"caps\":$CAPS}" --public-dir=out/ep34_public \
+            --sequence --image-format=jpeg --jpeg-quality=88 --scale=$SC --gl=swangle --concurrency=4 --muted --timeout=300000 > out-log.txt 2>&1 || { tail -30 out-log.txt; exit 1; }
+          i=1; for f in $(ls out/pick/*.jpeg | sort -V); do n=$(echo "$FR" | cut -d, -f$i); cp "$f" "out/stills/BridgeEpisode_$(printf %04d $n).jpg"; i=$((i+1)); done
+          cp out/stills/*.jpg previews/
+          git add previews && git commit -q -m "ep34 preview stills [skip ci]" || true
+          for i in 1 2 3 4; do git pull -q --rebase origin ep34-bridge && git push -q origin HEAD:ep34-bridge && break; sleep 5; done
+          tail -3 out-log.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
