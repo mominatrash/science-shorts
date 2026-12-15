@@ -1,3 +1,3 @@
-0200,0750,1250,1300,1400,1700,1800,2000
-# round 14: deck planks in a deeper painted brown without joints, BARRACKS sign, London: painted stone quay and walk, MILLENNIUM BRIDGE signs
+1300,1400,1550,1700,1900,2000
+# round 15: no hair sheen on the crown (the white disc seen from above), darker painted stone quay
 scale 0.5

@@ -573,7 +573,7 @@ const LAMPS = [1, -1].flatMap((s) => Array.from({length: 12}, (_, i) => MX - 66 
   .map((x) => ({p: [x, 0, s * 14.3] as V3, s: 1.1, r: s > 0 ? Math.PI : 0})));
 /** kit: the riverside walk as painted stone flags, the embankment as painted ashlar (one pair, made on first use) */
 let QUAY: {wall: THREE.Material; pave: THREE.Material} | null = null;
-const kitQuay = () => (QUAY ??= {wall: paintedStone('#b9ab92', '#857862', 2.0, 71), pave: paintedStone('#d9ccb2', '#a99a80', 3.2, 72)});
+const kitQuay = () => (QUAY ??= {wall: paintedStone('#a39479', '#6b604f', 2.0, 71), pave: paintedStone('#b5a487', '#76694f', 3.2, 72)});
 export const City: React.FC<{m: Mats}> = ({m}) => (
   <group>
     {/* stone embankment walls and riverside walks */}

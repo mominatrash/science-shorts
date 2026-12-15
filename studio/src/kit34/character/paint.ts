@@ -44,7 +44,8 @@ void main(){
   // uSheenBack (hair): at the back (u far from 0.5, same maths as backness() in hats.ts) the sheen narrows and drops, like the soft highlight seen from the front
   float phiU = (vUv.x - 0.5) * 6.2832, dBk = abs(atan(sin(phiU), cos(phiU))), xBk = clamp((dBk - 1.51) / 0.45, 0.0, 1.0);
   float kBk = uSheenBack * (1.0 - (1.0 - xBk) * (1.0 - xBk));
-  if (uPaint > 0.0) c += uSheen * (1.0 - 0.8 * kBk) * smoothstep(mix(0.84, 0.9, kBk), mix(0.92, 0.99, kBk), h + pulse * 0.3) * (base * 0.55 + 0.2);
+  // ep34: no sheen on the crown (seen from above it read as a white disc in the middle of the hair)
+  if (uPaint > 0.0) c += uSheen * (1.0 - 0.8 * kBk) * (1.0 - smoothstep(0.45, 0.8, N.y)) * smoothstep(mix(0.84, 0.9, kBk), mix(0.92, 0.99, kBk), h + pulse * 0.3) * (base * 0.55 + 0.2);
   else c += uSheen * pow(max(h, 0.0), 26.0);          // highlight streak (mug)
   c *= mix(uAmbient, uLightColor, smoothstep(-0.15, 0.55, nl));
   for (int i = 0; i < 2; i++) {
