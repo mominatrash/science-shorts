@@ -267,8 +267,9 @@ function hotel() {
   const body = new THREE.Mesh(new THREE.BoxGeometry(W, Ht, H.depth), wall);
   body.position.set((H.x0 + H.x1) / 2, GROUND_Y + Ht / 2, H.z + H.depth / 2); body.castShadow = body.receiveShadow = true; g.add(body);
   // hip roof
-  const roof = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 1, 1, 4, 1), roofM);
-  roof.rotation.y = Math.PI / 4; roof.scale.set((W + 3) / Math.SQRT2, 4.2, (H.depth + 3) / Math.SQRT2);
+  // the 45° turn goes into the geometry, so the scale stretches a square into the hotel's rectangle (not into a skewed diamond with a spike)
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 1, 1, 4, 1).rotateY(Math.PI / 4), roofM);
+  roof.scale.set((W + 3) / Math.SQRT2, 4.2, (H.depth + 3) / Math.SQRT2);
   roof.position.set(body.position.x, GROUND_Y + Ht + 2.1, body.position.z); roof.castShadow = true; g.add(roof);
   const nB = Math.floor(W / H.bay);
   const slab = new THREE.InstancedMesh(new THREE.BoxGeometry(H.bay - 0.3, 0.18, 1.7), slabM, nB * H.floors);

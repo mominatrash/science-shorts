@@ -71,8 +71,8 @@ const GKEYS: GK[] = [
   [60.6, -1.0, 80.0, 25.5, -1.0, 78.5, 46],                      // «14 دولة»: wide enough for Africa's coast
   [61.9, -21.0, 86.0, 15.5, 4.0, 86.0, 46],                      // «228 ألف»: down low from the south, the columns stand up
   [64.4, -15.0, 92.0, 13.0, 6.0, 91.0, 46],
-  [65.7, 5.5, 97.0, 4.5, PHUKET[0], PHUKET[1], 50],             // «وعلى هالشاطئ في تايلند»
-  [GLOBE_OUT + 0.15, 8.1, 98.25, 1.1, PHUKET[0], PHUKET[1], 54],  // into the clouds over the beach
+  [65.7, 5.5, 97.0, 6.0, PHUKET[0], PHUKET[1], 50],             // «وعلى هالشاطئ في تايلند»
+  [GLOBE_OUT + 0.15, 8.1, 98.25, 2.6, PHUKET[0], PHUKET[1], 54],  // into the clouds over the beach
 ];
 function mono(ts: number[], ys: number[]) {
   const n = ts.length, d: number[] = [], m: number[] = new Array(n).fill(0);

@@ -640,8 +640,9 @@ const GlobeBadge: React.FC<{t: number}> = ({t}) => {
     <AbsoluteFill style={{pointerEvents: 'none'}}>
       <div style={{position: 'absolute', left: 0, right: 0, top: 1335, display: 'flex', justifyContent: 'center', opacity: a}}>
         <div style={{direction: 'rtl', display: 'flex', alignItems: 'baseline', gap: 18, padding: '14px 34px', borderRadius: 26, background: 'rgba(16,26,42,0.82)', border: '3px solid rgba(255,196,61,0.7)', boxShadow: '0 10px 30px rgba(0,0,0,0.35)'}}>
-          <span style={{fontSize: 74, fontWeight: 800, color: '#ffc43d', fontFamily: 'Cairo', direction: 'ltr'}}>~100</span>
-          <span style={{fontSize: 46, fontWeight: 700, color: '#eaf6ff', fontFamily: 'Cairo'}}>شخص طلعوا من الشط</span>
+          <span style={{fontSize: 46, fontWeight: 700, color: '#eaf6ff', fontFamily: 'Cairo'}}>حوالي</span>
+          <span style={{fontSize: 74, fontWeight: 800, color: '#ffc43d', fontFamily: 'Cairo'}}>100</span>
+          <span style={{fontSize: 46, fontWeight: 700, color: '#eaf6ff', fontFamily: 'Cairo'}}>شخص طلعوا بتحذيرها</span>
         </div>
       </div>
     </AbsoluteFill>
