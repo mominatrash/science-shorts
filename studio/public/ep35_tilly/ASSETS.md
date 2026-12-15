@@ -1,0 +1,15 @@
+- qwantani_morning_puresky (4k): Poly Haven, CC0, https://polyhaven.com/a/qwantani_morning_puresky
+- coast_sand_01 (2k): Poly Haven, CC0, https://polyhaven.com/a/coast_sand_01
+- aerial_beach_01 (1k): Poly Haven, CC0, https://polyhaven.com/a/aerial_beach_01
+- white_stucco (1k): Poly Haven, CC0, https://polyhaven.com/a/white_stucco
+- square_tiles (1k): Poly Haven, CC0, https://polyhaven.com/a/square_tiles
+- patio_tiles (1k): Poly Haven, CC0, https://polyhaven.com/a/patio_tiles
+- wood_floor_deck (1k): Poly Haven, CC0, https://polyhaven.com/a/wood_floor_deck
+- clay_roof_tiles (1k): Poly Haven, CC0, https://polyhaven.com/a/clay_roof_tiles
+- old_linoleum_flooring_01 (1k): Poly Haven, CC0, https://polyhaven.com/a/old_linoleum_flooring_01
+- plastered_wall (1k): Poly Haven, CC0, https://polyhaven.com/a/plastered_wall
+- SchoolDesk_01 (1k): Poly Haven, CC0, https://polyhaven.com/a/SchoolDesk_01
+- SchoolChair_01 (1k): Poly Haven, CC0, https://polyhaven.com/a/SchoolChair_01
+- vintage_radio_transceiver (1k): Poly Haven, CC0, https://polyhaven.com/a/vintage_radio_transceiver
+- lambis_shell (1k): Poly Haven, CC0, https://polyhaven.com/a/lambis_shell
+- potted_plant_02 (1k): Poly Haven, CC0, https://polyhaven.com/a/potted_plant_02
