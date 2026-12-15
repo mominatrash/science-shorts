@@ -262,7 +262,8 @@ function hotel() {
   const glass = new THREE.MeshStandardMaterial({color: '#2b4a5c', roughness: 0.05, metalness: 0.6, envMapIntensity: 1.6});
   const frame = new THREE.MeshStandardMaterial({color: '#7a5a3c', roughness: 0.6});
   const slabM = new THREE.MeshStandardMaterial({color: '#f4eee4', roughness: 0.8});
-  const railM = new THREE.MeshStandardMaterial({color: '#ffffff', roughness: 0.5});
+  // glass balustrades (the family on the balcony stays in view behind them)
+  const railM = new THREE.MeshStandardMaterial({color: '#d4ecf2', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.22, depthWrite: false, envMapIntensity: 1.6});
   const body = new THREE.Mesh(new THREE.BoxGeometry(W, Ht, H.depth), wall);
   body.position.set((H.x0 + H.x1) / 2, GROUND_Y + Ht / 2, H.z + H.depth / 2); body.castShadow = body.receiveShadow = true; g.add(body);
   // hip roof

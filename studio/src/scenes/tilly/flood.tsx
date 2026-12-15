@@ -60,7 +60,7 @@ export const Flood: React.FC<{t: number; show: boolean}> = ({t, show}) => {
   const M = useMemo(() => {
     const nx = XS.length, nz = ZS.length, geo = new THREE.BufferGeometry();
     const pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), idx: number[] = [];
-    for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + nx; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+    for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + nx; idx.push(a, b, a + 1, b, b + 1, a + 1); }   // wound so the face points up
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setIndex(idx);
     const mat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.22, metalness: 0.0, envMapIntensity: 1.1});
     const mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.renderOrder = 3;
