@@ -89,7 +89,9 @@ export const KitActors: React.FC<{actors: Actor[]; sunDir: V3W; site: SiteLight;
       root.add(grp); grp.updateMatrixWorld(true);
       const camL = grp.worldToLocal(camera.position.clone());
       const env: Env = {cam: [camL.x, camL.y, camL.z], light, ground: 0, shadow: '#2c2a3a', shadowStrength: a.air ? 0 : 0.3, site};
-      const pose = wearsOld(a.style, oldShare) ? {...a.pose, face: {...a.pose.face, old: oldLook(a.style)}} : a.pose;
+      // a person can be given the old face outright (and its parts chosen) with style.oldFace; otherwise the share decides
+      const ov = (a.style as Style3 & {oldFace?: true | {marks?: string[]; stache?: string; stacheCol?: string; glasses?: boolean}}).oldFace;
+      const pose = ov || wearsOld(a.style, oldShare) ? {...a.pose, face: {...a.pose.face, old: {...oldLook(a.style), ...(ov && ov !== true ? ov : {})}}} : a.pose;
       const st = pose !== a.pose && (a.style as {mark?: {t: string}}).mark?.t === 'mustache' ? {...a.style, mark: undefined} : a.style; // the old face draws its own mustache
       const c = buildCharacter(pose, st, env);
       grp.add(c);

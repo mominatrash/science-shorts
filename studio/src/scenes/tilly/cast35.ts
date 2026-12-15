@@ -22,7 +22,9 @@ export const MUM: Style3 = {...BASE, seed: 353, width: 0.98,
 /** Dad: an open blue holiday shirt over a white tee */
 export const DAD: Style3 = {...BASE, seed: 354, width: 1.08,
   clothes: [{t: 'plain', color: '#3D7FD6'}, {t: 'open', s0: 0.0, s1: 1.28, a0: 0.16, a1: 0.26, inner: '#F4F1EA'}],
-  hat: null, hair: {color: '#6B4A2A', theta: 0.7}};
+  hat: null, hair: {color: '#6B4A2A', theta: 0.7},
+  // Momin, Dec 15: the dad and the teacher wear our own Mizwala faces
+  oldFace: {marks: ['stubble', 'sideburns'], stache: 'chevron', stacheCol: '#5a3d22', glasses: false}} as Style3;
 const TEES = ['#F2B33D', '#3BB59A', '#2F6FD0', '#E2483D', '#8A62D0', '#F4F2EE', '#5E9A3C', '#F07AA0', '#F58A2E'];
 const HAIR = ['#3B2A26', '#6B4A2A', '#2A1F1C', '#A8622C', '#D9B46A', '#1D1718'];
 export const crowd35 = (i: number): Style3 => ({...BASE, seed: 400 + i, width: 0.94 + hsh(i * 9) * 0.16,
@@ -50,4 +52,5 @@ export const pupil35 = (i: number): Style3 => ({...BASE, seed: 500 + i, width: 0
 /** the geography teacher (Andrew Kearney): a brown cardigan open over a pale blue shirt */
 export const TEACHER: Style3 = {...BASE, seed: 360, width: 1.04,
   clothes: [{t: 'plain', color: '#8C5E3C'}, {t: 'open', s0: 0.0, s1: 1.28, a0: 0.12, a1: 0.24, inner: '#BFD8F2'}, {t: 'buttons', ang: 0.2, s0: 0.15, s1: 0.85, n: 4, r: 0.03, color: '#5A3A22'}],
-  hat: null, hair: {color: '#4A3526', theta: 0.72}, mark: {t: 'mustache'}};
+  hat: null, hair: {color: '#4A3526', theta: 0.72}, mark: {t: 'mustache'},
+  oldFace: {marks: ['bigbrows', 'bags'], stache: 'walrus', stacheCol: '#4A3526', glasses: true}} as Style3;
