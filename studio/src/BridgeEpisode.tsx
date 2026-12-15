@@ -899,7 +899,9 @@ const WHOOSHES: [number, number][] = (() => {
   }
   return out;
 })();
-const MARCH: [number, string, number][] = (() => {
+/** Sound switches: MARCH 'sync' lands every boot on the frame the feet touch the deck (old = the first pass, half a step late). */
+export const SOUND = {march: 'sync' as 'sync' | 'old'};
+const MARCH_OLD: [number, string, number][] = (() => {
   const out: [number, string, number][] = [];
   for (let t = 0.3; t < BREAK - 0.05; t += STEP) {
     const loose = outOfStep(t);
@@ -910,6 +912,35 @@ const MARCH: [number, string, number][] = (() => {
   }
   return out;
 })();
+// The soldiers' feet (stepFeet) land when their phase ph(τ)/π crosses a whole number: in step that is every STEP from t=0,
+// all together; while they break step each man has his own offset, so each boot lands on its own frame.
+const MARCH_SYNC: [number, string, number][] = (() => {
+  const out: [number, string, number][] = [], dt = 1 / 240;
+  const vol = (t: number) => (t > bs(8) - 0.2 && t < bs(10) + 0.2 ? 0.07 : t > bs(13) ? 0.36 : 0.24);
+  const phase = (t: number, seed: number) => t / STEP + (hsh(seed) - 0.5) * 1.8 * outOfStep(t);
+  const MEN = [1, 5, 9, 14, 17]; // five men across the ranks stand in for the platoon when the steps come apart
+  let prevG = 0;
+  const prev = MEN.map((m) => Math.floor(phase(0, m)));
+  out.push([0, 'ep34_bridge/march_hit.mp3', vol(0)]);
+  for (let t = dt; t < BREAK - 0.05; t += dt) {
+    const loose = outOfStep(t);
+    if (loose < 0.03) {
+      const g = Math.floor(t / STEP + 1e-6);
+      if (g !== prevG) out.push([t, 'ep34_bridge/march_hit.mp3', vol(t)]);
+      prevG = g;
+      MEN.forEach((m, j) => { prev[j] = Math.floor(phase(t, m)); });
+    } else {
+      MEN.forEach((m, j) => {
+        const k = Math.floor(phase(t, m));
+        if (k !== prev[j]) out.push([t, 'ep34_bridge/step.mp3', vol(t) * 0.5]);
+        prev[j] = k;
+      });
+      prevG = Math.floor(t / STEP + 1e-6);
+    }
+  }
+  return out;
+})();
+const MARCH = SOUND.march === 'sync' ? MARCH_SYNC : MARCH_OLD;
 export const SFX34: [number, string, number][] = [
   [0, 'ep34_bridge/river_bed.mp3', 0.55], // the river under the old bridge
   ...MARCH,
