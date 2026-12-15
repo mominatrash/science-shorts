@@ -12,6 +12,7 @@ import {blinking} from './scenes/bridge/cast34';
 import {local, type Face} from './kit34/character/skeleton';
 import {DAD, F, HOLLY, MUM, TEACHER, TILLY, TILLY_SCHOOL, pupil35} from './scenes/tilly/cast35';
 import {Classroom, DESKS, SCREEN, TILLY_DESK, wc} from './scenes/tilly/classroom';
+import {QUAKE, PUSH, SEA0, SPLIT, Undersea} from './scenes/tilly/undersea';
 
 loadFont({family: 'Cairo', url: staticFile('fonts/Cairo.ttf'), weight: '200 1000'});
 
@@ -37,6 +38,10 @@ const env = (k: [number, number][], t: number) => {
 export const CUT_CLASS = 11.72;
 /** Momin, Dec 15: mix our own Mizwala faces with the skill's, as in ep34 (half the people wear the old face features) */
 const OLD_SHARE = 0.5;
+/** through the TV, into the same diagram made real: under the sea (the screen fills the frame at this moment) */
+export const CUT_SEA = 16.95;
+/** «والحين»: up out of the water, back on the beach with Tilly (under a wash of bubbles) */
+export const CUT_BEACH2 = 21.6;
 export const W = {
   tilly: 2.78, beach: 5.12, walk: 6.1, notice: 7.04, foam: 10.34, foam2: 11.18, clip: 12.2, teacher: 14.76, quake: 16.36, lift: 17.82,
   push: 19.4, tsunami: 21.1, now: 21.6, change: 23.78, ten: 26.46, said: 27.08, mum: 30.5, believed: 31.46,
@@ -182,6 +187,32 @@ const CLASS_KEYS: Key[] = (() => {
   add(TILLY_DUR, [S_C[0], S_C[1], S_C[2] - 0.18], S_C, 48);
   return out;
 })();
+// ---------------- under the sea (local to SEA0; the trench at x = -2.5, the cut face at z = 8, the surface at y = 14) ----------------
+const SL = (p: K3): K3 => [p[0] + SEA0[0], p[1] + SEA0[1], p[2] + SEA0[2]];
+const SEA_KEYS: Key[] = (() => {
+  const out: Key[] = [], add = (time: number, p: K3, q: K3, fov: number) => out.push(K(time, SL(p), SL(q), fov));
+  add(CUT_SEA, [0.5, 3.4, 15.5], [0.5, 2.6, 8], 48);          // the TV's diagram, now rock and water: the plates at the bottom of the frame
+  add(17.5, [1.5, 3.8, 22], [2, 0.8, 8], 46);                 // back a little: both plates, the trench, the red lock
+  add(QUAKE, [2.0, 4.0, 23.5], [2.5, 0.6, 8], 46);            // «يرفع جزء من القاع فجأة»: the edge springs up
+  add(18.84, [3.0, 6.5, 25], [3.2, 3.2, 6], 48);
+  add(PUSH, [4.0, 9.0, 23], [3, 11.5, 2], 52);                // «ويدفع الموية اللي فوقه»: up the lifted column of water to the surface
+  add(20.0, [5.5, 13.2, 22], [3, 14.5, 0], 52);
+  add(20.35, [6.5, 15.4, 23], [3, 14, -2], 52);               // through the surface
+  add(SPLIT + 0.6, [8, 22, 32], [3, 14, -4], 50);             // «ويسبب تسونامي»: the hump splits into two waves running apart
+  add(CUT_BEACH2, [16, 17, 24], [18, 14, -2], 50);            // after the one running toward Thailand
+  return out;
+})();
+// ---------------- back on the beach: Tilly watching the sea change ----------------
+const BEACH2_KEYS: Key[] = (() => {
+  const c = T0('tilly', 8);
+  return [
+    K(CUT_BEACH2, [c[0] + 0.3, 0.3, -0.6], [c[0], 0.85, 2.5], 52),   // out of the water, facing her
+    K(22.6, [c[0] + 1.2, 0.8, 0.6], [c[0], 0.9, 2.5], 52),
+    K(23.3, [c[0] + 1.6, 1.3, 3.6], [c[0] - 0.3, 0.6, -1], 50),      // round behind her
+    K(24.3, [c[0] + 0.7, 1.45, 4.6], [c[0] - 0.2, 0.3, -6], 48),     // «يتغير»: over her shoulder, the sea pulling back
+    K(TILLY_DUR, [c[0] + 0.5, 1.5, 5.0], [c[0], 0.3, -8], 48),
+  ];
+})();
 const CAM_HZ = 30, CAM_SIGMA = 0.3;
 function monotone(ts: number[], ys: number[]) {
   const n = ts.length, d: number[] = [], m: number[] = new Array(n).fill(0);
@@ -204,62 +235,81 @@ function track(keys: Key[], sigma: number): number[][] {
     return raw.map((_, i) => { let s = 0, ws = 0; for (let j = -R; j <= R; j++) { const k = clamp(i + j, 0, N - 1); s += raw[k] * w[j + R]; ws += w[j + R]; } return s / ws; });
   });
 }
-const TRACKS: [number, number[][]][] = [[0, track(KEYS, CAM_SIGMA)], [CUT_CLASS, track(CLASS_KEYS, 0.16)]];
+const TRACKS: [number, number[][]][] = [[0, track(KEYS, CAM_SIGMA)], [CUT_CLASS, track(CLASS_KEYS, 0.16)], [CUT_SEA, track(SEA_KEYS, 0.22)], [CUT_BEACH2, track(BEACH2_KEYS, CAM_SIGMA)]];
 export function camAt(t: number): Cam {
   let tab = TRACKS[0][1]; for (const [t0, tb] of TRACKS) if (t >= t0) tab = tb;
   const u = clamp(t * CAM_HZ, 0, tab[0].length - 1), i = Math.floor(u), j = Math.min(i + 1, tab[0].length - 1), f = u - i;
   const v = CH.map((_, c) => lerp(tab[c][i], tab[c][j], f));
-  return {x: v[0], y: v[1], z: v[2], tx: v[3], ty: v[4], tz: v[5], fov: v[6], roll: 0};
+  // the quake: a short shudder, dying fast (on the camera, not the world)
+  const q = t >= QUAKE && t < CUT_BEACH2 ? 0.22 * Math.exp(-(t - QUAKE) * 2.6) : 0;
+  const jx = q * Math.sin(t * 53), jy = q * Math.sin(t * 41 + 1);
+  return {x: v[0] + jx, y: v[1] + jy, z: v[2], tx: v[3] + 0.4 * jx, ty: v[4] + 0.4 * jy, tz: v[5], fov: v[6], roll: q * 0.06 * Math.sin(t * 37)};
 }
 
 // ---------------- light: a clear tropical morning, the sun low over the sea in front of the family ----------------
 const SUN_DIR = new THREE.Vector3(0.48, 0.6, -0.64).normalize();
 const SUN_COL = '#ffe2c2';
+/** under the sea the light comes from above and in front, so the cut face is lit */
+const SEA_SUN = new THREE.Vector3(0.25, 0.9, 0.36).normalize();
 
 const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
   const focus = useMemo(() => new THREE.Object3D(), []);
-  const inClass = t >= CUT_CLASS;
-  const fx = inClass ? cam.tx : clamp(cam.tx, -60, 60), fy = inClass ? cam.ty : 0, fz = inClass ? cam.tz : clamp(cam.tz, -20, 50);
+  const inClass = t >= CUT_CLASS && t < CUT_SEA, inSea = t >= CUT_SEA && t < CUT_BEACH2, onBeach = !inClass && !inSea;
+  const fx = onBeach ? clamp(cam.tx, -60, 60) : cam.tx, fy = onBeach ? 0 : cam.ty, fz = onBeach ? clamp(cam.tz, -20, 50) : cam.tz;
   focus.position.set(fx, fy, fz); focus.updateMatrixWorld();
-  const sunP: K3 = [fx + SUN_DIR.x * 90, fy + SUN_DIR.y * 90, fz + SUN_DIR.z * 90];
+  const sd = inSea ? SEA_SUN : SUN_DIR;
+  const sunP: K3 = [fx + sd.x * 90, fy + sd.y * 90, fz + sd.z * 90];
   const camD = Math.hypot(cam.x - cam.tx, cam.y - cam.ty, cam.z - cam.tz), sh = clamp(camD * 0.9, 10, 40);
   return (
     <>
-      <hemisphereLight args={inClass ? ['#e4ecf6', '#b8a890', 0.5] : ['#cfe6ff', '#f3dcb6', 0.75]} />
+      <hemisphereLight args={inClass ? ['#e4ecf6', '#b8a890', 0.5] : inSea ? ['#8fd3ee', '#0b2a40', 0.7] : ['#cfe6ff', '#f3dcb6', 0.75]} />
       <primitive object={focus} />
-      <directionalLight position={sunP} target={focus} intensity={inClass ? 2.6 : 3.1} color={inClass ? '#fff3e4' : SUN_COL} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
+      <directionalLight position={sunP} target={focus} intensity={inClass ? 2.6 : inSea ? 2.3 : 3.1} color={inClass ? '#fff3e4' : inSea ? '#e9f7ff' : SUN_COL} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
         shadow-camera-left={-sh} shadow-camera-right={sh} shadow-camera-top={sh} shadow-camera-bottom={-sh} shadow-camera-near={1} shadow-camera-far={220} />
-      <Beach t={t} sw={swashAt(t)} light={{sun: SUN_DIR, sunCol: SUN_COL}} show={!inClass} prints={footprints(t)} />
+      <Beach t={t} sw={swashAt(t)} light={{sun: SUN_DIR, sunCol: SUN_COL}} show={onBeach} prints={footprints(t)} />
       <Classroom t={t} show={inClass} />
-      <KitActors actors={inClass ? classActors(t) : family(t)} sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} site={{color: inClass ? '#fff3e4' : SUN_COL}} oldShare={OLD_SHARE} />
+      <Undersea t={t} show={inSea} camX={cam.x} camY={cam.y} />
+      <KitActors actors={inClass ? classActors(t) : inSea ? [] : family(t)} sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} site={{color: inClass ? '#fff3e4' : SUN_COL}} oldShare={OLD_SHARE} />
     </>
   );
 };
 
 /** foam to memory: a froth of bubbles rises over the frame and clears on the TV in the classroom (no flash: soft, textured, ~1 s) */
-const FoamDissolve: React.FC<{t: number}> = ({t}) => {
-  const a = sm(CUT_CLASS - 0.62, CUT_CLASS - 0.08, t) * (1 - sm(CUT_CLASS + 0.08, CUT_CLASS + 0.72, t));
+const FoamDissolve: React.FC<{t: number; at?: number; veil?: string}> = ({t, at = CUT_CLASS, veil = '#dff6f5'}) => {
+  const a = sm(at - 0.62, at - 0.08, t) * (1 - sm(at + 0.08, at + 0.72, t));
   if (a <= 0.001) return null;
   const hsh = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-  const N = 170, rise = (t - (CUT_CLASS - 0.62)) * 260;
+  const N = 170, rise = (t - (at - 0.62)) * 260;
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
       <svg width={1080} height={1920} viewBox="0 0 1080 1920">
         <defs>
-          <radialGradient id="bub" cx="38%" cy="34%" r="70%"><stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" /><stop offset="55%" stopColor="#f1fbfb" stopOpacity="0.72" /><stop offset="100%" stopColor="#bfe9ec" stopOpacity="0.55" /></radialGradient>
+          <radialGradient id={`bub${at}`} cx="38%" cy="34%" r="70%"><stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" /><stop offset="55%" stopColor="#f1fbfb" stopOpacity="0.72" /><stop offset="100%" stopColor="#bfe9ec" stopOpacity="0.55" /></radialGradient>
         </defs>
-        <rect width={1080} height={1920} fill="#dff6f5" opacity={0.5 * a} />
+        <rect width={1080} height={1920} fill={veil} opacity={0.5 * a} />
         {Array.from({length: N}, (_, i) => {
           const r0 = 26 + 150 * Math.pow(hsh(i * 3.1), 2.2), grow = sm(0, 0.55, a + (hsh(i * 7) - 0.5) * 0.5);
           const r = r0 * (0.3 + 0.9 * grow), x = hsh(i) * 1180 - 50, y = ((hsh(i * 5) * 2300 - rise * (0.6 + 0.8 * hsh(i * 11))) % 2300 + 2300) % 2300 - 190;
           return (
             <g key={i} opacity={Math.min(1, a * 1.6) * (0.65 + 0.35 * hsh(i * 13))}>
-              <circle cx={x} cy={y} r={r} fill="url(#bub)" stroke="#ffffff" strokeOpacity={0.85} strokeWidth={Math.max(2, r * 0.06)} />
+              <circle cx={x} cy={y} r={r} fill={`url(#bub${at})`} stroke="#ffffff" strokeOpacity={0.85} strokeWidth={Math.max(2, r * 0.06)} />
               <circle cx={x - r * 0.35} cy={y - r * 0.38} r={r * 0.16} fill="#ffffff" opacity={0.9} />
             </g>
           );
         })}
       </svg>
+    </AbsoluteFill>
+  );
+};
+
+/** out of the TV: its scanlines and dark edge stay on the frame for a moment after we are through, then melt away */
+const ScreenOut: React.FC<{t: number}> = ({t}) => {
+  const a = t < CUT_SEA ? 0 : 1 - sm(CUT_SEA, CUT_SEA + 0.55, t);
+  if (a <= 0.001) return null;
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none', opacity: a}}>
+      <AbsoluteFill style={{background: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0px, rgba(0,0,0,0.16) 4px, rgba(0,0,0,0) 4px, rgba(0,0,0,0) 12px)'}} />
+      <AbsoluteFill style={{background: 'radial-gradient(70% 55% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.5) 100%)'}} />
     </AbsoluteFill>
   );
 };
@@ -286,8 +336,10 @@ export const TillyEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({at
         </div>
       )}
       <FoamDissolve t={t} />
+      <ScreenOut t={t} />
+      <FoamDissolve t={t} at={CUT_BEACH2} veil="#cdeef5" />
       {/* morning haze: a warm glow from the top of the frame */}
-      <AbsoluteFill style={{background: 'radial-gradient(120% 60% at 75% 0%, #fff1d6 0%, #fff1d600 70%)', mixBlendMode: 'screen', opacity: 0.35}} />
+      <AbsoluteFill style={{background: 'radial-gradient(120% 60% at 75% 0%, #fff1d6 0%, #fff1d600 70%)', mixBlendMode: 'screen', opacity: t >= CUT_SEA && t < CUT_BEACH2 ? 0.08 : 0.35}} />
       <Html5Audio src={staticFile('ep35_tilly/vo.wav')} />
     </AbsoluteFill>
   );

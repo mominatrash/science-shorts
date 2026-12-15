@@ -147,7 +147,7 @@ function buildSea(): Sea {
   root.add(crack);
 
   // the sea surface: one big sheet, the hump and the two waves in its shader; bright from below (the light coming in)
-  const sg = new THREE.PlaneGeometry(320, 240, 420, 90).rotateX(-Math.PI / 2); sg.translate(0, SURF, -60);
+  const sg = new THREE.PlaneGeometry(300, 220, 400, 84).rotateX(-Math.PI / 2); sg.translate(0, SURF, -60);
   const surfM = new THREE.MeshStandardMaterial({color: '#1d7299', roughness: 0.12, metalness: 0.05, side: THREE.DoubleSide, transparent: true, opacity: 0.93, envMapIntensity: 1.2});
   surfM.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
@@ -231,7 +231,7 @@ if (!gl_FrontFacing) { // seen from below: the bright, moving ceiling of the sea
   const puff = new THREE.Points(puffG, ptsM('#b89b74', 0.55, 1)); puff.frustumCulled = false; root.add(puff);
 
   // around it all: deep blue below the surface, the morning sky above
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 48, 24), new THREE.ShaderMaterial({
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(340, 48, 24), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false, uniforms: {uUnder: U.uUnder as {value: number}},
     vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `uniform float uUnder; varying vec3 vD;
