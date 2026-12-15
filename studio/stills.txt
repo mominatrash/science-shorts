@@ -1,3 +1,3 @@
-0845,0850,1300,1400,1590,0400,0820,1830,1850
-# round 18: skin ball flattened along the view from above (the white patch at the crown); the drop to the front of the column goes higher and further ahead; damper label clear of the arm
+0100,0250,0450,0600,0845,0850,0870,1000,1080,1250,1500,1700,1900,2000
+# round 19: the drop to the front of the column goes over the hats (1.1 m clear); final review pass before the full render
 scale 0.5
