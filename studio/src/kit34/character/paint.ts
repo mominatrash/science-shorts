@@ -421,9 +421,27 @@ function pitchFace(src: HTMLCanvasElement, el: number): HTMLCanvasElement {
   x.drawImage(src as unknown as CanvasImageSource, -N / 2, -N / 2); x.restore();
   return c;
 }
-export function faceTex(face: Face, dx: number, dy: number, comp: number, skin: string, mark?: Mark, el = 0): THREE.Texture {
-  const t = new THREE.CanvasTexture(pitchFace((faceDrawer && faceDrawer(face, dx, dy, comp, skin, mark)) || drawFace(face, dx, dy, comp, skin, mark), el));
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+/** ep35 (Momin: «من بعيد الملامح ممحيين وباهتين»): how big a head looks in the frame, in output pixels per D (0 = off).
+ *  An episode sets `pxPerD` (frame height / (2·tan(fov/2))); the face is then drawn bolder the smaller the head is. */
+export const FACE_READ = { pxPerD: 0, minLine: 2.4, maxGrow: 0.03 };
+/** grow the dark features by r canvas px: the canvas darkened over itself shifted around a circle (ink wins over skin and white) */
+function boldFace(src: HTMLCanvasElement, r: number): HTMLCanvasElement {
+  if (r < 0.75) return src;
+  const N = src.width, c = canvas2d(N, N), x = c.getContext("2d")!;
+  x.drawImage(src as unknown as CanvasImageSource, 0, 0); x.globalCompositeOperation = "darken";
+  const rings = r > 4 ? [r * 0.5, r] : [r];
+  for (const rr of rings) { const n = Math.max(8, Math.round(rr * 2.2)); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; x.drawImage(src as unknown as CanvasImageSource, rr * Math.cos(a), rr * Math.sin(a)); } }
+  return c;
+}
+export function faceTex(face: Face, dx: number, dy: number, comp: number, skin: string, mark?: Mark, el = 0, dist = 0): THREE.Texture {
+  let cv = pitchFace((faceDrawer && faceDrawer(face, dx, dy, comp, skin, mark)) || drawFace(face, dx, dy, comp, skin, mark), el);
+  if (FACE_READ.pxPerD > 0 && dist > 0) {
+    const headPx = FACE_READ.pxPerD / dist, LINE = 0.016;                      // the kit's ink lines are ~0.016 D
+    const grow = Math.min(FACE_READ.maxGrow, Math.max(0, (FACE_READ.minLine / headPx - LINE) / 2));
+    cv = boldFace(cv, grow * (cv.width / 1.05));
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
 /** Site light for the character and its props (the set exposes it per frame, see examples/pirate_ship/lights.ts). No fields = neutral (the approved look).

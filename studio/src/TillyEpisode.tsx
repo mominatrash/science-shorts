@@ -14,6 +14,7 @@ import {Flood, floodSurface, reachedAt} from './scenes/tilly/flood';
 import {Actor, KitActors, S_ADULT, stepFeet, type K3} from './scenes/bridge/actors34';
 import {blinking} from './scenes/bridge/cast34';
 import {local, type Face} from './kit34/character/skeleton';
+import {FACE_READ} from './kit34/character/paint';
 import {DAD, F, GUARD, HOLLY, KID_FACE, MUM, TEACHER, TILLY, TILLY_SCHOOL, crowd35, kidStyle, pupil35} from './scenes/tilly/cast35';
 import {Classroom, DESKS, SCREEN, TILLY_DESK, wc} from './scenes/tilly/classroom';
 import {QUAKE, PUSH, SEA0, SPLIT, Undersea} from './scenes/tilly/undersea';
@@ -672,6 +673,8 @@ export const TillyEpisode: React.FC<{noCaps?: boolean; atFrame?: number; kid?: b
   const {fps} = useVideoConfig();
   const t = (atFrame ?? now) / fps;
   const cam = camAt(t);
+  // Momin, Dec 15: faces read from far away: the kit draws the features bolder the smaller a head is in the frame
+  FACE_READ.pxPerD = 1920 / (2 * Math.tan((cam.fov * Math.PI / 180) / 2));
   // the globe between the two cloud veils; after it the beach runs on the clock of the opening, so 71 s meets 0 s
   const onGlobe = t > GLOBE_IN - 0.3 && t < GLOBE_OUT + 0.3, away = t > GLOBE_IN + 0.05 && t < GLOBE_OUT - 0.05;
   const tw = t >= GLOBE_OUT ? t - TILLY_DUR : t;
@@ -687,7 +690,7 @@ export const TillyEpisode: React.FC<{noCaps?: boolean; atFrame?: number; kid?: b
           <ThreeCanvas width={1080} height={1920} shadows gl={{antialias: false, preserveDrawingBuffer: true}} dpr={1}>
             <CamRig cam={cam} offsetY={-60} />
             <World t={tw} cam={cam} away={away} />
-            <Post dof={camD < 6} focus={[cam.tx, cam.ty, cam.tz]} focusRange={camD * 1.4} bokeh={2.4} blurDim={0.08} aberration={0.0012}
+            <Post dof={camD < 6} focus={[cam.tx, cam.ty, cam.tz]} focusRange={camD * 1.4} bokeh={1.8} blurDim={0.08} aberration={0.0012}
               ao={1.3} aoRadius={0.8} bloom={0.55} bloomThreshold={1.1} vignette={0.26} sat={0.0} />
           </ThreeCanvas>
         </div>
