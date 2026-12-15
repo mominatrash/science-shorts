@@ -1,0 +1,179 @@
+import React, {useEffect, useMemo, useState} from 'react';
+import * as THREE from 'three';
+import {ThreeCanvas} from '@remotion/three';
+import {AbsoluteFill, Html5Audio, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {loadFont} from '@remotion/fonts';
+import {CamRig, Cam, Post} from './three/common';
+import {clamp, lerp} from './lib/anim';
+import {ready35} from './scenes/tilly/assets35';
+import {Beach, sandY, type Swash} from './scenes/tilly/beach';
+import {Actor, KitActors, stepFeet, type K3} from './scenes/bridge/actors34';
+import {blinking} from './scenes/bridge/cast34';
+import {local, type Face} from './kit34/character/skeleton';
+import {DAD, F, HOLLY, MUM, TILLY} from './scenes/tilly/cast35';
+
+loadFont({family: 'Cairo', url: staticFile('fonts/Cairo.ttf'), weight: '200 1000'});
+
+/*
+ * حلقة 35 — تيلي سميث والتسونامي (26 ديسمبر 2004، شاطئ ماي خاو، بوكيت)
+ * نفس مفاهيم حلقة 34: لقطة وحدة بدون قطع، شخصيات السكل (cartoon-shorts-kit) جوّا عالم 3D بخامات حقيقية، مشي طبيعي.
+ * الصوت: public/ep35_tilly/vo.wav (70.65 ث). أوقات الكلمات من tools/ep35_tilly_words.json.
+ */
+export const TL_FPS = 30;
+export const TILLY_DUR = 71.0;
+export const TILLY_FRAMES = Math.round(TILLY_DUR * TL_FPS);
+
+const ez = (x: number) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const sm = (a: number, b: number, x: number) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const env = (k: [number, number][], t: number) => {
+  if (t <= k[0][0]) return k[0][1];
+  for (let i = 0; i < k.length - 1; i++) if (t < k[i + 1][0]) return lerp(k[i][1], k[i + 1][1], ez((t - k[i][0]) / (k[i + 1][0] - k[i][0])));
+  return k[k.length - 1][1];
+};
+
+// ---------------- beats (seconds on the voice) ----------------
+export const W = {
+  tilly: 2.78, beach: 5.12, walk: 6.1, notice: 7.04, foam: 10.34, foam2: 11.18, clip: 12.2, teacher: 14.76, quake: 16.36, lift: 17.82,
+  push: 19.4, tsunami: 21.1, now: 21.6, change: 23.78, ten: 26.46, said: 27.08, mum: 30.5, believed: 31.46,
+};
+
+// ---------------- the swash: every run-up a little further, frothing more ----------------
+const SW_P = 6.5, SW_OFF = 0.3 * SW_P - W.foam + 2 * SW_P; // a run-up peaks right on «رغوة»
+export function swashAt(t: number): Swash {
+  const Rmax = env([[0, 2.0], [5, 2.3], [7, 2.9], [9.8, 3.9], [11.2, 4.2], [22, 6.2], [25, 7.5]], t);
+  return {t: t + SW_OFF, P: SW_P, Rmax, sea: env([[0, 0], [21, 0.02], [25, 0.12]], t), wet: Rmax * 0.95, froth: env([[0, 0.05], [7, 0.3], [10, 0.95], [12, 1]], t)};
+}
+
+// ---------------- the family's walk along the waterline (+x), Tilly nearest the sea ----------------
+type Walker = {z: number; v: number; stop: [number, number]; xEnd: number; step: number};
+const WALK: Record<'tilly' | 'holly' | 'mum' | 'dad', Walker> = {
+  tilly: {z: 2.5, v: 0.95, stop: [6.5, 7.5], xEnd: 0, step: 0.46},
+  holly: {z: 3.4, v: 0.95, stop: [7.2, 8.6], xEnd: 0.4, step: 0.42},
+  mum: {z: 4.0, v: 0.95, stop: [7.6, 9.0], xEnd: 0.7, step: 0.6},
+  dad: {z: 4.9, v: 0.95, stop: [7.9, 9.4], xEnd: -0.2, step: 0.66},
+};
+/** distance walked by time τ: steady, then a linear slow-down to a stop */
+const walked = (w: Walker, tau: number) => {
+  const [a, b] = w.stop;
+  if (tau <= a) return w.v * tau;
+  const u = clamp((tau - a) / (b - a));
+  return w.v * a + w.v * (b - a) * (u - u * u / 2);
+};
+const x0 = (w: Walker) => w.xEnd - walked(w, 1e3);
+export const xAt = (w: Walker, tau: number) => x0(w) + walked(w, tau);
+const swingHands = (hips: K3, turn: number, fwdR: number, amp: number, out = 0.5, up = 0.3): [K3, K3] =>
+  [local(hips, turn, out, up, 0.12 - amp * fwdR), local(hips, turn, -out, up, 0.12 + amp * fwdR)];
+const fwdLean = (turn: number, a: number): [number, number] => [Math.sin(turn) * a, Math.cos(turn) * a];
+
+function family(t: number): Actor[] {
+  const f = t * TL_FPS, out: Actor[] = [];
+  const one = (key: keyof typeof WALK, s: number, style: typeof TILLY, seed: number, face: (t: number) => Face, turnOf: (t: number) => number, headOf?: (t: number) => {turn?: number; faceY?: number}) => {
+    const w = WALK[key], x = xAt(w, t), pos: [number, number, number] = [x, sandY(x, w.z), w.z], turn = turnOf(t);
+    const st = stepFeet({t, hip: (tau) => [xAt(w, tau), w.z], ph: (tau) => (Math.PI * walked(w, tau)) / w.step + seed, pos, s, turn, lift: 0.3, drop: 0.1, width: 0.16});
+    const [hR, hL] = swingHands(st.hips, turn, st.fwdR, 0.26);
+    out.push({pos, s, style, pose: {hips: st.hips, turn, lean: fwdLean(turn, 0.04 + 0.1 * st.e), head: {tilt: 0.04 * Math.sin(t * 1.7 + seed), ...headOf?.(t)},
+      footR: st.footR, footL: st.footL, handR: hR, handL: hL, face: blinking(face(t), f, seed * 7)}});
+  };
+  // Tilly: walks, slows, then turns to the sea and looks down at the water at her feet
+  one('tilly', 0.4, TILLY, 1, (t) => t < W.notice - 0.2 ? F.smile : t < W.foam - 0.6 ? F.curious : F.worried,
+    (t) => Math.PI / 2 + 0.42 * Math.PI * sm(W.notice - 0.3, W.notice + 0.7, t), (t) => ({faceY: 0.09 * sm(W.notice, W.notice + 0.8, t)}));
+  one('holly', 0.35, HOLLY, 2, () => F.happy, () => Math.PI / 2);
+  one('mum', 0.47, MUM, 3, () => F.smile, () => Math.PI / 2);
+  one('dad', 0.5, DAD, 4, () => F.calm, () => Math.PI / 2);
+  return out;
+}
+
+// ---------------- the one shot: keys, a monotone cubic per channel, then a soft low-pass ----------------
+type Key = [number, Cam];
+const K = (time: number, p: K3, q: K3, fov: number): Key => [time, {x: p[0], y: p[1], z: p[2], tx: q[0], ty: q[1], tz: q[2], fov, roll: 0}];
+const T0 = (w: keyof typeof WALK, t: number): K3 => { const W_ = WALK[w], x = xAt(W_, t); return [x, sandY(x, W_.z), W_.z]; };
+const KEYS: Key[] = (() => {
+  const a = T0('tilly', 0), b = T0('tilly', 5.1), c = T0('tilly', 8);
+  return [
+    K(0, [a[0] - 20, 34, -30], [a[0] + 2, 1.2, 6], 52),                    // the hook: from high over the sea, the beach, the hotel, a family small on the sand
+    K(W.tilly, [a[0] - 9, 15, -15], [a[0] + 2.5, 1.0, 4], 50),                // «تيلي»: coming down toward them
+    K(W.beach, [b[0] + 4.2, 1.25, -0.8], [b[0] - 0.6, 0.95, 3.4], 56),        // «شاطئ في تايلاند»: low in front of them, the sea on one side, palms and hotel behind
+    K(W.walk + 0.4, [c[0] + 2.4, 0.95, 0.2], [c[0] - 0.2, 0.8, 2.8], 54),      // «تمشي»: closer, as she slows
+    K(W.notice + 0.6, [c[0] + 0.35, 0.5, -0.15], [c[0], 0.62, 2.5], 58),      // «لاحظت»: she turns to the sea; we are low in the water, facing her
+    K(W.foam - 0.5, [c[0] + 0.2, 0.42, 0.35], [c[0] - 0.05, 0.4, 2.5], 54),
+    K(W.foam + 0.2, [c[0] + 0.05, 0.4, 1.0], [c[0] - 0.1, 0.06, 2.3], 50),     // «رغوة»: down into the foam at her feet
+    K(W.foam2 + 0.6, [c[0], 0.3, 1.6], [c[0] - 0.1, 0.02, 2.35], 46),
+    K(TILLY_DUR, [c[0], 0.3, 1.6], [c[0] - 0.1, 0.02, 2.35], 46),
+  ];
+})();
+const CAM_HZ = 30, CAM_SIGMA = 0.3;
+function monotone(ts: number[], ys: number[]) {
+  const n = ts.length, d: number[] = [], m: number[] = new Array(n).fill(0);
+  for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (ts[i + 1] - ts[i]));
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i]);
+  return (t: number) => {
+    if (t <= ts[0]) return ys[0]; if (t >= ts[n - 1]) return ys[n - 1];
+    let i = 0; while (t > ts[i + 1]) i++;
+    const h = ts[i + 1] - ts[i], u = (t - ts[i]) / h, u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * ys[i] + (u3 - 2 * u2 + u) * h * m[i] + (-2 * u3 + 3 * u2) * ys[i + 1] + (u3 - u2) * h * m[i + 1];
+  };
+}
+const CH = ['x', 'y', 'z', 'tx', 'ty', 'tz', 'fov'] as const;
+const TABLE: number[][] = (() => {
+  const ts = KEYS.map((k) => k[0]), N = Math.ceil(TILLY_DUR * CAM_HZ) + 1;
+  return CH.map((c) => {
+    const f = monotone(ts, KEYS.map((k) => k[1][c] as number)), raw = Array.from({length: N}, (_, i) => f(i / CAM_HZ));
+    const R = Math.ceil(CAM_SIGMA * CAM_HZ * 3), w = Array.from({length: 2 * R + 1}, (_, j) => Math.exp(-0.5 * Math.pow((j - R) / (CAM_SIGMA * CAM_HZ), 2)));
+    return raw.map((_, i) => { let s = 0, ws = 0; for (let j = -R; j <= R; j++) { const k = clamp(i + j, 0, N - 1); s += raw[k] * w[j + R]; ws += w[j + R]; } return s / ws; });
+  });
+})();
+export function camAt(t: number): Cam {
+  const u = clamp(t * CAM_HZ, 0, TABLE[0].length - 1), i = Math.floor(u), j = Math.min(i + 1, TABLE[0].length - 1), f = u - i;
+  const v = CH.map((_, c) => lerp(TABLE[c][i], TABLE[c][j], f));
+  return {x: v[0], y: v[1], z: v[2], tx: v[3], ty: v[4], tz: v[5], fov: v[6], roll: 0};
+}
+
+// ---------------- light: a clear tropical morning, the sun low over the sea in front of the family ----------------
+const SUN_DIR = new THREE.Vector3(0.48, 0.6, -0.64).normalize();
+const SUN_COL = '#ffe2c2';
+
+const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
+  const focus = useMemo(() => new THREE.Object3D(), []);
+  const fx = clamp(cam.tx, -60, 60), fz = clamp(cam.tz, -20, 50);
+  focus.position.set(fx, 0, fz); focus.updateMatrixWorld();
+  const sunP: K3 = [fx + SUN_DIR.x * 90, SUN_DIR.y * 90, fz + SUN_DIR.z * 90];
+  const camD = Math.hypot(cam.x - cam.tx, cam.y - cam.ty, cam.z - cam.tz), sh = clamp(camD * 0.9, 10, 40);
+  return (
+    <>
+      <hemisphereLight args={['#cfe6ff', '#f3dcb6', 0.75]} />
+      <primitive object={focus} />
+      <directionalLight position={sunP} target={focus} intensity={3.1} color={SUN_COL} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
+        shadow-camera-left={-sh} shadow-camera-right={sh} shadow-camera-top={sh} shadow-camera-bottom={-sh} shadow-camera-near={1} shadow-camera-far={220} />
+      <Beach t={t} sw={swashAt(t)} light={{sun: SUN_DIR, sunCol: SUN_COL}} />
+      <KitActors actors={family(t)} sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} site={{color: SUN_COL}} />
+    </>
+  );
+};
+
+export const TillyEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({atFrame}) => {
+  const now = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const t = (atFrame ?? now) / fps;
+  const cam = camAt(t);
+  const camD = Math.hypot(cam.tx - cam.x, cam.ty - cam.y, cam.tz - cam.z);
+  const [ready, setReady] = useState(false);
+  const [hold] = useState(() => delayRender('ep35 assets'));
+  useEffect(() => { ready35.then(() => { setReady(true); continueRender(hold); }); }, [hold]);
+  return (
+    <AbsoluteFill style={{background: '#000', direction: 'ltr', fontFamily: 'Cairo, sans-serif'}}>
+      {ready && (
+        <div style={{position: 'absolute', inset: 0, filter: 'brightness(1.04) contrast(1.05) saturate(1.06)'}}>
+          <ThreeCanvas width={1080} height={1920} shadows gl={{antialias: false, preserveDrawingBuffer: true}} dpr={1}>
+            <CamRig cam={cam} offsetY={-60} />
+            <World t={t} cam={cam} />
+            <Post dof={camD < 6} focus={[cam.tx, cam.ty, cam.tz]} focusRange={camD * 1.4} bokeh={2.4} blurDim={0.08} aberration={0.0012}
+              ao={0.9} aoRadius={0.7} bloom={0.55} bloomThreshold={1.1} vignette={0.22} sat={0.08} />
+          </ThreeCanvas>
+        </div>
+      )}
+      {/* morning haze: a warm glow from the top of the frame */}
+      <AbsoluteFill style={{background: 'radial-gradient(120% 60% at 75% 0%, #fff1d6 0%, #fff1d600 70%)', mixBlendMode: 'screen', opacity: 0.35}} />
+      <Html5Audio src={staticFile('ep35_tilly/vo.wav')} />
+    </AbsoluteFill>
+  );
+};
