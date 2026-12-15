@@ -1,0 +1,6 @@
+# ep35 full render (Momin approved Dec 15 23:43)
+chunks 20
+range 0 2129
+scale 1
+crf 17
+tag ep35_tilly_full
