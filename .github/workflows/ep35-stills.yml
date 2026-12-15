@@ -44,6 +44,8 @@ jobs:
             /studio/public/fonts/
             /studio/public/ep35_tilly/
             /studio/public/ep33_crumple/pbr/
+            /studio/public/ep34_bridge/ph/kloofendal_48d_partly_cloudy_puresky/
+            /studio/public/ep34_bridge/ph/shrub_04/
       - uses: actions/setup-node@v4
         with:
           node-version: 22
