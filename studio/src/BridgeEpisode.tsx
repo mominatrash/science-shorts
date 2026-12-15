@@ -1,5 +1,5 @@
 import {FarPlane, Horizon, WORLD} from './scenes/bridge/horizon34';
-import {KitBanks} from './scenes/bridge/kitworld34';
+import {Butterflies, Ducks, KitBanks} from './scenes/bridge/kitworld34';
 import React, {useEffect, useMemo, useState} from 'react';
 import * as THREE from 'three';
 import {ThreeCanvas} from '@remotion/three';
@@ -16,7 +16,7 @@ import {texReady} from './scenes/crumple/office';
 import {ready34} from './scenes/bridge/real34';
 import {
   BED, BOLT, BankSlopes, WY, Barrier, City, HALF, Land, MDECK, MHALF, MX, NewBridge, NewDeck, OldBridge, OldDeck, SWING_PIVOT, Sky34, Splash, Swing,
-  CHAIN_TOP, Meadow, TOWER_H, TOWER_X, TOWER_Z, Town1831, V3, groundY, newDeckX, newDeckY, oldDeckY, swingSeat, useGround,
+  CHAIN_TOP, MEADOW, Meadow, TOWER_H, TOWER_X, TOWER_Z, Town1831, V3, groundY, newDeckX, newDeckY, oldDeckY, swingSeat, useGround,
 } from './scenes/bridge/world';
 import {Life} from './scenes/bridge/life';
 import caps from './captions/ep34_bridge.words.json';
@@ -814,16 +814,18 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
     <>
       <Sky34 env={g.env} bg={g.bg} fog={g.fog} />
       {WORLD.kit && <Horizon fog={g.fog} old={old} />}
-      <hemisphereLight args={[g.sky, g.gnd, g.hi]} />
+      <hemisphereLight args={WORLD.kit ? [mixC(g.sky, '#8eb2ff', 0.35), mixC(g.gnd, '#c9cfe0', 0.3), g.hi] : [g.sky, g.gnd, g.hi]} />
       <primitive object={focus} />
       <directionalLight position={sunP} target={focus} intensity={g.si} color={g.sun} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
         shadow-camera-left={-24} shadow-camera-right={24} shadow-camera-top={24} shadow-camera-bottom={-24} shadow-camera-near={1} shadow-camera-far={160} />
       <Real>
         <Land t={t} m={m} />
         <BankSlopes m={m} />
-        {old && <Town1831 m={m} />}
+        {old && <Town1831 m={m} t={t} />}
         {old && <Meadow t={t} />}
         {old && WORLD.kit && <KitBanks t={t} />}
+        {old && WORLD.kit && <Ducks t={t} />}
+        {old && WORLD.kit && <Butterflies t={t} patches={MEADOW} />}
         {old && <Swing theta={swingTheta(t)} m={m} />}
         {old && <OldBridge d={d} m={m} boltGlow={boltGlow} boltGone={t >= BREAK} />}
         {!old && <City m={m} />}

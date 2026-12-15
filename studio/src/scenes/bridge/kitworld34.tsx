@@ -169,11 +169,20 @@ export const KitBanks: React.FC<{t: number}> = ({t}) => {
 
 export const Wildflowers: React.FC<{items: It[]}> = ({items}) => {
   const L = useMemo(() => {
-    const head = new THREE.SphereGeometry(0.045, 8, 5); head.scale(1, 0.45, 1);
+    // a five-petal flower face, cupped a little, tipped toward the sun; a round eye in its middle
+    const fl = new THREE.Shape(), N = 5, R0 = 0.016, R1 = 0.05;
+    for (let i = 0; i <= N * 16; i++) { const a = (i / (N * 16)) * Math.PI * 2, k = Math.pow(Math.abs(Math.cos((a * N) / 2)), 0.6), rr = R0 + (R1 - R0) * k;
+      i ? fl.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : fl.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    const head = new THREE.ShapeGeometry(fl, 2); head.rotateX(-Math.PI / 2);
+    const P = head.attributes.position as THREE.BufferAttribute; for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i); P.setY(i, (x * x + z * z) * 6); }
+    head.rotateX(-0.35); head.computeVertexNormals();
+    const eye = new THREE.SphereGeometry(0.014, 8, 5); eye.scale(1, 0.55, 1); eye.rotateX(-0.35); eye.translate(0, 0.004, 0);
     const stem = new THREE.CylinderGeometry(0.004, 0.006, 1, 4); stem.translate(0, -0.5, 0);
-    return {head, stem, hm: new THREE.MeshStandardMaterial({color: '#ffffff', roughness: 0.6, emissive: new THREE.Color('#222222')}), sm: new THREE.MeshStandardMaterial({color: '#4f8a2c', roughness: 0.9})};
+    return {head, eye, stem, hm: new THREE.MeshStandardMaterial({color: '#ffffff', roughness: 0.7, side: THREE.DoubleSide}), em: new THREE.MeshStandardMaterial({color: '#e8b52a', roughness: 0.6}),
+      sm: new THREE.MeshStandardMaterial({color: '#4f8a2c', roughness: 0.9})};
   }, []);
   const stems = useMemo(() => items.map((it) => ({...it, s: 1, c: new THREE.Color('#ffffff')})), [items]);
+  const eyes = useMemo(() => items.map((it, i) => ({...it, c: new THREE.Color(i % 3 ? '#f2c230' : '#6b4a2a')})), [items]);
   const im = useMemo(() => {
     const m = new THREE.InstancedMesh(L.stem, L.sm, stems.length), o = new THREE.Object3D();
     stems.forEach((it, i) => { o.position.set(...it.p); o.scale.set(1, it.p[1], 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
@@ -183,6 +192,7 @@ export const Wildflowers: React.FC<{items: It[]}> = ({items}) => {
     <group>
       <primitive object={im} />
       <InstancedItems geo={L.head} mat={L.hm} items={items} />
+      <InstancedItems geo={L.eye} mat={L.em} items={eyes} />
     </group>
   );
 };
@@ -257,7 +267,91 @@ export function kitHouse(w: number, d: number, h: number, wins: number, door: bo
     }
   }
   if (d > 4.5) for (const side of [1, -1]) win(0, h * 0.62, side, 'z'); // gable ends get a window too
-  const g = B.done();
-  // the glints: one pale streak on each pane (kit: clear glass with a reflection, never milky)
+  const g = B.done(); g.userData.chim = [cx - 0.14, h + h * 0.8 + 0.16, 0];
   return g;
 }
+
+// ---------------- chimney smoke (kit: a living world, >= 3 moving things outdoors): soft puffs rising, drifting with the wind, growing and fading ----------------
+let puffT: THREE.CanvasTexture | null = null;
+const puffTex = () => { if (puffT) return puffT; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d')!;
+  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(0.5, 'rgba(250,250,250,0.45)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128); puffT = new THREE.CanvasTexture(c); puffT.colorSpace = THREE.SRGBColorSpace; return puffT; };
+export const Smoke: React.FC<{t: number; p: [number, number, number]; seed?: number}> = ({t, p, seed = 1}) => {
+  const mats = useMemo(() => Array.from({length: 9}, () => new THREE.SpriteMaterial({map: puffTex(), color: '#eef0f2', transparent: true, depthWrite: false, fog: true})), []);
+  return (
+    <group position={p}>
+      {mats.map((m, i) => {
+        const L = 4.2, k = ((t + seed * 0.37) / L + i / mats.length) % 1, s = 0.35 + k * 1.6;
+        m.opacity = 0.55 * Math.sin(Math.PI * Math.min(1, k * 1.15)) * (1 - k * 0.4);
+        return <sprite key={i} material={m} position={[k * k * 2.2 + Math.sin(k * 6 + i) * 0.12, k * 3.2, k * 0.8]} scale={[s, s, s]} />;
+      })}
+    </group>
+  );
+};
+
+/** living world (skill: three or more things moving outdoors): ducks drifting on the river, butterflies over the meadow */
+const DUCKS = Array.from({length: 7}, (_, i) => {
+  const r = rnd(4400 + i * 17);
+  return {x0: (i < 4 ? -30 : 12) + r() * 16, z: -7 + r() * 14, v: 0.25 + r() * 0.25, ph: r() * 6.28, male: r() < 0.5, s: 0.85 + r() * 0.3};
+});
+export const Ducks: React.FC<{t: number}> = ({t}) => {
+  const L = useMemo(() => {
+    const body = new THREE.SphereGeometry(0.22, 14, 10); body.scale(1.45, 0.75, 1);
+    const tail = new THREE.ConeGeometry(0.09, 0.22, 8); tail.rotateZ(Math.PI / 2 + 0.5);
+    const head = new THREE.SphereGeometry(0.12, 12, 9);
+    const beak = new THREE.ConeGeometry(0.045, 0.14, 8); beak.rotateZ(-Math.PI / 2); beak.scale(1, 0.55, 1);
+    const ring = new THREE.RingGeometry(0.3, 0.42, 24); ring.rotateX(-Math.PI / 2);
+    const M = (c: string, r = 0.6) => new THREE.MeshStandardMaterial({color: c, roughness: r});
+    return {body, tail, head, beak, ring, brown: M('#8a6a4a'), grey: M('#b9b2a6'), green: M('#2f7a4a', 0.35), white: M('#f2efe6'), orange: M('#f0a030', 0.5),
+      eye: M('#1b1b22', 0.3), wake: new THREE.MeshBasicMaterial({color: '#e8f4ff', transparent: true, opacity: 0.35, depthWrite: false})};
+  }, []);
+  return (
+    <group>
+      {DUCKS.map((d, i) => {
+        const w = d.v * 0.25, x = d.x0 + 4 * Math.sin(t * w + d.ph), vx = 4 * w * Math.cos(t * w + d.ph), vz = 0.18 * Math.cos(t * 0.3 + d.ph) + 0.05, bob = Math.sin(t * 2.1 + d.ph) * 0.02, dip = Math.max(0, Math.sin(t * 0.5 + d.ph * 3)) ** 12; // now and then a head dips to feed
+        const k = (t * 0.9 + d.ph) % 1;
+        return (
+          <group key={i} position={[x, WY + 0.06 + bob, d.z + Math.sin(t * 0.3 + d.ph) * 0.6]} rotation={[0, -Math.atan2(vz, vx), 0]} scale={d.s}>
+            <mesh geometry={L.body} material={d.male ? L.grey : L.brown} castShadow />
+            <mesh geometry={L.tail} material={d.male ? L.grey : L.brown} position={[-0.3, 0.07, 0]} />
+            <group position={[0.24, 0.2 - dip * 0.28, 0]} rotation={[0, 0, -dip * 1.2]}>
+              <mesh geometry={L.head} material={d.male ? L.green : L.brown} castShadow />
+              <mesh geometry={L.beak} material={L.orange} position={[0.14, -0.02, 0]} />
+              <mesh geometry={L.head} material={L.eye} position={[0.07, 0.04, 0.085]} scale={0.16} />
+              <mesh geometry={L.head} material={L.eye} position={[0.07, 0.04, -0.085]} scale={0.16} />
+            </group>
+            {d.male && <mesh geometry={L.body} material={L.white} position={[0.2, 0.12, 0]} scale={[0.18, 0.12, 0.42]} />}
+            <mesh geometry={L.ring} material={L.wake} position={[0, -0.05, 0]} scale={0.8 + k * 1.6} material-opacity={0.35 * (1 - k)} />
+          </group>
+        );
+      })}
+    </group>
+  );
+};
+
+const FLY_COLS = ['#ffd23a', '#ff8a3d', '#f4f0e0', '#7fb2ff', '#ff8fb1'];
+export const Butterflies: React.FC<{t: number; patches: {c: [number, number]; r: number}[]}> = ({t, patches}) => {
+  const L = useMemo(() => {
+    const w = new THREE.Shape(); w.moveTo(0, 0); w.bezierCurveTo(0.02, 0.09, 0.11, 0.1, 0.1, 0.03); w.bezierCurveTo(0.1, -0.01, 0.07, -0.06, 0, 0);
+    const g = new THREE.ShapeGeometry(w, 6); g.rotateX(-Math.PI / 2);
+    return {g, mats: FLY_COLS.map((c) => new THREE.MeshStandardMaterial({color: c, roughness: 0.6, side: THREE.DoubleSide})), body: new THREE.MeshStandardMaterial({color: '#2a2230'})};
+  }, []);
+  const flies = useMemo(() => { const r = rnd(7123), out: {c: [number, number]; ph: number; R: number; col: number}[] = [];
+    patches.forEach((p) => { for (let i = 0; i < 2; i++) out.push({c: [p.c[0] + (r() - 0.5) * p.r, p.c[1] + (r() - 0.5) * p.r], ph: r() * 6.28, R: 1.2 + r() * 2, col: Math.floor(r() * FLY_COLS.length)}); });
+    return out; }, [patches]);
+  return (
+    <group>
+      {flies.map((f, i) => {
+        const a = t * 0.6 + f.ph, x = f.c[0] + Math.cos(a) * f.R + Math.sin(a * 2.3) * 0.4, z = f.c[1] + Math.sin(a * 1.3) * f.R;
+        const y = 0.55 + 0.35 * Math.sin(a * 1.7) + 0.08 * Math.sin(t * 9 + i), flap = 0.2 + 1.1 * Math.abs(Math.sin(t * 14 + f.ph));
+        return (
+          <group key={i} position={[x, y, z]} rotation={[0, -a + 0.4 * Math.sin(a * 3), 0]} scale={1.3}>
+            <mesh material={L.body} scale={[0.008, 0.008, 0.05]}><sphereGeometry args={[1, 6, 4]} /></mesh>
+            <group rotation={[0, 0, flap]}><mesh geometry={L.g} material={L.mats[f.col]} /></group>
+            <group rotation={[0, 0, -flap]} scale={[-1, 1, 1]}><mesh geometry={L.g} material={L.mats[f.col]} /></group>
+          </group>
+        );
+      })}
+    </group>
+  );
+};

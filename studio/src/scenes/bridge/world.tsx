@@ -12,7 +12,7 @@ import {COBBLE, GRASS, PH, SKY_HDR, macroVary} from './real34';
 import {clamp, lerp} from '../../lib/anim';
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {WORLD} from './horizon34';
-import {antiTile, flowersIn, kitHouse, kitTowers, Wildflowers} from './kitworld34';
+import {antiTile, flowersIn, kitHouse, kitTowers, Smoke, Wildflowers} from './kitworld34';
 
 /*
  * Ep34 world: one river along x, crossed twice.
@@ -189,11 +189,11 @@ const winTex = () => canvasTex('win34', 256, 256, (c) => {
   c.fillStyle = 'rgba(150,190,220,0.35)'; c.fillRect(24, 24, 208, 80);
   c.fillStyle = '#e9e2d0'; c.fillRect(122, 24, 12, 208); c.fillRect(24, 122, 208, 12);
 });
-const House: React.FC<{position: V3; w: number; d: number; h: number; rotY?: number; m: Mats; wins?: number; door?: boolean}> = ({position, w, d, h, rotY = 0, m, wins = 3, door = true}) => {
+const House: React.FC<{position: V3; w: number; d: number; h: number; rotY?: number; m: Mats; wins?: number; door?: boolean; t?: number}> = ({position, w, d, h, rotY = 0, m, wins = 3, door = true, t}) => {
   const win = useMemo(() => new THREE.MeshStandardMaterial({map: winTex(), roughness: 0.4}), []);
   const wood = useMemo(() => new THREE.MeshStandardMaterial({map: tex('rough_wood_diff.jpg', [1, 2]), normalMap: tex('rough_wood_nor_gl.jpg', [1, 2], false), color: '#7a4a2c', roughness: 0.9}), []);
   const kit = useMemo(() => (WORLD.kit ? kitHouse(w, d, h, wins, door, Math.round(Math.abs(position[0] * 3 + position[2] * 7 + w))) : null), [w, d, h, wins, door, position[0], position[2]]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (kit) return <group position={position} rotation={[0, rotY, 0]}><Ink width={0.03}><primitive object={kit} /></Ink></group>;
+  if (kit) return <group position={position} rotation={[0, rotY, 0]}><Ink width={0.03}><primitive object={kit} /></Ink>{t !== undefined && <Smoke t={t} p={kit.userData.chim} seed={position[0]} />}</group>;
   return (
     <group position={position} rotation={[0, rotY, 0]}>
       <Ink width={0.03}>
@@ -210,19 +210,19 @@ const House: React.FC<{position: V3; w: number; d: number; h: number; rotY?: num
     </group>
   );
 };
-export const Town1831: React.FC<{m: Mats}> = ({m}) => (
+export const Town1831: React.FC<{m: Mats; t?: number}> = ({m, t}) => (
   <group>
     {/* dirt road: barracks -> bridge -> on past the south bank */}
     <mesh material={m.cobble} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 30]} receiveShadow><planeGeometry args={[5.4, 28]} /></mesh>
     <mesh material={m.cobble} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, -30]} receiveShadow><planeGeometry args={[5.4, 28]} /></mesh>
     {/* the barracks: long brick block with a slate roof and a yard wall */}
-    <House position={[0, 0, 50]} w={22} d={9} h={7} rotY={0} m={m} wins={7} />
+    <House position={[0, 0, 50]} w={22} d={9} h={7} rotY={0} m={m} t={t} wins={7} />
     <mesh material={m.brick} position={[-9, 0.9, 44]} castShadow receiveShadow><boxGeometry args={[12, 1.8, 0.5]} /></mesh>
     <mesh material={m.brick} position={[9, 0.9, 44]} castShadow receiveShadow><boxGeometry args={[12, 1.8, 0.5]} /></mesh>
-    <House position={[-17, 0, 30]} w={6} d={5} h={4} rotY={Math.PI / 2} m={m} wins={2} />
-    <House position={[15, 0, 26]} w={7} d={5} h={4.4} rotY={-Math.PI / 2} m={m} wins={2} />
-    <House position={[-14, 0, -27]} w={7} d={5} h={4.2} rotY={Math.PI / 2} m={m} wins={2} />
-    <House position={[16, 0, -32]} w={6} d={5} h={3.8} rotY={-Math.PI / 2} m={m} wins={2} />
+    <House position={[-17, 0, 30]} w={6} d={5} h={4} rotY={Math.PI / 2} m={m} t={t} wins={2} />
+    <House position={[15, 0, 26]} w={7} d={5} h={4.4} rotY={-Math.PI / 2} m={m} t={t} wins={2} />
+    <House position={[-14, 0, -27]} w={7} d={5} h={4.2} rotY={Math.PI / 2} m={m} t={t} wins={2} />
+    <House position={[16, 0, -32]} w={6} d={5} h={3.8} rotY={-Math.PI / 2} m={m} t={t} wins={2} />
     {/* real scanned trees (Poly Haven island_tree_01/02): light versions near the bridge, lighter ones further out */}
     <Trees spots={TOWN_NEAR} lod="lite" />
     <Trees spots={TOWN_FAR} lod="lite" shadow={false} />
@@ -311,7 +311,7 @@ const ROCKS: {p: V3; s: number; r: number}[] = [[-6.5, 14.6, 1.1], [5.8, 14.9, 0
   .map(([x, z, s], i) => ({p: [x, -0.45 - (16 - Math.abs(z)) * 0.3, z] as V3, s, r: i * 2.1}));
 
 /** close-up meadow of single blades over the lawn where the camera comes near the ground: the swing bank and both bridge feet */
-const MEADOW: Patch[] = [{c: [-13, 25], r: 11}, {c: [-5, 20.5], r: 8.5}, {c: [7, 21], r: 9}, {c: [-20, 19.5], r: 7}, {c: [18, 20], r: 7},
+export const MEADOW: Patch[] = [{c: [-13, 25], r: 11}, {c: [-5, 20.5], r: 8.5}, {c: [7, 21], r: 9}, {c: [-20, 19.5], r: 7}, {c: [18, 20], r: 7},
   {c: [-7, -21], r: 9}, {c: [7, -21], r: 9}, {c: [0, 34], r: 7}, {c: [0, -34], r: 7}];
 const meadowOut = (x: number, z: number) => Math.abs(z) < 16.45 || (Math.abs(x) < 2.85 && Math.abs(z) < 44.5) || (Math.abs(x) < 11.5 && z > 43.6);
 const MEADOW_H: [number, number] = [0.2, 0.46];

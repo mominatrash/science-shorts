@@ -54,6 +54,51 @@ function hazeMat(base: string, top: string, haze: number) {
   });
 }
 
+/** far city blocks: painted facades with a grid of windows from world position (floors 3.6 m, bays 3.2 m), a few lit; colour per block */
+function cityMat(haze: number) {
+  return new THREE.ShaderMaterial({
+    uniforms: {uFog: {value: new THREE.Color('#b9c6d6')}, uHaze: {value: haze}, uSun: {value: new THREE.Vector3(-0.6, 0.5, 0.55).normalize()}},
+    vertexShader: `
+      attribute float hf; varying float vH; varying vec3 vC; varying vec3 vN; varying vec3 vW; varying vec3 vL;
+      void main() {
+        vH = hf; vec4 p = vec4(position, 1.0); vec3 n = normal; vL = position;
+        #ifdef USE_INSTANCING
+          p = instanceMatrix * p; n = mat3(instanceMatrix) * n;
+        #endif
+        #ifdef USE_INSTANCING_COLOR
+          vC = instanceColor;
+        #else
+          vC = vec3(1.0);
+        #endif
+        vN = normalize(mat3(modelMatrix) * n); vec4 w = modelMatrix * p; vW = w.xyz;
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`,
+    fragmentShader: `
+      uniform vec3 uFog, uSun; uniform float uHaze; varying float vH; varying vec3 vC; varying vec3 vN; varying vec3 vW; varying vec3 vL;
+      float h1(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+      void main() {
+        vec3 n = normalize(vN), c = vC;
+        float side = abs(n.y) < 0.5 ? 1.0 : 0.0;
+        if (side > 0.5) {
+          float u = abs(n.x) > abs(n.z) ? vW.z : vW.x;
+          vec2 g = vec2(u / 3.2, vW.y / 3.6), f = fract(g), id = floor(g);
+          float win = step(0.22, f.x) * step(f.x, 0.78) * step(0.28, f.y) * step(f.y, 0.8) * step(1.0, vW.y) * step(vL.y, 0.97);
+          float lit = step(0.9, h1(id + floor(vW.xz * 0.02)));
+          vec3 glass = mix(vec3(0.28, 0.36, 0.5), vec3(1.0, 0.86, 0.55), lit * 0.8);
+          c = mix(c, glass, win * 0.85);
+          c *= 1.0 - 0.18 * step(f.y, 0.08) * step(1.0, vW.y); // a thin floor line
+        } else c *= 0.82; // roofs a shade darker
+        c *= 0.78 + 0.3 * max(dot(n, uSun), 0.0);
+        c = mix(c, uFog, uHaze);
+        c = mix(uFog, c, smoothstep(0.0, 0.25, vH));
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    side: THREE.DoubleSide, fog: false,
+  });
+}
+
 /** a ring of ridges: a band from below the horizon up to a rolling skyline h(angle) */
 function ridgeGeo(R: number, seg: number, h: (a: number) => number, y0: number) {
   const pos: number[] = [], hf: number[] = [], idx: number[] = [];
@@ -92,11 +137,11 @@ function boxGeo() { const g = new THREE.BoxGeometry(1, 1, 1); g.translate(0, 0.5
 function roofGeo() { const g = new THREE.CylinderGeometry(0, 0.75, 1, 4, 1); g.rotateY(Math.PI / 4); g.translate(0, 0.5, 0); const P = g.attributes.position as THREE.BufferAttribute, hf: number[] = [];
   for (let i = 0; i < P.count; i++) hf.push(0.7 + 0.3 * P.getY(i)); g.setAttribute('hf', new THREE.Float32BufferAttribute(hf, 1)); return g; }
 
-type Inst = {p: [number, number, number]; s: [number, number, number]; ry: number; c: number};
+type Inst = {p: [number, number, number]; s: [number, number, number]; ry: number; c: number; rgb?: string};
 const Instances: React.FC<{geo: THREE.BufferGeometry; mat: THREE.Material; items: Inst[]}> = ({geo, mat, items}) => {
   const im = useMemo(() => {
     const m = new THREE.InstancedMesh(geo, mat, items.length), o = new THREE.Object3D(), c = new THREE.Color();
-    items.forEach((it, i) => { o.position.set(...it.p); o.scale.set(...it.s); o.rotation.set(0, it.ry, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setScalar(it.c)); });
+    items.forEach((it, i) => { o.position.set(...it.p); o.scale.set(...it.s); o.rotation.set(0, it.ry, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, it.rgb ? c.set(it.rgb).multiplyScalar(it.c) : c.setScalar(it.c)); });
     m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.frustumCulled = false;
     return m;
   }, [geo, mat, items]);
@@ -127,14 +172,15 @@ const FARMS: {walls: Inst[]; roofs: Inst[]} = (() => {
   return {walls, roofs};
 })();
 /** London: a skyline ring around the city, taller toward a centre, with a few towers */
+const FACADES = ['#e8d8b8', '#d98f6a', '#c9b49a', '#8fa9c4', '#e6c9a0', '#b9c3cc', '#d4a37f', '#a9b8a0'];
 const SKYLINE: {blocks: Inst[]; tops: Inst[]} = (() => {
   const r = rnd(7707), blocks: Inst[] = [], tops: Inst[] = [], MX = 300;
-  for (let i = 0; i < 190; i++) {
-    const a = r() * Math.PI * 2, R = 330 + r() * 260, x = MX + Math.cos(a) * R, z = Math.sin(a) * R;
-    if (Math.abs(z) < 40) continue; // the river stays open in the middle of the view
-    const w = 22 + r() * 40, d = 20 + r() * 35, tall = r() < 0.12, h = tall ? 90 + r() * 90 : 22 + r() * 55 * (1 - (R - 330) / 400);
-    blocks.push({p: [x, 0, z], s: [w, h, d], ry: r() * 0.6 - 0.3, c: 0.82 + r() * 0.3});
-    if (tall && r() < 0.5) tops.push({p: [x, h, z], s: [w * 0.5, 18 + r() * 20, d * 0.5], ry: 0, c: 0.95});
+  for (let i = 0; i < 230; i++) {
+    const a = r() * Math.PI * 2, R = 420 + r() * 220, x = MX + Math.cos(a) * R, z = Math.sin(a) * R;
+    if (Math.abs(z) < 60) continue; // the river stays open in the middle of the view
+    const w = 18 + r() * 30, d = 18 + r() * 28, tall = r() < 0.08, h = tall ? 70 + r() * 60 : 18 + r() * 40 * (1 - (R - 420) / 330);
+    blocks.push({p: [x, 0, z], s: [w, h, d], ry: r() * 0.6 - 0.3, c: 0.9 + r() * 0.18, rgb: FACADES[Math.floor(r() * FACADES.length)]});
+    if (tall && r() < 0.6) tops.push({p: [x, h, z], s: [w * 0.45, 12 + r() * 14, d * 0.45], ry: 0, c: 0.95});
   }
   return {blocks, tops};
 })();
@@ -142,7 +188,7 @@ const SKYLINE: {blocks: Inst[]; tops: Inst[]} = (() => {
 export const Horizon: React.FC<{fog: string; old: boolean}> = ({fog, old}) => {
   const L = useMemo(() => {
     const mtn = hazeMat('#6a7fa3', '#93a8c8', 0.42), hil = hazeMat('#58794a', '#86a466', 0.3), tree = hazeMat('#3f5f34', '#7d9f52', 0.3);
-    const wall = hazeMat('#d9c7a4', '#efe2c6', 0.32), roof = hazeMat('#9a4a36', '#b8664a', 0.32), city = hazeMat('#a3b2c4', '#dfe6ee', 0.3), cityTop = hazeMat('#8e9aac', '#c8d1dc', 0.3);
+    const wall = hazeMat('#d9c7a4', '#efe2c6', 0.32), roof = hazeMat('#9a4a36', '#b8664a', 0.32), city = cityMat(0.2), cityTop = hazeMat('#6f7f93', '#a9b6c6', 0.22);
     const mtnGeo = ridgeGeo(1500, 720, profile(31, 30, 150, [3, 7, 13, 29]), -60);
     const hilGeo = ridgeGeo(1000, 720, profile(57, 6, 60, [5, 11, 23, 41]), -40);
     const far = new THREE.Shape(); far.moveTo(-3000, -3000); far.lineTo(3300, -3000); far.lineTo(3300, 3000); far.lineTo(-3000, 3000); far.lineTo(-3000, -3000);
@@ -152,7 +198,7 @@ export const Horizon: React.FC<{fog: string; old: boolean}> = ({fog, old}) => {
     return {mtn, hil, tree, wall, roof, city, cityTop, mtnGeo, hilGeo, farGeo, farMat, crown: crownGeo(), box: boxGeo(), cone: roofGeo()};
   }, []);
   useLayoutEffect(() => {
-    [L.mtn, L.hil, L.tree, L.wall, L.roof, L.city, L.cityTop].forEach((m) => (m.uniforms.uFog.value as THREE.Color).set(fog));
+    [L.mtn, L.hil, L.tree, L.wall, L.roof, L.city, L.cityTop].forEach((m: THREE.ShaderMaterial) => (m.uniforms.uFog.value as THREE.Color).set(fog));
     L.farMat.color.set(fog);
   });
   return (
