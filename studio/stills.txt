@@ -1,3 +1,3 @@
-0200,0300,0600,0900,1030,1250,1550,90600
-# round 12: city skyline with windows, five-petal flowers, chimney smoke, ducks, butterflies, bluer sky fill
+0200,0300,0750,0900,1000,1030,1100,90200
+# round 13: painted deck planks and painted iron girders with rivets (skill painted_wood), the splash wash as a foam ring; 9xxxx = before
 scale 0.5

@@ -12,7 +12,8 @@ import {COBBLE, GRASS, PH, SKY_HDR, macroVary} from './real34';
 import {clamp, lerp} from '../../lib/anim';
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {WORLD} from './horizon34';
-import {antiTile, flowersIn, kitHouse, kitTowers, Smoke, Wildflowers} from './kitworld34';
+import {paintedWood} from '../../kit34/painted_wood';
+import {antiTile, paintedGirder, flowersIn, kitHouse, kitTowers, Smoke, Wildflowers} from './kitworld34';
 
 /*
  * Ep34 world: one river along x, crossed twice.
@@ -413,6 +414,8 @@ export function chainPts(side: 1 | -1, d: OldDeck): THREE.Vector3[] {
 
 export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGone: boolean}> = ({d, m, boltGlow, boltGone}) => {
   const deck = useBent(DECK_W, 0.24, 2 * HALF, 96);
+  const girMat = useMemo(() => paintedGirder(), []);
+  const deckMat = useMemo(() => paintedWood({base: '#a36d3d', width: 0.24, len: 2.4, metres: 2.4, nails: true, knots: 2, seed: 34}), []);
   const girL = useBent(0.16, 0.95, 2 * HALF, 96);
   const girR = useBent(0.16, 0.95, 2 * HALF, 96);
   bend(deck, (z) => [0, oldDeckY(z, d) - 0.12]);
@@ -426,9 +429,9 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
   const kitT = useMemo(() => kitTowers({X: TOWER_X, Z: TOWER_Z, H: TOWER_H, HALF, DECK_W}), []);
   return (
     <group>
-      <mesh geometry={deck.g} material={m.planks} castShadow receiveShadow />
-      <mesh geometry={girL.g} material={m.iron} position={[-DECK_W / 2 - 0.05, 0, 0]} castShadow receiveShadow />
-      <mesh geometry={girR.g} material={m.iron} position={[DECK_W / 2 + 0.05, 0, 0]} castShadow receiveShadow />
+      <mesh geometry={deck.g} material={WORLD.kit ? deckMat : m.planks} castShadow receiveShadow />
+      <mesh geometry={girL.g} material={WORLD.kit ? girMat : m.iron} position={[-DECK_W / 2 - 0.05, 0, 0]} castShadow receiveShadow />
+      <mesh geometry={girR.g} material={WORLD.kit ? girMat : m.iron} position={[DECK_W / 2 + 0.05, 0, 0]} castShadow receiveShadow />
       {/* hangers from each chain down to the deck edge */}
       {[[-1, cL], [1, cR]].map(([s, pts]) => hangerZ.map((z) => {
         const P = pts as THREE.Vector3[];
@@ -689,6 +692,17 @@ const dropTex = () => canvasTex('drop34', 128, 128, (c) => {
   g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.5, 'rgba(235,245,250,0.75)'); g.addColorStop(1, 'rgba(220,235,245,0)');
   c.fillStyle = g; c.fillRect(0, 0, 128, 128);
 });
+/** the wash after the splash (kit): a ring of broken foam with clear water inside it, not a solid white disc */
+const foamTex = () => canvasTex('foam34', 512, 512, (c) => {
+  const r = rnd(4242); c.clearRect(0, 0, 512, 512);
+  for (let i = 0; i < 900; i++) {
+    const a = r() * Math.PI * 2, d = 256 * (0.55 + 0.42 * Math.sqrt(r())), x = 256 + Math.cos(a) * d, y = 256 + Math.sin(a) * d, s = 3 + r() * 11;
+    const edge = 1 - Math.abs(d / 256 - 0.8) / 0.25;
+    c.fillStyle = `rgba(255,255,255,${(0.25 + 0.6 * r()) * Math.max(0, edge)})`; c.beginPath(); c.ellipse(x, y, s, s * (0.5 + r() * 0.5), a, 0, 7); c.fill();
+  }
+  for (let i = 0; i < 160; i++) { const a = r() * 6.28, d = 256 * r() * 0.6, x = 256 + Math.cos(a) * d, y = 256 + Math.sin(a) * d; // a few bubbles left inside
+    c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.arc(x, y, 1.5 + r() * 3, 0, 7); c.fill(); }
+});
 export const Splash: React.FC<{t: number; t0: number; pos: V3; n?: number; size?: number}> = ({t, t0, pos, n: n0 = 70, size = 1}) => {
   const n = PROPS.kit ? Math.round(n0 * 1.8) : n0;
   const k = t - t0;
@@ -707,7 +721,7 @@ export const Splash: React.FC<{t: number; t0: number; pos: V3; n?: number; size?
   // the low white wash spreading over the water
   const ring = clamp(k / 1.6);
   out.push(<mesh key="ring" position={[pos[0], WY + 0.03, pos[2]]} rotation={[-Math.PI / 2, 0, 0]} scale={[2 + ring * 9 * size, 2 + ring * 6 * size, 1]}>
-    <circleGeometry args={[1, 40]} /><meshBasicMaterial map={dropTex()} transparent opacity={0.75 * (1 - ring)} depthWrite={false} />
+    <circleGeometry args={[1, 40]} /><meshBasicMaterial map={WORLD.kit ? foamTex() : dropTex()} transparent opacity={(WORLD.kit ? 0.9 : 0.75) * (1 - ring)} depthWrite={false} />
   </mesh>);
   return <>{out}</>;
 };

@@ -355,3 +355,25 @@ export const Butterflies: React.FC<{t: number; patches: {c: [number, number]; r:
     </group>
   );
 };
+
+/** painted iron plate girder (skill: painted, no photo): clean oxide-red plates, a dark seam every 1.2 m, rivet rows along the
+ *  flanges and the seams, a light top edge. Drawn for 2.4 m x 0.95 m; repeat it along the girder's UVs. */
+export function paintedGirder(base = '#8c4a33', seed = 3) {
+  const W = 1024, H = 400, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d')!, r = rnd(seed), b = new THREE.Color(base), sh = (k: number) => '#' + b.clone().multiplyScalar(k).getHexString();
+  for (let p = 0; p < 2; p++) { x.fillStyle = sh(0.95 + r() * 0.1); x.fillRect(p * W / 2, 0, W / 2, H); }
+  x.fillStyle = sh(1.22); x.fillRect(0, 0, W, H * 0.07);             // top flange, catching the light
+  x.fillStyle = sh(0.72); x.fillRect(0, H * 0.07, W, H * 0.015);
+  x.fillStyle = sh(0.78); x.fillRect(0, H * 0.9, W, H * 0.1);         // bottom flange in shade
+  x.globalAlpha = 0.12; x.fillStyle = sh(0.6);                        // a few long soft streaks of weather
+  for (let i = 0; i < 6; i++) x.fillRect(r() * W, H * 0.1, 6 + r() * 14, H * (0.3 + r() * 0.5)); x.globalAlpha = 1;
+  x.fillStyle = sh(0.55); [0, W / 2].forEach((sx) => { x.fillRect(sx - 3, 0, 6, H); });
+  const rivet = (cx: number, cy: number) => { x.fillStyle = sh(0.6); x.beginPath(); x.arc(cx + 1.5, cy + 1.5, 6, 0, 7); x.fill();
+    x.fillStyle = sh(1.15); x.beginPath(); x.arc(cx, cy, 5.5, 0, 7); x.fill(); x.fillStyle = sh(1.45); x.beginPath(); x.arc(cx - 1.6, cy - 1.6, 2, 0, 7); x.fill(); };
+  for (let i = 0; i < 30; i++) { const cx = (i + 0.5) * W / 30; rivet(cx, H * 0.035); rivet(cx, H * 0.95); }
+  [0, W / 2].forEach((sx) => { for (let j = 0; j < 8; j++) { const cy = H * (0.16 + j * 0.095); rivet(sx - 16, cy); rivet(sx + 16, cy); if (sx === 0) { rivet(W - 16, cy); } } });
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.repeat.set((2 * 16) / 2.4, 1);
+  const m = new THREE.MeshStandardMaterial({map: t, roughness: 0.55, metalness: 0.12, emissive: new THREE.Color('#2a120c'), emissiveIntensity: 0.6});
+  m.onBeforeCompile = () => {}; m.customProgramCacheKey = () => 'girder34'; // painted: keep the scene from adding a photo normal map
+  return m;
+}
