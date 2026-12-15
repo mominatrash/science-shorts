@@ -4,7 +4,8 @@ import {ThreeCanvas} from '@remotion/three';
 import {AbsoluteFill, Html5Audio, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {loadFont} from '@remotion/fonts';
 import {CamRig, Cam, Post} from './three/common';
-import {Captions, CapLine} from './components/Captions';
+import {CapLine} from './components/Captions';
+import {ChunkCaptions} from './components/ChunkCaptions';
 import caps from './captions/tilly.words.json';
 import {clamp, lerp} from './lib/anim';
 import {ready35} from './scenes/tilly/assets35';
@@ -640,7 +641,7 @@ const GlobeBadge: React.FC<{t: number}> = ({t}) => {
   if (a <= 0.001) return null;
   if (tilly) return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 1335, display: 'flex', justifyContent: 'center', opacity: a}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 300, display: 'flex', justifyContent: 'center', opacity: a}}>
         <div style={{direction: 'rtl', display: 'flex', alignItems: 'baseline', gap: 18, padding: '14px 34px', borderRadius: 26, background: 'rgba(16,26,42,0.82)', border: '3px solid rgba(255,196,61,0.7)', boxShadow: '0 10px 30px rgba(0,0,0,0.35)'}}>
           <span style={{fontSize: 46, fontWeight: 700, color: '#eaf6ff', fontFamily: 'Cairo'}}>حوالي</span>
           <span style={{fontSize: 74, fontWeight: 800, color: '#ffc43d', fontFamily: 'Cairo'}}>100</span>
@@ -655,7 +656,7 @@ const GlobeBadge: React.FC<{t: number}> = ({t}) => {
   const swap = late ? sm(COLS_T - 0.2, COLS_T + 0.1, t) : 1;
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 1335, display: 'flex', justifyContent: 'center', opacity: a * swap}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 300, display: 'flex', justifyContent: 'center', opacity: a * swap}}>
         <div style={{direction: 'rtl', display: 'flex', alignItems: 'baseline', gap: 18, padding: '14px 34px', borderRadius: 26, background: 'rgba(16,26,42,0.82)', border: '3px solid rgba(90,209,255,0.55)', boxShadow: '0 10px 30px rgba(0,0,0,0.35)'}}>
           <span style={{fontSize: 74, fontWeight: 800, color: '#ff8a3d', fontFamily: 'Cairo', direction: 'ltr'}}>{txt}</span>
           <span style={{fontSize: 46, fontWeight: 700, color: '#eaf6ff', fontFamily: 'Cairo'}}>{label}</span>
@@ -702,7 +703,7 @@ export const TillyEpisode: React.FC<{noCaps?: boolean; atFrame?: number; kid?: b
       <CloudVeil t={t} at={GLOBE_IN} />
       <CloudVeil t={t} at={GLOBE_OUT} />
       <GlobeBadge t={t} />
-      {!noCaps && <Captions lines={caps as CapLine[]} t={t} />}
+      {!noCaps && <ChunkCaptions lines={caps as CapLine[]} t={t} />}
       <FoamDissolve t={t} />
       <ScreenOut t={t} />
       <FoamDissolve t={t} at={CUT_BEACH2} veil="#cdeef5" pre={0.3} post={0.4} />
