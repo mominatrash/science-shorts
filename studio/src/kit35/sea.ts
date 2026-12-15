@@ -31,7 +31,7 @@ void main(){
 const FRAG = /* glsl */ `
 uniform float uT; uniform vec4 uWave[4]; uniform vec3 uSun, uSunCol, uNear, uFar, uCrest, uSky, uHor, uFoam, uFog; uniform float uStroke, uGlint, uWarm; uniform vec2 uFD;
 uniform vec4 uE[${MAXE}]; uniform float uEk[${MAXE}]; uniform int uNE;
-uniform vec2 uDrift; uniform vec4 uK[${MAXK}]; uniform vec4 uKd[${MAXK}]; uniform int uNK;
+uniform vec2 uDrift; uniform vec3 uShore; uniform vec3 uShallow; uniform vec4 uK[${MAXK}]; uniform vec4 uKd[${MAXK}]; uniform int uNK;
 varying vec3 vW; varying float vDist;
 float hs(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hs(i), hs(i + vec2(1, 0)), f.x), mix(hs(i + vec2(0, 1)), hs(i + vec2(1, 1)), f.x), f.y); }
@@ -137,7 +137,12 @@ void main(){
   // air: far things melt into the sky fog
   float fo = smoothstep(uFD.x, uFD.y, vDist);
   c = mix(c, uFog, fo);
-  gl_FragColor = vec4(c, 1.0);
+  // ep35: shallow water by the beach (uShore = [waterline z, width of the shallows, on]): lighter turquoise, then see-through to the sand
+  float alpha = 1.0;
+  if (uShore.z > 0.5) { float sh = clamp((uShore.x - vW.z) / uShore.y, 0.0, 1.0);
+    c = mix(mix(c, uShallow, 0.55), c, smoothstep(0.15, 1.0, sh));
+    alpha = mix(0.18, 1.0, smoothstep(0.0, 0.85, sh)); }
+  gl_FragColor = vec4(c, alpha);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -164,7 +169,7 @@ export class Sea {
       uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uNear: { value: new THREE.Color() }, uFar: { value: new THREE.Color() }, uCrest: { value: new THREE.Color() },
       uSky: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uFoam: { value: new THREE.Color() }, uFog: { value: new THREE.Color() }, uStroke: { value: 1 }, uGlint: { value: 1 }, uWarm: { value: 0 }, uFD: { value: new THREE.Vector2(200, 2000) },
       uE: { value: Array.from({ length: MAXE }, () => new THREE.Vector4()) }, uEk: { value: new Array(MAXE).fill(0) }, uNE: { value: 0 },
-      uDrift: { value: new THREE.Vector2() }, uK: { value: Array.from({ length: MAXK }, () => new THREE.Vector4()) }, uKd: { value: Array.from({ length: MAXK }, () => new THREE.Vector4()) }, uNK: { value: 0 },
+      uDrift: { value: new THREE.Vector2() }, uShore: { value: new THREE.Vector3(0, 10, 0) }, uShallow: { value: new THREE.Color('#5fd6cf') }, uK: { value: Array.from({ length: MAXK }, () => new THREE.Vector4()) }, uKd: { value: Array.from({ length: MAXK }, () => new THREE.Vector4()) }, uNK: { value: 0 },
     };
     this.mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide });
     this.mesh = new THREE.Mesh(geo, this.mat); this.mesh.frustumCulled = false; this.mesh.receiveShadow = false; this.mesh.renderOrder = -1;

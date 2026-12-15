@@ -21,6 +21,8 @@ export function sandY(x: number, z: number) {
   const top = GROUND_Y;
   let y = z < BERM_Z - 4 ? face : face + (top - face) * sm(BERM_Z - 6, BERM_Z + 4, z);
   if (z > BERM_Z + 4) y = top;
+  if (z < 0) y -= 0.45 * sm(0, -5, z);                    // the shelf drops away under the water (the waterline stays clean)
+  if (z > 30.4) y = GROUND_Y - 1.2;                       // under the deck and the pool: out of the way
   // soft dunes on the dry sand, none where the water runs
   const dn = sm(9, 16, z) * (1 - sm(BERM_Z + 2, BERM_Z + 6, z));
   y += dn * 0.07 * (Math.sin(x * 0.21 + z * 0.13) + 0.6 * Math.sin(x * 0.53 - z * 0.37 + 1.3));
@@ -43,7 +45,7 @@ float cells2(vec2 p){ vec2 i = floor(p), f = fract(p); float d = 1.0;
 
 function sandMaterial() {
   const m = new THREE.MeshStandardMaterial({...ph('coast_sand_01', [150, 150], '2k'), color: '#fff4e2', roughness: 1, metalness: 0});
-  m.normalScale.set(0.9, 0.9);
+  m.normalScale.set(0.9, 0.9); m.color.setRGB(1.42, 1.33, 1.16);   // Mai Khao's sand is pale cream; the scan alone reads as brown
   const U = {uT: {value: 0}, uP: {value: 7}, uR: {value: 2}, uSea: {value: 0}, uWet: {value: 3}, uFroth: {value: 0}, uSlope: {value: SLOPE}};
   m.userData.U = U;
   m.onBeforeCompile = (s) => {
@@ -65,11 +67,12 @@ void swash(){
   gWater = film * (0.35 + 0.65 * smoothstep(0.0, 1.6, R - d)) * step(-50.0, d);
   float rush = 1.0 - smoothstep(0.25, 0.5, u);
   // the lace: a band of bubbles on the front edge, and loose patches left behind on the sheet
-  float lace = smoothstep(0.55, 0.12, abs(d - R + 0.22) / 0.5) * (0.55 + 0.45 * rush);
-  float cl = cells2(p * vec2(2.4, 3.2) + vec2(0.0, uT * 0.4)), cl2 = cells2(p * 6.3 - vec2(uT * 0.2, 0.0));
-  float bub = smoothstep(0.2, 0.55, cl) * (0.6 + 0.4 * smoothstep(0.15, 0.45, cl2));
+  float lace = (1.0 - smoothstep(0.1, 0.75, abs(d - R + 0.3 + 0.25 * fbm2(vec2(p.x * 0.5, c))) / 0.6)) * (0.5 + 0.5 * rush) * smoothstep(0.25, 0.6, fbm2(vec2(p.x * 0.35, c * 2.0 + 1.0)) + 0.2);
+  vec2 wq = p + 0.6 * vec2(fbm2(p * 0.9 + 3.0), fbm2(p * 0.9 - 2.0));
+  float cl = cells2(wq * vec2(2.1, 2.8) + vec2(0.0, uT * 0.35)), cl2 = cells2(wq * 5.7 - vec2(uT * 0.2, 0.0));
+  float bub = smoothstep(0.08, 0.42, cl + 0.25 * fbm2(wq * 3.0)) * (0.55 + 0.45 * smoothstep(0.05, 0.35, cl2)) * (0.6 + 0.4 * fbm2(wq * 1.3));
   float patches = film * smoothstep(0.55, 0.85, fbm2(p * 0.7 + vec2(0.0, -uT * 0.25 * (1.0 - u)))) * 0.75;
-  gFoam = clamp((lace * 1.2 + patches) * bub * (0.5 + 0.5 * uFroth + 0.5) , 0.0, 1.0) * step(-0.3, d);
+  gFoam = clamp((lace + patches) * bub * (0.55 + 0.45 * uFroth), 0.0, 0.92) * step(-0.3, d);
   gFoam *= 1.0 + uFroth * smoothstep(0.4, 0.9, fbm2(p * 1.7 + uT * 0.3));
   gWet = 1.0 - smoothstep(max(top, uWet) - 0.2, max(top, uWet) + 0.6 + 0.4 * fbm2(p * 0.8), d);
 }`)
@@ -81,9 +84,9 @@ swash();
   float d = vWp.z - uSea / uSlope;
   float tide = smoothstep(0.8, 0.0, abs(d - max(uWet, 0.0) - 1.6 - 0.8 * fbm2(vec2(p.x * 0.07, 2.0)))) * smoothstep(0.35, 0.7, fbm2(p * vec2(0.6, 2.0)));
   diffuseColor.rgb *= 1.0 - 0.18 * tide;                                       // the old high-water line: a scatter of darker bits
-  diffuseColor.rgb *= mix(1.0, 0.58, gWet);                                    // wet sand: darker
+  diffuseColor.rgb *= mix(1.0, 0.68, gWet);                                    // wet sand: darker
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.55, 0.86, 0.86) + vec3(0.02, 0.09, 0.1), gWater * 0.85); // the sheet of water: sand seen through turquoise
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.97, 0.98, 0.98), gFoam); }`)
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.93, 0.93), gFoam); }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 roughnessFactor = mix(roughnessFactor, 0.32, gWet * 0.8);
 roughnessFactor = mix(roughnessFactor, 0.06, gWater * (1.0 - gFoam));`)
@@ -241,7 +244,7 @@ function grounds() {
   // the deck: tiles all round the pool (four pieces, so the pool is a real hole)
   const P = POOL, dm = new THREE.MeshStandardMaterial({...ph('patio_tiles', [1, 1]), color: '#fff6ea', roughness: 0.85});
   const px0 = P.x - P.w / 2, px1 = P.x + P.w / 2, pz0 = P.z - P.d / 2, pz1 = P.z + P.d / 2;
-  for (const [x0, x1, z0, z1] of [[-50, 50, 30, pz0], [-50, 50, pz1, 64], [-50, px0, pz0, pz1], [px1, 50, pz0, pz1]]) {
+  for (const [x0, x1, z0, z1] of [[-140, 140, 30, pz0], [-140, 140, pz1, 90], [-140, px0, pz0, pz1], [px1, 140, pz0, pz1]]) {
     const w = x1 - x0, d = z1 - z0, geo = new THREE.BoxGeometry(w, 0.3, d);
     const uv = geo.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 2.8, uv.getY(i) * d / 2.8);
     const deck = new THREE.Mesh(geo, dm); deck.position.set((x0 + x1) / 2, GROUND_Y - 0.12, (z0 + z1) / 2); deck.receiveShadow = true; g.add(deck);
@@ -259,7 +262,7 @@ function grounds() {
   water.rotation.x = -Math.PI / 2; water.position.set(P.x, GROUND_Y - 0.12, P.z); water.name = 'poolWater'; g.add(water);
   // the beach wall with an opening of steps
   const wm = new THREE.MeshStandardMaterial({...ph('plastered_wall', [30, 0.5]), color: '#fbf3e6', roughness: 0.9});
-  for (const [x0, x1] of [[-60, -2.2], [2.2, 60]]) {
+  for (const [x0, x1] of [[-140, -2.2], [2.2, 140]]) {
     const w = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.9, 0.5), wm); w.position.set((x0 + x1) / 2, GROUND_Y + 0.15, 30.2); w.castShadow = w.receiveShadow = true; g.add(w);
   }
   return g;
@@ -317,8 +320,9 @@ void main(){
   float ph = (d + uT * v + 3.0 * fbm2(vec2(p.x * 0.04, 1.0))) / sp;
   float f = fract(ph);
   float band = smoothstep(0.0, 0.05, f) * (1.0 - smoothstep(0.05, 0.28, f));   // a sharp front and a tail of thinning foam
-  float cl = cells2(p * vec2(1.1, 2.4) + vec2(0.0, uT * v * 0.3));
-  float lace = smoothstep(0.25, 0.6, cl);
+  vec2 wq = p + 0.8 * vec2(fbm2(p * 0.6 + 3.0), fbm2(p * 0.6 - 2.0));
+  float cl = cells2(wq * vec2(1.0, 2.0) + vec2(0.0, uT * v * 0.3));
+  float lace = smoothstep(0.05, 0.45, cl + 0.3 * fbm2(wq * 2.5)) * (0.5 + 0.5 * fbm2(wq * 0.7));
   float near = 1.0 - smoothstep(4.0, 26.0, d), edge = smoothstep(0.0, 1.2, d);
   float broken = smoothstep(0.35, 0.75, fbm2(vec2(p.x * 0.08 + floor(ph) * 5.1, floor(ph))));
   float a = band * lace * near * edge * (0.45 + 0.55 * broken) * (0.75 + 0.6 * uFroth);
@@ -382,6 +386,8 @@ export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; showHotel
     const U = W.sm.userData.U;
     U.uT.value = t; U.uP.value = sw.P; U.uR.value = sw.Rmax; U.uSea.value = sw.sea; U.uWet.value = sw.wet; U.uFroth.value = sw.froth;
     W.sea.mesh.position.y = sw.sea;
+    W.sea.mat.transparent = true;
+    (W.sea.mat.uniforms.uShore.value as THREE.Vector3).set(sw.sea / SLOPE, 7, 1);
     W.sea.update(t, camera, {sun: light.sun, sunCol: light.sunCol, near: '#16a5b2', far: '#1c78a6', crest: '#7ce8e0', sky: '#79bfea', horizon: '#d8eef2', foam: '#ffffff',
       stroke: 0.75, sunGlint: 0.9, fog: '#d3e8ef', fogD: [220, 1500], warm: 0.1});
     const su = (W.surf.material as THREE.ShaderMaterial).uniforms; su.uT.value = t; su.uSea.value = sw.sea; su.uFroth.value = sw.froth; W.surf.position.y = sw.sea + 0.035;

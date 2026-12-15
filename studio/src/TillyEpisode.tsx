@@ -48,9 +48,9 @@ export function swashAt(t: number): Swash {
 type Walker = {z: number; v: number; stop: [number, number]; xEnd: number; step: number};
 const WALK: Record<'tilly' | 'holly' | 'mum' | 'dad', Walker> = {
   tilly: {z: 2.5, v: 0.95, stop: [6.5, 7.5], xEnd: 0, step: 0.46},
-  holly: {z: 3.4, v: 0.95, stop: [7.2, 8.6], xEnd: 0.4, step: 0.42},
-  mum: {z: 4.0, v: 0.95, stop: [7.6, 9.0], xEnd: 0.7, step: 0.6},
-  dad: {z: 4.9, v: 0.95, stop: [7.9, 9.4], xEnd: -0.2, step: 0.66},
+  holly: {z: 3.7, v: 0.95, stop: [7.0, 8.4], xEnd: -1.0, step: 0.42},
+  mum: {z: 4.4, v: 0.95, stop: [7.3, 8.8], xEnd: -1.9, step: 0.6},
+  dad: {z: 5.5, v: 0.95, stop: [7.6, 9.2], xEnd: -3.3, step: 0.66},
 };
 /** distance walked by time τ: steady, then a linear slow-down to a stop */
 const walked = (w: Walker, tau: number) => {
@@ -94,10 +94,11 @@ const KEYS: Key[] = (() => {
     K(W.tilly, [a[0] - 9, 15, -15], [a[0] + 2.5, 1.0, 4], 50),                // «تيلي»: coming down toward them
     K(W.beach, [b[0] + 4.2, 1.25, -0.8], [b[0] - 0.6, 0.95, 3.4], 56),        // «شاطئ في تايلاند»: low in front of them, the sea on one side, palms and hotel behind
     K(W.walk + 0.4, [c[0] + 2.4, 0.95, 0.2], [c[0] - 0.2, 0.8, 2.8], 54),      // «تمشي»: closer, as she slows
-    K(W.notice + 0.6, [c[0] + 0.35, 0.5, -0.15], [c[0], 0.62, 2.5], 58),      // «لاحظت»: she turns to the sea; we are low in the water, facing her
-    K(W.foam - 0.5, [c[0] + 0.2, 0.42, 0.35], [c[0] - 0.05, 0.4, 2.5], 54),
-    K(W.foam + 0.2, [c[0] + 0.05, 0.4, 1.0], [c[0] - 0.1, 0.06, 2.3], 50),     // «رغوة»: down into the foam at her feet
-    K(W.foam2 + 0.6, [c[0], 0.3, 1.6], [c[0] - 0.1, 0.02, 2.35], 46),
+    K(W.notice + 0.6, [c[0] + 0.6, 0.62, 0.0], [c[0] - 0.1, 0.78, 2.5], 60),     // «لاحظت»: she turns to the sea; we are low in the shallows, facing her
+    K(W.foam - 0.6, [c[0] + 0.35, 0.45, 0.55], [c[0] - 0.05, 0.72, 2.5], 60),
+    K(W.foam + 0.25, [c[0] + 0.15, 0.24, 1.25], [c[0] - 0.05, 0.62, 2.45], 64),   // «رغوة»: down at the foam round her feet, looking up at her looking down
+    K(W.foam2 + 0.7, [c[0] + 0.05, 0.16, 1.6], [c[0] - 0.05, 0.3, 2.4], 60),
+    K(TILLY_DUR, [c[0] + 0.05, 0.16, 1.6], [c[0] - 0.05, 0.3, 2.4], 60),
     K(TILLY_DUR, [c[0], 0.3, 1.6], [c[0] - 0.1, 0.02, 2.35], 46),
   ];
 })();
