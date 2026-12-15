@@ -21,6 +21,11 @@ jobs:
       full: ${{ steps.p.outputs.full }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /studio/render34.txt
       - id: p
         run: |
           python3 - <<'PY'
@@ -57,6 +62,13 @@ jobs:
         working-directory: studio
     steps:
       - uses: actions/checkout@v4
+        with:
+          # studio/previews holds every finished video (over 1 GB): leave it out, it made each checkout take 2.5 minutes
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studio/previews/
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -92,6 +104,13 @@ jobs:
         working-directory: studio
     steps:
       - uses: actions/checkout@v4
+        with:
+          # studio/previews holds every finished video (over 1 GB): leave it out, it made each checkout take 2.5 minutes
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studio/previews/
       - uses: actions/setup-node@v4
         with:
           node-version: 22
