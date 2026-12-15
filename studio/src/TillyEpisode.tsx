@@ -559,7 +559,7 @@ const World: React.FC<{t: number; cam: Cam; away?: boolean}> = ({t, cam, away = 
         shadow-camera-left={-sh} shadow-camera-right={sh} shadow-camera-top={sh} shadow-camera-bottom={-sh} shadow-camera-near={1} shadow-camera-far={220} />
       <Beach t={t} sw={swashAt(t)} light={{sun: SUN_DIR, sunCol: SUN_COL}} show={onBeach && !away} prints={footprints(t)} water={WATER(t)} />
       <Flood t={t} show={onBeach && !away} />
-      {onBeach && <WipePalms t={t} />}
+      {onBeach && t > 30 && <WipePalms t={t} />}
       {onBeach && <Radio t={t} />}
       <Classroom t={t} show={inClass} />
       {inSea && <directionalLight position={[fx, fy + 18, fz + 70]} target={focus} intensity={1.3} color="#d6eef7" />}
@@ -611,7 +611,7 @@ const ScreenOut: React.FC<{t: number}> = ({t}) => {
 
 /** through the clouds (beach ↔ globe): soft puffs swell from the middle of the frame and clear again, no flash */
 const CloudVeil: React.FC<{t: number; at: number}> = ({t, at}) => {
-  const a = sm(at - 0.5, at - 0.04, t) * (1 - sm(at + 0.04, at + 0.55, t));
+  const a = sm(at - 0.42, at - 0.04, t) * (1 - sm(at + 0.04, at + 0.46, t));
   if (a <= 0.001) return null;
   const hsh = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
   const zoom = 1 + 1.4 * clamp((t - (at - 0.5)) / 1.05);
@@ -621,7 +621,7 @@ const CloudVeil: React.FC<{t: number; at: number}> = ({t, at}) => {
         <defs>
           <radialGradient id={`cl${at}`} cx="45%" cy="40%" r="60%"><stop offset="0%" stopColor="#ffffff" stopOpacity="1" /><stop offset="60%" stopColor="#f2f7fb" stopOpacity="0.85" /><stop offset="100%" stopColor="#dce8f2" stopOpacity="0" /></radialGradient>
         </defs>
-        <rect width={1080} height={1920} fill="#eef4f9" opacity={0.85 * sm(0.45, 1, a)} />
+        <rect width={1080} height={1920} fill="#eef4f9" opacity={0.7 * sm(0.5, 1, a)} />
         {Array.from({length: 60}, (_, i) => {
           const ang = hsh(i) * Math.PI * 2, d = 120 + 900 * hsh(i * 3.3), r = (160 + 260 * hsh(i * 5.1)) * (0.4 + 0.8 * a);
           const x = 540 + Math.cos(ang) * d * zoom, y = 960 + Math.sin(ang) * d * zoom * 1.3;
@@ -634,8 +634,18 @@ const CloudVeil: React.FC<{t: number; at: number}> = ({t, at}) => {
 
 /** one small badge on the globe: the countries the wave reaches, then dead + missing (the Mizwala badge: navy, Cairo, an orange number) */
 const GlobeBadge: React.FC<{t: number}> = ({t}) => {
-  const a = sm(58.9, 59.3, t) * (1 - sm(64.5, 64.9, t));
+  const tilly = t >= 64.9, a = tilly ? sm(65.2, 65.55, t) * (1 - sm(66.2, 66.45, t)) : sm(58.9, 59.3, t) * (1 - sm(64.5, 64.9, t));
   if (a <= 0.001) return null;
+  if (tilly) return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1335, display: 'flex', justifyContent: 'center', opacity: a}}>
+        <div style={{direction: 'rtl', display: 'flex', alignItems: 'baseline', gap: 18, padding: '14px 34px', borderRadius: 26, background: 'rgba(16,26,42,0.82)', border: '3px solid rgba(255,196,61,0.7)', boxShadow: '0 10px 30px rgba(0,0,0,0.35)'}}>
+          <span style={{fontSize: 74, fontWeight: 800, color: '#ffc43d', fontFamily: 'Cairo', direction: 'ltr'}}>~100</span>
+          <span style={{fontSize: 46, fontWeight: 700, color: '#eaf6ff', fontFamily: 'Cairo'}}>شخص طلعوا من الشط</span>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
   const late = t >= COLS_T - 0.2, n = hitCount(t);
   const num = late ? Math.round(TOTAL * sm(COLS_T, COLS_T + 2.4, t) / 1000) * 1000 : n;
   const txt = late ? `${num.toLocaleString('en-US')}` : `${num}`, label = late ? 'قتيل ومفقود' : n === 1 ? 'دولة' : 'دول';
