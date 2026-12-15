@@ -7,6 +7,7 @@ import {CamRig, Cam, Post} from './three/common';
 import {clamp, lerp} from './lib/anim';
 import {ready35} from './scenes/tilly/assets35';
 import {Beach, sandY, makePalm, GROUND_Y, type Swash} from './scenes/tilly/beach';
+import {Flood, floodSurface, reachedAt} from './scenes/tilly/flood';
 import {Actor, KitActors, S_ADULT, stepFeet, type K3} from './scenes/bridge/actors34';
 import {blinking} from './scenes/bridge/cast34';
 import {local, type Face} from './kit34/character/skeleton';
@@ -269,9 +270,49 @@ const Radio: React.FC<{t: number}> = ({t}) => {
   g.visible = t > JUMP && t < 47;
   return <primitive object={g} />;
 };
+const WATER = (t: number) => ({surface: (x: number, z: number) => floodSurface(t, x, z), reached: reachedAt});
 const lerpV = (a: K3, b: K3, u: number): K3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
 
+// ---------------- «طلعوا للدور الثالث»: the family on their third-floor balcony, watching the wave come ----------------
+export const BALC_T = 47.35;
+const BALC_Y = GROUND_Y + 2 * 3.2 + 0.09, BALC_Z = 58.85;
+function balcony(t: number): Actor[] {
+  const f = t * TL_FPS, out: Actor[] = [], turn = Math.PI;
+  const see = sm(50.3, 50.7, t);                        // «شافوا موجة تسونامي»
+  const one = (x: number, s: number, style: typeof TILLY, seed: number, delay: number, face: Face, arms: (hips: K3, sw: [K3, K3]) => [K3, K3], head: Pose3Head = {}) => {
+    // they come out of the room onto the balcony, then stand at the rail
+    const hip = (tau: number): [number, number] => [x, lerp(59.75, BALC_Z, sm(47.85 + delay, 48.75 + delay, tau))];
+    const [hx, hz] = hip(t), pos: K3 = [hx, BALC_Y, hz];
+    const st = stepFeet({t, hip, ph: (tau) => (Math.PI * (59.75 - hip(tau)[1])) / (0.5 * s / 0.45) + seed, pos, s, turn, lift: 0.3, drop: 0.1, width: 0.16});
+    const sw = swingHands(st.hips, turn, st.fwdR, 0.2);
+    const [hR, hL] = arms(st.hips, sw);
+    out.push({pos, s, style, pose: {hips: st.hips, turn, lean: fwdLean(turn, 0.03 + 0.05 * see), head: {tilt: 0.04 * Math.sin(t * 1.6 + seed), faceY: 0.07 * see, ...head, turn: turn + (head.turn ?? 0)},
+      footR: st.footR, footL: st.footL, handR: hR, handL: hL, face: blinking(face, f, seed * 7)}});
+  };
+  const rail = (hips: K3, s: number, r: number): K3 => local(hips, turn, r, 0.88 / s - 1.21, (BALC_Z - 58.42) / s);
+  // Tilly: points out at the sea, then at the wave as it comes
+  const pt = sm(49.4, 49.7, t) * (1 - sm(52.6, 53.0, t));
+  one(-0.35, 0.4, TILLY, 1, 0.1, t > 50.4 ? F.scared : F.worried, (hips, [r, l]) => {
+    const R = pt > 0 ? lerpV(r, pointHand(hips, turn, Math.PI - 0.55, 1.05, 1.0), pt) : r;
+    return [R, lerpV(l, rail(hips, 0.4, -0.3), sm(49.0, 49.4, t))];
+  }, {turn: 0.15 * Math.sin(t * 0.8) * (1 - see)});
+  // Holly: holds on to mum
+  one(-0.95, 0.35, HOLLY, 2, 0.25, t > 50.6 ? F.scared : F.curious, (hips, [r, l]) => [lerpV(r, local(hips, turn, 0.55, 0.45, 0.15), sm(48.9, 49.3, t)), lerpV(l, rail(hips, 0.35, -0.3), sm(49.1, 49.5, t))]);
+  // Mum: «تضرب الشاطئ»: both hands up to her mouth
+  const gasp = sm(51.2, 51.6, t);
+  one(0.3, 0.47, MUM, 3, 0.0, t > 50.5 ? F.scared : F.worried, (hips, [r, l]) => [
+    lerpV(lerpV(r, rail(hips, 0.47, 0.32), sm(49.0, 49.4, t)), local(hips, turn, 0.13, 1.32, 0.5), gasp),
+    lerpV(lerpV(l, rail(hips, 0.47, -0.32), sm(49.0, 49.4, t)), local(hips, turn, -0.13, 1.32, 0.5), gasp)]);
+  // Dad: both hands on the rail, then one arm round Tilly
+  const hold = sm(51.8, 52.3, t);
+  one(0.95, 0.5, DAD, 4, 0.15, t > 50.5 ? F.scared : F.stern, (hips, [r, l]) => [
+    lerpV(r, rail(hips, 0.5, 0.35), sm(49.0, 49.4, t)),
+    lerpV(lerpV(l, rail(hips, 0.5, -0.35), sm(49.0, 49.4, t)), local(hips, turn, -0.9, 0.55, 0.1), hold)]);
+  return out;
+}
+
 function family(t: number): Actor[] {
+  if (t >= BALC_T) return balcony(t);
   if (t >= TL2) return family2(t);
   const f = t * TL_FPS, out: Actor[] = [];
   const one = (key: keyof typeof WALK, s: number, style: typeof TILLY, seed: number, face: (t: number) => Face, turnOf: (t: number) => number, headOf?: (t: number) => {turn?: number; faceY?: number}) => {
@@ -420,7 +461,20 @@ const HOTEL_KEYS: Key[] = [
   K(42.9, [2.9, GY + 1.8, 30.6], [1.1, GY + 1.15, 29.9], 46),            // «ينبه الناس»: orbit his side as the arms go up
   K(43.5, [1.9, GY + 2.3, 32.6], [1.0, GY + 1.0, 28.5], 46),             // behind him, the beach below
   K(44.3, [1.0, GY + 3.0, 33.6], [-0.5, 0.3, 14.0], 46),               // the guard waving from the steps, people hurrying up the sand, mum running
-  K(TILLY_DUR, [1.0, GY + 3.0, 33.6], [-0.5, 0.3, 14.0], 46),
+  K(46.6, [1.0, GY + 3.0, 33.6], [-0.5, 0.3, 14.0], 46),
+  // «تيلي وأهلها طلعوا للدور الثالث»: the camera turns to the hotel and rises to their balcony
+  K(47.35, [1.4, GY + 3.4, 35.5], [2.0, GY + 5.5, 55.0], 50),
+  K(48.0, [1.0, GY + 5.4, 45.5], [0.3, GY + 7.4, 58.6], 50),
+  K(48.7, [0.5, GY + 7.6, 53.8], [0.1, GY + 7.5, 58.8], 48),
+  K(49.35, [0.4, GY + 7.7, 54.4], [0.1, GY + 7.5, 58.8], 46),
+  // «ومن فوق شافوا»: up over their heads to behind them, looking out with them
+  K(49.85, [1.6, GY + 9.3, 57.0], [0.0, GY + 6.0, 48.0], 52),
+  K(50.35, [-0.05, GY + 8.4, 59.85], [0.0, GY + 3.0, 30.0], 54),
+  K(52.0, [-0.05, GY + 8.45, 59.82], [-0.5, GY + 1.0, 22.0], 54),     // «تضرب الشاطئ»
+  K(53.6, [-0.05, GY + 8.5, 59.78], [0.0, GY + 1.5, 30.0], 52),       // «غطت الرمل»
+  K(55.0, [-0.05, GY + 8.6, 59.72], [0.5, GY + 1.2, 40.0], 50),       // «وخربت مسبح الفندق»
+  K(55.72, [-0.05, GY + 8.62, 59.7], [0.5, GY + 1.2, 41.0], 50),
+  K(TILLY_DUR, [-0.05, GY + 8.62, 59.7], [0.5, GY + 1.2, 41.0], 50),
 ];
 const CAM_HZ = 30, CAM_SIGMA = 0.3;
 function monotone(ts: number[], ys: number[]) {
@@ -480,18 +534,19 @@ const SEA_SUN = new THREE.Vector3(0.25, 0.9, 0.36).normalize();
 const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
   const focus = useMemo(() => new THREE.Object3D(), []);
   const inClass = t >= CUT_CLASS && t < CUT_SEA, inSea = t >= CUT_SEA && t < CUT_BEACH2, onBeach = !inClass && !inSea;
-  const fx = onBeach ? clamp(cam.tx, -60, 60) : cam.tx, fy = onBeach ? 0 : cam.ty, fz = onBeach ? clamp(cam.tz, -20, 50) : cam.tz;
+  const fx = onBeach ? clamp(cam.tx, -60, 60) : cam.tx, fy = onBeach ? 0 : cam.ty, fz = onBeach ? clamp(cam.tz, -20, t > 47 ? 62 : 50) : cam.tz;
   focus.position.set(fx, fy, fz); focus.updateMatrixWorld();
   const sd = inSea ? SEA_SUN : SUN_DIR;
   const sunP: K3 = [fx + sd.x * 90, fy + sd.y * 90, fz + sd.z * 90];
-  const camD = Math.hypot(cam.x - cam.tx, cam.y - cam.ty, cam.z - cam.tz), sh = clamp(camD * 0.9, 10, 40);
+  const camD = Math.hypot(cam.x - cam.tx, cam.y - cam.ty, cam.z - cam.tz), sh = t > 49.8 && onBeach ? 42 : clamp(camD * 0.9, 10, 40);
   return (
     <>
       <hemisphereLight args={inClass ? ['#e4ecf6', '#b8a890', 0.5] : inSea ? ['#8fd3ee', '#0b2a40', 0.7] : ['#cfe6ff', '#f3dcb6', 0.75]} />
       <primitive object={focus} />
       <directionalLight position={sunP} target={focus} intensity={inClass ? 2.6 : inSea ? 2.3 : 3.1} color={inClass ? '#fff3e4' : inSea ? '#e9f7ff' : SUN_COL} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
         shadow-camera-left={-sh} shadow-camera-right={sh} shadow-camera-top={sh} shadow-camera-bottom={-sh} shadow-camera-near={1} shadow-camera-far={220} />
-      <Beach t={t} sw={swashAt(t)} light={{sun: SUN_DIR, sunCol: SUN_COL}} show={onBeach} prints={footprints(t)} />
+      <Beach t={t} sw={swashAt(t)} light={{sun: SUN_DIR, sunCol: SUN_COL}} show={onBeach} prints={footprints(t)} water={WATER(t)} />
+      <Flood t={t} show={onBeach} />
       {onBeach && <WipePalms t={t} />}
       {onBeach && <Radio t={t} />}
       <Classroom t={t} show={inClass} />

@@ -271,7 +271,7 @@ function hotel() {
   roof.position.set(body.position.x, GROUND_Y + Ht + 2.1, body.position.z); roof.castShadow = true; g.add(roof);
   const nB = Math.floor(W / H.bay);
   const slab = new THREE.InstancedMesh(new THREE.BoxGeometry(H.bay - 0.3, 0.18, 1.7), slabM, nB * H.floors);
-  const rail = new THREE.InstancedMesh(new THREE.BoxGeometry(H.bay - 0.3, 1.0, 0.08), railM, nB * H.floors);
+  const rail = new THREE.InstancedMesh(new THREE.BoxGeometry(H.bay - 0.3, 0.85, 0.08), railM, nB * H.floors);
   const door = new THREE.InstancedMesh(new THREE.BoxGeometry(2.4, 2.3, 0.05), glass, nB * H.floors);
   const jamb = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 2.5, 0.04), frame, nB * H.floors);
   const wallB = new THREE.InstancedMesh(new THREE.BoxGeometry(0.25, H.fh, 1.7), wall, (nB + 1) * H.floors);
@@ -281,7 +281,7 @@ function hotel() {
     const y = GROUND_Y + f * H.fh;
     for (let b = 0; b < nB; b++) {
       const x = H.x0 + (b + 0.5) * (W / nB);
-      if (f > 0) { slab.setMatrixAt(k, M.makeTranslation(x, y, H.z - 0.85)); rail.setMatrixAt(k, M.makeTranslation(x, y + 0.6, H.z - 1.66)); }
+      if (f > 0) { slab.setMatrixAt(k, M.makeTranslation(x, y, H.z - 0.85)); rail.setMatrixAt(k, M.makeTranslation(x, y + 0.52, H.z - 1.66)); }
       else { slab.setMatrixAt(k, M.makeTranslation(x, y - 0.05, H.z - 1.2)); rail.setMatrixAt(k, M.makeScale(0, 0, 0)); }
       door.setMatrixAt(k, M.makeTranslation(x, y + 1.25, H.z - 0.02)); jamb.setMatrixAt(k, M.makeTranslation(x, y + 1.25, H.z - 0.005));
       k++;
@@ -306,7 +306,7 @@ function hotel() {
   let kc = 0;
   for (let f = 1; f < H.floors; f++) for (let b = 0; b < nB; b++) {
     const x = H.x0 + (b + 0.5) * (W / nB), y = GROUND_Y + f * H.fh;
-    cap.setMatrixAt(kc++, M.makeTranslation(x, y + 1.13, H.z - 1.66));
+    cap.setMatrixAt(kc++, M.makeTranslation(x, y + 0.98, H.z - 1.66));
     if (hs(b * 7 + f * 3) < 0.45 && Math.abs(x) > 2.5) { const pl = model('potted_plant_02', 0.75 + 0.3 * hs(b + f)); if (pl) { pl.position.set(x + (hs(b * f) < 0.5 ? -1.4 : 1.4), y + 0.09, H.z - 0.5); g.add(pl); } }
   }
   cap.instanceMatrix.needsUpdate = true; cap.castShadow = true; g.add(cap);
@@ -481,7 +481,10 @@ const SKY_ROT = 1.55, HAZE = '#cbd8e5';
 const ENV_ROT = new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0, -SKY_ROT, 0)));
 export type BeachLight = {sun: THREE.Vector3; sunCol: string};
 /** the whole beach. Everything heavy is built once; per frame only uniforms, the sea and the palms' sway change. */
-export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; show?: boolean; prints?: [number, number, number, number][]}> = ({t, sw, light, show = true, prints = []}) => {
+/** the tsunami's water, for the things it picks up: surface height (null = dry) and when the front got there */
+export type BeachWater = {surface: (x: number, z: number) => number | null; reached: (x: number, z: number) => number};
+type Thing = {o: THREE.Object3D; x: number; y: number; z: number; ry: number; kind: 'u' | 'l'; seed: number};
+export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; show?: boolean; prints?: [number, number, number, number][]; water?: BeachWater}> = ({t, sw, light, show = true, prints = [], water}) => {
   const {scene, camera, gl} = useThree();
   const W = useMemo(() => {
     const root = new THREE.Group();
@@ -507,19 +510,28 @@ export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; show?: bo
     }
     // umbrellas and loungers on the dry sand, Thai-style colours
     const LC = ['#f6f2ea', '#2c93ad', '#f6f2ea', '#ee7a45'];
+    const things: Thing[] = [];
+    const put = (o: THREE.Object3D, x: number, z: number, y: number, ry: number, kind: 'u' | 'l') => { o.position.set(x, y, z); o.rotation.y = ry; root.add(o); things.push({o, x, y, z, ry, kind, seed: things.length * 1.7}); };
+    // the pool deck: loungers in a row on the sea side and the hotel side of the pool, two umbrellas
+    for (let i = 0; i < 8; i++) {
+      const x = POOL.x - 10.5 + i * 3;
+      put(lounger(LC[(i + 1) % 4]), x, POOL.z - POOL.d / 2 - 1.8, GROUND_Y + 0.03, (i % 2 ? 0.08 : -0.05), 'l');
+      if (i % 3 === 1) put(umbrella(i + 40), x + 1.5, POOL.z + POOL.d / 2 + 2.2, GROUND_Y + 0.03, 0, 'u');
+      put(lounger(LC[i % 4]), x, POOL.z + POOL.d / 2 + 1.6, GROUND_Y + 0.03, Math.PI + (i % 2 ? 0.06 : -0.07), 'l');
+    }
     let k = 0;
     for (let x = -44; x <= 44; x += 9) {
       k++;
       if (Math.abs(x - 2) < 6) continue; // the steps from the hotel stay clear
       const z = 15.5 + 1.5 * hs(k);
-      const u = umbrella(k); u.position.set(x, sandY(x, z), z); root.add(u);
-      for (const dx of [-0.6, 0.6]) { const l = lounger(LC[k % 4]); l.position.set(x + dx, sandY(x + dx, z + 0.3), z + 0.3); l.rotation.y = Math.PI + (hs(k * 3 + dx) - 0.5) * 0.3; root.add(l); }
+      put(umbrella(k), x, z, sandY(x, z), 0, 'u');
+      for (const dx of [-0.6, 0.6]) put(lounger(LC[k % 4]), x + dx, z + 0.3, sandY(x + dx, z + 0.3), Math.PI + (hs(k * 3 + dx) - 0.5) * 0.3, 'l');
     }
     // two longtail boats pulled up above the waterline, bows to the sea
     for (const [x, z, r, sd] of [[-29, 7.5, Math.PI + 0.25, 1], [33, 6.5, Math.PI - 0.3, 2]] as const) {
       const b = longtail(sd); b.position.set(x, sandY(x, z) - 0.08, z); b.rotation.set(0.0, r, 0.06 * (sd === 1 ? 1 : -1)); root.add(b);
     }
-    return {root, sm, sea, surf, palms};
+    return {root, sm, sea, surf, palms, things};
   }, []);
   useLayoutEffect(() => { scene.add(W.root); return () => { scene.remove(W.root); }; }, [scene, W]);
   useLayoutEffect(() => {
@@ -546,6 +558,15 @@ export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; show?: bo
     W.sea.update(t, camera, {sun: light.sun, sunCol: light.sunCol, near: '#0e7f90', far: '#0b4c74', crest: '#4fc9c6', sky: '#6f9fd6', horizon: '#cbd8e5', foam: '#ffffff',
       stroke: 0.18, sunGlint: 0.9, fog: HAZE, fogD: [260, 1600], warm: 0.05});
     const su = (W.surf.material as THREE.ShaderMaterial).uniforms; su.uT.value = t; su.uSea.value = sw.sea; su.uFroth.value = sw.froth; W.surf.position.y = sw.sea + 0.035;
+    // the tsunami picks up loungers and umbrellas, carries them inland, tips the umbrellas over
+    for (const th of W.things) {
+      const s0 = water?.surface(th.x, th.z) ?? null;
+      if (s0 === null || s0 < th.y + 0.28) { th.o.position.set(th.x, th.y, th.z); th.o.rotation.set(0, th.ry, th.kind === 'u' ? (hs(th.seed) - 0.5) * 0.12 : 0); continue; }
+      const dt = t - water!.reached(th.x, th.z), dz = Math.min(16, dt * (th.kind === 'u' ? 1.6 : 2.4)), dx = 0.6 * Math.sin(dt * 0.7 + th.seed);
+      const s = water!.surface(th.x + dx, th.z + dz) ?? s0;
+      if (th.kind === 'l') { th.o.position.set(th.x + dx, Math.max(th.y, s - 0.3), th.z + dz); th.o.rotation.set(0.18 * Math.sin(dt * 1.3 + th.seed), th.ry + 0.4 * dt * (hs(th.seed) - 0.5), 0.3 * Math.sin(dt * 1.7 + th.seed)); }
+      else { const tip = sm(0, 1.1, dt); th.o.position.set(th.x + dx, Math.max(th.y, s - 1.4 * (1 - tip) - 0.2 * tip), th.z + dz); th.o.rotation.set(-1.35 * tip, th.ry + 0.3 * dt, 0.2 * Math.sin(dt * 1.4 + th.seed)); }
+    }
     // palms breathe in the sea breeze
     for (const p of W.palms) p.crown.children.forEach((f, i) => { if (f.userData.a === undefined) return; f.rotation.z = 0.05 * Math.sin(t * 1.3 + p.seed + i * 0.7); f.rotation.y = f.userData.a + 0.03 * Math.sin(t * 0.9 + i); });
   });
