@@ -15,7 +15,7 @@ import {ph} from './assets35';
 export const SEA0: [number, number, number] = [0, 0, -900];
 export const SURF = 14;
 export const CUT_Z = 8;
-export const QUAKE = 17.82, PUSH = 19.4, SPLIT = 20.5;
+export const QUAKE = 17.82, PUSH = 19.4, SPLIT = 20.3;
 const XC = 3;      // the centre of the uplift (and of the hump)
 const TIP = -2.5;  // the trench: where the ocean plate goes under
 
@@ -147,7 +147,7 @@ function buildSea(): Sea {
   root.add(crack);
 
   // the sea surface: one big sheet, the hump and the two waves in its shader; bright from below (the light coming in)
-  const sg = new THREE.PlaneGeometry(300, 220, 400, 84).rotateX(-Math.PI / 2); sg.translate(0, SURF, -60);
+  const sg = new THREE.PlaneGeometry(240, 150, 360, 70).rotateX(-Math.PI / 2); sg.translate(0, SURF, CUT_Z - 75);
   const surfM = new THREE.MeshStandardMaterial({color: '#1d7299', roughness: 0.12, metalness: 0.05, side: THREE.DoubleSide, transparent: true, opacity: 0.93, envMapIntensity: 1.2});
   surfM.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
@@ -177,6 +177,44 @@ if (!gl_FrontFacing) { // seen from below: the bright, moving ceiling of the sea
   };
   const surf = new THREE.Mesh(sg, surfM); surf.frustumCulled = false; root.add(surf);
 
+  // the sea itself, cut open like the rock: a face of water from the sea floor up to the moving surface (its top edge IS the wave)
+  {
+    const nx = 440, ny = 40, x0 = -110, x1 = 110, pos: number[] = [], yb: number[] = [], vv: number[] = [], idx: number[] = [];
+    for (let i = 0; i <= nx; i++) { const x = x0 + ((x1 - x0) * i) / nx, b = x < TIP ? slabTop(x) : shelf(x);
+      for (let j = 0; j <= ny; j++) { pos.push(x, 0, CUT_Z + 0.02); yb.push(b); vv.push(j / ny); } }
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const a = i * (ny + 1) + j, b = a + ny + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    ge.setAttribute('yb', new THREE.Float32BufferAttribute(yb, 1)); ge.setAttribute('vv', new THREE.Float32BufferAttribute(vv, 1)); ge.setIndex(idx);
+    const wm = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, uniforms: U,
+      vertexShader: `${GL_COMMON}
+        attribute float yb, vv; varying float vDepth, vTop; varying vec2 vP;
+        void main(){
+          vec3 p = position; float bot = yb + plateDy(p.x) * smoothstep(-14.0, 2.0, yb), top = ${SURF.toFixed(1)} + surfH(p.x);
+          p.y = mix(bot, top, vv); vDepth = top - p.y; vTop = top; vP = p.xy;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }`,
+      fragmentShader: `${GL_COMMON}
+        varying float vDepth, vTop; varying vec2 vP;
+        void main(){
+          float k = smoothstep(0.0, 13.0, vDepth);
+          vec3 c = mix(vec3(0.36, 0.82, 0.9), vec3(0.03, 0.2, 0.4), k);
+          // light coming down through it: soft slanted shafts, and the shimmer of the surface just under it
+          float shaft = vn(vec2(vP.x * 0.35 + vP.y * 0.18, uT * 0.15)) * vn(vec2(vP.x * 0.9 + vP.y * 0.45, uT * 0.1 + 3.0));
+          c += vec3(0.25, 0.5, 0.55) * shaft * (1.0 - k) * 0.6;
+          c += vec3(0.5, 0.8, 0.85) * caustic(vec2(vP.x, vP.y * 2.5), uT) * smoothstep(2.5, 0.0, vDepth) * 0.35;
+          float a = mix(0.42, 0.82, smoothstep(0.0, 12.0, vDepth));
+          // the bright line of the surface on the cut (where the wave is drawn), a thin foam lip on the crests
+          float lip = smoothstep(0.12, 0.0, vDepth);
+          float crest = smoothstep(0.5, 1.4, vTop - ${SURF.toFixed(1)});
+          c = mix(c, vec3(0.92, 0.98, 1.0), lip * (0.7 + 0.3 * crest)); a = max(a, lip * 0.95);
+          gl_FragColor = vec4(c, a);
+          #include <colorspace_fragment>
+        }`,
+    });
+    const wf = new THREE.Mesh(ge, wm); wf.frustumCulled = false; wf.renderOrder = 5; root.add(wf);
+  }
+
   // light shafts from the surface, slanting down into the blue
   const rayM = (o: number) => new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
@@ -190,14 +228,14 @@ if (!gl_FrontFacing) { // seen from below: the bright, moving ceiling of the sea
   const rays: THREE.Mesh[] = [];
   for (let i = 0; i < 11; i++) {
     const w = 1.6 + 3.2 * ((i * 0.618) % 1), r = new THREE.Mesh(new THREE.PlaneGeometry(w, SURF + 2), rayM(0.07 + 0.06 * ((i * 0.37) % 1)));
-    r.position.set(-18 + i * 4.3 + 1.5 * Math.sin(i * 3), SURF / 2 + 0.5, -14 + ((i * 7.3) % 22));
+    r.position.set(-18 + i * 4.3 + 1.5 * Math.sin(i * 3), SURF / 2 + 0.5, -16 + ((i * 7.3) % 21));
     r.rotation.set(0, 0.25 * Math.sin(i * 1.3), 0.16 + 0.05 * Math.sin(i)); rays.push(r); root.add(r);
   }
 
   // marine snow: drifting specks in the water (they rise with the water column at «يدفع الموية»)
   const N = 1400, sp = new Float32Array(N * 3), sd = new Float32Array(N);
   for (let i = 0; i < N; i++) { const h = (k: number) => { const v = Math.sin((i + 1) * 12.9898 * k + 78.233) * 43758.5453; return v - Math.floor(v); };
-    sp.set([-26 + 58 * h(1), 0.5 + (SURF - 1) * h(2), -16 + 42 * h(3)], i * 3); sd[i] = h(4); }
+    sp.set([-26 + 58 * h(1), 0.5 + (SURF - 1) * h(2), -18 + 25.5 * h(3)], i * 3); sd[i] = h(4); }
   const snowG = new THREE.BufferGeometry(); snowG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); snowG.setAttribute('seed', new THREE.BufferAttribute(sd, 1));
   const ptsM = (col: string, size: number, kind: 0 | 1) => new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: false,
@@ -226,19 +264,18 @@ if (!gl_FrontFacing) { // seen from below: the bright, moving ceiling of the sea
   // the cloud of mud shaken off the sea floor when it jumps
   const M = 900, pp = new Float32Array(M * 3), pd = new Float32Array(M);
   for (let i = 0; i < M; i++) { const h = (k: number) => { const v = Math.sin((i + 3) * 78.233 * k + 12.9898) * 43758.5453; return v - Math.floor(v); };
-    const x = TIP + 13 * h(1); pp.set([x, shelf(x) + 0.1, CUT_Z - 10 * h(2) + 0.4], i * 3); pd[i] = h(3); }
+    const x = TIP + 13 * h(1); pp.set([x, shelf(x) + 0.1, CUT_Z - 10 * h(2) - 0.2], i * 3); pd[i] = h(3); }
   const puffG = new THREE.BufferGeometry(); puffG.setAttribute('position', new THREE.BufferAttribute(pp, 3)); puffG.setAttribute('seed', new THREE.BufferAttribute(pd, 1));
-  const puff = new THREE.Points(puffG, ptsM('#b89b74', 0.55, 1)); puff.frustumCulled = false; root.add(puff);
+  const puff = new THREE.Points(puffG, ptsM('#cdb28c', 0.32, 1)); puff.frustumCulled = false; root.add(puff);
 
   // around it all: deep blue below the surface, the morning sky above
   const sky = new THREE.Mesh(new THREE.SphereGeometry(340, 48, 24), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false, uniforms: {uUnder: U.uUnder as {value: number}},
     vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `uniform float uUnder; varying vec3 vD;
-      void main(){ vec3 deep = mix(vec3(0.02, 0.12, 0.2), vec3(0.09, 0.36, 0.5), smoothstep(-0.6, 0.6, vD.y));
-        vec3 air = mix(vec3(0.82, 0.91, 0.95), vec3(0.42, 0.66, 0.88), smoothstep(0.0, 0.5, vD.y));
-        air = mix(vec3(0.12, 0.38, 0.52), air, smoothstep(-0.02, 0.01, vD.y));
-        gl_FragColor = vec4(mix(air, deep, uUnder), 1.0);
+      void main(){ vec3 deep = vec3(0.03, 0.12, 0.2), mid = vec3(0.16, 0.42, 0.56), air = vec3(0.62, 0.8, 0.92), top = vec3(0.36, 0.6, 0.85);
+        vec3 c = mix(deep, mid, smoothstep(-0.5, 0.0, vD.y)); c = mix(c, air, smoothstep(-0.02, 0.06, vD.y)); c = mix(c, top, smoothstep(0.1, 0.6, vD.y));
+        gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
       }`,
   }));
@@ -254,15 +291,14 @@ export const Undersea: React.FC<{t: number; show: boolean; camX: number; camY: n
     S.root.visible = show;
     const fog = scene.fog as THREE.Fog | null;
     if (!show) { if (fog) { fog.color.set('#d3e8ef'); fog.near = 140; } return; }
-    const q = quakeState(t), under = camY - SEA0[1] < SURF + surfH(camX - SEA0[0], t) ? 1 : 0;
+    const q = quakeState(t), under = 0; void camX; void camY;
     Object.assign(S.U.uT, {value: t}); S.U.uStrain.value = q.strain; S.U.uRel.value = q.rel; S.U.uA.value = q.A; S.U.uD.value = q.d; S.U.uUnder.value = under;
-    if (fog) { if (under) { fog.color.set('#0e4d6e'); fog.near = 3; fog.far = 70; } else { fog.color.set('#cfe6f0'); fog.near = 60; fog.far = 420; } }
+    if (fog) { fog.color.set('#1d4c66'); fog.near = 50; fog.far = 240; }
     // the lock: a slow red pulse while it holds (no flashing), gone when it slips; the crack glows once and fades
     const hold = 1 - sm(QUAKE - 0.05, QUAKE + 0.25, t), pulse = 0.75 + 0.25 * Math.sin((t - 16.95) * 2 * Math.PI * 1.1);
     S.lock.scale.setScalar(Math.max(0.001, hold * (0.85 + 0.25 * pulse * sm(16.95, 17.4, t))));
     S.lockL.intensity = 6 * hold * pulse;
     (S.crack.material as THREE.MeshBasicMaterial).opacity = sm(QUAKE - 0.02, QUAKE + 0.15, t) * (1 - sm(QUAKE + 0.4, QUAKE + 1.6, t));
-    for (const r of S.rays) r.visible = !!under;
   });
   return null;
 };
