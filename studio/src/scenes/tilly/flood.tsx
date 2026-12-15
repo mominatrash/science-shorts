@@ -53,7 +53,7 @@ export function reachedAt(x: number, z: number) {
 // the grid: wide rows far out, dense rows on the sand and the deck
 const XS: number[] = []; for (let x = -95; x <= 95.01; x += 1.25) XS.push(x);
 const ZS: number[] = (() => { const o: number[] = []; for (let z = -260; z < -40; z += 4) o.push(z); for (let z = -40; z < 0; z += 1) o.push(z); for (let z = 0; z <= 59.3; z += 0.35) o.push(z); return o; })();
-const SEA = new THREE.Color('#1c8098'), MURK = new THREE.Color('#62806d'), MUD = new THREE.Color('#7d7a5e'), FOAM = new THREE.Color('#f4f8f6'), c = new THREE.Color();
+const SEA = new THREE.Color('#1c8098'), MURK = new THREE.Color('#62806d'), MUD = new THREE.Color('#7d7a5e'), FOAM = new THREE.Color('#f4f8f6').multiplyScalar(1.18), c = new THREE.Color();
 
 export const Flood: React.FC<{t: number; show: boolean}> = ({t, show}) => {
   const {scene} = useThree();
@@ -85,8 +85,10 @@ export const Flood: React.FC<{t: number; show: boolean}> = ({t, show}) => {
         // colour: sea blue far out, churned brown-green over the land, white foam on the face and the crest, streaks of foam behind
         const land = smt(-10, 8, z);
         c.copy(SEA).lerp(MURK, land).lerp(MUD, 0.35 * land * (0.5 + 0.5 * Math.sin(x * 0.37 + z * 0.29)));
-        const n = 0.5 + 0.5 * Math.sin(x * 3.1 + z * 2.3 + t * 2) * Math.sin(x * 1.3 - z * 4.1);
-        const foam = u < 0 ? 1 : Math.max(smt(4.5, 0.5, u) * (0.75 + 0.25 * n), 0.45 * smt(0.55, 0.9, n) * smt(30, 6, u));
+        // foam lines lying along the front (a bore drags parallel streaks behind it), broken up along x
+        const n = 0.5 + 0.5 * Math.sin(u * 1.6 + 2.0 * Math.sin(x * 0.09) + 1.3 * Math.sin(x * 0.23 + 1.1) + 0.6 * Math.sin(x * 0.61 + z * 0.2));
+        const brk = 0.5 + 0.5 * Math.sin(x * 0.37 + 1.7 * Math.sin(z * 0.11) + u * 0.2);
+        const foam = u < 0 ? 1 : Math.max(smt(4.5, 0.5, u) * (0.8 + 0.2 * brk), 0.5 * smt(0.72, 0.95, n) * smt(0.25, 0.6, brk) * smt(28, 5, u));
         c.lerp(FOAM, foam);
         col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b;
       }

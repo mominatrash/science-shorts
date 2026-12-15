@@ -517,7 +517,6 @@ export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; show?: bo
     for (let i = 0; i < 8; i++) {
       const x = POOL.x - 10.5 + i * 3;
       put(lounger(LC[(i + 1) % 4]), x, POOL.z - POOL.d / 2 - 1.8, GROUND_Y + 0.03, (i % 2 ? 0.08 : -0.05), 'l');
-      if (i % 3 === 1) put(umbrella(i + 40), x + 1.5, POOL.z + POOL.d / 2 + 2.2, GROUND_Y + 0.03, 0, 'u');
       put(lounger(LC[i % 4]), x, POOL.z + POOL.d / 2 + 1.6, GROUND_Y + 0.03, Math.PI + (i % 2 ? 0.06 : -0.07), 'l');
     }
     let k = 0;
