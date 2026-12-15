@@ -51,7 +51,7 @@ export const W = {
 const SW_P = 6.5, SW_OFF = 0.3 * SW_P - W.foam + 2 * SW_P; // a run-up peaks right on «رغوة»
 export function swashAt(t: number): Swash {
   const Rmax = env([[0, 2.0], [5, 2.3], [7, 2.9], [9.8, 3.9], [11.2, 4.2], [22, 6.2], [25, 7.5]], t);
-  return {t: t + SW_OFF, P: SW_P, Rmax, sea: env([[0, 0], [21, 0.02], [25, 0.12]], t), wet: Rmax * 0.95, froth: env([[0, 0.05], [7, 0.3], [10, 0.95], [12, 1], [21.5, 0.85], [23.5, 0.4]], t)};
+  return {t: t + SW_OFF, P: SW_P, Rmax, sea: env([[0, 0], [21, 0.02], [25, 0.12]], t), wet: Rmax * 0.95, froth: env([[0, 0.05], [7, 0.3], [10, 0.95], [12, 1], [21.5, 0.45], [23.5, 0.25]], t)};
 }
 
 // ---------------- the family's walk along the waterline (+x), Tilly nearest the sea ----------------
@@ -191,14 +191,14 @@ const CLASS_KEYS: Key[] = (() => {
 const SL = (p: K3): K3 => [p[0] + SEA0[0], p[1] + SEA0[1], p[2] + SEA0[2]];
 const SEA_KEYS: Key[] = (() => {
   const out: Key[] = [], add = (time: number, p: K3, q: K3, fov: number) => out.push(K(time, SL(p), SL(q), fov));
-  add(CUT_SEA, [2, 1.2, 14], [2, 1.0, 8], 48);              // the TV's diagram, now rock and water: the lock between the plates fills the frame
-  add(17.55, [3, 2.6, 27], [3, 1.6, 8], 44);                 // back: both plates, the trench, the red lock, the water over them
-  add(QUAKE, [3, 3.0, 29], [3, 2.2, 8], 44);                 // «يرفع جزء من القاع فجأة»: the edge springs up
-  add(18.84, [3.5, 6, 37], [3, 5, 8], 46);                   // the whole slice: sea floor up, the water over it bulging
-  add(PUSH, [3.5, 8.5, 36], [3, 8.5, 8], 46);                // «ويدفع الموية اللي فوقه»: the column of water rising, a hump on top
-  add(20.3, [4.5, 13.5, 33], [4, 12.5, 8], 48);              // up to the surface
-  add(SPLIT + 0.8, [5, 17, 44], [5, 13.2, 6], 50);           // «ويسبب تسونامي»: the hump splits into two waves running apart
-  add(CUT_BEACH2, [12, 15.5, 34], [15, 13.5, 6], 50);        // after the one running toward Thailand
+  add(CUT_SEA, [3, 1.5, 24], [2.5, 1.0, 8], 46);             // the TV's diagram, now rock and water: the lock between the plates
+  add(17.55, [3, -0.5, 46], [3, -0.5, 8], 44);              // back to the whole slice: sea floor to surface, both plates, the trench, the red lock
+  add(QUAKE, [3, -0.2, 44], [3, -0.2, 8], 44);              // «يرفع جزء من القاع فجأة»: the edge springs up
+  add(18.84, [3, 1.5, 44], [3, 1.0, 8], 45);                // the sea floor up, the water over it bulging
+  add(PUSH, [3.2, 3, 44], [3, 2.5, 8], 45);                 // «ويدفع الموية اللي فوقه»: the column rising, a hump on top
+  add(20.3, [3.5, 6, 43], [3.5, 5.5, 8], 47);               // the hump at the top of the frame, plates still below
+  add(SPLIT + 0.8, [4, 8.5, 46], [4, 8.5, 6], 50);          // «ويسبب تسونامي»: the hump splits into two waves running apart
+  add(CUT_BEACH2, [9, 11, 40], [11, 10.5, 6], 50);          // after the one running toward Thailand
   return out;
 })();
 // ---------------- back on the beach: Tilly watching the sea change ----------------
@@ -206,10 +206,10 @@ const BEACH2_KEYS: Key[] = (() => {
   const c = T0('tilly', 8);
   return [
     K(CUT_BEACH2, [c[0] + 0.3, 0.3, -0.6], [c[0], 0.85, 2.5], 52),   // out of the water, facing her
-    K(22.6, [c[0] + 1.2, 0.8, 0.6], [c[0], 0.9, 2.5], 52),
-    K(23.3, [c[0] + 1.6, 1.3, 3.6], [c[0] + 0.1, 0.8, 0.5], 50),      // round behind her
-    K(24.3, [c[0] + 0.7, 1.45, 4.8], [c[0] + 0.5, 0.4, -6], 48),     // «يتغير»: over her shoulder, the sea pulling back
-    K(TILLY_DUR, [c[0] + 0.5, 1.5, 5.2], [c[0] + 0.6, 0.3, -8], 48),
+    K(22.6, [c[0] + 1.1, 0.85, 0.7], [c[0], 0.9, 2.5], 52),
+    K(23.3, [c[0] + 1.3, 1.25, 4.6], [c[0] - 0.3, 0.8, 1.2], 50),      // round behind her
+    K(24.3, [c[0] + 0.35, 1.5, 5.0], [c[0] + 0.55, 0.45, -6], 48),     // «يتغير»: over her shoulder, the sea pulling back
+    K(TILLY_DUR, [c[0] + 0.3, 1.55, 5.4], [c[0] + 0.6, 0.35, -8], 48),
   ];
 })();
 const CAM_HZ = 30, CAM_SIGMA = 0.3;
@@ -267,6 +267,7 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
         shadow-camera-left={-sh} shadow-camera-right={sh} shadow-camera-top={sh} shadow-camera-bottom={-sh} shadow-camera-near={1} shadow-camera-far={220} />
       <Beach t={t} sw={swashAt(t)} light={{sun: SUN_DIR, sunCol: SUN_COL}} show={onBeach} prints={footprints(t)} />
       <Classroom t={t} show={inClass} />
+      {inSea && <directionalLight position={[fx, fy + 18, fz + 70]} target={focus} intensity={1.3} color="#d6eef7" />}
       <Undersea t={t} show={inSea} camX={cam.x} camY={cam.y} />
       <KitActors actors={inClass ? classActors(t) : inSea ? [] : family(t)} sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} site={{color: inClass ? '#fff3e4' : SUN_COL}} oldShare={OLD_SHARE} />
     </>
@@ -274,8 +275,8 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
 };
 
 /** foam to memory: a froth of bubbles rises over the frame and clears on the TV in the classroom (no flash: soft, textured, ~1 s) */
-const FoamDissolve: React.FC<{t: number; at?: number; veil?: string; pre?: number}> = ({t, at = CUT_CLASS, veil = '#dff6f5', pre = 0.62}) => {
-  const a = sm(at - pre, at - 0.05, t) * (1 - sm(at + 0.08, at + 0.72, t));
+const FoamDissolve: React.FC<{t: number; at?: number; veil?: string; pre?: number; post?: number}> = ({t, at = CUT_CLASS, veil = '#dff6f5', pre = 0.62, post = 0.72}) => {
+  const a = sm(at - pre, at - 0.05, t) * (1 - sm(at + 0.08, at + post, t));
   if (a <= 0.001) return null;
   const hsh = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
   const N = 170, rise = (t - (at - pre)) * 260;
@@ -336,7 +337,7 @@ export const TillyEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({at
       )}
       <FoamDissolve t={t} />
       <ScreenOut t={t} />
-      <FoamDissolve t={t} at={CUT_BEACH2} veil="#cdeef5" pre={0.3} />
+      <FoamDissolve t={t} at={CUT_BEACH2} veil="#cdeef5" pre={0.3} post={0.4} />
       {/* morning haze: a warm glow from the top of the frame */}
       <AbsoluteFill style={{background: 'radial-gradient(120% 60% at 75% 0%, #fff1d6 0%, #fff1d600 70%)', mixBlendMode: 'screen', opacity: t >= CUT_SEA && t < CUT_BEACH2 ? 0.08 : 0.35}} />
       <Html5Audio src={staticFile('ep35_tilly/vo.wav')} />

@@ -121,7 +121,7 @@ function buildSea(): Sea {
   const T6 = 6;
   // rock: the upper (continental) plate in layers, the ocean plate dark basalt, the mantle below hot and red-brown
   const upper = rockMat({...ph('cliff_side', [1, 1]), color: '#d8c4a6', roughness: 0.95}, U, true, 0.0);
-  const slab = rockMat({...ph('dark_rock', [1, 1]), color: '#7e8794', roughness: 0.9}, U, false, 0.0);
+  const slab = rockMat({...ph('dark_rock', [1, 1]), color: '#b3bcc8', roughness: 0.9}, U, false, 0.0);
   const mantle = rockMat({...ph('rock_face_03', [1, 1]), color: '#b0583a', roughness: 0.95, emissive: '#3a0d02', emissiveIntensity: 0.6}, U, false, 0.0);
   const sedF = rockMat({...ph('brown_mud_02', [1, 1]), color: '#c9b08a', roughness: 1}, U, true, 0.0);
   const sedFs = rockMat({...ph('brown_mud_02', [1, 1]), color: '#c9b08a', roughness: 1}, U, false, 0.0);
