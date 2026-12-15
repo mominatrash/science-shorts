@@ -1,3 +1,3 @@
-0848,0850,100850,0530,0950,1140,1150,101150,1300,1400,1800,1850,1950,2040
-# round 17: camera review per the kit (CAM.kit; 10xxxx = old camera), mizwala.ar signature (BRAND), hair sheen off the back of the head
+0845,0850,1300,1400,1590,0400,0820,1830,1850
+# round 18: skin ball flattened along the view from above (the white patch at the crown); the drop to the front of the column goes higher and further ahead; damper label clear of the arm
 scale 0.5

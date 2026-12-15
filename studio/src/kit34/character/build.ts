@@ -248,6 +248,9 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   ring.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xf0, yf0, toCam)); g.add(ring);
   // skin: irregular ball facing the camera (the head outline does not turn with the body)
   const skin = new THREE.Mesh(once(`gSkin|${seed}`, () => skinGeo(seed)), skinMat); skin.position.copy(head.position); skin.scale.setScalar(kc); skin.quaternion.copy(ring.quaternion); g.add(skin);
+  // ep34: seen from above, the camera-facing skin ball (radius = headR) stood higher than the flattened hair cap (RY 0.479) and showed
+  // through it at the crown as a white patch; flatten the ball along the line of sight only (its outline stays the same)
+  if (FACE_OPT.pitch) { const up = toCam.dot(jt.headAxis), k = Math.max(0, Math.min(1, (up - 0.15) / 0.45)); skin.scale.z *= 1 - 0.16 * k * k * (3 - 2 * k); }
   // bandana: cap with polka dots, gradient and a sheen patch; ink edge; knot at the back
   if (sty.hair) head.add(makeHair(sty.hair, env.light));
   if (sty.hat) { const o = makeHat(sty.hat, env.light); o.position.y += pose.head?.hatY ?? 0; o.rotation.x += pose.head?.hatTilt ?? 0; head.add(o); }

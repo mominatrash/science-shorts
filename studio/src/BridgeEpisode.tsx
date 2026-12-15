@@ -645,9 +645,9 @@ const KEYS: Key[] = [
 export const CAM = {kit: true};
 const camKit = (keys: Key[]): Key[] => {
   const drop = new Set([A(17, 0.95), A(18, 0.14)]);
-  const tF = A(12, 1.0);
+  const tF = A(12, 0.97);
   return [...keys.filter(([t]) => !drop.has(t)),
-    PA(tF, [-1.55, 2.95, frontZ(tF) - 1.35], col(tF, -0.3, 1.45, 0), 50),
+    PA(tF, [-1.25, 3.4, frontZ(tF) - 2.1], col(tF, -0.2, 1.4, 0.2), 50),
     K(A(17, 0.95), [0, 1.15, -16.4], 189, 24, 5.6, 52),
     PA(A(18, 0.04), [-0.2, 5.2, -21.4], [0, 0.6, -17.6], 52),
     PA(A(18, 0.16), [0.2, 10.5, -25.5], [22, 8, -6], 54),

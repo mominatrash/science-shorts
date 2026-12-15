@@ -649,7 +649,7 @@ export const NewBridge: React.FC<{d: NewDeck; m: Mats; t: number}> = ({d, m, t})
   const damper = useMemo(() => new THREE.MeshStandardMaterial({color: '#e8b21c', roughness: 0.45, metalness: 0.3}), []);
   const rod = useMemo(() => new THREE.MeshStandardMaterial({color: '#e9edf0', roughness: 0.15, metalness: 1}), []);
   const armZ = useMemo(() => Array.from({length: 9}, (_, i) => -16 + i * 4), []);
-  const dampLabels = useMemo(() => new Map([0, 4].map((z) => { const g = brandPlate('label', 0.95); g.position.set(0.218, 0, -0.12); g.rotation.y = Math.PI / 2; return [z, g] as [number, THREE.Group]; })), []);
+  const dampLabels = useMemo(() => new Map([0, 4].map((z) => { const g = brandPlate('label', 0.95); g.position.set(0.218, 0, -0.5); g.rotation.y = Math.PI / 2; return [z, g] as [number, THREE.Group]; })), []);
   const signsNB = useMemo(() => [-1, 1].map((e) => { const g = standSign('MILLENNIUM BRIDGE', 3.0); g.position.set(3.7, 0, e * 22); g.rotation.y = e > 0 ? 0 : Math.PI; return g; }), []);
   return (
     <group position={[MX, 0, 0]}>
