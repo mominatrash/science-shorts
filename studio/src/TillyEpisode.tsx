@@ -207,7 +207,8 @@ const BEACH2_KEYS: Key[] = (() => {
   return [
     K(CUT_BEACH2, [c[0] + 0.3, 0.3, -0.6], [c[0], 0.85, 2.5], 52),   // out of the water, facing her
     K(22.6, [c[0] + 1.1, 0.85, 0.7], [c[0], 0.9, 2.5], 52),
-    K(23.3, [c[0] + 1.3, 1.25, 4.6], [c[0] - 0.3, 0.8, 1.2], 50),      // round behind her
+    K(22.95, [c[0] + 2.1, 1.05, 2.7], [c[0], 0.85, 2.3], 50),       // beside her, wide enough to keep her whole
+    K(23.3, [c[0] + 1.6, 1.3, 5.0], [c[0] - 0.3, 0.8, 1.2], 50),      // round behind her
     K(24.3, [c[0] + 0.35, 1.5, 5.0], [c[0] + 0.55, 0.45, -6], 48),     // «يتغير»: over her shoulder, the sea pulling back
     K(TILLY_DUR, [c[0] + 0.3, 1.55, 5.4], [c[0] + 0.6, 0.35, -8], 48),
   ];
