@@ -502,7 +502,7 @@ function soldiers3(t: number, d: OldDeck): Actor[] {
             : relief > 0.5 ? (i % 3 === 0 ? F.happy : i % 2 ? F.smile : F.calm) : (i % 2 ? F.worried : F.frown);
           out.push({pos, s, style, hat: owner || i % 5 === 2 ? undefined : SOLDIER_HAT, spit, // the river took a few shakos
             pose: {hips: w.hips, turn, lean: walking ? fwdLean(turn, 0.2) : reach > 0 ? fwdLean(turn, 0.18 * reach) : [0, 0],
-              head: {tilt: own + (shaking ? 0.12 * Math.sin(2 * Math.PI * 10 * (t - sh0)) * Math.sin(Math.PI * shK) : 0), turn: shakeTurn},
+              head: {tilt: own + (shaking ? 0.12 * Math.sin(2 * Math.PI * 10 * (t - sh0)) * Math.sin(Math.PI * shK) : 0), turn: turn + shakeTurn}, // the kit's head turn is a heading, not an offset: a bare shakeTurn pointed every head away from us
               footR: w.footR, footL: w.footL, handR: hR, handL: hL, face: blinking(face, f, seed)}});
         }
       }

@@ -1,6 +1,6 @@
-chunks 20
-range 0 2050
+chunks 12
+range 1010 1260
 scale 1
 crf 16
 comp BridgeEpisode
-tag ep34_v5
+tag ep34_v6_water
