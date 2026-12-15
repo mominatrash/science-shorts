@@ -245,7 +245,7 @@ function guardActor(t: number): Actor {
   const hips = st.hips, [r0, l0] = swingHands(hips, turn, st.fwdR, 0);
   const radio = sm(RADIO_UP[0], RADIO_UP[0] + 0.3, t) * (1 - sm(RADIO_UP[1], RADIO_UP[1] + 0.3, t));
   const wave = sm(42.55, 42.85, t), w1 = Math.sin((t - 42.55) * 7.5), w2 = Math.sin((t - 42.55) * 7.5 + 2.2);
-  let hR = lerpV(r0, local(hips, turn, 0.6, 1.48, 0.34), radio), hL = l0;
+  let hR = lerpV(r0, local(hips, turn, 0.52, 1.46, 0.55), radio), hL = l0;
   if (wave > 0) { hR = lerpV(hR, local(hips, turn, 0.55 + 0.25 * w1, 2.05, 0.25), wave); hL = lerpV(hL, local(hips, turn, -0.55 - 0.25 * w2, 2.05, 0.25), wave); }
   const shout = t > 42.6 && Math.sin(t * 6.3) > -0.4;
   const face: Face = t > 42.55 ? {...F.scared, mouthOpen: shout ? 1 : 0.5, mouthScale: shout ? 1.25 : 0.9} : t > 41.4 ? F.worried : t > 37.9 ? F.stern : F.calm;

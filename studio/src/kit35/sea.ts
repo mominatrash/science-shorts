@@ -31,7 +31,7 @@ void main(){
 const FRAG = /* glsl */ `
 uniform float uT; uniform vec4 uWave[4]; uniform vec3 uSun, uSunCol, uNear, uFar, uCrest, uSky, uHor, uFoam, uFog; uniform float uStroke, uGlint, uWarm; uniform vec2 uFD;
 uniform vec4 uE[${MAXE}]; uniform float uEk[${MAXE}]; uniform int uNE;
-uniform vec2 uDrift; uniform vec3 uShore; uniform vec3 uShallow; uniform vec4 uK[${MAXK}]; uniform vec4 uKd[${MAXK}]; uniform int uNK;
+uniform vec2 uDrift; uniform sampler2D uEnv; uniform float uEnvOn; uniform mat3 uEnvRot; uniform vec3 uShore; uniform vec3 uShallow; uniform vec4 uK[${MAXK}]; uniform vec4 uKd[${MAXK}]; uniform int uNK;
 varying vec3 vW; varying float vDist;
 float hs(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hs(i), hs(i + vec2(1, 0)), f.x), mix(hs(i + vec2(0, 1)), hs(i + vec2(1, 1)), f.x), f.y); }
@@ -46,7 +46,7 @@ void main(){
   for (int i = 0; i < 4; i++) { vec4 o = uWave[i]; vec2 d = vec2(cos(o.x), sin(o.x)); float k = 6.2831853 / o.y; g += o.z * k * d * cos(k * dot(d, pw) - sqrt(9.8 * k) * uT + o.w); }
   g *= fade;
   float rz = 1.0 - smoothstep(25.0, 140.0, vDist);
-  for (int i = 0; i < 6; i++) { float fi = float(i); float a = fi * 2.399 + 0.6; vec2 d = vec2(cos(a), sin(a)); float L = 0.55 + fi * 0.42; float k = 6.2831853 / L;
+  for (int i = 0; i < 10; i++) { float fi = float(i); float a = fi * 2.399 + 0.6; vec2 d = vec2(cos(a), sin(a)); float L = 0.4 + fi * 0.5; float k = 6.2831853 / L;
     g += 0.009 * k * d * cos(k * dot(d, pw) - sqrt(9.8 * k) * uT + fi * 1.3) * (0.35 + 0.65 * rz) * L * 0.6; }
   vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
   vec3 V = normalize(cameraPosition - vW);
@@ -61,7 +61,13 @@ void main(){
   vec3 R = reflect(-V, N); R.y = abs(R.y);
   vec3 sky = mix(uHor, uSky, pow(clamp(R.y, 0.0, 1.0), 0.55));
   float F = 0.02 + 0.98 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
-  c = mix(c, sky, clamp(F, 0.0, 0.16));
+  if (uEnvOn > 0.5) {
+    // the real sky photo in the water: clouds and blue break up on the ripples (Schlick fresnel, as real water)
+    vec3 d = uEnvRot * normalize(vec3(R.x, max(R.y, 0.02), R.z));
+    vec2 uv = vec2(atan(d.z, d.x) * 0.15915494 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * 0.31830989 + 0.5);
+    vec3 env = min(texture2D(uEnv, uv).rgb, vec3(3.0));
+    c = mix(c, env, clamp(F * 1.1, 0.0, 0.78));
+  } else c = mix(c, sky, clamp(F, 0.0, 0.16));
   // sun or moon path: a narrow glint + a wide glow
   float sd = max(dot(R, uSun), 0.0);
   c += uSunCol * uGlint * (2.2 * pow(sd, 900.0) + 0.16 * pow(sd, 60.0));
@@ -169,7 +175,7 @@ export class Sea {
       uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uNear: { value: new THREE.Color() }, uFar: { value: new THREE.Color() }, uCrest: { value: new THREE.Color() },
       uSky: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uFoam: { value: new THREE.Color() }, uFog: { value: new THREE.Color() }, uStroke: { value: 1 }, uGlint: { value: 1 }, uWarm: { value: 0 }, uFD: { value: new THREE.Vector2(200, 2000) },
       uE: { value: Array.from({ length: MAXE }, () => new THREE.Vector4()) }, uEk: { value: new Array(MAXE).fill(0) }, uNE: { value: 0 },
-      uDrift: { value: new THREE.Vector2() }, uShore: { value: new THREE.Vector3(0, 10, 0) }, uShallow: { value: new THREE.Color('#5fd6cf') }, uK: { value: Array.from({ length: MAXK }, () => new THREE.Vector4()) }, uKd: { value: Array.from({ length: MAXK }, () => new THREE.Vector4()) }, uNK: { value: 0 },
+      uDrift: { value: new THREE.Vector2() }, uEnv: { value: null }, uEnvOn: { value: 0 }, uEnvRot: { value: new THREE.Matrix3() }, uShore: { value: new THREE.Vector3(0, 10, 0) }, uShallow: { value: new THREE.Color('#5fd6cf') }, uK: { value: Array.from({ length: MAXK }, () => new THREE.Vector4()) }, uKd: { value: Array.from({ length: MAXK }, () => new THREE.Vector4()) }, uNK: { value: 0 },
     };
     this.mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide });
     this.mesh = new THREE.Mesh(geo, this.mat); this.mesh.frustumCulled = false; this.mesh.receiveShadow = false; this.mesh.renderOrder = -1;

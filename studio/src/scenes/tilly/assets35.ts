@@ -31,9 +31,12 @@ const MODEL_LIST = ['vintage_radio_transceiver', 'lambis_shell', 'potted_plant_0
 
 export const ready35: Promise<unknown> = Promise.all([
   ...FILES.map(loadImg),
-  new HDRLoader().loadAsync(staticFile('ep35_tilly/ph/qwantani_morning_puresky/qwantani_morning_puresky_4k.hdr'))
+  new HDRLoader().loadAsync(staticFile('ep34_bridge/ph/kloofendal_48d_partly_cloudy_puresky/kloofendal_48d_partly_cloudy_puresky_4k.hdr'  /* Dec 15: Momin: «ضيف السما تاعتنا بحلقة الجسر» */))
     .then((tx) => { tx.mapping = THREE.EquirectangularReflectionMapping; SKY_HDR = tx; }).catch(() => null),
   ...MODEL_LIST.map((id) => new GLTFLoader().loadAsync(staticFile(`ep35_tilly/ph/${id}/${id}_1k.gltf`))
+    .then((g) => { MODELS.set(id, g.scene); }).catch(() => console.warn('ep35 model missing', id))),
+  // Dec 15 «حسن المكان»: ep34's real shrub for the hotel garden
+  ...([['shrub_04', 'ep34_bridge/ph/shrub_04/shrub_04_1k.gltf']] as const).map(([id, f]) => new GLTFLoader().loadAsync(staticFile(f))
     .then((g) => { MODELS.set(id, g.scene); }).catch(() => console.warn('ep35 model missing', id))),
 ]);
 

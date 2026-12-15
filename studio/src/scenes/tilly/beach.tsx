@@ -2,7 +2,7 @@ import React, {useLayoutEffect, useMemo} from 'react';
 import * as THREE from 'three';
 import {useThree} from '@react-three/fiber';
 import {Sea, type Wave} from '../../kit35/sea';
-import {SKY_HDR, ph, tx} from './assets35';
+import {SKY_HDR, ph, tx, model} from './assets35';
 
 /*
  * ep35 · THE BEACH (Mai Khao, Phuket, the morning of 26 Dec 2004), in metres.
@@ -289,6 +289,27 @@ function hotel() {
     for (let b = 0; b <= nB; b++) { wallB.setMatrixAt(kw++, f > 0 ? M.makeTranslation(H.x0 + b * (W / nB), y + H.fh / 2 - 0.1, H.z - 0.85) : M.makeScale(0, 0, 0)); }
   }
   for (const im of [slab, rail, door, jamb, wallB]) { im.castShadow = true; im.receiveShadow = true; im.instanceMatrix.needsUpdate = true; g.add(im); }
+  // Dec 15 «حسن المكان»: a cornice under each floor, a shaded arcade on the ground floor, wooden rail caps and plants on the balconies
+  const trim = new THREE.MeshStandardMaterial({color: '#efe4d0', roughness: 0.75});
+  for (let f = 1; f <= H.floors; f++) {
+    const c = new THREE.Mesh(new THREE.BoxGeometry(W + 0.4, 0.22, 0.35), trim); c.position.set((H.x0 + H.x1) / 2, GROUND_Y + f * H.fh - 0.2, H.z - 0.1); c.castShadow = c.receiveShadow = true; g.add(c);
+  }
+  const colM = new THREE.MeshStandardMaterial({color: '#f7f0e4', roughness: 0.8});
+  const col = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.17, 0.2, H.fh - 0.3, 14), colM, nB + 1);
+  for (let b = 0; b <= nB; b++) col.setMatrixAt(b, M.makeTranslation(H.x0 + b * (W / nB), GROUND_Y + (H.fh - 0.3) / 2, H.z - 2.2));
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(W, 0.35, 0.45), trim); beam.position.set((H.x0 + H.x1) / 2, GROUND_Y + H.fh - 0.3, H.z - 2.2);
+  const shade = new THREE.Mesh(new THREE.BoxGeometry(W, 0.12, 2.3), trim); shade.position.set((H.x0 + H.x1) / 2, GROUND_Y + H.fh - 0.16, H.z - 1.1);
+  for (const o of [col, beam, shade]) { o.castShadow = o.receiveShadow = true; g.add(o); }
+  col.instanceMatrix.needsUpdate = true;
+  const teak = new THREE.MeshStandardMaterial({...ph('wood_floor_deck', [6, 0.2]), color: '#c9a27c', roughness: 0.6});
+  const cap = new THREE.InstancedMesh(new THREE.BoxGeometry(H.bay - 0.3, 0.07, 0.16), teak, nB * (H.floors - 1));
+  let kc = 0;
+  for (let f = 1; f < H.floors; f++) for (let b = 0; b < nB; b++) {
+    const x = H.x0 + (b + 0.5) * (W / nB), y = GROUND_Y + f * H.fh;
+    cap.setMatrixAt(kc++, M.makeTranslation(x, y + 1.13, H.z - 1.66));
+    if (hs(b * 7 + f * 3) < 0.45 && Math.abs(x) > 2.5) { const pl = model('potted_plant_02', 0.75 + 0.3 * hs(b + f)); if (pl) { pl.position.set(x + (hs(b * f) < 0.5 ? -1.4 : 1.4), y + 0.09, H.z - 0.5); g.add(pl); } }
+  }
+  cap.instanceMatrix.needsUpdate = true; cap.castShadow = true; g.add(cap);
   return g;
 }
 
@@ -297,7 +318,9 @@ export const POOL = {x: 2, z: 44, w: 26, d: 9};
 function grounds() {
   const g = new THREE.Group();
   // the deck: tiles all round the pool (four pieces, so the pool is a real hole)
-  const P = POOL, dm = new THREE.MeshStandardMaterial({...ph('patio_tiles', [1, 1]), color: '#fff6ea', roughness: 0.85});
+  const P = POOL, pt = ph('patio_tiles', [1, 1]);
+  // Dec 15 «حسن المكان»: pale travertine (the patio set's own colour read orange): its tile relief only, on a warm stone white
+  const dm = new THREE.MeshStandardMaterial({normalMap: pt.normalMap, normalScale: new THREE.Vector2(0.8, 0.8), roughnessMap: pt.roughnessMap, color: '#e9e0cf', roughness: 0.9});
   const px0 = P.x - P.w / 2, px1 = P.x + P.w / 2, pz0 = P.z - P.d / 2, pz1 = P.z + P.d / 2;
   for (const [x0, x1, z0, z1] of [[-140, 140, 30, pz0], [-140, 140, pz1, 90], [-140, px0, pz0, pz1], [px1, 140, pz0, pz1]]) {
     const w = x1 - x0, d = z1 - z0, geo = new THREE.BoxGeometry(w, 0.3, d);
@@ -320,6 +343,20 @@ function grounds() {
   for (const [x0, x1] of [[-140, -2.2], [2.2, 140]]) {
     const w = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.9, 0.5), wm); w.position.set((x0 + x1) / 2, GROUND_Y + 0.15, 30.2); w.castShadow = w.receiveShadow = true; g.add(w);
   }
+  // Dec 15 «حسن المكان»: a planted bed inside the wall, and a hedge bed along the hotel (gaps for the paths)
+  const soil = new THREE.MeshStandardMaterial({color: '#5a4632', roughness: 1});
+  for (const [x0, x1, z, d] of [[-60, -3.2, 31.6, 1.6], [3.2, 60, 31.6, 1.6], [-46, -2.4, 55.6, 2.0], [2.4, 46, 55.6, 2.0]]) {
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.3, d), soil); bed.position.set((x0 + x1) / 2, GROUND_Y + 0.0, z); bed.receiveShadow = true; g.add(bed);
+    let i = 0;
+    for (let x = x0 + 0.7; x < x1 - 0.5; x += 1.3 + 0.9 * hs(x * 3.1 + z)) {
+      i++; const sh = model('shrub_04', 1.1 + 0.7 * hs(x + z * 7)); if (!sh) break;
+      sh.position.set(x, GROUND_Y + 0.12, z + (hs(x * 5) - 0.5) * d * 0.4); sh.rotation.y = hs(x * 11) * 6.3; g.add(sh);
+    }
+  }
+  // potted plants at the pool corners
+  for (const [x, z] of [[P.x - P.w / 2 - 1.3, P.z - P.d / 2 - 1.3], [P.x + P.w / 2 + 1.3, P.z - P.d / 2 - 1.3], [P.x - P.w / 2 - 1.3, P.z + P.d / 2 + 1.3], [P.x + P.w / 2 + 1.3, P.z + P.d / 2 + 1.3]]) {
+    const pl = model('potted_plant_02', 1.1); if (pl) { pl.position.set(x, GROUND_Y + 0.03, z); g.add(pl); }
+  }
   return g;
 }
 let STRIPES: THREE.CanvasTexture | null = null;
@@ -336,24 +373,72 @@ function umbrella(seed: number) {
   pole.position.y = 1.2; pole.castShadow = true; g.add(pole);
   const can = new THREE.Mesh(new THREE.ConeGeometry(1.35, 0.5, 12, 1, true), new THREE.MeshStandardMaterial({map: stripes(), side: THREE.DoubleSide, roughness: 0.85}));
   can.position.y = 2.35; can.rotation.y = seed; can.castShadow = true; g.add(can);
+  const val = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 0.16, 24, 1, true), can.material); val.position.y = 2.03; val.rotation.y = seed * 2; g.add(val);
+  const fin = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), pole.material); fin.position.y = 2.64; g.add(fin);
   g.rotation.z = (hs(seed) - 0.5) * 0.12;
   return g;
 }
+let TEAK: THREE.MeshStandardMaterial | null = null;
 function lounger(col: string) {
-  const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({color: col, roughness: 0.6});
-  const bed = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.08, 1.4), m); bed.position.set(0, 0.32, 0.2); g.add(bed);
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.08, 0.7), m); back.position.set(0, 0.55, -0.72); back.rotation.x = -0.75; g.add(back);
-  for (const [x, z] of [[-0.3, 0.8], [0.3, 0.8], [-0.3, -0.5], [0.3, -0.5]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.05), m); l.position.set(x, 0.15, z); g.add(l); }
+  // Dec 15 «حسن المكان»: a teak frame with a thick cushion, a towel on some
+  TEAK ??= new THREE.MeshStandardMaterial({...ph('wood_floor_deck', [0.6, 1]), color: '#d9b08a', roughness: 0.55});
+  const g = new THREE.Group(), m = TEAK, cm = new THREE.MeshStandardMaterial({color: col, roughness: 0.95});
+  const bed = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.06, 1.42), m); bed.position.set(0, 0.29, 0.2); g.add(bed);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.06, 0.72), m); back.position.set(0, 0.53, -0.72); back.rotation.x = -0.75; g.add(back);
+  const cu = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.09, 1.36), cm); cu.position.set(0, 0.36, 0.2); g.add(cu);
+  const cb = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.09, 0.68), cm); cb.position.set(0, 0.59, -0.68); cb.rotation.x = -0.75; g.add(cb);
+  for (const [x, z] of [[-0.3, 0.8], [0.3, 0.8], [-0.3, -0.5], [0.3, -0.5]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.3, 0.06), m); l.position.set(x, 0.14, z); g.add(l); }
+  g.traverse((o) => { o.castShadow = true; o.receiveShadow = true; });
+  return g;
+}
+
+// ---------------- a Thai longtail boat pulled up on the sand ----------------
+function longtail(seed: number) {
+  const g = new THREE.Group(), L = 9, Wd = 1.5;
+  // hull: a lofted shape, flat-ish bottom, bow rising high
+  const geo = new THREE.BufferGeometry(), N = 24, M = 9, pos: number[] = [], idx: number[] = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, z = (u - 0.5) * L;
+    const w = Wd / 2 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.08 + 0.04)), 0.6) * (u < 0.92 ? 1 : 0.3);
+    const top = 0.75 + 1.2 * Math.pow(Math.max(0, u - 0.7) / 0.3, 2.2), bot = 0.05 + 0.5 * Math.pow(Math.max(0, u - 0.75) / 0.25, 1.6);
+    for (let j = 0; j <= M; j++) { const a = Math.PI * (j / M); const x = -Math.cos(a) * w, y = top - (top - bot) * Math.sin(a) * (0.7 + 0.3 * Math.sin(a)); pos.push(x, y, z); }
+  }
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const uvs: number[] = []; for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) uvs.push(i / N * 3, j / M); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  const hull = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({...ph('wood_floor_deck', [1, 1]), color: '#b98a62', roughness: 0.7, side: THREE.DoubleSide}));
+  hull.castShadow = hull.receiveShadow = true; g.add(hull);
+  // painted band, ribbons on the bow, a canopy and the long-tail engine
+  const band = new THREE.Mesh(new THREE.BoxGeometry(Wd * 0.98, 0.1, L * 0.62), new THREE.MeshStandardMaterial({color: seed % 2 ? '#1f8fb0' : '#d8463a', roughness: 0.6})); band.position.set(0, 0.72, -0.2); g.add(band);
+  const RC = ['#ff4d5e', '#ffd23c', '#3cc9ff', '#ff8a3d', '#ffffff', '#7ad36a'];
+  for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.7, 0.02), new THREE.MeshStandardMaterial({color: RC[(i + seed) % 6], roughness: 0.8, side: THREE.DoubleSide}));
+    r.position.set((i - 2.5) * 0.06, 1.55, L * 0.47 - i * 0.03); r.rotation.x = 0.35 + 0.08 * i; g.add(r); }
+  const can = new THREE.Mesh(new THREE.BoxGeometry(Wd * 1.05, 0.05, 2.6), new THREE.MeshStandardMaterial({color: '#2f6f8f', roughness: 0.8})); can.position.set(0, 2.0, -0.6); g.add(can);
+  for (const [x, z] of [[-0.6, -1.8], [0.6, -1.8], [-0.6, 0.6], [0.6, 0.6]]) { const pst = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.3, 6), new THREE.MeshStandardMaterial({color: '#cfc6b8'})); pst.position.set(x, 1.35, z); g.add(pst); }
+  const eng = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.7), new THREE.MeshStandardMaterial({color: '#5b6066', roughness: 0.4, metalness: 0.5})); eng.position.set(0, 1.0, -L / 2 - 0.1); g.add(eng);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 3.2, 8), eng.material); shaft.rotation.x = Math.PI / 2 - 0.25; shaft.position.set(0, 0.62, -L / 2 - 1.7); g.add(shaft);
   g.traverse((o) => { o.castShadow = true; o.receiveShadow = true; });
   return g;
 }
 
 // ---------------- far land: headlands with forest ----------------
 function headlands() {
-  const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({color: '#4f7a4a', roughness: 1, flatShading: false});
-  const geo = new THREE.SphereGeometry(1, 48, 24);
-  const p = geo.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = 1 + 0.06 * Math.sin(x * 9 + z * 7) + 0.04 * Math.sin(x * 23 - y * 17 + z * 11); p.setXYZ(i, x * n, y * n, z * n); }
+  // Dec 15 «حسن المكان»: jungle-covered headlands: lumpy canopy in mixed greens, grey rock at the waterline
+  const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({vertexColors: true, roughness: 1});
+  const geo = new THREE.SphereGeometry(1, 128, 64);
+  const p = geo.attributes.position as THREE.BufferAttribute, cols = new Float32Array(p.count * 3);
+  const A = new THREE.Color('#2f5a2c'), B = new THREE.Color('#5f8a45'), R = new THREE.Color('#7d776c'), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const lump = 0.05 * Math.sin(x * 9 + z * 7) + 0.035 * Math.sin(x * 23 - y * 17 + z * 11) + 0.02 * Math.sin(x * 61 + y * 43 - z * 37) + 0.012 * Math.sin(x * 131 - z * 97 + y * 71);
+    const n = 1 + lump * (y > 0.4 ? 1 : 0.4); p.setXYZ(i, x * n, y * n, z * n);
+    const k = 0.5 + 0.5 * Math.sin(x * 41 + z * 29 + y * 13) * Math.sin(x * 17 - z * 53);
+    c.copy(A).lerp(B, k * 0.8 + lump * 4);
+    const rock = THREE.MathUtils.smoothstep(0.5, 0.36, y) * (0.7 + 0.3 * Math.sin(x * 70 + z * 50));
+    c.lerp(R, Math.max(0, Math.min(1, rock)));
+    cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
   geo.computeVertexNormals();
   for (const [x, z, sx, sy, sz] of [[-330, 40, 120, 48, 90], [-520, 120, 160, 70, 140], [360, 30, 140, 55, 100], [600, 110, 180, 80, 150], [0, 260, 600, 60, 90]]) {
     const h = new THREE.Mesh(geo, m); h.position.set(x, -sy * 0.35, z); h.scale.set(sx, sy, sz); g.add(h);
@@ -391,6 +476,9 @@ const WAVES35: Wave[] = [
   {ang: 1.45, len: 26, amp: 0.12, phase: 0}, {ang: 1.2, len: 14, amp: 0.07, phase: 1.7}, {ang: 1.9, len: 7.4, amp: 0.04, phase: 4.1}, {ang: 0.6, len: 4.6, amp: 0.025, phase: 2.4},
 ];
 
+const SKY_ROT = 1.55, HAZE = '#cbd8e5';
+/** the same turn three gives PMREM reflections (negated Euler), so the sea mirrors exactly the sky that is shown */
+const ENV_ROT = new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0, -SKY_ROT, 0)));
 export type BeachLight = {sun: THREE.Vector3; sunCol: string};
 /** the whole beach. Everything heavy is built once; per frame only uniforms, the sea and the palms' sway change. */
 export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; show?: boolean; prints?: [number, number, number, number][]}> = ({t, sw, light, show = true, prints = []}) => {
@@ -418,7 +506,7 @@ export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; show?: bo
       p.g.position.set(x, sandY(x, z), z); root.add(p.g); palms.push(p);
     }
     // umbrellas and loungers on the dry sand, Thai-style colours
-    const LC = ['#ffffff', '#f3efe6', '#ffffff', '#e8f4f6'];
+    const LC = ['#f6f2ea', '#2c93ad', '#f6f2ea', '#ee7a45'];
     let k = 0;
     for (let x = -44; x <= 44; x += 9) {
       k++;
@@ -427,14 +515,19 @@ export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; show?: bo
       const u = umbrella(k); u.position.set(x, sandY(x, z), z); root.add(u);
       for (const dx of [-0.6, 0.6]) { const l = lounger(LC[k % 4]); l.position.set(x + dx, sandY(x + dx, z + 0.3), z + 0.3); l.rotation.y = Math.PI + (hs(k * 3 + dx) - 0.5) * 0.3; root.add(l); }
     }
+    // two longtail boats pulled up above the waterline, bows to the sea
+    for (const [x, z, r, sd] of [[-29, 7.5, Math.PI + 0.25, 1], [33, 6.5, Math.PI - 0.3, 2]] as const) {
+      const b = longtail(sd); b.position.set(x, sandY(x, z) - 0.08, z); b.rotation.set(0.0, r, 0.06 * (sd === 1 ? 1 : -1)); root.add(b);
+    }
     return {root, sm, sea, surf, palms};
   }, []);
   useLayoutEffect(() => { scene.add(W.root); return () => { scene.remove(W.root); }; }, [scene, W]);
   useLayoutEffect(() => {
     if (SKY_HDR) { scene.background = SKY_HDR; scene.environment = SKY_HDR; }
-    scene.backgroundRotation.set(0, 1.2, 0); scene.environmentRotation.set(0, 1.2, 0);
-    scene.environmentIntensity = 0.55; scene.backgroundIntensity = 1.0;
-    scene.fog = new THREE.Fog('#d3e8ef', 140, 900);
+    // ep34's sky (kloofendal, partly cloudy): turned so its sun stands where ours shines from, over the sea to the right
+    scene.backgroundRotation.set(0, SKY_ROT, 0); scene.environmentRotation.set(0, SKY_ROT, 0);
+    scene.environmentIntensity = 0.6; scene.backgroundIntensity = 1.0;
+    scene.fog = new THREE.Fog(HAZE, 140, 900);
     gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.0;
     return () => { scene.fog = null; };
   }, [scene, gl]);
@@ -448,8 +541,10 @@ export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; show?: bo
     W.sea.mesh.position.y = sw.sea;
     W.sea.mat.transparent = true;
     (W.sea.mat.uniforms.uShore.value as THREE.Vector3).set(sw.sea / SLOPE, 7, 1);
-    W.sea.update(t, camera, {sun: light.sun, sunCol: light.sunCol, near: '#16a5b2', far: '#1c78a6', crest: '#7ce8e0', sky: '#79bfea', horizon: '#d8eef2', foam: '#ffffff',
-      stroke: 0.75, sunGlint: 0.9, fog: '#d3e8ef', fogD: [220, 1500], warm: 0.1});
+    const su0 = W.sea.mat.uniforms; if (SKY_HDR) { su0.uEnv.value = SKY_HDR; su0.uEnvOn.value = 1; (su0.uEnvRot.value as THREE.Matrix3).copy(ENV_ROT); }
+    // Dec 15: «حسن البحر»: deeper, truer water (turquoise only in the shallows), the real sky mirrored in it, painted strokes only a hint
+    W.sea.update(t, camera, {sun: light.sun, sunCol: light.sunCol, near: '#0e7f90', far: '#0b4c74', crest: '#4fc9c6', sky: '#6f9fd6', horizon: '#cbd8e5', foam: '#ffffff',
+      stroke: 0.18, sunGlint: 0.9, fog: HAZE, fogD: [260, 1600], warm: 0.05});
     const su = (W.surf.material as THREE.ShaderMaterial).uniforms; su.uT.value = t; su.uSea.value = sw.sea; su.uFroth.value = sw.froth; W.surf.position.y = sw.sea + 0.035;
     // palms breathe in the sea breeze
     for (const p of W.palms) p.crown.children.forEach((f, i) => { if (f.userData.a === undefined) return; f.rotation.z = 0.05 * Math.sin(t * 1.3 + p.seed + i * 0.7); f.rotation.y = f.userData.a + 0.03 * Math.sin(t * 0.9 + i); });
