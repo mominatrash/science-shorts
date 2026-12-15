@@ -136,7 +136,7 @@ const DIST = (() => {
 const distAt = (k: Who, tau: number) => { const d = DIST[k], u = clamp((tau - TL2) * 120, 0, d.length - 1), i = Math.floor(u), j = Math.min(i + 1, d.length - 1); return lerp(d[i], d[j], u - i); };
 /** angle keys (rad, absolute heading); env eases between them */
 const TURNS: Record<Who, [number, number][]> = {
-  tilly: [[25.55, 0.92 * Math.PI], [25.95, 5.1], [26.8, 5.1], [27.2, 6.84], [27.95, 6.84], [28.3, 7.3], [29.3, 7.3], [29.7, 6.84], [33.9, 6.84], [34.35, 9.6], [34.85, 9.6], [35.2, 12.5], [JUMP0, 12.5], [JUMP, 12.57], [37.6, 12.57]],
+  tilly: [[25.55, 0.92 * Math.PI], [25.95, 5.1], [26.8, 5.1], [27.2, 6.84], [27.95, 6.84], [28.4, 4.6], [29.25, 4.6], [29.7, 6.84], [33.9, 6.84], [34.35, 9.6], [34.85, 9.6], [35.2, 12.5], [JUMP0, 12.5], [JUMP, 12.57], [37.6, 12.57]],
   holly: [[26.2, Math.PI / 2], [26.9, 4.64], [34.4, 4.64], [34.9, 6.3], [JUMP, 6.3]],
   mum: [[26.3, Math.PI / 2], [27.0, 3.7], [30.55, 3.7], [31.0, 5.6], [31.95, 5.6], [32.4, 3.7], [JUMP0, 3.7], [JUMP, Math.PI], [43.9, Math.PI], [44.3, 0.11], [47.4, 0.11]],
   dad: [[25.9, Math.PI / 2], [26.3, 3.2], [27.4, 3.2], [27.9, Math.PI], [33.8, Math.PI], [34.3, 0.5], [35.0, 0.5], [35.35, 0.15], [JUMP0, 0.15], [JUMP, 0.0], [37.5, 0.0], [37.8, 0.3]],
@@ -170,8 +170,10 @@ function family2(t: number): Actor[] {
     const plead = sm(32.0, 32.4, t) * (1 - sm(34.5, 34.9, t)), toSea = sm(28.1, 28.4, t) * (1 - sm(29.15, 29.4, t)), toHotel = sm(29.75, 30.0, t) * (1 - sm(30.8, 31.2, t));
     mk('tilly', 0.4, TILLY, 1, face, (hips, turn, [r, l]) => {
       let R = r, L = l;
-      if (toSea > 0) { const p = pointHand(hips, turn, 2.2, 1.2, 1.0); if (Math.sin(turn - 2.2) >= 0) R = lerpV(r, p, toSea); else L = lerpV(l, p, toSea); }
-      if (toHotel > 0) R = lerpV(r, pointHand(hips, turn, 0.0, 1.45, 0.85), toHotel);
+      // headings chosen so the arm reads across the frame (the sea is back-left of camera view, the hotel behind it, up the beach to the right)
+      const point = (a: number, up: number, reach: number, u: number) => { const p = pointHand(hips, turn, a, up, reach); if (Math.sin(turn - a) >= 0) R = lerpV(R, p, u); else L = lerpV(L, p, u); };
+      if (toSea > 0) point(3.9, 1.15, 1.05, toSea);
+      if (toHotel > 0) point(0.75, 1.3, 1.0, toHotel);
       if (plead > 0) { const j = 0.05 * Math.sin(t * 9); R = lerpV(R, local(hips, turn, 0.3, 0.8 + j, 0.5), plead); L = lerpV(L, local(hips, turn, -0.3, 0.8 - j, 0.5), plead); }
       return [R, L];
     }, {faceY: 0.04 * (1 - sm(25.6, 26.0, t)) + 0.1 * sm(37.6, 38.0, t), turn: t > JUMP ? 0.55 * sm(37.6, 38.1, t) : 0, tilt: 0.06 * Math.sin(t * 2.2) * plead}, 0.025 * plead * Math.abs(Math.sin(t * 9)), 0.04 + 0.06 * plead);
@@ -243,7 +245,7 @@ function guardActor(t: number): Actor {
   const hips = st.hips, [r0, l0] = swingHands(hips, turn, st.fwdR, 0);
   const radio = sm(RADIO_UP[0], RADIO_UP[0] + 0.3, t) * (1 - sm(RADIO_UP[1], RADIO_UP[1] + 0.3, t));
   const wave = sm(42.55, 42.85, t), w1 = Math.sin((t - 42.55) * 7.5), w2 = Math.sin((t - 42.55) * 7.5 + 2.2);
-  let hR = lerpV(r0, local(hips, turn, 0.42, 1.62, 0.12), radio), hL = l0;
+  let hR = lerpV(r0, local(hips, turn, 0.6, 1.48, 0.34), radio), hL = l0;
   if (wave > 0) { hR = lerpV(hR, local(hips, turn, 0.55 + 0.25 * w1, 2.05, 0.25), wave); hL = lerpV(hL, local(hips, turn, -0.55 - 0.25 * w2, 2.05, 0.25), wave); }
   const shout = t > 42.6 && Math.sin(t * 6.3) > -0.4;
   const face: Face = t > 42.55 ? {...F.scared, mouthOpen: shout ? 1 : 0.5, mouthScale: shout ? 1.25 : 0.9} : t > 41.4 ? F.worried : t > 37.9 ? F.stern : F.calm;
@@ -254,9 +256,9 @@ function guardActor(t: number): Actor {
 const Radio: React.FC<{t: number}> = ({t}) => {
   const g = useMemo(() => {
     const o = new THREE.Group(), body = new THREE.MeshStandardMaterial({color: '#1d2126', roughness: 0.55});
-    const b = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.13, 0.035), body); b.castShadow = true; o.add(b);
-    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.009, 0.09, 8), body); ant.position.set(0.018, 0.105, 0); o.add(ant);
-    const led = new THREE.Mesh(new THREE.SphereGeometry(0.008, 8, 6), new THREE.MeshStandardMaterial({color: '#ffb02e', emissive: '#ff9a1a', emissiveIntensity: 0})); led.position.set(-0.016, 0.068, 0.012); o.add(led);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.18, 0.05), body); b.castShadow = true; o.add(b);
+    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.012, 0.12, 8), body); ant.position.set(0.026, 0.145, 0); o.add(ant);
+    const led = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 6), new THREE.MeshStandardMaterial({color: '#ffb02e', emissive: '#ff9a1a', emissiveIntensity: 0})); led.position.set(-0.022, 0.092, 0.026); o.add(led);
     o.userData.led = led; return o;
   }, []);
   const a = guardActor(t), h = a.pose.handR;
@@ -410,12 +412,13 @@ export const GUARD_AT: [number, number] = [1.1, 29.9];
 const HOTEL_KEYS: Key[] = [
   K(35.8, [-1.0, GY + 1.6, 33.7], [-0.4, GY + 0.75, 27.0], 46),         // (never seen)
   K(JUMP, [-0.2, GY + 1.6, 33.6], [-0.55, GY + 0.75, 27.2], 46),
-  K(37.4, [1.5, GY + 1.55, 33.3], [0.2, GY + 0.85, 28.0], 44),          // «قال للحارس»: dad's face over the guard's shoulder
-  K(40.3, [1.55, GY + 1.5, 32.7], [0.2, GY + 0.95, 28.3], 40),
-  K(41.0, [3.1, GY + 1.45, 31.6], [1.0, GY + 1.15, 29.6], 42),           // «وصله بلاغ»: round the guard to his face, the radio at his ear
-  K(41.6, [3.0, GY + 1.35, 28.6], [1.1, GY + 1.25, 29.9], 40),
-  K(42.5, [2.9, GY + 1.4, 28.3], [1.1, GY + 1.3, 29.9], 40),
-  K(43.3, [3.4, GY + 2.6, 31.6], [0.3, GY + 0.6, 22.0], 46),            // «ينبه الناس»: up and round behind him, the beach below
+  K(37.4, [1.5, GY + 1.55, 33.3], [0.28, GY + 0.85, 28.0], 47),          // «قال للحارس»: dad's face over the guard's shoulder
+  K(40.3, [1.55, GY + 1.5, 32.7], [0.28, GY + 0.95, 28.3], 43),
+  K(41.0, [3.0, GY + 1.45, 30.4], [1.15, GY + 1.2, 29.9], 42),          // «وصله بلاغ»: round his radio side to his face
+  K(41.6, [1.75, GY + 1.35, 28.1], [1.05, GY + 1.25, 29.9], 40),         // «أكد كلام تيلي»: three-quarter close-up, radio at his mouth
+  K(42.3, [2.5, GY + 1.45, 28.5], [1.05, GY + 1.3, 29.9], 42),
+  K(42.9, [2.9, GY + 1.8, 30.6], [1.1, GY + 1.15, 29.9], 46),            // «ينبه الناس»: orbit his side as the arms go up
+  K(43.5, [1.9, GY + 2.3, 32.6], [1.0, GY + 1.0, 28.5], 46),             // behind him, the beach below
   K(44.3, [1.0, GY + 3.0, 33.6], [-0.5, 0.3, 14.0], 46),               // the guard waving from the steps, people hurrying up the sand, mum running
   K(TILLY_DUR, [1.0, GY + 3.0, 33.6], [-0.5, 0.3, 14.0], 46),
 ];
