@@ -1,3 +1,3 @@
-0100,0250,0450,0600,0845,0850,0870,1000,1080,1250,1500,1700,1900,2000
-# round 19: the drop to the front of the column goes over the hats (1.1 m clear); final review pass before the full render
+0070,0100,0125,0530,1592
+# round 20: «يسار، يمين، يسار» from between the files, ahead of them (the tower had pushed the lens into the front man), plus the two closest passes over heads
 scale 0.5

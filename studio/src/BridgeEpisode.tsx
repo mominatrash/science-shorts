@@ -636,6 +636,7 @@ const KEYS: Key[] = [
 /*
  * the camera after the kit's review (camera_and_cuts.md: never inside a mesh, nothing at the lens, no sweep across a face).
  * CAM.kit = false (or test variant 10) gives back the camera as it was. Three moves are fixed:
+ *  - «يسار، يمين، يسار»: the tower pushed the lens sideways into the front man's chest; it now stays between the files, ahead of them.
  *  - «بس خطواتهم كلها وحدة» → «تعجبهم الهزة»: the drop from over the west rail to the front of the column went through
  *    the front man's hat; it now goes forward first, above the heads and ahead of the front row, then down in front of them.
  *  - «فيطلعون كلهم عايشين»: they came up the bank through the lens; the camera now rises over them as they arrive.
@@ -644,9 +645,11 @@ const KEYS: Key[] = [
  */
 export const CAM = {kit: true};
 const camKit = (keys: Key[]): Key[] => {
-  const drop = new Set([A(17, 0.95), A(18, 0.14)]);
+  const drop = new Set([A(1, 0.2), A(1, 0.92), A(17, 0.95), A(18, 0.14)]);
   const tF = A(12, 0.97);
   return [...keys.filter(([t]) => !drop.has(t)),
+    // «يسار، يمين، يسار»: the tower pushed the lens sideways into the front man's chest; now from between the files, 3 m ahead, faces and boots
+    ...MARCHING(A(1, 0.2), A(1, 0.92), -0.9, 0.6, [0.2, 0.2], [172, 168], [9, 8], [4.6, 4.3], [46, 46]),
     PA(tF, [-0.9, 4.7, frontZ(tF) - 1.8], col(tF, -0.2, 1.2, 0.4), 50),
     K(A(17, 0.95), [0, 1.15, -16.4], 189, 24, 5.6, 52),
     PA(A(18, 0.04), [-0.2, 5.2, -21.4], [0, 0.6, -17.6], 52),
