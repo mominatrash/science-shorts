@@ -33,7 +33,7 @@ export const F = {
   calm: {eyes: 'moon', lid: 0.45, mouth: 'line'} as Face,
   smile: {eyes: 'moon', lid: 0.42, mouth: 'smile'} as Face,
   happy: {eyes: 'arc', mouth: 'smile'} as Face,
-  curious: {eyes: 'moon', lid: 0.3, mouth: 'smirk', brows: {ang: 0.12, height: 0.04}} as Face,
+  curious: {eyes: 'moon', lid: 0.78, mouth: 'smirk', brows: {ang: 0.12, height: 0.04}} as Face,
   // Momin, Dec 15: the crooked ~ mouth on her shock at the foam looked bad: the skill's scared face, "O O" with a small round whistle mouth
   worried: {eyes: 'O', mouth: 'o', mouthOpen: 0.8, mouthScale: 1, brows: {ang: 0.26, height: 0.06}} as Face,
   scared: {eyes: 'O', mouth: 'o', mouthOpen: 1, brows: {ang: 0.32, height: 0.08}} as Face,

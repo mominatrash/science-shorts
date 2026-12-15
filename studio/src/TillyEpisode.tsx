@@ -120,7 +120,7 @@ function classActors(t: number): Actor[] {
         footR: {p: local(hips, turn, 0.17, -0.74, 0.52), heading: turn, toe: 0.25}, footL: {p: local(hips, turn, -0.17, -0.74, 0.5), heading: turn, toe: 0.25},
         kneePoleR: dl(turn, 0.1, 0.6, 1), kneePoleL: dl(turn, -0.1, 0.6, 1),
         handR: chin ? local(hips, turn, 0.1, 1.5, 0.5) : desk(0.22), handL: me ? desk(-0.12) : desk(-0.24),
-        face: blinking(me ? (t > W.quake - 0.2 ? F.worried : {eyes: 'moon', lid: 0.05, mouth: 'o', mouthOpen: 0.45, mouthScale: 0.75, brows: {ang: 0.16, height: 0.08}} as Face) : KID_FACES[i % KID_FACES.length], f, seed)}});
+        face: blinking(me ? (t > W.quake - 0.2 ? F.worried : {eyes: 'moon', lid: 0.9, mouth: 'o', mouthOpen: 0.45, mouthScale: 0.75, brows: {ang: 0.16, height: 0.08}} as Face) : KID_FACES[i % KID_FACES.length], f, seed)}});
   });
   // the teacher: stands by the TV, half to the class, and points at the screen as he explains
   const h = Math.PI - 0.4, hips: K3 = [0, 1.18, 0], talk = sm(W.teacher - 0.4, W.teacher + 0.1, t);
@@ -168,11 +168,11 @@ const CLASS_KEYS: Key[] = (() => {
   // round Tilly: from over her shoulder (watching the clip) to her face, lit by the screen
   const H = TILLY_HEAD, orbit = (time: number, az: number, r: number, up: number, q: K3, fov: number) =>
     add(time, [H[0] + r * Math.sin(az), H[1] + up, H[2] + r * Math.cos(az)], q, fov);
-  orbit(13.3, 2.65, 1.7, 0.3, [0.9, 1.2, 2.6], 42);
-  orbit(13.7, 2.0, 1.65, 0.2, [H[0] + 0.1, H[1] + 0.05, H[2] + 1.0], 40);
-  orbit(14.05, 1.3, 1.6, 0.12, [H[0], H[1] + 0.02, H[2] + 0.2], 38);
-  orbit(14.4, 0.85, 1.55, 0.1, H, 36);
-  orbit(W.teacher, 0.75, 1.55, 0.1, H, 36);
+  orbit(13.3, 2.65, 1.9, 0.3, [0.9, 1.2, 2.6], 42);
+  orbit(13.7, 2.0, 2.0, 0.22, [H[0] + 0.1, H[1] + 0.05, H[2] + 1.0], 42);
+  orbit(14.05, 1.3, 2.1, 0.16, [H[0], H[1] - 0.05, H[2] + 0.2], 42);
+  orbit(14.4, 0.85, 2.05, 0.14, [H[0], H[1] - 0.08, H[2]], 40);
+  orbit(W.teacher, 0.75, 2.05, 0.14, [H[0], H[1] - 0.08, H[2]], 40);
   // «معلم الجغرافيا»: round behind her again, the teacher and his TV ahead
   orbit(15.15, 1.6, 1.7, 0.25, [H[0] - 0.4, 1.25, H[2] + 1.8], 40);
   orbit(15.6, 2.6, 1.8, 0.35, [0.3, 1.35, 2.9], 42);

@@ -192,8 +192,15 @@ function buildClassroom(): Cls {
   const dp = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.5), new THREE.MeshStandardMaterial({map: displayTex(), roughness: 0.9})); dp.position.set(-0.2, 1.75, z0 + 0.01); root.add(dp);
   const ck = new THREE.Mesh(new THREE.CircleGeometry(0.17, 40), new THREE.MeshStandardMaterial({map: clockTex(), roughness: 0.4})); ck.rotation.y = Math.PI / 2; ck.position.set(x0 + 0.01, 2.45, -0.6); root.add(ck);
   // the door, back-left
-  const doorM = new THREE.MeshStandardMaterial({...ph('wood_floor_deck', [1, 2]), color: '#c99a68', roughness: 0.6});
-  const door = box(0.05, 2.05, 0.92, doorM, x0 + 0.03, 1.025, -3.0); root.add(door);
+  // painted school door (the plank scan read as a brick wall from across the room): a frame, a glass panel, a steel handle and kick plate
+  const doorM = new THREE.MeshStandardMaterial({...ph('plastered_wall', [0.6, 1.2]), color: '#5d7f99', roughness: 0.55});
+  const frameM = new THREE.MeshStandardMaterial({color: '#e9e4d8', roughness: 0.5});
+  const steelD = new THREE.MeshStandardMaterial({color: '#c9ccd0', roughness: 0.3, metalness: 0.9});
+  root.add(box(0.06, 2.15, 1.04, frameM, x0 + 0.02, 1.075, -3.0));
+  const door = box(0.05, 2.05, 0.92, doorM, x0 + 0.05, 1.025, -3.0); root.add(door);
+  root.add(box(0.01, 0.5, 0.32, new THREE.MeshStandardMaterial({color: '#9fb6c4', roughness: 0.08, metalness: 0.2}), x0 + 0.08, 1.5, -3.15));
+  root.add(box(0.05, 0.03, 0.14, steelD, x0 + 0.1, 1.0, -2.68));
+  root.add(box(0.01, 0.22, 0.88, steelD, x0 + 0.08, 0.13, -3.0));
   // pupils' desks and chairs: 3 rows of 4, facing the front (+z)
   for (const p of DESKS) {
     const ch = model('SchoolChair_01', 0.78); if (ch) { ch.position.set(p[0], 0, p[1]); ch.rotation.y = (hs(p[0] * 3 + p[1]) - 0.5) * 0.08; root.add(ch); }

@@ -47,7 +47,7 @@ function sandMaterial() {
   const m = new THREE.MeshStandardMaterial({...ph(SAND_SCAN, [1, 1], '2k'), color: '#ffffff', roughness: 1, metalness: 0});
   m.normalScale.set(0.9, 0.9); 
   const U = {uT: {value: 0}, uP: {value: 7}, uR: {value: 2}, uSea: {value: 0}, uWet: {value: 3}, uFroth: {value: 0}, uSlope: {value: SLOPE},
-    uPrints: {value: Array.from({length: MAX_PRINTS}, () => new THREE.Vector4())}, uNP: {value: 0}};
+    uWetMap: {value: ph(WET_SCAN, [1, 1], '2k').map}, uPrints: {value: Array.from({length: MAX_PRINTS}, () => new THREE.Vector4())}, uNP: {value: 0}};
   m.userData.U = U;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
@@ -55,7 +55,7 @@ function sandMaterial() {
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 uniform float uT, uP, uR, uSea, uWet, uFroth, uSlope; varying vec3 vWp;
-uniform vec4 uPrints[${MAX_PRINTS}]; uniform int uNP;
+uniform vec4 uPrints[${MAX_PRINTS}]; uniform int uNP; uniform sampler2D uWetMap;
 ${NOISE}
 float gWater, gFoam, gWet, gPrint, gRel;
 /** the sand's small relief (m): footprints left by the family, wind ripples on the dry sand, fine rills where the backwash ran */
@@ -118,14 +118,18 @@ gRel = relief(vWp.xz, gWet, gWater);
   vec4 tB = texture2D(map, uvB);
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * tB.rgb, smoothstep(0.35, 0.65, fbm2(p * 0.13 + 11.0)) * 0.7);
   float mac = fbm2(p * 0.045) ;
-  // Mai Khao's sand is pale cream: the scan (a brown beach) is lifted and desaturated, its grain kept
-  diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 0.6) * vec3(2.9, 3.0, 2.85);
+  // Mai Khao's sand is pale cream: the real scan is lifted a little and its stray green bits muted, its grain kept
+  diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 0.7) * vec3(1.75, 1.82, 1.95);
+  // the damp band: a second real scan (smooth, packed, darker), blended in where the swash wets it
+  vec3 wetC = texture2D(uWetMap, vMapUv * 0.8 + vec2(0.13, 0.41)).rgb;
+  wetC = mix(vec3(dot(wetC, vec3(0.3, 0.59, 0.11))), wetC, 0.75) * vec3(2.2, 2.3, 2.4);
+  diffuseColor.rgb = mix(diffuseColor.rgb, wetC, smoothstep(0.15, 0.85, gWet));
   diffuseColor.rgb *= 0.9 + 0.2 * mac;                                         // big soft patches so the scan does not tile
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.93, 0.95, 1.0), smoothstep(0.6, 0.9, fbm2(p * 0.11 + 4.0)) * 0.6);
   float d = vWp.z - uSea / uSlope;
   float tide = smoothstep(0.8, 0.0, abs(d - max(uWet, 0.0) - 1.6 - 0.8 * fbm2(vec2(p.x * 0.07, 2.0)))) * smoothstep(0.35, 0.7, fbm2(p * vec2(0.6, 2.0)));
   diffuseColor.rgb *= 1.0 - 0.18 * tide;                                       // the old high-water line: a scatter of darker bits
-  diffuseColor.rgb *= mix(vec3(1.0), vec3(0.74, 0.72, 0.7), gWet);                                    // wet sand: darker
+  diffuseColor.rgb *= mix(vec3(1.0), vec3(0.9, 0.89, 0.88), gWet);                                    // wet sand: darker
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.92, 0.9) + vec3(0.03, 0.12, 0.13), gWater * 0.8); // the sheet of water: sand seen through turquoise
   diffuseColor.rgb *= 1.0 - 0.07 * gPrint * (1.0 - gWet) - 0.12 * gPrint * gWet;           // the inside of a print: a touch darker, wetter
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.93, 0.93), gFoam); }`)
@@ -143,7 +147,8 @@ normal = normalize(mix(normal, normalize(vNormal), clamp(gWater * 1.2, 0.0, 0.9)
 /** metres covered by one tile of the sand scan (the scan is about a 1.5 m patch of real beach) */
 export const SAND_TILE = 1.4;
 /** the Poly Haven sand scan in use */
-export const SAND_SCAN = 'coast_sand_01';
+export const SAND_SCAN = 'sand_01';     // Dec 15: Poly Haven's palest real sand scan (trodden dry sand)
+export const WET_SCAN = 'damp_beach_sand'; // the damp band the swash leaves
 export const MAX_PRINTS = 96;
 function sandGeo() {
   const W = 700, Z0 = -60, Z1 = 140, nx = 280, nz = 200;

@@ -8,7 +8,7 @@ import {staticFile} from 'remotion';
  * Everything is loaded once, before the first frame (ready35); textures are cached per file + repeat so the GPU holds each once.
  */
 const PH_TEX: [string, string][] = [
-  ['coast_sand_01', '2k'], ['aerial_beach_01', '1k'], ['white_stucco', '1k'], ['square_tiles', '1k'], ['patio_tiles', '1k'],
+  ['sand_01', '2k'], ['damp_beach_sand', '2k'], ['aerial_beach_01', '1k'], ['white_stucco', '1k'], ['square_tiles', '1k'], ['patio_tiles', '1k'],
   ['wood_floor_deck', '1k'], ['clay_roof_tiles', '1k'], ['plastered_wall', '1k'], ['old_linoleum_flooring_01', '1k'],
 ];
 const FILES: string[] = [
