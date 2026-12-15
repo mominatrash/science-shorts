@@ -464,7 +464,7 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
               </group>
             ))}
             <mesh material={m.beamSt} position={[0, TOWER_H - 0.35, e * TOWER_Z]} castShadow><boxGeometry args={[2 * TOWER_X + 0.9, 0.7, 1.0]} /></mesh>
-            <mesh material={m.abutSt} position={[0, -0.85, e * (HALF + 0.4)]} castShadow receiveShadow><boxGeometry args={[DECK_W + 2.4, 1.7, 1.6]} /></mesh>
+            <mesh material={m.abutSt} position={[0, -0.99, e * (HALF + 0.4)]} castShadow receiveShadow><boxGeometry args={[DECK_W + 2.4, 1.7, 1.6]} /></mesh>
           </group>
         ))}
       </Ink>

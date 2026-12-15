@@ -25,7 +25,30 @@ export type Actor = {
   hat?: Hat34;
   musket?: K3; // the musket's direction (D space), its butt in the right hand
   air?: boolean; // off the ground: no contact shadow
+  spit?: number; // seconds since he spat out a mouthful of river (Momin, Dec 15: head shake + a puff of water out of the water)
 };
+/** a hat that is not on anybody's head (the shako the river took): world position, rotation (rad), metres per D */
+export type LooseHat = {pos: V3W; rot: V3W; s: number; hat: Hat34};
+// the spat water: a handful of drops in pale river blue, shared by everybody
+const DROP_GEO = new THREE.SphereGeometry(1, 10, 8);
+const DROP_MAT = new THREE.MeshStandardMaterial({color: '#d6ecf6', roughness: 0.12, metalness: 0, transparent: true, opacity: 0.88});
+function spitDrops(grp: THREE.Object3D, c: THREE.Object3D, tau: number, waterY: number) {
+  const head = c.userData.head as THREE.Object3D | undefined;
+  if (!head || tau < 0 || tau > 0.75) return;
+  c.updateMatrixWorld(true);
+  const mouth = grp.worldToLocal(head.localToWorld(new THREE.Vector3(0, -0.2, 0.5)));
+  const fwd = grp.worldToLocal(head.localToWorld(new THREE.Vector3(0, -0.2, 1.5))).sub(mouth).setY(0).normalize();
+  const side = new THREE.Vector3(fwd.z, 0, -fwd.x);
+  for (let k = 0; k < 14; k++) {
+    const t = tau - k * 0.012; if (t <= 0) continue;       // a short stream, not one blob
+    const v = 3.4 + 1.6 * hs(k * 3.7), sp = (hs(k * 5.1) - 0.5) * 0.7, up = 1.4 + 1.2 * hs(k * 2.3);
+    const p = mouth.clone().addScaledVector(fwd, v * t).addScaledVector(side, sp * v * t * 0.35);
+    p.y += up * t - 0.5 * 20 * t * t;                       // gravity in D/s² (one D is about half a metre)
+    if (p.y < waterY) continue;                               // back in the river
+    const m = new THREE.Mesh(DROP_GEO, DROP_MAT); m.position.copy(p); m.scale.setScalar((0.035 + 0.035 * hs(k * 9.3)) * (1 - 0.4 * Math.min(1, t / 0.6)));
+    grp.add(m);
+  }
+}
 type V3W = [number, number, number];
 
 const Y = new THREE.Vector3(0, 1, 0);
@@ -48,7 +71,7 @@ function oldLook(st: Style3) {
 /** does this person wear the old face? share 0 = everyone the kit's, 1 = everyone the old one */
 export const wearsOld = (st: Style3, share: number) => share > 0 && hs((st.seed ?? 1) * 7.3 + 0.5) < share;
 
-export const KitActors: React.FC<{actors: Actor[]; sunDir: V3W; site: SiteLight; oldShare?: number; noShadow?: boolean}> = ({actors, sunDir, site, oldShare = 0, noShadow = false}) => {
+export const KitActors: React.FC<{actors: Actor[]; sunDir: V3W; site: SiteLight; oldShare?: number; noShadow?: boolean; loose?: LooseHat[]; waterY?: number}> = ({actors, sunDir, site, oldShare = 0, noShadow = false, loose = [], waterY = -99}) => {
   const scene = useThree((s) => s.scene), camera = useThree((s) => s.camera), invalidate = useThree((s) => s.invalidate);
   const root = useMemo(() => new THREE.Group(), []);
   useLayoutEffect(() => { scene.add(root); return () => { scene.remove(root); }; }, [scene, root]);
@@ -75,9 +98,16 @@ export const KitActors: React.FC<{actors: Actor[]; sunDir: V3W; site: SiteLight;
         const hand = (c.userData.joints.handR as THREE.Vector3).clone(), d = new THREE.Vector3(...a.musket).normalize();
         const m = makeMusket(light); m.position.copy(hand.addScaledVector(d, -0.32)); m.quaternion.setFromUnitVectors(Y, d); grp.add(m);
       }
+      if (a.spit !== undefined) spitDrops(grp, c, a.spit, (waterY - a.pos[1]) / a.s);
       applySiteLight(grp, site);
       if (!noShadow) grp.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !(m.material as THREE.Material).transparent) m.castShadow = true; });
       built.push(c);
+    }
+    for (const h of loose) {
+      if (!fr.intersectsSphere(new THREE.Sphere(new THREE.Vector3(...h.pos), h.s * 1.2))) continue;
+      const g = new THREE.Group(); g.position.set(...h.pos); g.rotation.set(...h.rot); g.scale.setScalar(h.s);
+      g.add(makeHat34(h.hat, light)); root.add(g); applySiteLight(g, site);
+      if (!noShadow) g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.castShadow = true; });
     }
     invalidate();
     return () => {

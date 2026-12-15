@@ -88,8 +88,10 @@ export function kitTowers(T: {X: number; Z: number; H: number; HALF: number; DEC
     B.box(2 * T.X + 1.1, 0.14, 1.15, cap, 0, T.H + 0.02, e * T.Z, 0.04);
     B.box(0.5, 0.82, 1.06, cap, 0, T.H - 0.38, e * T.Z, 0.05);
     // the abutment under the deck end, with a coping
-    B.box(T.DECK_W + 2.4, 1.7, 1.6, dark, 0, -0.85, e * (T.HALF + 0.4), 0.06);
-    B.box(T.DECK_W + 2.6, 0.16, 1.75, cap, 0, -0.09, e * (T.HALF + 0.4), 0.04); // top 1 cm under the road: feet never sink into it
+    // both sit clearly under the ground and the road (tops at -0.14 and -0.06): with the old tops at 0 and -0.01 they shared
+    // the ground's plane and flickered through it as a strip of stones at both ends of the bridge (z-fighting)
+    B.box(T.DECK_W + 2.4, 1.7, 1.6, dark, 0, -0.99, e * (T.HALF + 0.4), 0.06);
+    B.box(T.DECK_W + 2.6, 0.16, 1.75, cap, 0, -0.14, e * (T.HALF + 0.4), 0.04);
   }
   const g = B.done();
   // the sign over the road, facing the people coming onto the bridge, on both ends (kit: bold, 1-4 words, emissive so the light does not wash it out)

@@ -20,7 +20,10 @@ import {
 } from './scenes/bridge/world';
 import {Life} from './scenes/bridge/life';
 import caps from './captions/ep34_bridge.words.json';
-import {Actor, KitActors, S_ADULT, stepFeet, type K3, type XZ} from './scenes/bridge/actors34';
+// the caption words on the current voice (v5): each word's time from the voice's own word alignment, carried through the speed-up and
+// the pause trims, then put on the real start of the sound after each pause. The scenes keep their timing from ep34_bridge.words.json.
+import capsV5 from './captions/ep34_bridge.caps_v5.json';
+import {Actor, KitActors, S_ADULT, stepFeet, type K3, type LooseHat, type XZ} from './scenes/bridge/actors34';
 import {ARMY_HAT, DAD_STYLE, F, KID_STYLE, OFFICER_HAT, OFFICER_STYLE, SOLDIER_HAT, armyStyle, blinking, crowdStyle, soldierStyle} from './scenes/bridge/cast34';
 import {local, type Face as Face3} from './kit34/character/skeleton';
 import {MOUTHS, mix, mix3} from './kit34/character/motion';
@@ -366,6 +369,65 @@ const fwdLean = (turn: number, a: number): [number, number] => [Math.sin(turn) *
 const swingHands = (hips: K3, turn: number, fwdR: number, amp: number, out = 0.5, up = 0.3): [K3, K3] =>
   [local(hips, turn, out, up, 0.12 - amp * fwdR), local(hips, turn, -out, up, 0.12 + amp * fwdR)];
 
+/**
+ * where each soldier comes up in the river, and where he ends on the south bank (index ci * ROWS + r).
+ * Momin (Dec 15): after the fall the faces ran into each other: the rows of a file all landed on the same spot (the landing was
+ * clamped to one z) and the walk out crossed paths. Now the spots are pushed apart until every two bodies are at least 0.95 m apart,
+ * everyone walks the same way up the bank at the same speed, and the ones nearest the bank start first, so the gaps only grow.
+ */
+let RIVER: {land: XZ; end: XZ; w0: number; w1: number}[] | null = null;
+let HAT_OWNER = -1;
+function riverSpots() {
+  if (RIVER) return RIVER;
+  const P: XZ[] = [];
+  COLS.forEach((c, ci) => {
+    for (let r = 0; r < ROWS; r++) {
+      const i = r * 3 + ci, seed = i + 1, zb = frontZ(BREAK) + r * ROW_GAP;
+      P.push([(c * COL_GAP + (hsh(seed * 3) - 0.5) * 0.12) * 1.3 + (hsh(seed * 21) - 0.5) * 0.3, Math.max(-13.4 + ci * 0.35, zb - 3.6 - r * 0.15)]);
+    }
+  });
+  const GAP = 0.95;
+  for (let it = 0; it < 400; it++) {
+    let moved = false;
+    for (let a = 0; a < P.length; a++) for (let b = a + 1; b < P.length; b++) {
+      let dx = P[b][0] - P[a][0], dz = P[b][1] - P[a][1], dd = Math.hypot(dx, dz);
+      if (dd >= GAP) continue;
+      if (dd < 1e-4) { dx = (hsh(a * 7 + b) - 0.5) || 0.3; dz = 0.5; dd = Math.hypot(dx, dz); }
+      const push = (GAP - dd) / 2 + 0.005;
+      P[a][0] -= (dx / dd) * push; P[a][1] -= (dz / dd) * push; P[b][0] += (dx / dd) * push; P[b][1] += (dz / dd) * push;
+      moved = true;
+    }
+    for (const q of P) { q[0] = Math.max(-2.6, Math.min(2.6, q[0])); q[1] = Math.max(-13.7, Math.min(-8.2, q[1])); }
+    if (!moved) break;
+  }
+  const zs = P.map((q) => q[1]), zMin = Math.min(...zs), zMax = Math.max(...zs);
+  const go = A(16, 0.75), walk = be(17) + 0.45 - go;
+  // the soldier whose shako flies off: the one nearest the bank among the middle file (where the camera looks)
+  HAT_OWNER = P.reduce((b, q, n) => (Math.abs(q[0]) < 1 && (b < 0 || q[1] < P[b][1]) ? n : b), -1);
+  RIVER = P.map((q, n) => {
+    const w0 = go + 0.9 * (q[1] - zMin) / Math.max(0.1, zMax - zMin) + hsh(n * 13 + 5) * 0.05;
+    return {land: q, end: [q[0] * 1.25, q[1] - 6.6] as XZ, w0, w1: w0 + walk};
+  });
+  return RIVER;
+}
+/** the shako the river took: off his head as the deck goes, a high tumble, then it floats away downstream with a little bob */
+function looseHat(t: number): LooseHat | null {
+  const R = riverSpots(), n = HAT_OWNER;
+  if (n < 0) return null;
+  const t0 = FALL + 0.1, t1 = SPLASH + 0.3;
+  if (t < t0 || t > bs(18) + 0.5) return null;
+  const ci = Math.floor(n / ROWS), r = n % ROWS, c = COLS[ci], seed = r * 3 + ci + 1;
+  const start: V3 = [c * COL_GAP + (hsh(seed * 3) - 0.5) * 0.12, 2.9 * S_ADULT, frontZ(BREAK) + r * ROW_GAP];
+  const land: V3 = [R[n].land[0] + 2.0, WY + 0.03, R[n].land[1] + 1.3]; // clear of everybody (checked: 0.77 m at the closest) // out in the river, where it is deep enough to float
+  if (t < t1) {
+    const k = (t - t0) / (t1 - t0);
+    return {s: S_ADULT, hat: SOLDIER_HAT, pos: [lerp(start[0], land[0], k), lerp(start[1], land[1], k) + 1.8 * 4 * k * (1 - k), lerp(start[2], land[2], k)],
+      rot: [5.5 * (t - t0), 1.5 * (t - t0), 2.2 * (t - t0)]};
+  }
+  const u = t - t1;
+  return {s: S_ADULT, hat: SOLDIER_HAT, pos: [land[0] + 0.45 * u, land[1] + 0.025 * Math.sin(u * 2.4), land[2]],
+    rot: [0.12 * Math.sin(u * 2.1) + 0.35, 0.5 * u, 0.1 * Math.sin(u * 1.7)]};
+}
 function soldiers3(t: number, d: OldDeck): Actor[] {
   const out: Actor[] = [], f = t * BR_FPS, s = S_ADULT;
   COLS.forEach((c, ci) => {
@@ -390,13 +452,13 @@ function soldiers3(t: number, d: OldDeck): Actor[] {
             footR: w.footR, footL: w.footL, handR: local(w.hips, turn, 0.4, 0.4, 0.2), handL, face: blinking(face, f, seed)}});
       } else {
         const kF = Math.pow(seg(t, FALL + 0.1, SPLASH + 0.2), 1.6);
-        const land = Math.max(-13.4 + ci * 0.35, zb - 3.6 - r * 0.15);
-        const w0 = A(16, 0.75) + hsh(seed * 5) * 0.4, w1 = be(17) + 0.1 + hsh(seed * 9) * 0.7;
-        const zEnd = -17.4 - r * 0.7 - hsh(seed * 2);
+        const sp = riverSpots()[ci * ROWS + r], [landX, land] = sp.land;
+        const {w0, w1} = sp;
         const at = (tau: number): XZ => {
-          const k = seg(tau, w0, w1), zz = lerp(zb, land, Math.pow(seg(tau, FALL + 0.1, SPLASH + 0.2), 1.6)), xx = x0 * (1 + 0.25 * kF);
-          // out of the river each takes his own line up the bank, so the rows don't pile into one another
-          return k > 0 ? [lerp(xx, c * 2.3 + (r % 2 ? 0.5 : -0.5) + (hsh(seed * 15) - 0.5) * 0.4, k), lerp(zz, zEnd, k)] : [xx, zz];
+          const kf = Math.pow(seg(tau, FALL + 0.1, SPLASH + 0.2), 1.6), k = seg(tau, w0, w1);
+          const xx = lerp(x0, landX, kf), zz = lerp(zb, land, kf);
+          // out of the river: everyone takes the same way up the bank, the ones nearest the bank first, so nobody walks into anybody
+          return k > 0 ? [lerp(xx, sp.end[0], k), lerp(zz, sp.end[1], k)] : [xx, zz];
         };
         const [x, z] = at(t);
         const yDeck = z > -HALF ? oldDeckY(z, d) : -9;
@@ -410,7 +472,7 @@ function soldiers3(t: number, d: OldDeck): Actor[] {
           // falling: arms thrown up, legs kicking, each body turning his own way
           const wob = Math.sin(t * 13 + seed), turn = Math.PI + (hsh(seed * 4) - 0.5) * 2.2 * kF;
           const hips: K3 = [0, 1.25, 0];
-          out.push({pos, s, style, hat: SOLDIER_HAT, air: kF > 0.05,
+          out.push({pos, s, style, hat: ci * ROWS + r === HAT_OWNER && t > FALL + 0.1 ? undefined : SOLDIER_HAT, air: kF > 0.05,
             pose: {hips, turn, lean: [(hsh(seed) - 0.5) * 0.7 * kF, (hsh(seed * 6) - 0.5) * 0.7 * kF],
               footR: {p: local(hips, turn, 0.22, -1.05 + 0.2 * wob, 0.25 * wob), heading: turn, toe: 0.3}, footL: {p: local(hips, turn, -0.24, -1.0 - 0.2 * wob, -0.2 * wob), heading: turn, toe: 0.2},
               handR: local(hips, turn, 0.62 + 0.1 * wob, 1.55 - 0.15 * wob, 0.1), handL: local(hips, turn, -0.6 - 0.1 * wob, 1.5 + 0.15 * wob, 0.05),
@@ -419,14 +481,28 @@ function soldiers3(t: number, d: OldDeck): Actor[] {
           // in the river to the knees, then out up the south bank
           const relief = seg(t, be(16), be(16) + 0.5);
           const walking = seg(t, w0, w1) > 0 && seg(t, w0, w1) < 1;
-          const turn = walking ? Math.PI + own * 3 : Math.PI + (hsh(seed * 8) - 0.5) * 1.4;
+          // Momin (Dec 15): out of the water each one shakes the river off his head like a dog, then spits out a mouthful
+          // (each on his own clock); the one whose shako flew off reaches after it as it floats away. No laughing.
+          const n = ci * ROWS + r, owner = n === HAT_OWNER;
+          const sh0 = SPLASH + 0.55 + 0.7 * hsh(seed * 19), shK = seg(t, sh0, sh0 + 0.45), shaking = shK > 0 && shK < 1;
+          const shakeTurn = shaking ? 0.6 * Math.sin(2 * Math.PI * 5 * (t - sh0)) * Math.sin(Math.PI * shK) : 0;
+          const sp0 = sh0 + 0.55, spit = t >= sp0 && t < sp0 + 0.75 ? t - sp0 : undefined;
+          const hat = looseHat(t);
+          const reach = owner && hat ? seg(t, sp0 + 0.5, sp0 + 0.8) * (1 - seg(t, w0 - 0.2, w0 + 0.2)) : 0;
+          const toHat = hat ? Math.atan2(hat.pos[0] - x, hat.pos[2] - z) : 0;
+          const turn0 = walking ? Math.PI + own * 3 : Math.PI + (hsh(seed * 8) - 0.5) * 1.4;
+          const turn = reach > 0 ? turn0 + Math.atan2(Math.sin(toHat - turn0), Math.cos(toHat - turn0)) * reach : turn0;
           const ph = (tau: number) => ((tau - w0) / (0.9 + 0.12 * hsh(seed * 2))) * 2 * Math.PI;
           const w = stepFeet({t, hip: at, ph, pos, s, turn, lift: 0.3, drop: 0.1, width: 0.2});
-          const shake = t < be(16) ? 0.04 * Math.sin(t * 30 + seed) : 0;
-          const [hR, hL] = swingHands(w.hips, turn, w.fwdR, 0.24, 0.5 + 0.12 * (1 - relief), 0.3 + 0.35 * (1 - relief));
-          const face = relief > 0.5 ? (i % 4 === 0 ? F.grin : i % 3 === 0 ? F.happy : F.smile) : (i % 2 ? F.worried : F.frown);
-          out.push({pos, s, style, hat: i % 5 === 2 ? undefined : SOLDIER_HAT, // the river took a few shakos
-            pose: {hips: w.hips, turn, lean: walking ? fwdLean(turn, 0.2) : [shake, 0], head: {tilt: shake * 2 + own},
+          const [hR0, hL] = swingHands(w.hips, turn, w.fwdR, 0.24, 0.5 + 0.12 * (1 - relief), 0.3 + 0.35 * (1 - relief));
+          const hR: K3 = reach > 0 ? [lerp(hR0[0], local(w.hips, turn, 0.3, 0.95, 1.0)[0], reach), lerp(hR0[1], local(w.hips, turn, 0.3, 0.95, 1.0)[1], reach), lerp(hR0[2], local(w.hips, turn, 0.3, 0.95, 1.0)[2], reach)] : hR0;
+          const face: Face3 = shaking ? {eyes: 'chevron', mouth: 'wavy', brows: {ang: 0.2, height: 0.03}} as Face3
+            : spit !== undefined && spit < 0.3 ? {eyes: 'chevron', mouth: 'o', mouthOpen: 0.7, brows: {ang: 0.1, height: 0.04}} as Face3
+            : owner && reach > 0.3 ? F.worried
+            : relief > 0.5 ? (i % 3 === 0 ? F.happy : i % 2 ? F.smile : F.calm) : (i % 2 ? F.worried : F.frown);
+          out.push({pos, s, style, hat: owner || i % 5 === 2 ? undefined : SOLDIER_HAT, spit, // the river took a few shakos
+            pose: {hips: w.hips, turn, lean: walking ? fwdLean(turn, 0.2) : reach > 0 ? fwdLean(turn, 0.18 * reach) : [0, 0],
+              head: {tilt: own + (shaking ? 0.12 * Math.sin(2 * Math.PI * 10 * (t - sh0)) * Math.sin(Math.PI * shK) : 0), turn: shakeTurn},
               footR: w.footR, footL: w.footL, handR: hR, handL: hL, face: blinking(face, f, seed)}});
         }
       }
@@ -867,7 +943,8 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
       {old && <Sparks t={t} t0={BREAK} pos={BOLT} n={36} />}
       {old && <BoltBits t={t} />}
       {old && DBG.v !== 5 && <Splash t={t} t0={SPLASH} pos={[0, -1, -12.5]} size={1.3} />}
-      {kitOn && <KitActors actors={DBG.v === 2 ? [] : (old ? [...soldiers3(t, d), ...swing3(t)] : [...crowd3(t, nd), ...platoon3(t)]).map((a) => DBG.v === 3 ? {...a, hat: undefined, musket: undefined} : a)} sunDir={g.off} site={{color: g.sun}} oldShare={DBG.v === 6 ? 0 : OLD_FACE_SHARE} noShadow={DBG.v === 4} />}
+      {kitOn && <KitActors actors={DBG.v === 2 ? [] : (old ? [...soldiers3(t, d), ...swing3(t)] : [...crowd3(t, nd), ...platoon3(t)]).map((a) => DBG.v === 3 ? {...a, hat: undefined, musket: undefined} : a)} sunDir={g.off} site={{color: g.sun}} oldShare={DBG.v === 6 ? 0 : OLD_FACE_SHARE} noShadow={DBG.v === 4} waterY={WY}
+        loose={old && DBG.v !== 2 ? [looseHat(t)].filter((h): h is LooseHat => !!h) : []} />}
       {!kitOn && cast.map((w, i) => {
         if (w.nudge) {
           const dx = cp[0] - w.pos[0], dz = cp[2] - w.pos[2], L = Math.hypot(dx, dz) || 1;
@@ -916,23 +993,23 @@ const MARCH_OLD: [number, string, number][] = (() => {
 // all together; while they break step each man has his own offset, so each boot lands on its own frame.
 const MARCH_SYNC: [number, string, number][] = (() => {
   const out: [number, string, number][] = [], dt = 1 / 240;
-  const vol = (t: number) => (t > bs(8) - 0.2 && t < bs(10) + 0.2 ? 0.07 : t > bs(13) ? 0.36 : 0.24);
+  const vol = (t: number) => (t > bs(8) - 0.2 && t < bs(10) + 0.2 ? 0.08 : t > bs(13) ? 0.16 : t < 4 ? 0.46 : t < 9 ? 0.46 + (0.12 - 0.46) * (t - 4) / 5 : 0.12); // loud at the start, then down into the background
   const phase = (t: number, seed: number) => t / STEP + (hsh(seed) - 0.5) * 1.8 * outOfStep(t);
   const MEN = [1, 5, 9, 14, 17]; // five men across the ranks stand in for the platoon when the steps come apart
   let prevG = 0;
   const prev = MEN.map((m) => Math.floor(phase(0, m)));
-  out.push([0, 'ep34_bridge/march_hit.mp3', vol(0)]);
+  out.push([0, 'ep34_bridge/march_boots.mp3', vol(0)]);
   for (let t = dt; t < BREAK - 0.05; t += dt) {
     const loose = outOfStep(t);
     if (loose < 0.03) {
       const g = Math.floor(t / STEP + 1e-6);
-      if (g !== prevG) out.push([t, 'ep34_bridge/march_hit.mp3', vol(t)]);
+      if (g !== prevG) out.push([t, 'ep34_bridge/march_boots.mp3', vol(t)]);
       prevG = g;
       MEN.forEach((m, j) => { prev[j] = Math.floor(phase(t, m)); });
     } else {
       MEN.forEach((m, j) => {
         const k = Math.floor(phase(t, m));
-        if (k !== prev[j]) out.push([t, 'ep34_bridge/step.mp3', vol(t) * 0.5]);
+        if (k !== prev[j]) out.push([t, `ep34_bridge/boot_${1 + ((k + j) & 1)}.mp3`, vol(t) * 0.55]);
         prev[j] = k;
       });
       prevG = Math.floor(t / STEP + 1e-6);
@@ -944,11 +1021,11 @@ const MARCH = SOUND.march === 'sync' ? MARCH_SYNC : MARCH_OLD;
 export const SFX34: [number, string, number][] = [
   [0, 'ep34_bridge/river_bed.mp3', 0.55], // the river under the old bridge
   ...MARCH,
-  ...WHOOSHES.map(([t, m]): [number, string, number] => [t - 0.38, 'ep34_bridge/whoosh.mp3', clamp(0.12 + 0.08 * m, 0.15, 0.42)]),
+  // camera whooshes removed (Momin: the camera sound is annoying)
   [BREAK - 0.05, 'iron_thud', 0.45], // the bolt gives
   [BREAK + 0.08, 'crash_hard', 0.26], // the deck comes down
-  [bs(18) - 0.1, 'ep34_bridge/wind_high.mp3', 0.5], // up through the clouds
-  ...[0, 1, 2, 3, 4].map((k): [number, string, number] => [LONDON + 0.9 + k * 4.85, 'street_amb', 0.12]), // today's city
+  // wind through the clouds removed (Momin: the wind at the move to modern London is annoying)
+  // street ambience removed: the recording carries a mains hum and an engine whine that read as a buzz
   [bs(31) + 0.2, 'boss_steps', 0.22], // the platoon walks over, loose
 ];
 export const BridgeEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({noCaps = false, atFrame}) => {
@@ -985,7 +1062,7 @@ export const BridgeEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({n
       {g.wo > 0.002 && <AbsoluteFill style={{background: g.wash, mixBlendMode: 'multiply', opacity: g.wo}} />}
       {g.ho > 0.002 && <AbsoluteFill style={{background: `radial-gradient(120% 70% at 30% 0%, ${g.haze} 0%, ${g.haze}00 75%)`, mixBlendMode: 'screen', opacity: g.ho * 4}} />}
       {gl > 0 && <AbsoluteFill style={{background: `linear-gradient(transparent ${(40 + 30 * Math.sin(t * 60)).toFixed(0)}%, #ffffff55 ${(42 + 30 * Math.sin(t * 60)).toFixed(0)}%, transparent ${(46 + 30 * Math.sin(t * 60)).toFixed(0)}%)`, mixBlendMode: 'screen', opacity: gl}} />}
-      {!noCaps && <ChunkCaptions lines={LINES} t={t} />}
+      {!noCaps && <ChunkCaptions lines={capsV5 as unknown as CapLine[]} t={t} />}
       {HAS_VO && <Html5Audio src={staticFile('ep34_bridge/vo.wav')} />}
       {/* real recorded SFX (Freesound CC0, the ep33 set; see public/ep33_crumple/sfx/SOURCES.md), low under the voice */}
       {SFX34.map(([sec, file, vol]) => (
