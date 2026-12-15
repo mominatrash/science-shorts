@@ -4,7 +4,7 @@
 // hands = small dark balls; feet = a hook of the same stroke; bandana and knot = volumes; face = a layer that slides inside the circle (k = 0.5).
 import * as THREE from "three";
 import { DIM, solvePose, type Joints, type Pose3, type V3 } from "./skeleton";
-import { HAND_INK, applySiteLight, paintMat, inkMat, cigarTip, faceTex, bandanaTex, stripesTex, clothesTex, blobTex, INK, type Layer, type SiteLight, type Mark } from "./paint";
+import { HAND_INK, applySiteLight, paintMat, inkMat, cigarTip, faceTex, bandanaTex, stripesTex, clothesTex, blobTex, INK, FACE_OPT, type Layer, type SiteLight, type Mark } from "./paint";
 import { backness, edgeGeo, capGeo, makeHat, makeHair, type Hat, type Hair } from "./hats";
 import { sword, hook } from "./props3";
 
@@ -313,7 +313,9 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   const camAz = Math.atan2(toCam.x, toCam.z);
   let rel = headTurn - camAz; rel = Math.atan2(Math.sin(rel), Math.cos(rel));
   const a = Math.abs(rel), sg = Math.sign(rel);
-  if (a < 2.6) {
+  // ep34: with the camera above a head seen from behind, the pitched face slid up onto the hair as a white patch: from behind and above, no face
+  const elCam = Math.asin(Math.max(-1, Math.min(1, toCam.dot(jt.headAxis))));
+  if (a < (FACE_OPT.pitch && elCam > 0.3 ? 1.75 : 2.6)) {
     const K = 0.5;
     const G60 = Math.PI / 3, G90 = Math.PI / 2;
     const slide = a <= G60 ? K * Math.sin(a) : a <= G90 ? 0.433 + 0.42 * ((a - G60) / (G90 - G60)) : 0.853 + 0.17 * ((a - G90) / (Math.PI / 4)); // in R: k·sin up to 60°, then to the edge
