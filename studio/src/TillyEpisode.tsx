@@ -4,6 +4,8 @@ import {ThreeCanvas} from '@remotion/three';
 import {AbsoluteFill, Html5Audio, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {loadFont} from '@remotion/fonts';
 import {CamRig, Cam, Post} from './three/common';
+import {Captions, CapLine} from './components/Captions';
+import caps from './captions/tilly.words.json';
 import {clamp, lerp} from './lib/anim';
 import {ready35} from './scenes/tilly/assets35';
 import {Beach, sandY, makePalm, GROUND_Y, type Swash} from './scenes/tilly/beach';
@@ -634,7 +636,7 @@ const CloudVeil: React.FC<{t: number; at: number}> = ({t, at}) => {
 
 /** one small badge on the globe: the countries the wave reaches, then dead + missing (the Mizwala badge: navy, Cairo, an orange number) */
 const GlobeBadge: React.FC<{t: number}> = ({t}) => {
-  const tilly = t >= 64.9, a = tilly ? sm(65.2, 65.55, t) * (1 - sm(66.2, 66.45, t)) : sm(58.9, 59.3, t) * (1 - sm(64.5, 64.9, t));
+  const tilly = t >= 64.9, a = tilly ? sm(67.95, 68.3, t) * (1 - sm(70.0, 70.45, t)) : sm(58.9, 59.3, t) * (1 - sm(64.5, 64.9, t));
   if (a <= 0.001) return null;
   if (tilly) return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
@@ -663,7 +665,7 @@ const GlobeBadge: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-export const TillyEpisode: React.FC<{noCaps?: boolean; atFrame?: number; kid?: boolean}> = ({atFrame, kid = false}) => {
+export const TillyEpisode: React.FC<{noCaps?: boolean; atFrame?: number; kid?: boolean}> = ({atFrame, kid = false, noCaps = false}) => {
   KID_FACE.on = kid;
   const now = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -700,6 +702,7 @@ export const TillyEpisode: React.FC<{noCaps?: boolean; atFrame?: number; kid?: b
       <CloudVeil t={t} at={GLOBE_IN} />
       <CloudVeil t={t} at={GLOBE_OUT} />
       <GlobeBadge t={t} />
+      {!noCaps && <Captions lines={caps as CapLine[]} t={t} />}
       <FoamDissolve t={t} />
       <ScreenOut t={t} />
       <FoamDissolve t={t} at={CUT_BEACH2} veil="#cdeef5" pre={0.3} post={0.4} />
