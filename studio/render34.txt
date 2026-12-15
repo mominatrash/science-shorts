@@ -3,5 +3,4 @@ range 0 2050
 scale 1
 crf 16
 comp BridgeEpisode
-tag ep34_bridge_final_fix
-only 3 4 6 9
+tag ep34_kit_rebuild
