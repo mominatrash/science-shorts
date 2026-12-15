@@ -10,6 +10,7 @@ import {staticFile} from 'remotion';
 const PH_TEX: [string, string][] = [
   ['sand_01', '2k'], ['damp_beach_sand', '2k'], ['aerial_beach_01', '1k'], ['white_stucco', '1k'], ['square_tiles', '1k'], ['patio_tiles', '1k'],
   ['wood_floor_deck', '1k'], ['clay_roof_tiles', '1k'], ['plastered_wall', '1k'], ['old_linoleum_flooring_01', '1k'],
+  ['cliff_side', '1k'], ['dark_rock', '1k'], ['rock_face_03', '1k'], ['brown_mud_02', '1k'], ['gravelly_sand', '1k'],
 ];
 const FILES: string[] = [
   ...PH_TEX.flatMap(([s, r]) => [`ep35_tilly/ph/${s}/${s}_diff_${r}.jpg`, `ep35_tilly/ph/${s}/${s}_nor_gl_${r}.jpg`, `ep35_tilly/ph/${s}/${s}_rough_${r}.jpg`]),

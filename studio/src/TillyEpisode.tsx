@@ -174,8 +174,8 @@ const CLASS_KEYS: Key[] = (() => {
   orbit(14.4, 0.85, 2.05, 0.14, [H[0], H[1] - 0.08, H[2]], 40);
   orbit(W.teacher, 0.75, 2.05, 0.14, [H[0], H[1] - 0.08, H[2]], 40);
   // «معلم الجغرافيا»: round behind her again, the teacher and his TV ahead
-  orbit(15.15, 1.6, 1.7, 0.25, [H[0] - 0.4, 1.25, H[2] + 1.8], 40);
-  orbit(15.6, 2.6, 1.8, 0.35, [0.3, 1.35, 2.9], 42);
+  orbit(15.15, 1.6, 2.1, 0.25, [H[0] - 0.15, 1.12, H[2] + 1.1], 42);
+  orbit(15.6, 2.6, 2.0, 0.35, [0.3, 1.35, 2.9], 42);
   add(16.0, [0.95, 1.35, 1.2], S_C, 46);                                           // to the TV: the diagram, two plates under the sea
   add(W.quake, [S_C[0], S_C[1], S_C[2] - 0.55], S_C, 48);
   add(16.9, [S_C[0], S_C[1], S_C[2] - 0.2], S_C, 48);

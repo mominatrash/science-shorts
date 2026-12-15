@@ -28,3 +28,9 @@ ph dense_sand 1k
 # Dec 15 pick: sand_01 (palest real scan) for the dry beach, damp_beach_sand for the band the swash wets
 ph sand_01 2k
 ph damp_beach_sand 2k
+# undersea cutaway (16.95-21.6 s): layered crust, basalt plate, mantle, sea-floor mud
+ph cliff_side 1k
+ph dark_rock 1k
+ph rock_face_03 1k
+ph brown_mud_02 1k
+ph gravelly_sand 1k
