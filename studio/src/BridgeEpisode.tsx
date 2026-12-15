@@ -1,4 +1,4 @@
-import {Horizon, WORLD} from './scenes/bridge/horizon34';
+import {FarPlane, Horizon, WORLD} from './scenes/bridge/horizon34';
 import {KitBanks} from './scenes/bridge/kitworld34';
 import React, {useEffect, useMemo, useState} from 'react';
 import * as THREE from 'three';
@@ -910,6 +910,7 @@ export const BridgeEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({n
           transform: gl > 0 ? `translate(${(Math.sin(t * 173) * 14 * gl).toFixed(1)}px, ${(Math.cos(t * 131) * 8 * gl).toFixed(1)}px)` : undefined}}>
           <ThreeCanvas width={1080} height={1920} shadows gl={{antialias: false, preserveDrawingBuffer: true}} dpr={1}>
             <CamRig cam={cam} offsetY={-60} />
+            {WORLD.kit && <FarPlane />}
             <CamPos.Provider value={[cam.x, cam.y, cam.z]}>
               <World t={t} cam={cam} />
             </CamPos.Provider>

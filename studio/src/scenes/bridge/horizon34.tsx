@@ -11,6 +11,7 @@
  */
 import React, {useMemo, useLayoutEffect} from 'react';
 import * as THREE from 'three';
+import {useThree} from '@react-three/fiber';
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const WORLD = {kit: true};
@@ -140,8 +141,8 @@ const SKYLINE: {blocks: Inst[]; tops: Inst[]} = (() => {
 
 export const Horizon: React.FC<{fog: string; old: boolean}> = ({fog, old}) => {
   const L = useMemo(() => {
-    const mtn = hazeMat('#6a7fa3', '#93a8c8', 0.5), hil = hazeMat('#58794a', '#86a466', 0.36), tree = hazeMat('#3f5f34', '#7d9f52', 0.3);
-    const wall = hazeMat('#d9c7a4', '#efe2c6', 0.32), roof = hazeMat('#9a4a36', '#b8664a', 0.32), city = hazeMat('#a9b6c6', '#e4e9ef', 0.38), cityTop = hazeMat('#8e9aac', '#c8d1dc', 0.38);
+    const mtn = hazeMat('#6a7fa3', '#93a8c8', 0.42), hil = hazeMat('#58794a', '#86a466', 0.3), tree = hazeMat('#3f5f34', '#7d9f52', 0.3);
+    const wall = hazeMat('#d9c7a4', '#efe2c6', 0.32), roof = hazeMat('#9a4a36', '#b8664a', 0.32), city = hazeMat('#a3b2c4', '#dfe6ee', 0.3), cityTop = hazeMat('#8e9aac', '#c8d1dc', 0.3);
     const mtnGeo = ridgeGeo(1500, 720, profile(31, 30, 150, [3, 7, 13, 29]), -60);
     const hilGeo = ridgeGeo(1000, 720, profile(57, 6, 60, [5, 11, 23, 41]), -40);
     const far = new THREE.Shape(); far.moveTo(-3000, -3000); far.lineTo(3300, -3000); far.lineTo(3300, 3000); far.lineTo(-3000, 3000); far.lineTo(-3000, -3000);
@@ -166,4 +167,11 @@ export const Horizon: React.FC<{fog: string; old: boolean}> = ({fog, old}) => {
       {!old && <Instances geo={L.cone} mat={L.cityTop} items={SKYLINE.tops} />}
     </group>
   );
+};
+
+/** the shared camera rig cuts everything past 400 m: the far layers need the view to reach 4 km (put right after CamRig) */
+export const FarPlane: React.FC = () => {
+  const {camera} = useThree();
+  useLayoutEffect(() => { const c = camera as THREE.PerspectiveCamera; c.far = 4000; c.updateProjectionMatrix(); });
+  return null;
 };

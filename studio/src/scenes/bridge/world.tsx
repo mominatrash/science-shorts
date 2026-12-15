@@ -12,7 +12,7 @@ import {COBBLE, GRASS, PH, SKY_HDR, macroVary} from './real34';
 import {clamp, lerp} from '../../lib/anim';
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {WORLD} from './horizon34';
-import {antiTile, flowersIn, kitTowers, Wildflowers} from './kitworld34';
+import {antiTile, flowersIn, kitHouse, kitTowers, Wildflowers} from './kitworld34';
 
 /*
  * Ep34 world: one river along x, crossed twice.
@@ -192,6 +192,8 @@ const winTex = () => canvasTex('win34', 256, 256, (c) => {
 const House: React.FC<{position: V3; w: number; d: number; h: number; rotY?: number; m: Mats; wins?: number; door?: boolean}> = ({position, w, d, h, rotY = 0, m, wins = 3, door = true}) => {
   const win = useMemo(() => new THREE.MeshStandardMaterial({map: winTex(), roughness: 0.4}), []);
   const wood = useMemo(() => new THREE.MeshStandardMaterial({map: tex('rough_wood_diff.jpg', [1, 2]), normalMap: tex('rough_wood_nor_gl.jpg', [1, 2], false), color: '#7a4a2c', roughness: 0.9}), []);
+  const kit = useMemo(() => (WORLD.kit ? kitHouse(w, d, h, wins, door, Math.round(Math.abs(position[0] * 3 + position[2] * 7 + w))) : null), [w, d, h, wins, door, position[0], position[2]]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (kit) return <group position={position} rotation={[0, rotY, 0]}><Ink width={0.03}><primitive object={kit} /></Ink></group>;
   return (
     <group position={position} rotation={[0, rotY, 0]}>
       <Ink width={0.03}>

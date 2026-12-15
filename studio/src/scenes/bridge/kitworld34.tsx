@@ -201,3 +201,63 @@ export function antiTile(mat: THREE.MeshStandardMaterial) {
   };
   mat.customProgramCacheKey = ((k) => () => k + 'at')(mat.customProgramCacheKey());
 }
+
+// ---------------- 1831 houses and the barracks: windows on every side with frames, sills and shutters, a framed door with a step,
+// a plinth, eave boards and a capped chimney; brick or whitewash, slate roof; each house its own shutter colour (kit: repeated pieces with variation) ----------------
+const SHUTTERS = ['#2f6b4f', '#2b4f86', '#a8432f', '#3f7a8c', '#6a4a8a'];
+const WALLS: [string, string][] = [['#b9583b', '#e6d6bc'], ['#efe6d2', '#c9b89a'], ['#c46a45', '#ead9c0'], ['#e9dcc0', '#b9a483']];
+const houseMats = (() => { let c: ReturnType<typeof make> | null = null; function make() {
+  const glass = new THREE.MeshStandardMaterial({color: '#2c4a6e', roughness: 0.15, metalness: 0.1, emissive: new THREE.Color('#0d1a2c'), emissiveIntensity: 1});
+  const glint = new THREE.MeshBasicMaterial({color: '#cfe6ff', transparent: true, opacity: 0.55});
+  const frame = new THREE.MeshStandardMaterial({color: '#f4efe4', roughness: 0.6});
+  const sill = paintedStone('#e9dcc2', '#b09a7c', 1.2, 21);
+  const roof = paintedStone('#56627a', '#353d4e', 1.0, 22);
+  const chim = paintedStone('#b5573c', '#e2d0b4', 1.2, 23);
+  const shut = SHUTTERS.map((s) => new THREE.MeshStandardMaterial({color: s, roughness: 0.7}));
+  const walls = WALLS.map(([a, b], i) => i % 2 ? paintedStone(a, b, 3.0, 30 + i) : paintedStone(a, b, 1.3, 30 + i)); // brick (small courses) or whitewash (big blocks)
+  return {glass, glint, frame, sill, roof, chim, shut, walls}; } return () => (c ??= make()); })();
+export function kitHouse(w: number, d: number, h: number, wins: number, door: boolean, seed: number) {
+  const M = houseMats(), r = rnd(seed * 7 + 3), B = new Builder(), wall = M.walls[seed % M.walls.length], sh = M.shut[seed % M.shut.length];
+  B.box(w, h, d, wall, 0, h / 2, 0, 0.04);
+  B.box(w + 0.16, 0.45, d + 0.16, M.sill, 0, 0.225, 0, 0.04);                                     // plinth
+  // roof: gable along x, eaves out 0.3, a board under each eave and a ridge
+  const rh = h * 0.45, s = new THREE.Shape(); s.moveTo(-d / 2 - 0.35, 0); s.lineTo(0, rh); s.lineTo(d / 2 + 0.35, 0); s.closePath();
+  const rg = new THREE.ExtrudeGeometry(s, {depth: w + 0.6, bevelEnabled: false}); rg.translate(0, 0, -(w + 0.6) / 2); rg.rotateY(Math.PI / 2);
+  B.put(rg, M.roof, [0, h, 0]);
+  B.box(w + 0.62, 0.12, 0.16, M.frame, 0, h + 0.02, d / 2 + 0.3, 0.02); B.box(w + 0.62, 0.12, 0.16, M.frame, 0, h + 0.02, -d / 2 - 0.3, 0.02);
+  B.box(w + 0.7, 0.14, 0.2, M.roof, 0, h + rh + 0.02, 0, 0.03);
+  // chimney with a cap
+  const cx = w * 0.3 * (r() < 0.5 ? 1 : -1); B.box(0.7, h * 0.75, 0.7, M.chim, cx, h + h * 0.32, 0, 0.03); B.box(0.86, 0.14, 0.86, M.sill, cx, h + h * 0.7, 0, 0.03);
+  B.cyl(0.11, 0.3, M.chim, cx - 0.14, h + h * 0.8, 0, [0, 0, 0], 10); B.cyl(0.11, 0.24, M.chim, cx + 0.16, h + h * 0.78, 0.05, [0, 0, 0], 10);
+  // a window: frame, glass with a glint, cross bars, sill and two shutters; on the face at distance `out` along (nx, nz)
+  const win = (x: number, y: number, side: number, along: 'x' | 'z') => {
+    const out = (along === 'x' ? d : w) / 2, rot: [number, number, number] = [0, along === 'x' ? (side > 0 ? 0 : Math.PI) : (side > 0 ? Math.PI / 2 : -Math.PI / 2), 0];
+    const px = along === 'x' ? x : side * out, pz = along === 'x' ? side * out : x;
+    B.at([px, y, pz], rot, 1, () => {
+      B.box(1.05, 1.35, 0.1, M.frame, 0, 0, 0.02, 0.02); B.box(0.85, 1.15, 0.06, M.glass, 0, 0, 0.06, 0);
+      B.box(0.06, 1.15, 0.05, M.frame, 0, 0, 0.1, 0); B.box(0.85, 0.06, 0.05, M.frame, 0, 0.1, 0.1, 0);
+      B.box(1.25, 0.1, 0.22, M.sill, 0, -0.72, 0.1, 0.02);
+      B.box(0.46, 1.3, 0.05, sh, -0.78, 0, 0.06, 0.02); B.box(0.46, 1.3, 0.05, sh, 0.78, 0, 0.06, 0.02);
+      for (const yy of [-0.35, 0, 0.35]) { B.box(0.38, 0.04, 0.03, M.frame, -0.78, yy, 0.09, 0); B.box(0.38, 0.04, 0.03, M.frame, 0.78, yy, 0.09, 0); }
+    });
+  };
+  for (let i = 0; i < wins; i++) {
+    const x = -w / 2 + (w / wins) * (i + 0.5);
+    for (const [y, j] of [[h * 0.3, 0], [h * 0.72, 1]] as const) {
+      for (const side of [1, -1]) {
+        if (j === 0 && door && side > 0 && i === Math.floor(wins / 2)) {
+          // the door: frame, panelled door, a lintel and a stone step
+          B.at([x, 0, d / 2], [0, 0, 0], 1, () => {
+            B.box(1.3, 2.4, 0.1, M.frame, 0, 1.2, 0.02, 0.02); B.box(1.0, 2.15, 0.08, sh, 0, 1.1, 0.06, 0.02);
+            B.box(0.36, 0.7, 0.03, M.frame, -0.22, 1.55, 0.11, 0.01); B.box(0.36, 0.7, 0.03, M.frame, 0.22, 1.55, 0.11, 0.01);
+            B.ball(0.05, M.sill, 0.34, 1.05, 0.13); B.box(1.5, 0.18, 0.5, M.sill, 0, 0.09, 0.3, 0.03); B.box(1.5, 0.16, 0.16, M.sill, 0, 2.48, 0.08, 0.02);
+          });
+        } else win(x, y, side, 'x');
+      }
+    }
+  }
+  if (d > 4.5) for (const side of [1, -1]) win(0, h * 0.62, side, 'z'); // gable ends get a window too
+  const g = B.done();
+  // the glints: one pale streak on each pane (kit: clear glass with a reflection, never milky)
+  return g;
+}

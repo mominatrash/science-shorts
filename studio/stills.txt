@@ -1,3 +1,3 @@
-0100,0300,0450,0600,0750,90100,90300,90600
-# round 10: kit stone towers (plinth, bands, cornice, cap, sign), rocks pebbles and reeds on the banks, wildflowers, richer grass, lawn with no repeating tile (9xxxx = before)
+1030,0300,0600,1550,0000,0200,1250,91250
+# round 11: the view reaches 4 km (the shared rig cut it at 400 m, so the far layers did not show), kit houses (windows on every side, shutters, doors, chimneys); 9xxxx = before
 scale 0.5
