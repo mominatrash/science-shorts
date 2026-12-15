@@ -15,9 +15,13 @@ ph vintage_radio_transceiver 1k
 ph lambis_shell 1k
 ph potted_plant_02 1k
 # Dec 15 (Momin: very realistic sand, real textures): a few more real sand scans to pick the closest to Mai Khao's pale sand
-catalog textures
-ph coast_sand_02 2k
-ph coast_sand_04 2k
-ph coast_sand_05 2k
-ph aerial_beach_02 2k
-ph aerial_beach_03 2k
+# candidates at 1k (to compare); the chosen one is then fetched at 2k
+ph coast_sand_02 1k
+ph coast_sand_04 1k
+ph coast_sand_05 1k
+ph sand_01 1k
+ph sand_02 1k
+ph sand_03 1k
+ph damp_beach_sand 1k
+ph damp_beach_sand_02 1k
+ph dense_sand 1k
