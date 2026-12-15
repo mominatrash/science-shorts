@@ -44,8 +44,8 @@ float cells2(vec2 p){ vec2 i = floor(p), f = fract(p); float d = 1.0;
 `;
 
 function sandMaterial() {
-  const m = new THREE.MeshStandardMaterial({...ph('coast_sand_01', [150, 150], '2k'), color: '#fff4e2', roughness: 1, metalness: 0});
-  m.normalScale.set(0.9, 0.9); m.color.setRGB(1.42, 1.33, 1.16);   // Mai Khao's sand is pale cream; the scan alone reads as brown
+  const m = new THREE.MeshStandardMaterial({...ph('coast_sand_01', [150, 150], '2k'), color: '#ffffff', roughness: 1, metalness: 0});
+  m.normalScale.set(0.9, 0.9); 
   const U = {uT: {value: 0}, uP: {value: 7}, uR: {value: 2}, uSea: {value: 0}, uWet: {value: 3}, uFroth: {value: 0}, uSlope: {value: SLOPE}};
   m.userData.U = U;
   m.onBeforeCompile = (s) => {
@@ -71,7 +71,7 @@ void swash(){
   vec2 wq = p + 0.6 * vec2(fbm2(p * 0.9 + 3.0), fbm2(p * 0.9 - 2.0));
   float cl = cells2(wq * vec2(2.1, 2.8) + vec2(0.0, uT * 0.35)), cl2 = cells2(wq * 5.7 - vec2(uT * 0.2, 0.0));
   float bub = smoothstep(0.08, 0.42, cl + 0.25 * fbm2(wq * 3.0)) * (0.55 + 0.45 * smoothstep(0.05, 0.35, cl2)) * (0.6 + 0.4 * fbm2(wq * 1.3));
-  float patches = film * smoothstep(0.55, 0.85, fbm2(p * 0.7 + vec2(0.0, -uT * 0.25 * (1.0 - u)))) * 0.75;
+  float patches = film * smoothstep(0.58 - 0.26 * uFroth, 0.85 - 0.1 * uFroth, fbm2(p * 0.7 + vec2(0.0, -uT * 0.25 * (1.0 - u)))) * (0.6 + 0.35 * uFroth);
   gFoam = clamp((lace + patches) * bub * (0.55 + 0.45 * uFroth), 0.0, 0.92) * step(-0.3, d);
   gFoam *= 1.0 + uFroth * smoothstep(0.4, 0.9, fbm2(p * 1.7 + uT * 0.3));
   gWet = 1.0 - smoothstep(max(top, uWet) - 0.2, max(top, uWet) + 0.6 + 0.4 * fbm2(p * 0.8), d);
@@ -79,13 +79,15 @@ void swash(){
       .replace('#include <map_fragment>', `#include <map_fragment>
 swash();
 { vec2 p = vWp.xz; float mac = fbm2(p * 0.045) ;
+  // Mai Khao's sand is pale cream: the scan (a brown beach) is lifted and desaturated, its grain kept
+  diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 0.6) * vec3(2.9, 3.0, 2.85);
   diffuseColor.rgb *= 0.9 + 0.2 * mac;                                         // big soft patches so the scan does not tile
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.93, 0.95, 1.0), smoothstep(0.6, 0.9, fbm2(p * 0.11 + 4.0)) * 0.6);
   float d = vWp.z - uSea / uSlope;
   float tide = smoothstep(0.8, 0.0, abs(d - max(uWet, 0.0) - 1.6 - 0.8 * fbm2(vec2(p.x * 0.07, 2.0)))) * smoothstep(0.35, 0.7, fbm2(p * vec2(0.6, 2.0)));
   diffuseColor.rgb *= 1.0 - 0.18 * tide;                                       // the old high-water line: a scatter of darker bits
-  diffuseColor.rgb *= mix(1.0, 0.68, gWet);                                    // wet sand: darker
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.55, 0.86, 0.86) + vec3(0.02, 0.09, 0.1), gWater * 0.85); // the sheet of water: sand seen through turquoise
+  diffuseColor.rgb *= mix(vec3(1.0), vec3(0.74, 0.72, 0.7), gWet);                                    // wet sand: darker
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.92, 0.9) + vec3(0.03, 0.12, 0.13), gWater * 0.8); // the sheet of water: sand seen through turquoise
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.93, 0.93), gFoam); }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 roughnessFactor = mix(roughnessFactor, 0.32, gWet * 0.8);
@@ -338,7 +340,7 @@ const WAVES35: Wave[] = [
 
 export type BeachLight = {sun: THREE.Vector3; sunCol: string};
 /** the whole beach. Everything heavy is built once; per frame only uniforms, the sea and the palms' sway change. */
-export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; showHotel?: boolean}> = ({t, sw, light}) => {
+export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; show?: boolean}> = ({t, sw, light, show = true}) => {
   const {scene, camera, gl} = useThree();
   const W = useMemo(() => {
     const root = new THREE.Group();
@@ -382,7 +384,9 @@ export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; showHotel
     gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.0;
     return () => { scene.fog = null; };
   }, [scene, gl]);
+  useLayoutEffect(() => { if (scene.fog) (scene.fog as THREE.Fog).far = show ? 900 : 1e6; });
   useLayoutEffect(() => {
+    W.root.visible = show;
     const U = W.sm.userData.U;
     U.uT.value = t; U.uP.value = sw.P; U.uR.value = sw.Rmax; U.uSea.value = sw.sea; U.uWet.value = sw.wet; U.uFroth.value = sw.froth;
     W.sea.mesh.position.y = sw.sea;

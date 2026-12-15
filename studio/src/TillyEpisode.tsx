@@ -7,10 +7,11 @@ import {CamRig, Cam, Post} from './three/common';
 import {clamp, lerp} from './lib/anim';
 import {ready35} from './scenes/tilly/assets35';
 import {Beach, sandY, type Swash} from './scenes/tilly/beach';
-import {Actor, KitActors, stepFeet, type K3} from './scenes/bridge/actors34';
+import {Actor, KitActors, S_ADULT, stepFeet, type K3} from './scenes/bridge/actors34';
 import {blinking} from './scenes/bridge/cast34';
 import {local, type Face} from './kit34/character/skeleton';
-import {DAD, F, HOLLY, MUM, TILLY} from './scenes/tilly/cast35';
+import {DAD, F, HOLLY, MUM, TEACHER, TILLY, TILLY_SCHOOL, pupil35} from './scenes/tilly/cast35';
+import {Classroom, DESKS, SCREEN, TILLY_DESK, wc} from './scenes/tilly/classroom';
 
 loadFont({family: 'Cairo', url: staticFile('fonts/Cairo.ttf'), weight: '200 1000'});
 
@@ -32,6 +33,8 @@ const env = (k: [number, number][], t: number) => {
 };
 
 // ---------------- beats (seconds on the voice) ----------------
+/** the cut under the foam: from the beach into the TV in the classroom (hidden by the bubbles) */
+export const CUT_CLASS = 11.72;
 export const W = {
   tilly: 2.78, beach: 5.12, walk: 6.1, notice: 7.04, foam: 10.34, foam2: 11.18, clip: 12.2, teacher: 14.76, quake: 16.36, lift: 17.82,
   push: 19.4, tsunami: 21.1, now: 21.6, change: 23.78, ten: 26.46, said: 27.08, mum: 30.5, believed: 31.46,
@@ -83,6 +86,39 @@ function family(t: number): Actor[] {
   return out;
 }
 
+// ---------------- the class: 12 pupils at their desks watching the TV, the teacher beside it ----------------
+const dl = (turn: number, r: number, u: number, f: number): K3 => local([0, 0, 0], turn, r, u, f);
+const KID_FACES = [F.calm, F.curious, F.smile, F.calm, F.curious, F.happy];
+function classActors(t: number): Actor[] {
+  const f = t * TL_FPS, out: Actor[] = [];
+  DESKS.forEach(([x, z], i) => {
+    const me = i === TILLY_DESK, s = me ? 0.4 : 0.37 + 0.03 * Math.sin(i * 2.3), seed = 30 + i;
+    const turn = me ? 0 : (Math.sin(i * 5.1) * 0.08);
+    const toTV = Math.atan2(SCREEN.x - x, SCREEN.z - z), toTeach = Math.atan2(TEACH_AT[0] - x, TEACH_AT[2] - z);
+    const look = me ? lerp(toTV, toTeach, sm(W.teacher - 0.1, W.teacher + 0.5, t) * (1 - sm(15.9, 16.4, t))) : toTV + 0.1 * Math.sin(t * 0.7 + i);
+    const hips: K3 = [0, 0.06, 0];
+    const chin = !me && i % 5 === 2; // a chin on a hand, elbow on the desk
+    const desk = (r: number) => local(hips, turn, r, 0.86, 0.62);
+    out.push({pos: wc([x, 0.37, z + 0.08]), s, style: me ? TILLY_SCHOOL : pupil35(i),
+      pose: {hips, turn, lean: [0, chin ? 0.14 : 0.06], head: {turn: look, tilt: (chin ? 0.16 : 0.04 * Math.sin(t * 0.9 + i)), faceY: -0.02},
+        footR: {p: local(hips, turn, 0.17, -0.74, 0.52), heading: turn, toe: 0.25}, footL: {p: local(hips, turn, -0.17, -0.74, 0.5), heading: turn, toe: 0.25},
+        kneePoleR: dl(turn, 0.1, 0.6, 1), kneePoleL: dl(turn, -0.1, 0.6, 1),
+        handR: chin ? local(hips, turn, 0.1, 1.5, 0.5) : desk(0.22), handL: me ? desk(-0.12) : desk(-0.24),
+        face: blinking(me ? (t > W.quake - 0.2 ? F.worried : F.curious) : KID_FACES[i % KID_FACES.length], f, seed)}});
+  });
+  // the teacher: stands by the TV, half to the class, and points at the screen as he explains
+  const h = Math.PI - 0.4, hips: K3 = [0, 1.18, 0], talk = sm(W.teacher - 0.4, W.teacher + 0.1, t);
+  const point = sm(W.teacher, W.teacher + 0.6, t);
+  const handR = point > 0 ? local(hips, h, lerp(0.36, 1.1, point), lerp(0.2, 0.95, point) + 0.03 * Math.sin(t * 3), lerp(0.1, 0.35, point)) : local(hips, h, 0.36, 0.2, 0.1);
+  const mouthOn = talk > 0.5 && Math.sin(t * 10.5) + 0.4 * Math.sin(t * 4.1) > 0.1;
+  out.push({pos: wc(TEACH_AT), s: S_ADULT, style: TEACHER,
+    pose: {hips, turn: h, lean: [0.02, 0.03], head: {turn: h + 0.15 * Math.sin(t * 0.5) - 0.25 * point, tilt: 0.04 * Math.sin(t * 1.3)},
+      footR: {p: dl(h, 0.2, 0.034, 0.08), heading: h - 0.15}, footL: {p: dl(h, -0.2, 0.034, -0.12), heading: h + 0.2},
+      handR, handL: local(hips, h, -0.34, 0.45, 0.32),
+      face: blinking(mouthOn ? {...F.smile, mouth: 'o', mouthOpen: 0.45} : F.smile, f, 77)}});
+  return out;
+}
+
 // ---------------- the one shot: keys, a monotone cubic per channel, then a soft low-pass ----------------
 type Key = [number, Cam];
 const K = (time: number, p: K3, q: K3, fov: number): Key => [time, {x: p[0], y: p[1], z: p[2], tx: q[0], ty: q[1], tz: q[2], fov, roll: 0}];
@@ -97,10 +133,38 @@ const KEYS: Key[] = (() => {
     K(W.notice + 0.6, [c[0] + 0.6, 0.62, 0.0], [c[0] - 0.1, 0.78, 2.5], 60),     // «لاحظت»: she turns to the sea; we are low in the shallows, facing her
     K(W.foam - 0.6, [c[0] + 0.35, 0.45, 0.55], [c[0] - 0.05, 0.72, 2.5], 60),
     K(W.foam + 0.25, [c[0] + 0.15, 0.24, 1.25], [c[0] - 0.05, 0.62, 2.45], 64),   // «رغوة»: down at the foam round her feet, looking up at her looking down
-    K(W.foam2 + 0.7, [c[0] + 0.05, 0.16, 1.6], [c[0] - 0.05, 0.3, 2.4], 60),
-    K(TILLY_DUR, [c[0] + 0.05, 0.16, 1.6], [c[0] - 0.05, 0.3, 2.4], 60),
-    K(TILLY_DUR, [c[0], 0.3, 1.6], [c[0] - 0.1, 0.02, 2.35], 46),
+    K(W.foam2 + 0.5, [c[0] + 0.1, 0.3, 1.55], [c[0] - 0.05, 0.12, 2.45], 58),     // down into the froth: the bubbles take the frame
+    K(CUT_CLASS, [c[0] + 0.08, 0.26, 1.75], [c[0] - 0.05, 0.08, 2.5], 56),
   ];
+})();
+
+// ---------------- the geography lesson (room-local, then into the world at CLS) ----------------
+const RL = (p: K3): K3 => wc(p);
+const S_C: K3 = [SCREEN.x, SCREEN.y, SCREEN.z];
+const TILLY_HEAD: K3 = [DESKS[TILLY_DESK][0], 1.12, DESKS[TILLY_DESK][1] + 0.05];
+const TEACH_AT: K3 = [-0.35, 0, 2.85];
+const CLASS_KEYS: Key[] = (() => {
+  const out: Key[] = [];
+  const add = (time: number, p: K3, q: K3, fov: number) => out.push(K(time, RL(p), RL(q), fov));
+  add(CUT_CLASS, [S_C[0], S_C[1], S_C[2] - 0.3], S_C, 50);                         // the screen fills the frame: the same foam, now on a TV
+  add(12.35, [S_C[0], S_C[1] + 0.01, S_C[2] - 0.62], S_C, 50);
+  add(12.85, [1.25, 1.55, 0.9], [0.95, 1.25, 3.1], 48);                              // back over the front row: the TV on its trolley, the teacher beside it
+  // round Tilly: from over her shoulder (watching the clip) to her face, lit by the screen
+  const H = TILLY_HEAD, orbit = (time: number, az: number, r: number, up: number, q: K3, fov: number) =>
+    add(time, [H[0] + r * Math.sin(az), H[1] + up, H[2] + r * Math.cos(az)], q, fov);
+  orbit(13.3, 2.6, 1.05, 0.18, [0.9, 1.2, 2.6], 44);
+  orbit(13.65, 2.05, 0.98, 0.12, [H[0] + 0.1, H[1], H[2] + 1.2], 42);
+  orbit(14.0, 1.35, 0.9, 0.06, [H[0] + 0.05, H[1] - 0.02, H[2] + 0.25], 40);
+  orbit(14.4, 0.95, 0.86, 0.04, H, 40);
+  orbit(W.teacher, 0.85, 0.86, 0.04, H, 40);
+  // «معلم الجغرافيا»: round behind her again, the teacher and his TV ahead
+  orbit(15.15, 1.6, 1.0, 0.12, [H[0] - 0.3, 1.25, H[2] + 1.6], 42);
+  orbit(15.6, 2.55, 1.15, 0.2, [0.3, 1.35, 2.9], 44);
+  add(16.0, [0.95, 1.35, 1.2], S_C, 46);                                           // to the TV: the diagram, two plates under the sea
+  add(W.quake, [S_C[0], S_C[1], S_C[2] - 0.55], S_C, 48);
+  add(16.9, [S_C[0], S_C[1], S_C[2] - 0.2], S_C, 48);
+  add(TILLY_DUR, [S_C[0], S_C[1], S_C[2] - 0.18], S_C, 48);
+  return out;
 })();
 const CAM_HZ = 30, CAM_SIGMA = 0.3;
 function monotone(ts: number[], ys: number[]) {
@@ -115,17 +179,20 @@ function monotone(ts: number[], ys: number[]) {
   };
 }
 const CH = ['x', 'y', 'z', 'tx', 'ty', 'tz', 'fov'] as const;
-const TABLE: number[][] = (() => {
-  const ts = KEYS.map((k) => k[0]), N = Math.ceil(TILLY_DUR * CAM_HZ) + 1;
+/** one set's camera: the keys through a monotone cubic per channel, then a gaussian low-pass, sampled at CAM_HZ */
+function track(keys: Key[], sigma: number): number[][] {
+  const ts = keys.map((k) => k[0]), N = Math.ceil(TILLY_DUR * CAM_HZ) + 1;
   return CH.map((c) => {
-    const f = monotone(ts, KEYS.map((k) => k[1][c] as number)), raw = Array.from({length: N}, (_, i) => f(i / CAM_HZ));
-    const R = Math.ceil(CAM_SIGMA * CAM_HZ * 3), w = Array.from({length: 2 * R + 1}, (_, j) => Math.exp(-0.5 * Math.pow((j - R) / (CAM_SIGMA * CAM_HZ), 2)));
+    const f = monotone(ts, keys.map((k) => k[1][c] as number)), raw = Array.from({length: N}, (_, i) => f(i / CAM_HZ));
+    const R = Math.ceil(sigma * CAM_HZ * 3), w = Array.from({length: 2 * R + 1}, (_, j) => Math.exp(-0.5 * Math.pow((j - R) / (sigma * CAM_HZ), 2)));
     return raw.map((_, i) => { let s = 0, ws = 0; for (let j = -R; j <= R; j++) { const k = clamp(i + j, 0, N - 1); s += raw[k] * w[j + R]; ws += w[j + R]; } return s / ws; });
   });
-})();
+}
+const TRACKS: [number, number[][]][] = [[0, track(KEYS, CAM_SIGMA)], [CUT_CLASS, track(CLASS_KEYS, 0.16)]];
 export function camAt(t: number): Cam {
-  const u = clamp(t * CAM_HZ, 0, TABLE[0].length - 1), i = Math.floor(u), j = Math.min(i + 1, TABLE[0].length - 1), f = u - i;
-  const v = CH.map((_, c) => lerp(TABLE[c][i], TABLE[c][j], f));
+  let tab = TRACKS[0][1]; for (const [t0, tb] of TRACKS) if (t >= t0) tab = tb;
+  const u = clamp(t * CAM_HZ, 0, tab[0].length - 1), i = Math.floor(u), j = Math.min(i + 1, tab[0].length - 1), f = u - i;
+  const v = CH.map((_, c) => lerp(tab[c][i], tab[c][j], f));
   return {x: v[0], y: v[1], z: v[2], tx: v[3], ty: v[4], tz: v[5], fov: v[6], roll: 0};
 }
 
@@ -135,19 +202,49 @@ const SUN_COL = '#ffe2c2';
 
 const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
   const focus = useMemo(() => new THREE.Object3D(), []);
-  const fx = clamp(cam.tx, -60, 60), fz = clamp(cam.tz, -20, 50);
-  focus.position.set(fx, 0, fz); focus.updateMatrixWorld();
-  const sunP: K3 = [fx + SUN_DIR.x * 90, SUN_DIR.y * 90, fz + SUN_DIR.z * 90];
+  const inClass = t >= CUT_CLASS;
+  const fx = inClass ? cam.tx : clamp(cam.tx, -60, 60), fy = inClass ? cam.ty : 0, fz = inClass ? cam.tz : clamp(cam.tz, -20, 50);
+  focus.position.set(fx, fy, fz); focus.updateMatrixWorld();
+  const sunP: K3 = [fx + SUN_DIR.x * 90, fy + SUN_DIR.y * 90, fz + SUN_DIR.z * 90];
   const camD = Math.hypot(cam.x - cam.tx, cam.y - cam.ty, cam.z - cam.tz), sh = clamp(camD * 0.9, 10, 40);
   return (
     <>
-      <hemisphereLight args={['#cfe6ff', '#f3dcb6', 0.75]} />
+      <hemisphereLight args={inClass ? ['#e4ecf6', '#b8a890', 0.5] : ['#cfe6ff', '#f3dcb6', 0.75]} />
       <primitive object={focus} />
-      <directionalLight position={sunP} target={focus} intensity={3.1} color={SUN_COL} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
+      <directionalLight position={sunP} target={focus} intensity={inClass ? 2.6 : 3.1} color={inClass ? '#fff3e4' : SUN_COL} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
         shadow-camera-left={-sh} shadow-camera-right={sh} shadow-camera-top={sh} shadow-camera-bottom={-sh} shadow-camera-near={1} shadow-camera-far={220} />
-      <Beach t={t} sw={swashAt(t)} light={{sun: SUN_DIR, sunCol: SUN_COL}} />
-      <KitActors actors={family(t)} sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} site={{color: SUN_COL}} />
+      <Beach t={t} sw={swashAt(t)} light={{sun: SUN_DIR, sunCol: SUN_COL}} show={!inClass} />
+      <Classroom t={t} show={inClass} />
+      <KitActors actors={inClass ? classActors(t) : family(t)} sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} site={{color: inClass ? '#fff3e4' : SUN_COL}} />
     </>
+  );
+};
+
+/** foam to memory: a froth of bubbles rises over the frame and clears on the TV in the classroom (no flash: soft, textured, ~1 s) */
+const FoamDissolve: React.FC<{t: number}> = ({t}) => {
+  const a = sm(CUT_CLASS - 0.62, CUT_CLASS - 0.08, t) * (1 - sm(CUT_CLASS + 0.08, CUT_CLASS + 0.72, t));
+  if (a <= 0.001) return null;
+  const hsh = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const N = 170, rise = (t - (CUT_CLASS - 0.62)) * 260;
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      <svg width={1080} height={1920} viewBox="0 0 1080 1920">
+        <defs>
+          <radialGradient id="bub" cx="38%" cy="34%" r="70%"><stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" /><stop offset="55%" stopColor="#f1fbfb" stopOpacity="0.72" /><stop offset="100%" stopColor="#bfe9ec" stopOpacity="0.55" /></radialGradient>
+        </defs>
+        <rect width={1080} height={1920} fill="#dff6f5" opacity={0.5 * a} />
+        {Array.from({length: N}, (_, i) => {
+          const r0 = 26 + 150 * Math.pow(hsh(i * 3.1), 2.2), grow = sm(0, 0.55, a + (hsh(i * 7) - 0.5) * 0.5);
+          const r = r0 * (0.3 + 0.9 * grow), x = hsh(i) * 1180 - 50, y = ((hsh(i * 5) * 2300 - rise * (0.6 + 0.8 * hsh(i * 11))) % 2300 + 2300) % 2300 - 190;
+          return (
+            <g key={i} opacity={Math.min(1, a * 1.6) * (0.65 + 0.35 * hsh(i * 13))}>
+              <circle cx={x} cy={y} r={r} fill="url(#bub)" stroke="#ffffff" strokeOpacity={0.85} strokeWidth={Math.max(2, r * 0.06)} />
+              <circle cx={x - r * 0.35} cy={y - r * 0.38} r={r * 0.16} fill="#ffffff" opacity={0.9} />
+            </g>
+          );
+        })}
+      </svg>
+    </AbsoluteFill>
   );
 };
 
@@ -172,6 +269,7 @@ export const TillyEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({at
           </ThreeCanvas>
         </div>
       )}
+      <FoamDissolve t={t} />
       {/* morning haze: a warm glow from the top of the frame */}
       <AbsoluteFill style={{background: 'radial-gradient(120% 60% at 75% 0%, #fff1d6 0%, #fff1d600 70%)', mixBlendMode: 'screen', opacity: 0.35}} />
       <Html5Audio src={staticFile('ep35_tilly/vo.wav')} />

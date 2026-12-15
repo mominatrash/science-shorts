@@ -38,3 +38,15 @@ export const F = {
   scared: {eyes: 'O', mouth: 'o', mouthOpen: 1, brows: {ang: 0.32, height: 0.08}} as Face,
   stern: {eyes: 'moon', lid: 0.55, mouth: 'line', brows: {ang: -0.16, height: 0}} as Face,
 };
+
+/** the classroom in England, two weeks before (Momin's script: a geography lesson). Navy V-neck jumpers over white shirts. */
+const JUMPER = (c: string) => [{t: 'plain', color: c}, {t: 'open', s0: 0.92, s1: 1.28, a0: 0.0, a1: 0.24, inner: '#F6F4EE'}, {t: 'band', s0: 0.0, s1: 0.06, color: '#22305A'}] as Style3['clothes'];
+/** Tilly at school: the same honey ponytail and pink band, so she reads at once */
+export const TILLY_SCHOOL: Style3 = {...TILLY, clothes: JUMPER('#2B3C78')};
+export const pupil35 = (i: number): Style3 => ({...BASE, seed: 500 + i, width: 0.9 + hsh(i * 13) * 0.12, clothes: JUMPER(i % 4 === 1 ? '#25356C' : '#2B3C78'), hat: null,
+  hair: {color: HAIR[(i * 5 + 1) % HAIR.length], theta: 0.8 + hsh(i * 7) * 0.45, tufts: 1 + (i % 3)},
+  ...(i % 3 === 0 ? {ponytail: {color: HAIR[(i * 5 + 1) % HAIR.length], band: TEES[i % TEES.length], az: Math.PI, length: 0.35 + 0.2 * hsh(i)}} : {})});
+/** the geography teacher (Andrew Kearney): a brown cardigan open over a pale blue shirt */
+export const TEACHER: Style3 = {...BASE, seed: 360, width: 1.04,
+  clothes: [{t: 'plain', color: '#8C5E3C'}, {t: 'open', s0: 0.0, s1: 1.28, a0: 0.12, a1: 0.24, inner: '#BFD8F2'}, {t: 'buttons', ang: 0.2, s0: 0.15, s1: 0.85, n: 4, r: 0.03, color: '#5A3A22'}],
+  hat: null, hair: {color: '#4A3526', theta: 0.72}, mark: {t: 'mustache'}};
