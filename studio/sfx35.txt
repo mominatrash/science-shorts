@@ -1,6 +1,6 @@
 # ep35 sound effects to look for on Freesound (CC0 only): key, then search words
 beach gentle waves beach ambience
-class classroom ambience children quiet
+class classroom ambience
 under underwater ambience
 rumble earthquake deep rumble
 radio walkie talkie radio static

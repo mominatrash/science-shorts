@@ -48,7 +48,9 @@ for line in open(os.environ.get("SFX_LIST", "studio/sfx34.txt"), encoding="utf-8
         info = page(sid)
         if not info or not info["cc0"] or not info["mp3"]:
             print("skip", sid, info and (info["cc0"], bool(info["mp3"]))); continue
-        data = get(info["mp3"])
+        u = info["mp3"]; u = u[u.rfind("https://"):]   # Freesound's og:audio can come as "https://freesound.orghttps://cdn..."
+        data = get(u.replace("-lq.mp3", "-hq.mp3")) if u.endswith("-lq.mp3") else b""
+        if len(data) < 2000: data = get(u)
         if len(data) < 2000: continue
         fn = f"{key}__{sid}.mp3"
         open(f"{OUT}/{fn}", "wb").write(data)
