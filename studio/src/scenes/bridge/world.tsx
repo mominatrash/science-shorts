@@ -13,7 +13,7 @@ import {clamp, lerp} from '../../lib/anim';
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {WORLD} from './horizon34';
 import {paintedWood} from '../../kit34/painted_wood';
-import {antiTile, paintedGirder, flowersIn, kitHouse, kitTowers, Smoke, Wildflowers} from './kitworld34';
+import {antiTile, paintedGirder, paintedStone, standSign, wallSigns, flowersIn, kitHouse, kitTowers, Smoke, Wildflowers} from './kitworld34';
 
 /*
  * Ep34 world: one river along x, crossed twice.
@@ -190,11 +190,12 @@ const winTex = () => canvasTex('win34', 256, 256, (c) => {
   c.fillStyle = 'rgba(150,190,220,0.35)'; c.fillRect(24, 24, 208, 80);
   c.fillStyle = '#e9e2d0'; c.fillRect(122, 24, 12, 208); c.fillRect(24, 122, 208, 12);
 });
-const House: React.FC<{position: V3; w: number; d: number; h: number; rotY?: number; m: Mats; wins?: number; door?: boolean; t?: number}> = ({position, w, d, h, rotY = 0, m, wins = 3, door = true, t}) => {
+const House: React.FC<{position: V3; w: number; d: number; h: number; rotY?: number; m: Mats; wins?: number; door?: boolean; t?: number; sign?: string}> = ({position, w, d, h, rotY = 0, m, wins = 3, door = true, t, sign}) => {
   const win = useMemo(() => new THREE.MeshStandardMaterial({map: winTex(), roughness: 0.4}), []);
   const wood = useMemo(() => new THREE.MeshStandardMaterial({map: tex('rough_wood_diff.jpg', [1, 2]), normalMap: tex('rough_wood_nor_gl.jpg', [1, 2], false), color: '#7a4a2c', roughness: 0.9}), []);
   const kit = useMemo(() => (WORLD.kit ? kitHouse(w, d, h, wins, door, Math.round(Math.abs(position[0] * 3 + position[2] * 7 + w))) : null), [w, d, h, wins, door, position[0], position[2]]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (kit) return <group position={position} rotation={[0, rotY, 0]}><Ink width={0.03}><primitive object={kit} /></Ink>{t !== undefined && <Smoke t={t} p={kit.userData.chim} seed={position[0]} />}</group>;
+  const signs = useMemo(() => (WORLD.kit && sign ? wallSigns(sign, 3.6, 0.56, h - 0.62, d / 2 + 0.07) : null), [sign, h, d]);
+  if (kit) return <group position={position} rotation={[0, rotY, 0]}><Ink width={0.03}><primitive object={kit} /></Ink>{signs && <primitive object={signs} />}{t !== undefined && <Smoke t={t} p={kit.userData.chim} seed={position[0]} />}</group>;
   return (
     <group position={position} rotation={[0, rotY, 0]}>
       <Ink width={0.03}>
@@ -217,7 +218,7 @@ export const Town1831: React.FC<{m: Mats; t?: number}> = ({m, t}) => (
     <mesh material={m.cobble} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 30]} receiveShadow><planeGeometry args={[5.4, 28]} /></mesh>
     <mesh material={m.cobble} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, -30]} receiveShadow><planeGeometry args={[5.4, 28]} /></mesh>
     {/* the barracks: long brick block with a slate roof and a yard wall */}
-    <House position={[0, 0, 50]} w={22} d={9} h={7} rotY={0} m={m} t={t} wins={7} />
+    <House position={[0, 0, 50]} w={22} d={9} h={7} rotY={0} m={m} t={t} wins={7} sign="BARRACKS" />
     <mesh material={m.brick} position={[-9, 0.9, 44]} castShadow receiveShadow><boxGeometry args={[12, 1.8, 0.5]} /></mesh>
     <mesh material={m.brick} position={[9, 0.9, 44]} castShadow receiveShadow><boxGeometry args={[12, 1.8, 0.5]} /></mesh>
     <House position={[-17, 0, 30]} w={6} d={5} h={4} rotY={Math.PI / 2} m={m} t={t} wins={2} />
@@ -415,7 +416,7 @@ export function chainPts(side: 1 | -1, d: OldDeck): THREE.Vector3[] {
 export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGone: boolean}> = ({d, m, boltGlow, boltGone}) => {
   const deck = useBent(DECK_W, 0.24, 2 * HALF, 96);
   const girMat = useMemo(() => paintedGirder(), []);
-  const deckMat = useMemo(() => paintedWood({base: '#a36d3d', width: 0.24, len: 2.4, metres: 2.4, nails: true, knots: 2, seed: 34}), []);
+  const deckMat = useMemo(() => paintedWood({base: '#7d5737', width: 0.24, len: 0, metres: 2.4, nails: false, knots: 2, variation: 0.14, edge: 0.18, seed: 34}), []);
   const girL = useBent(0.16, 0.95, 2 * HALF, 96);
   const girR = useBent(0.16, 0.95, 2 * HALF, 96);
   bend(deck, (z) => [0, oldDeckY(z, d) - 0.12]);
@@ -570,13 +571,16 @@ const CITY_TREES: TreeSpot[] = [1, -1].flatMap((s) => Array.from({length: 13}, (
   .concat([[-9.5, -30.5, 6.4], [5.6, -30, 7.2], [9.8, -27.5, 6]].map(([x, z, h], i) => ({p: [MX + x, 0, z] as V3, h, kind: 'tree_small_02' as const, rot: i * 2.1}))); // and a few behind the platoon
 const LAMPS = [1, -1].flatMap((s) => Array.from({length: 12}, (_, i) => MX - 66 + i * 12).filter((x) => Math.abs(x - MX) > 4)
   .map((x) => ({p: [x, 0, s * 14.3] as V3, s: 1.1, r: s > 0 ? Math.PI : 0})));
+/** kit: the riverside walk as painted stone flags, the embankment as painted ashlar (one pair, made on first use) */
+let QUAY: {wall: THREE.Material; pave: THREE.Material} | null = null;
+const kitQuay = () => (QUAY ??= {wall: paintedStone('#b9ab92', '#857862', 2.0, 71), pave: paintedStone('#d9ccb2', '#a99a80', 3.2, 72)});
 export const City: React.FC<{m: Mats}> = ({m}) => (
   <group>
     {/* stone embankment walls and riverside walks */}
     {[1, -1].map((s) => (
       <group key={s}>
-        <mesh material={m.wall} position={[MX, BED / 2 + 0.1, s * 13.2]} receiveShadow castShadow><boxGeometry args={[200, -BED + 0.2, 0.8]} /></mesh>
-        <mesh material={m.pave} rotation={[-Math.PI / 2, 0, 0]} position={[MX, 0.02, s * 21]} receiveShadow><planeGeometry args={[200, 15]} /></mesh>
+        <mesh material={WORLD.kit ? kitQuay().wall : m.wall} position={[MX, BED / 2 + 0.1, s * 13.2]} receiveShadow castShadow><boxGeometry args={[200, -BED + 0.2, 0.8]} /></mesh>
+        <mesh material={WORLD.kit ? kitQuay().pave : m.pave} rotation={[-Math.PI / 2, 0, 0]} position={[MX, 0.02, s * 21]} receiveShadow><planeGeometry args={[200, 15]} /></mesh>
       </group>
     ))}
     {CITY.map((b, i) => <Block key={i} p={b.p} s={b.s} seed={i} m={m} />)}
@@ -634,8 +638,10 @@ export const NewBridge: React.FC<{d: NewDeck; m: Mats; t: number}> = ({d, m, t})
   const damper = useMemo(() => new THREE.MeshStandardMaterial({color: '#e8b21c', roughness: 0.45, metalness: 0.3}), []);
   const rod = useMemo(() => new THREE.MeshStandardMaterial({color: '#e9edf0', roughness: 0.15, metalness: 1}), []);
   const armZ = useMemo(() => Array.from({length: 9}, (_, i) => -16 + i * 4), []);
+  const signsNB = useMemo(() => [-1, 1].map((e) => { const g = standSign('MILLENNIUM BRIDGE', 3.0); g.position.set(3.7, 0, e * 22); g.rotation.y = e > 0 ? 0 : Math.PI; return g; }), []);
   return (
     <group position={[MX, 0, 0]}>
+      {WORLD.kit && signsNB.map((g, i) => <primitive key={i} object={g} />)}
       <mesh geometry={deck.g} material={m.alu} castShadow receiveShadow />
       <mesh geometry={rail.g} material={m.steel} position={[-2.0, 0, 0]} />
       <mesh geometry={railR.g} material={m.steel} position={[2.0, 0, 0]} />

@@ -58,7 +58,7 @@ export function paintedStone(base: string, joint: string, tile = 2.4, seed = 11)
 }
 
 // ---------------- the stone towers at both ends of the 1831 bridge ----------------
-function signTex(text: string) {
+export function signTex(text: string) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 160; const x = c.getContext('2d')!;
   x.fillStyle = '#2b3a5c'; roundRect(x, 4, 4, 1016, 152, 22); x.fill();
   x.strokeStyle = '#e8c467'; x.lineWidth = 8; roundRect(x, 16, 16, 992, 128, 16); x.stroke();
@@ -376,4 +376,24 @@ export function paintedGirder(base = '#8c4a33', seed = 3) {
   const m = new THREE.MeshStandardMaterial({map: t, roughness: 0.55, metalness: 0.12, emissive: new THREE.Color('#2a120c'), emissiveIntensity: 0.6});
   m.onBeforeCompile = () => {}; m.customProgramCacheKey = () => 'girder34'; // painted: keep the scene from adding a photo normal map
   return m;
+}
+
+/** a bold emissive sign of 1-4 words (skill: 4-8 per world), on both faces of a wall at (y, +-z) */
+export function wallSigns(text: string, w: number, h: number, y: number, z: number) {
+  const g = new THREE.Group(), sm = new THREE.MeshBasicMaterial({map: signTex(text), toneMapped: false});
+  for (const e of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), sm); m.position.set(0, y, e * z); m.rotation.y = e > 0 ? 0 : Math.PI; g.add(m); }
+  return g;
+}
+
+/** a sign on two posts, standing at a path's start (one per text, made once) */
+const STAND = new Map<string, THREE.Group>();
+export function standSign(text: string, w = 2.6) {
+  const hit = STAND.get(text); if (hit) return hit.clone();
+  const g = new THREE.Group(), post = new THREE.MeshStandardMaterial({color: '#3a3f4a', roughness: 0.5, metalness: 0.4});
+  const pg = new THREE.CylinderGeometry(0.05, 0.05, 2.5, 10);
+  for (const s of [-1, 1]) { const p = new THREE.Mesh(pg, post); p.position.set(s * (w / 2 - 0.1), 1.25, 0); p.castShadow = true; g.add(p); }
+  const back = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.5, 0.06), post); back.position.set(0, 2.15, -0.04); back.castShadow = true; g.add(back);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.156), new THREE.MeshBasicMaterial({map: signTex(text), toneMapped: false})); face.position.set(0, 2.15, 0); g.add(face);
+  const face2 = face.clone(); face2.rotation.y = Math.PI; face2.position.z = -0.08; g.add(face2);
+  STAND.set(text, g); return g.clone();
 }

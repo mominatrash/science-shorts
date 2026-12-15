@@ -1,3 +1,3 @@
-0200,0300,0750,0900,1000,1030,1100,90200
-# round 13: painted deck planks and painted iron girders with rivets (skill painted_wood), the splash wash as a foam ring; 9xxxx = before
+0200,0750,1250,1300,1400,1700,1800,2000
+# round 14: deck planks in a deeper painted brown without joints, BARRACKS sign, London: painted stone quay and walk, MILLENNIUM BRIDGE signs
 scale 0.5
