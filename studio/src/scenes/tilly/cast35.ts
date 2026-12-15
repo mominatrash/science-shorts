@@ -25,6 +25,11 @@ export const DAD: Style3 = {...BASE, seed: 354, width: 1.08,
   hat: null, hair: {color: '#6B4A2A', theta: 0.7},
   // Momin, Dec 15: the dad and the teacher wear our own Mizwala faces
   oldFace: {marks: ['stubble', 'sideburns'], stache: 'chevron', stacheCol: '#5a3d22', glasses: false}} as Style3;
+/** the hotel guard: a white uniform shirt with navy epaulettes and pocket, a navy peaked cap (hat given on the actor), our Mizwala face */
+export const GUARD: Style3 = {...BASE, seed: 361, width: 1.06,
+  clothes: [{t: 'plain', color: '#F3F1EA'}, {t: 'band', s0: 0.0, s1: 0.06, color: '#1F2F55'}, {t: 'buttons', ang: 0.0, s0: 0.15, s1: 0.85, n: 4, r: 0.028, color: '#1F2F55'}],
+  hat: null, hair: {color: '#1E1A17', theta: 0.7},
+  oldFace: {marks: ['nose', 'sideburns'], stache: 'handlebar', stacheCol: '#1E1A17', glasses: false}} as Style3;
 const TEES = ['#F2B33D', '#3BB59A', '#2F6FD0', '#E2483D', '#8A62D0', '#F4F2EE', '#5E9A3C', '#F07AA0', '#F58A2E'];
 const HAIR = ['#3B2A26', '#6B4A2A', '#2A1F1C', '#A8622C', '#D9B46A', '#1D1718'];
 export const crowd35 = (i: number): Style3 => ({...BASE, seed: 400 + i, width: 0.94 + hsh(i * 9) * 0.16,

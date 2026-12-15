@@ -6,11 +6,11 @@ import {loadFont} from '@remotion/fonts';
 import {CamRig, Cam, Post} from './three/common';
 import {clamp, lerp} from './lib/anim';
 import {ready35} from './scenes/tilly/assets35';
-import {Beach, sandY, type Swash} from './scenes/tilly/beach';
+import {Beach, sandY, makePalm, GROUND_Y, type Swash} from './scenes/tilly/beach';
 import {Actor, KitActors, S_ADULT, stepFeet, type K3} from './scenes/bridge/actors34';
 import {blinking} from './scenes/bridge/cast34';
 import {local, type Face} from './kit34/character/skeleton';
-import {DAD, F, HOLLY, KID_FACE, MUM, TEACHER, TILLY, TILLY_SCHOOL, kidStyle, pupil35} from './scenes/tilly/cast35';
+import {DAD, F, GUARD, HOLLY, KID_FACE, MUM, TEACHER, TILLY, TILLY_SCHOOL, kidStyle, pupil35} from './scenes/tilly/cast35';
 import {Classroom, DESKS, SCREEN, TILLY_DESK, wc} from './scenes/tilly/classroom';
 import {QUAKE, PUSH, SEA0, SPLIT, Undersea} from './scenes/tilly/undersea';
 
@@ -89,7 +89,115 @@ function footprints(t: number): [number, number, number, number][] {
   return out;
 }
 
+// ---------------- after «يتغير»: Tilly runs to her mum, mum laughs it off, Tilly insists, dad believes her ----------------
+// then dad, Tilly and Holly go up the beach; behind the palm fronds (JUMP) they are already at the steps of the hotel, where the guard stands
+const TL2 = 25.0, JUMP0 = 36.2, JUMP = 36.24;
+type PK = [number, number, number]; // time, x, z
+type Who = keyof typeof WALK;
+/** Tilly at her mum's side, between her and the sea */
+const T_AT: PK = [0, -2.4, 3.6];
+const PATHS: Record<Who, PK[]> = {
+  tilly: [[TL2, 0, 2.5], [25.8, 0, 2.5], [27.0, T_AT[1], T_AT[2]], [34.85, T_AT[1], T_AT[2]], [JUMP0, -2.5, 5.1], [JUMP, -0.6, 26.0], [37.75, -0.6, 27.9]],
+  holly: [[TL2, -1, 3.7], [34.7, -1, 3.7], [JUMP0, -1.4, 5.2], [JUMP, -1.5, 25.6], [37.8, -1.5, 27.5]],
+  mum: [[TL2, -1.9, 4.4], [JUMP0, -1.9, 4.4], [JUMP, -2.6, 12.5], [44.0, -2.6, 12.5]],
+  // dad wanders down to look at the empty sea while Tilly talks, then believes her and leads the girls up
+  dad: [[TL2, -3.3, 5.5], [25.9, -3.3, 5.5], [27.6, -3.4, 1.8], [34.95, -3.4, 1.8], [JUMP0, -3.1, 3.5], [JUMP, 0.25, 26.4], [37.7, 0.25, 28.4]],
+};
+/** speed up over the first third, then walk on steadily (no stop before the cut) */
+const easeIn = (v: number) => { const a = 0.35; return v < a ? (v * v) / (2 * a * (1 - a / 2)) : (v - a / 2) / (1 - a / 2); };
+const isJump = (a: PK, b: PK) => b[0] - a[0] < 0.06;
+function pathAt(P: PK[], tau: number): [number, number] {
+  if (tau <= P[0][0]) return [P[0][1], P[0][2]];
+  for (let i = 0; i < P.length - 1; i++) {
+    const a = P[i], b = P[i + 1];
+    if (tau < b[0]) {
+      if (isJump(a, b)) return [a[1], a[2]];
+      const v = clamp((tau - a[0]) / (b[0] - a[0]), 0, 1), into = i + 2 < P.length && isJump(b, P[i + 2]), outof = i > 0 && isJump(P[i - 1], a);
+      const u = into ? easeIn(v) : outof ? 1 - easeIn(1 - v) : sm(a[0], b[0], tau);
+      return [lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
+    }
+  }
+  const z = P[P.length - 1]; return [z[1], z[2]];
+}
+/** metres walked along the path by τ (the jump not counted) */
+const DIST = (() => {
+  const out = {} as Record<Who, Float64Array>, N = Math.ceil((TILLY_DUR - TL2) * 120) + 2;
+  for (const k of Object.keys(PATHS) as Who[]) {
+    const d = new Float64Array(N); let prev = pathAt(PATHS[k], TL2);
+    for (let i = 1; i < N; i++) { const tau = TL2 + i / 120, p = pathAt(PATHS[k], tau), st = Math.hypot(p[0] - prev[0], p[1] - prev[1]); d[i] = d[i - 1] + (st > 0.3 ? 0 : st); prev = p; }
+    out[k] = d;
+  }
+  return out;
+})();
+const distAt = (k: Who, tau: number) => { const d = DIST[k], u = clamp((tau - TL2) * 120, 0, d.length - 1), i = Math.floor(u), j = Math.min(i + 1, d.length - 1); return lerp(d[i], d[j], u - i); };
+/** angle keys (rad, absolute heading); env eases between them */
+const TURNS: Record<Who, [number, number][]> = {
+  tilly: [[25.55, 0.92 * Math.PI], [25.95, 5.1], [26.8, 5.1], [27.2, 6.84], [27.95, 6.84], [28.3, 7.75], [29.3, 7.75], [29.7, 6.84], [33.9, 6.84], [34.35, 9.6], [34.85, 9.6], [35.2, 12.5], [JUMP0, 12.5], [JUMP, 12.57], [37.6, 12.57]],
+  holly: [[26.2, Math.PI / 2], [26.9, 4.64], [34.4, 4.64], [34.9, 6.3], [JUMP, 6.3]],
+  mum: [[26.3, Math.PI / 2], [27.0, 3.7], [30.55, 3.7], [31.0, 5.6], [31.95, 5.6], [32.4, 3.7], [JUMP0, 3.7], [JUMP, Math.PI], [44, Math.PI]],
+  dad: [[25.9, Math.PI / 2], [26.3, 3.2], [27.4, 3.2], [27.9, Math.PI], [33.8, Math.PI], [34.3, 0.5], [35.0, 0.5], [35.35, 0.15], [JUMP0, 0.15], [JUMP, 0.0], [37.5, 0.0], [37.8, 0.3]],
+};
+const talking = (t: number, a: number, b: number, k = 1) => t > a && t < b && Math.sin(t * 10.5 * k) + 0.45 * Math.sin(t * 4.3 * k + 1) > 0.05;
+/** a hand pointing along world heading a, from the shoulder, as seen by the figure facing `turn` */
+const pointHand = (hips: K3, turn: number, a: number, up = 0.95, reach = 0.95): K3 => {
+  const r = Math.sin(turn - a), f = Math.cos(a - turn), side = r >= 0 ? 1 : -1;
+  return local(hips, turn, side * 0.32 + r * reach, up, f * reach);
+};
+function family2(t: number): Actor[] {
+  const f = t * TL_FPS, out: Actor[] = [];
+  const side = (t2: number) => t2 < JUMP ? 0 : 1;
+  const mk = (k: Who, s: number, style: typeof TILLY, seed: number, face: Face, arms: (hips: K3, turn: number, sw: [K3, K3], e: number) => [K3, K3], head: Pose3Head = {}, bob = 0, lean0 = 0.04) => {
+    const w = WALK[k], P = PATHS[k], sd = side(t);
+    const hip = (tau: number): [number, number] => pathAt(P, side(tau) === sd ? tau : (sd ? JUMP + 1e-3 : JUMP0 - 1e-3));
+    const [x, z] = hip(t), pos: K3 = [x, sandY(x, z), z], turn = env(TURNS[k], t);
+    const st = stepFeet({t, hip, ph: (tau) => (Math.PI * (walked(w, TL2) + distAt(k, tau))) / w.step + seed, pos, s, turn, lift: 0.32, drop: 0.1, width: 0.16});
+    const sw = swingHands(st.hips, turn, st.fwdR, 0.26), hips: K3 = [st.hips[0], st.hips[1] + bob, st.hips[2]];
+    const [hR, hL] = arms(hips, turn, sw, st.e);
+    out.push({pos, s, style, pose: {hips, turn, lean: fwdLean(turn, lean0 + 0.1 * st.e), head: {tilt: 0.04 * Math.sin(t * 1.7 + seed), ...head},
+      footR: st.footR, footL: st.footL, handR: hR, handL: hL, face: blinking(face, f, seed * 7)}});
+  };
+  // ---- Tilly: «قالت لأمها إن فيه تسونامي جاي» points at the sea, «للفندق» at the hotel; «ظلت مصرة» pleads with both hands
+  {
+    const say = talking(t, 27.15, 30.35) || talking(t, 32.1, 34.3, 1.15);
+    const face: Face = {...F.worried, mouthOpen: say ? 0.95 : 0.45, mouthScale: say ? 1.1 : 0.8};
+    const plead = sm(32.0, 32.4, t) * (1 - sm(34.5, 34.9, t)), toSea = sm(28.1, 28.4, t) * (1 - sm(29.15, 29.4, t)), toHotel = sm(29.75, 30.0, t) * (1 - sm(30.8, 31.2, t));
+    mk('tilly', 0.4, TILLY, 1, face, (hips, turn, [r, l]) => {
+      let R = r, L = l;
+      if (toSea > 0) L = lerpV(l, pointHand(hips, turn, Math.PI * 0.98, 0.98), toSea);
+      if (toHotel > 0) R = lerpV(r, pointHand(hips, turn, 0.15, 1.0), toHotel);
+      if (plead > 0) { const j = 0.05 * Math.sin(t * 9); R = lerpV(R, local(hips, turn, 0.3, 0.8 + j, 0.5), plead); L = lerpV(L, local(hips, turn, -0.3, 0.8 - j, 0.5), plead); }
+      return [R, L];
+    }, {faceY: 0.04 * (1 - sm(25.6, 26.0, t)), tilt: 0.06 * Math.sin(t * 2.2) * plead}, 0.025 * plead * Math.abs(Math.sin(t * 9)), 0.04 + 0.06 * plead);
+  }
+  // ---- Holly: watches her sister, then goes with dad
+  mk('holly', 0.35, HOLLY, 2, t < 30.5 ? F.happy : F.curious, (_h, _t, sw) => sw);
+  // ---- Mum: turns to Tilly; «ما صدقتها»: laughs, looks at the calm sea, waves it away; then listens
+  {
+    const laugh = t > 30.5 && t < 32.0, wave = sm(30.9, 31.15, t) * (1 - sm(31.8, 32.1, t));
+    const face: Face = laugh ? {eyes: 'arc', mouth: 'smile', mouthOpen: talking(t, 30.6, 31.9, 1.3) ? 0.5 : 0.15} as Face : t > 32.2 ? F.calm : F.smile;
+    mk('mum', 0.47, MUM, 3, face, (hips, turn, [r, l]) => wave > 0 ? [lerpV(r, local(hips, turn, 0.55, 0.75, 0.35 + 0.12 * Math.sin(t * 13)), wave), l] : [r, l],
+      {turn: env(TURNS.mum, t) + 0.28 * Math.sin(t * 8.5) * sm(30.95, 31.2, t) * (1 - sm(31.6, 31.9, t)), tilt: 0.05 * Math.sin(t * 6) * (laugh ? 1 : 0)});
+  }
+  // ---- Dad: «لين اقتنع أبوها»: turns to Tilly, a nod, then leads the girls up the beach
+  {
+    const nod = sm(34.55, 34.7, t) * (1 - sm(34.95, 35.1, t));
+    mk('dad', 0.5, DAD, 4, t > 34.3 && t < JUMP ? F.stern : F.calm, (_h, _t, sw) => sw, {tilt: 0, faceY: -0.06 * nod * Math.abs(Math.sin(t * 12))});
+  }
+  // ---- the guard at the top of the beach steps, facing the beach (the hat: a navy peaked cap)
+  {
+    const [gx, gz] = GUARD_AT, pos: K3 = [gx, sandY(gx, gz), gz], s = 0.5, turn = Math.PI + 0.25 * sm(36.8, 37.6, t);
+    const st = stepFeet({t, hip: () => [gx, gz], ph: () => 0, pos, s, turn, lift: 0, drop: 0.1, width: 0.17});
+    const hips = st.hips, sw = swingHands(hips, turn, st.fwdR, 0);
+    out.push({pos, s, style: GUARD, hat: {t: 'peaked', color: '#1F2F55', band: '#D9B13A'}, pose: {hips, turn, lean: fwdLean(turn, 0.02), head: {tilt: 0.03 * Math.sin(t * 1.3)},
+      footR: st.footR, footL: st.footL, handR: sw[0], handL: sw[1], face: blinking(t > 38 ? F.stern : F.calm, f, 41)}});
+  }
+  return out;
+}
+type Pose3Head = {turn?: number; tilt?: number; faceY?: number};
+const lerpV = (a: K3, b: K3, u: number): K3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
+
 function family(t: number): Actor[] {
+  if (t >= TL2) return family2(t);
   const f = t * TL_FPS, out: Actor[] = [];
   const one = (key: keyof typeof WALK, s: number, style: typeof TILLY, seed: number, face: (t: number) => Face, turnOf: (t: number) => number, headOf?: (t: number) => {turn?: number; faceY?: number}) => {
     const w = WALK[key], x = xAt(w, t), pos: [number, number, number] = [x, sandY(x, w.z), w.z], turn = turnOf(t);
@@ -210,9 +318,29 @@ const BEACH2_KEYS: Key[] = (() => {
     K(22.95, [c[0] + 2.1, 1.05, 2.9], [c[0], 0.85, 2.5], 50),       // beside her, wide enough to keep her whole
     K(23.3, [c[0] + 1.3, 1.3, 4.9], [c[0], 0.8, 2.2], 50),      // round behind her
     K(24.3, [c[0] + 0.35, 1.5, 5.0], [c[0] + 0.55, 0.45, -6], 48),     // «يتغير»: over her shoulder, the sea pulling back
-    K(TILLY_DUR, [c[0] + 0.3, 1.55, 5.4], [c[0] + 0.6, 0.35, -8], 48),
+    K(25.6, [0.2, 1.5, 5.4], [0.3, 0.5, -6], 48),
+    K(26.6, [-2.4, 1.45, 7.3], [-1.8, 0.95, 3.5], 48),                   // she runs to her mum: the camera swings round to the land side
+    K(27.4, [-3.75, 1.55, 7.55], [-2.15, 0.9, 4.0], 48),                 // Tilly's face, mum, the empty sea behind them
+    K(30.5, [-3.6, 1.5, 7.3], [-2.1, 0.9, 4.0], 48),
+    K(32.0, [-3.45, 1.4, 6.9], [-2.25, 0.9, 3.9], 46),                   // «ظلت مصرة»: closer
+    K(33.6, [-3.5, 1.45, 7.1], [-2.4, 0.9, 3.8], 46),
+    K(34.45, [-3.4, 1.6, 8.2], [-3.0, 0.9, 3.0], 46),                    // «اقتنع أبوها»: dad, down by the water, turns to her
+    K(35.3, [-3.4, 1.6, 8.4], [-2.9, 0.9, 3.2], 46),
+    K(35.8, [-3.0, 1.6, 8.8], [-2.8, 0.9, 3.8], 46),                     // they come up the beach; the camera slides past a palm (the wipe)
+    K(36.2, [-2.0, 1.6, 9.3], [-2.7, 0.95, 4.4], 46),
+    K(36.6, [-0.8, 1.6, 9.8], [-2.6, 0.95, 5.0], 46),                    // (never seen: keeps the slide going through the cut)
   ];
 })();
+// after the palm: the hotel steps, over the guard's shoulder
+const GY = GROUND_Y;
+export const GUARD_AT: [number, number] = [1.1, 29.9];
+const HOTEL_KEYS: Key[] = [
+  K(35.8, [-1.0, GY + 1.6, 33.7], [-0.4, GY + 0.75, 27.0], 46),         // (never seen)
+  K(JUMP, [-0.2, GY + 1.6, 33.6], [-0.2, GY + 0.75, 27.2], 46),
+  K(37.4, [1.2, GY + 1.55, 33.3], [0.2, GY + 0.85, 28.0], 44),          // «قال للحارس»: dad's face over the guard's shoulder
+  K(40.3, [1.25, GY + 1.5, 32.7], [0.2, GY + 0.95, 28.3], 40),
+  K(TILLY_DUR, [1.25, GY + 1.5, 32.7], [0.2, GY + 0.95, 28.3], 40),
+];
 const CAM_HZ = 30, CAM_SIGMA = 0.3;
 function monotone(ts: number[], ys: number[]) {
   const n = ts.length, d: number[] = [], m: number[] = new Array(n).fill(0);
@@ -235,7 +363,7 @@ function track(keys: Key[], sigma: number): number[][] {
     return raw.map((_, i) => { let s = 0, ws = 0; for (let j = -R; j <= R; j++) { const k = clamp(i + j, 0, N - 1); s += raw[k] * w[j + R]; ws += w[j + R]; } return s / ws; });
   });
 }
-const TRACKS: [number, number[][]][] = [[0, track(KEYS, CAM_SIGMA)], [CUT_CLASS, track(CLASS_KEYS, 0.16)], [CUT_SEA, track(SEA_KEYS, 0.22)], [CUT_BEACH2, track(BEACH2_KEYS, CAM_SIGMA)]];
+const TRACKS: [number, number[][]][] = [[0, track(KEYS, CAM_SIGMA)], [CUT_CLASS, track(CLASS_KEYS, 0.16)], [CUT_SEA, track(SEA_KEYS, 0.22)], [CUT_BEACH2, track(BEACH2_KEYS, CAM_SIGMA)], [JUMP, track(HOTEL_KEYS, 0.22)]];
 export function camAt(t: number): Cam {
   let tab = TRACKS[0][1]; for (const [t0, tb] of TRACKS) if (t >= t0) tab = tb;
   const u = clamp(t * CAM_HZ, 0, tab[0].length - 1), i = Math.floor(u), j = Math.min(i + 1, tab[0].length - 1), f = u - i;
@@ -245,6 +373,22 @@ export function camAt(t: number): Cam {
   const jx = q * Math.sin(t * 53), jy = q * Math.sin(t * 41 + 1);
   return {x: v[0] + jx, y: v[1] + jy, z: v[2], tx: v[3] + 0.4 * jx, ty: v[4] + 0.4 * jy, tz: v[5], fov: v[6], roll: q * 0.06 * Math.sin(t * 37)};
 }
+
+// ---------------- the wipe: two palms set right in front of the lens at the cut, so a trunk fills the frame on both sides of it ----------------
+const wipePalm = (tc: number, dist: number, seed: number, onDeck: boolean) => {
+  const c = camAt(tc), d = new THREE.Vector3(c.tx - c.x, c.ty - c.y, c.tz - c.z).normalize();
+  const P = new THREE.Vector3(c.x, c.y, c.z).addScaledVector(d, dist);
+  const h = 7.5, lean = 0.06, dir = Math.atan2(d.z, d.x), base = onDeck ? GY : sandY(P.x, P.z);
+  const off = lean * h * Math.pow(Math.max(0, P.y - base) / h, 1.6);
+  const p = makePalm(h, lean, dir, seed);
+  p.g.position.set(P.x - Math.cos(dir) * off, base, P.z - Math.sin(dir) * off);
+  return p.g;
+};
+const WipePalms: React.FC<{t: number}> = ({t}) => {
+  const [a, b] = useMemo(() => [wipePalm(JUMP0 + 0.5 / TL_FPS, 0.62, 91, false), wipePalm(JUMP + 0.9 / TL_FPS, 0.62, 93, true)], []);
+  a.visible = t > 33 && t < JUMP; b.visible = t >= JUMP && t < 46;
+  return <><primitive object={a} /><primitive object={b} /></>;
+};
 
 // ---------------- light: a clear tropical morning, the sun low over the sea in front of the family ----------------
 const SUN_DIR = new THREE.Vector3(0.48, 0.6, -0.64).normalize();
@@ -267,6 +411,7 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
       <directionalLight position={sunP} target={focus} intensity={inClass ? 2.6 : inSea ? 2.3 : 3.1} color={inClass ? '#fff3e4' : inSea ? '#e9f7ff' : SUN_COL} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
         shadow-camera-left={-sh} shadow-camera-right={sh} shadow-camera-top={sh} shadow-camera-bottom={-sh} shadow-camera-near={1} shadow-camera-far={220} />
       <Beach t={t} sw={swashAt(t)} light={{sun: SUN_DIR, sunCol: SUN_COL}} show={onBeach} prints={footprints(t)} />
+      {onBeach && <WipePalms t={t} />}
       <Classroom t={t} show={inClass} />
       {inSea && <directionalLight position={[fx, fy + 18, fz + 70]} target={focus} intensity={1.3} color="#d6eef7" />}
       <Undersea t={t} show={inSea} camX={cam.x} camY={cam.y} />
