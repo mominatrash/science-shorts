@@ -651,7 +651,7 @@ const GlobeBadge: React.FC<{t: number}> = ({t}) => {
     </AbsoluteFill>
   );
   const late = t >= COLS_T - 0.2, n = hitCount(t);
-  const num = late ? Math.round(TOTAL * sm(COLS_T, COLS_T + 2.4, t) / 1000) * 1000 : n;
+  const num = late ? Math.round(TOTAL * sm(COLS_T, COLS_T + 1.4, t) / 1000) * 1000 : n;
   const txt = late ? `${num.toLocaleString('en-US')}` : `${num}`, label = late ? 'قتيل ومفقود' : n === 1 ? 'دولة' : 'دول';
   const swap = late ? sm(COLS_T - 0.2, COLS_T + 0.1, t) : 1;
   return (
