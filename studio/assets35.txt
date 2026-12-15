@@ -1,0 +1,16 @@
+# ep35 Tilly Smith: CC0 assets (Poly Haven), fetched on the runner by tools/ep35_fetch_assets.py into studio/public/ep35_tilly/
+ph qwantani_morning_puresky 4k
+ph coast_sand_01 2k
+ph aerial_beach_01 1k
+ph white_stucco 1k
+ph square_tiles 1k
+ph patio_tiles 1k
+ph wood_floor_deck 1k
+ph clay_roof_tiles 1k
+ph old_linoleum_flooring_01 1k
+ph plastered_wall 1k
+ph SchoolDesk_01 1k
+ph SchoolChair_01 1k
+ph vintage_radio_transceiver 1k
+ph lambis_shell 1k
+ph potted_plant_02 1k

@@ -1,0 +1,74 @@
+# ep35 stills: every frame listed on the first line of studio/stills35.txt gets its own machine (up to 20 at once).
+# Setup is done once and kept: the whole node_modules (with the headless browser inside) is cached on the lock file,
+# so after the first run a machine skips npm ci and the browser download and goes straight to the render.
+name: ep35 stills
+on:
+  push:
+    branches: [ep35-tilly]
+    paths: [studio/stills35.txt]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      frames: ${{ steps.f.outputs.frames }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: studio/stills35.txt
+      - id: f
+        run: echo "frames=[$(head -1 studio/stills35.txt | tr -d ' ')]" >> $GITHUB_OUTPUT
+  stills:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        frame: ${{ fromJson(needs.list.outputs.frames) }}
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      # only what ep35 reads: the code, the fonts, its own assets and the shared scanned materials
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studio/previews/
+            !/studio/public/
+            /studio/public/fonts/
+            /studio/public/ep35_tilly/
+            /studio/public/ep33_crumple/pbr/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: nm
+        uses: actions/cache@v4
+        with:
+          path: studio/node_modules
+          key: ep35-nm-v1-${{ runner.os }}-${{ hashFiles('studio/package-lock.json') }}
+      - if: steps.nm.outputs.cache-hit != 'true'
+        run: npm ci && npx remotion browser ensure
+      - run: node scripts/ep35-public.mjs
+      - name: Render this frame and push it
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          SC=$(awk '$1=="scale"{print $2}' stills35.txt); SC=${SC:-0.5}
+          CAPS=$(awk '$1=="caps"{print "true"}' stills35.txt); CAPS=${CAPS:-false}
+          PUSH=1 node scripts/stills35.mjs "${{ matrix.frame }}" "$SC" "$CAPS" > out-log.txt 2>&1 || true
+          grep -E "^(OK|FAIL|done|push)" out-log.txt || tail -40 out-log.txt
+          ls out/stills/*.jpg >/dev/null 2>&1 || { tail -60 out-log.txt; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: still-${{ matrix.frame }}
+          path: |
+            studio/out/stills/*.jpg
+            studio/out-log.txt
+          retention-days: 7
