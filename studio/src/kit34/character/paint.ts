@@ -423,7 +423,7 @@ function pitchFace(src: HTMLCanvasElement, el: number): HTMLCanvasElement {
 }
 /** ep35 (Momin: «من بعيد الملامح ممحيين وباهتين»): how big a head looks in the frame, in output pixels per D (0 = off).
  *  An episode sets `pxPerD` (frame height / (2·tan(fov/2))); the face is then drawn bolder the smaller the head is. */
-export const FACE_READ = { pxPerD: 0, minLine: 2.4, maxGrow: 0.03 };
+export const FACE_READ = { pxPerD: 0, minLine: 3.2, maxGrow: 0.035 };
 /** grow the dark features by r canvas px: the canvas darkened over itself shifted around a circle (ink wins over skin and white) */
 function boldFace(src: HTMLCanvasElement, r: number): HTMLCanvasElement {
   if (r < 0.75) return src;

@@ -4,7 +4,7 @@
 // hands = small dark balls; feet = a hook of the same stroke; bandana and knot = volumes; face = a layer that slides inside the circle (k = 0.5).
 import * as THREE from "three";
 import { DIM, solvePose, type Joints, type Pose3, type V3 } from "./skeleton";
-import { HAND_INK, applySiteLight, paintMat, inkMat, cigarTip, faceTex, bandanaTex, stripesTex, clothesTex, blobTex, INK, FACE_OPT, type Layer, type SiteLight, type Mark } from "./paint";
+import { HAND_INK, applySiteLight, paintMat, inkMat, cigarTip, faceTex, FACE_READ, bandanaTex, stripesTex, clothesTex, blobTex, INK, FACE_OPT, type Layer, type SiteLight, type Mark } from "./paint";
 import { backness, edgeGeo, capGeo, makeHat, makeHair, type Hat, type Hair } from "./hats";
 import { sword, hook } from "./props3";
 
@@ -244,7 +244,9 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   // it sits 0.013 D lower: the line is 1.5 times thicker at the chin (sheet §3)
   const yf0 = jt.headAxis.clone().addScaledVector(toCam, -jt.headAxis.dot(toCam)).normalize(), xf0 = new THREE.Vector3().crossVectors(yf0, toCam);
   const ring = new THREE.Mesh(once(`gRing3|${seed}`, () => ringGeo(seed)), ink);
-  ring.position.copy(head.position); ring.scale.setScalar(kc);
+  // ep35 (Momin: far faces look washed out): the ink ring grows a little when the head is small in the frame, so the outline still reads
+  const ringGrow = FACE_READ.pxPerD > 0 ? Math.min(0.06, Math.max(0, FACE_READ.minLine * 1.6 / (FACE_READ.pxPerD / dist) - 0.039)) : 0;
+  ring.position.copy(head.position); ring.scale.setScalar(kc * (1 + ringGrow / 0.5));
   ring.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xf0, yf0, toCam)); g.add(ring);
   // skin: irregular ball facing the camera (the head outline does not turn with the body)
   const skin = new THREE.Mesh(once(`gSkin|${seed}`, () => skinGeo(seed)), skinMat); skin.position.copy(head.position); skin.scale.setScalar(kc); skin.quaternion.copy(ring.quaternion); g.add(skin);
