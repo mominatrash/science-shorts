@@ -14,6 +14,7 @@ import {local, type Face} from './kit34/character/skeleton';
 import {DAD, F, GUARD, HOLLY, KID_FACE, MUM, TEACHER, TILLY, TILLY_SCHOOL, crowd35, kidStyle, pupil35} from './scenes/tilly/cast35';
 import {Classroom, DESKS, SCREEN, TILLY_DESK, wc} from './scenes/tilly/classroom';
 import {QUAKE, PUSH, SEA0, SPLIT, Undersea} from './scenes/tilly/undersea';
+import {COLS_T, GLOBE_IN, GLOBE_OUT, Globe, TOTAL, globeCam, hitCount, readyGlobe} from './scenes/tilly/globe';
 
 loadFont({family: 'Cairo', url: staticFile('fonts/Cairo.ttf'), weight: '200 1000'});
 
@@ -474,8 +475,19 @@ const HOTEL_KEYS: Key[] = [
   K(53.6, [-0.62, GY + 8.6, 59.8], [0.0, GY + 2.0, 28.0], 56),       // «غطت الرمل»
   K(55.0, [-0.6, GY + 8.62, 59.78], [0.4, GY + 1.0, 38.0], 54),      // «وخربت مسبح الفندق»
   K(55.72, [-0.6, GY + 8.62, 59.76], [0.4, GY + 1.0, 39.0], 54),
-  K(TILLY_DUR, [-0.6, GY + 8.62, 59.76], [0.4, GY + 1.0, 39.0], 54),
+  // «وهذا كان تسونامي…»: out past the balcony's edge, then straight up over the flooded beach and into the clouds
+  K(56.05, [-0.6, GY + 9.6, 57.2], [0.3, GY + 0.5, 34.0], 54),
+  K(56.75, [-0.6, GY + 62.0, 50.0], [0.0, 0.0, 22.0], 50),
+  K(TILLY_DUR, [-0.6, GY + 70.0, 49.0], [0.0, 0.0, 22.0], 50),
 ];
+/** «وعلى هالشاطئ في تايلند…»: out of the clouds high over the sea, down onto the morning beach, arriving exactly at the opening frame (the loop) */
+const END_KEYS: Key[] = (() => {
+  const k0 = KEYS[0][1], k1 = KEYS[1];
+  const at = (u: number): K3 => [k0.x + u * (k0.x - k1[1].x), k0.y + u * (k0.y - k1[1].y), k0.z + u * (k0.z - k1[1].z)];
+  const q: K3 = [k0.tx, k0.ty, k0.tz];
+  return [K(GLOBE_OUT - 0.4, at(4.2), q, 52), K(GLOBE_OUT, at(3.4), q, 52), K(68.6, at(1.2), q, 52), K(TILLY_DUR, [k0.x, k0.y, k0.z], q, k0.fov),
+    K(TILLY_DUR + k1[0], [k1[1].x, k1[1].y, k1[1].z], [k1[1].tx, k1[1].ty, k1[1].tz], k1[1].fov)];
+})();
 const CAM_HZ = 30, CAM_SIGMA = 0.3;
 function monotone(ts: number[], ys: number[]) {
   const n = ts.length, d: number[] = [], m: number[] = new Array(n).fill(0);
@@ -498,7 +510,7 @@ function track(keys: Key[], sigma: number): number[][] {
     return raw.map((_, i) => { let s = 0, ws = 0; for (let j = -R; j <= R; j++) { const k = clamp(i + j, 0, N - 1); s += raw[k] * w[j + R]; ws += w[j + R]; } return s / ws; });
   });
 }
-const TRACKS: [number, number[][]][] = [[0, track(KEYS, CAM_SIGMA)], [CUT_CLASS, track(CLASS_KEYS, 0.16)], [CUT_SEA, track(SEA_KEYS, 0.22)], [CUT_BEACH2, track(BEACH2_KEYS, CAM_SIGMA)], [JUMP, track(HOTEL_KEYS, 0.22)]];
+const TRACKS: [number, number[][]][] = [[0, track(KEYS, CAM_SIGMA)], [CUT_CLASS, track(CLASS_KEYS, 0.16)], [CUT_SEA, track(SEA_KEYS, 0.22)], [CUT_BEACH2, track(BEACH2_KEYS, CAM_SIGMA)], [JUMP, track(HOTEL_KEYS, 0.22)], [GLOBE_OUT, track(END_KEYS, 0.22)]];
 export function camAt(t: number): Cam {
   let tab = TRACKS[0][1]; for (const [t0, tb] of TRACKS) if (t >= t0) tab = tb;
   const u = clamp(t * CAM_HZ, 0, tab[0].length - 1), i = Math.floor(u), j = Math.min(i + 1, tab[0].length - 1), f = u - i;
@@ -531,7 +543,7 @@ const SUN_COL = '#ffe2c2';
 /** under the sea the light comes from above and in front, so the cut face is lit */
 const SEA_SUN = new THREE.Vector3(0.25, 0.9, 0.36).normalize();
 
-const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
+const World: React.FC<{t: number; cam: Cam; away?: boolean}> = ({t, cam, away = false}) => {
   const focus = useMemo(() => new THREE.Object3D(), []);
   const inClass = t >= CUT_CLASS && t < CUT_SEA, inSea = t >= CUT_SEA && t < CUT_BEACH2, onBeach = !inClass && !inSea;
   const fx = onBeach ? clamp(cam.tx, -60, 60) : cam.tx, fy = onBeach ? 0 : cam.ty, fz = onBeach ? clamp(cam.tz, -20, t > 47 ? 62 : 50) : cam.tz;
@@ -545,14 +557,14 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
       <primitive object={focus} />
       <directionalLight position={sunP} target={focus} intensity={inClass ? 2.6 : inSea ? 2.3 : 3.1} color={inClass ? '#fff3e4' : inSea ? '#e9f7ff' : SUN_COL} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
         shadow-camera-left={-sh} shadow-camera-right={sh} shadow-camera-top={sh} shadow-camera-bottom={-sh} shadow-camera-near={1} shadow-camera-far={220} />
-      <Beach t={t} sw={swashAt(t)} light={{sun: SUN_DIR, sunCol: SUN_COL}} show={onBeach} prints={footprints(t)} water={WATER(t)} />
-      <Flood t={t} show={onBeach} />
+      <Beach t={t} sw={swashAt(t)} light={{sun: SUN_DIR, sunCol: SUN_COL}} show={onBeach && !away} prints={footprints(t)} water={WATER(t)} />
+      <Flood t={t} show={onBeach && !away} />
       {onBeach && <WipePalms t={t} />}
       {onBeach && <Radio t={t} />}
       <Classroom t={t} show={inClass} />
       {inSea && <directionalLight position={[fx, fy + 18, fz + 70]} target={focus} intensity={1.3} color="#d6eef7" />}
       <Undersea t={t} show={inSea} camX={cam.x} camY={cam.y} />
-      <KitActors actors={inClass ? classActors(t) : inSea ? [] : family(t)} sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} site={{color: inClass ? '#fff3e4' : SUN_COL}} oldShare={OLD_SHARE} />
+      <KitActors actors={away || inSea ? [] : inClass ? classActors(t) : family(t)} sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} site={{color: inClass ? '#fff3e4' : SUN_COL}} oldShare={OLD_SHARE} />
     </>
   );
 };
@@ -597,28 +609,86 @@ const ScreenOut: React.FC<{t: number}> = ({t}) => {
   );
 };
 
+/** through the clouds (beach ↔ globe): soft puffs swell from the middle of the frame and clear again, no flash */
+const CloudVeil: React.FC<{t: number; at: number}> = ({t, at}) => {
+  const a = sm(at - 0.5, at - 0.04, t) * (1 - sm(at + 0.04, at + 0.55, t));
+  if (a <= 0.001) return null;
+  const hsh = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const zoom = 1 + 1.4 * clamp((t - (at - 0.5)) / 1.05);
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      <svg width={1080} height={1920} viewBox="0 0 1080 1920">
+        <defs>
+          <radialGradient id={`cl${at}`} cx="45%" cy="40%" r="60%"><stop offset="0%" stopColor="#ffffff" stopOpacity="1" /><stop offset="60%" stopColor="#f2f7fb" stopOpacity="0.85" /><stop offset="100%" stopColor="#dce8f2" stopOpacity="0" /></radialGradient>
+        </defs>
+        <rect width={1080} height={1920} fill="#eef4f9" opacity={0.85 * sm(0.45, 1, a)} />
+        {Array.from({length: 60}, (_, i) => {
+          const ang = hsh(i) * Math.PI * 2, d = 120 + 900 * hsh(i * 3.3), r = (160 + 260 * hsh(i * 5.1)) * (0.4 + 0.8 * a);
+          const x = 540 + Math.cos(ang) * d * zoom, y = 960 + Math.sin(ang) * d * zoom * 1.3;
+          return <circle key={i} cx={x} cy={y} r={r * zoom} fill={`url(#cl${at})`} opacity={Math.min(1, a * 1.5)} />;
+        })}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+/** one small badge on the globe: the countries the wave reaches, then dead + missing (the Mizwala badge: navy, Cairo, an orange number) */
+const GlobeBadge: React.FC<{t: number}> = ({t}) => {
+  const a = sm(58.9, 59.3, t) * (1 - sm(64.5, 64.9, t));
+  if (a <= 0.001) return null;
+  const late = t >= COLS_T - 0.2, n = hitCount(t);
+  const num = late ? Math.round(TOTAL * sm(COLS_T, COLS_T + 2.4, t) / 1000) * 1000 : n;
+  const txt = late ? `${num.toLocaleString('en-US')}` : `${num}`, label = late ? 'قتيل ومفقود' : n === 1 ? 'دولة' : 'دول';
+  const swap = late ? sm(COLS_T - 0.2, COLS_T + 0.1, t) : 1;
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1335, display: 'flex', justifyContent: 'center', opacity: a * swap}}>
+        <div style={{direction: 'rtl', display: 'flex', alignItems: 'baseline', gap: 18, padding: '14px 34px', borderRadius: 26, background: 'rgba(16,26,42,0.82)', border: '3px solid rgba(90,209,255,0.55)', boxShadow: '0 10px 30px rgba(0,0,0,0.35)'}}>
+          <span style={{fontSize: 74, fontWeight: 800, color: '#ff8a3d', fontFamily: 'Cairo', direction: 'ltr'}}>{txt}</span>
+          <span style={{fontSize: 46, fontWeight: 700, color: '#eaf6ff', fontFamily: 'Cairo'}}>{label}</span>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 export const TillyEpisode: React.FC<{noCaps?: boolean; atFrame?: number; kid?: boolean}> = ({atFrame, kid = false}) => {
   KID_FACE.on = kid;
   const now = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = (atFrame ?? now) / fps;
   const cam = camAt(t);
+  // the globe between the two cloud veils; after it the beach runs on the clock of the opening, so 71 s meets 0 s
+  const onGlobe = t > GLOBE_IN - 0.3 && t < GLOBE_OUT + 0.3, away = t > GLOBE_IN + 0.05 && t < GLOBE_OUT - 0.05;
+  const tw = t >= GLOBE_OUT ? t - TILLY_DUR : t;
+  const gcam = globeCam(t);
   const camD = Math.hypot(cam.tx - cam.x, cam.ty - cam.y, cam.tz - cam.z);
   const [ready, setReady] = useState(false);
   const [hold] = useState(() => delayRender('ep35 assets'));
-  useEffect(() => { ready35.then(() => { setReady(true); continueRender(hold); }); }, [hold]);
+  useEffect(() => { Promise.all([ready35, readyGlobe]).then(() => { setReady(true); continueRender(hold); }); }, [hold]);
   return (
     <AbsoluteFill style={{background: '#000', direction: 'ltr', fontFamily: 'Cairo, sans-serif'}}>
       {ready && (
         <div style={{position: 'absolute', inset: 0, filter: 'brightness(1.04) contrast(1.05) saturate(1.06)'}}>
           <ThreeCanvas width={1080} height={1920} shadows gl={{antialias: false, preserveDrawingBuffer: true}} dpr={1}>
             <CamRig cam={cam} offsetY={-60} />
-            <World t={t} cam={cam} />
+            <World t={tw} cam={cam} away={away} />
             <Post dof={camD < 6} focus={[cam.tx, cam.ty, cam.tz]} focusRange={camD * 1.4} bokeh={2.4} blurDim={0.08} aberration={0.0012}
               ao={0.9} aoRadius={0.7} bloom={0.55} bloomThreshold={1.1} vignette={0.22} sat={0.08} />
           </ThreeCanvas>
         </div>
       )}
+      {ready && (
+        <div style={{position: 'absolute', inset: 0, visibility: onGlobe ? 'visible' : 'hidden', filter: 'contrast(1.04) saturate(1.08)'}}>
+          <ThreeCanvas width={1080} height={1920} gl={{antialias: true, preserveDrawingBuffer: true}} dpr={1}>
+            <CamRig cam={gcam} offsetY={-60} />
+            <Globe t={t} cam={gcam} />
+          </ThreeCanvas>
+        </div>
+      )}
+      <CloudVeil t={t} at={GLOBE_IN} />
+      <CloudVeil t={t} at={GLOBE_OUT} />
+      <GlobeBadge t={t} />
       <FoamDissolve t={t} />
       <ScreenOut t={t} />
       <FoamDissolve t={t} at={CUT_BEACH2} veil="#cdeef5" pre={0.3} post={0.4} />
