@@ -35,6 +35,8 @@ const env = (k: [number, number][], t: number) => {
 // ---------------- beats (seconds on the voice) ----------------
 /** the cut under the foam: from the beach into the TV in the classroom (hidden by the bubbles) */
 export const CUT_CLASS = 11.72;
+/** Momin, Dec 15: mix our own Mizwala faces with the skill's, as in ep34 (half the people wear the old face features) */
+const OLD_SHARE = 0.5;
 export const W = {
   tilly: 2.78, beach: 5.12, walk: 6.1, notice: 7.04, foam: 10.34, foam2: 11.18, clip: 12.2, teacher: 14.76, quake: 16.36, lift: 17.82,
   push: 19.4, tsunami: 21.1, now: 21.6, change: 23.78, ten: 26.46, said: 27.08, mum: 30.5, believed: 31.46,
@@ -67,6 +69,20 @@ export const xAt = (w: Walker, tau: number) => x0(w) + walked(w, tau);
 const swingHands = (hips: K3, turn: number, fwdR: number, amp: number, out = 0.5, up = 0.3): [K3, K3] =>
   [local(hips, turn, out, up, 0.12 - amp * fwdR), local(hips, turn, -out, up, 0.12 + amp * fwdR)];
 const fwdLean = (turn: number, a: number): [number, number] => [Math.sin(turn) * a, Math.cos(turn) * a];
+
+/** the family's footprints along the waterline (x, z, heading, foot length): every step already taken, the newest a step behind each foot */
+const WALK_S: Record<keyof typeof WALK, number> = {tilly: 0.4, holly: 0.35, mum: 0.47, dad: 0.5};
+function footprints(t: number): [number, number, number, number][] {
+  const out: [number, number, number, number][] = [];
+  for (const key of ['tilly', 'holly', 'mum', 'dad'] as const) {
+    const w = WALK[key], s = WALK_S[key], now = walked(w, t), L = 0.2 * s / 0.4, lat = 0.07 * s / 0.4;
+    for (let k = -10; k * w.step < now - 0.6 * w.step; k++) {
+      const side = ((k % 2) + 2) % 2 ? 1 : -1, j = Math.sin(k * 12.9 + s * 40);
+      out.push([x0(w) + k * w.step + 0.02 * j, w.z + side * lat + 0.015 * j, Math.PI / 2 + 0.12 * side + 0.06 * j, L]);
+    }
+  }
+  return out;
+}
 
 function family(t: number): Actor[] {
   const f = t * TL_FPS, out: Actor[] = [];
@@ -104,7 +120,7 @@ function classActors(t: number): Actor[] {
         footR: {p: local(hips, turn, 0.17, -0.74, 0.52), heading: turn, toe: 0.25}, footL: {p: local(hips, turn, -0.17, -0.74, 0.5), heading: turn, toe: 0.25},
         kneePoleR: dl(turn, 0.1, 0.6, 1), kneePoleL: dl(turn, -0.1, 0.6, 1),
         handR: chin ? local(hips, turn, 0.1, 1.5, 0.5) : desk(0.22), handL: me ? desk(-0.12) : desk(-0.24),
-        face: blinking(me ? (t > W.quake - 0.2 ? F.worried : F.curious) : KID_FACES[i % KID_FACES.length], f, seed)}});
+        face: blinking(me ? (t > W.quake - 0.2 ? F.worried : {eyes: 'moon', lid: 0.05, mouth: 'o', mouthOpen: 0.45, mouthScale: 0.75, brows: {ang: 0.16, height: 0.08}} as Face) : KID_FACES[i % KID_FACES.length], f, seed)}});
   });
   // the teacher: stands by the TV, half to the class, and points at the screen as he explains
   const h = Math.PI - 0.4, hips: K3 = [0, 1.18, 0], talk = sm(W.teacher - 0.4, W.teacher + 0.1, t);
@@ -141,25 +157,25 @@ const KEYS: Key[] = (() => {
 // ---------------- the geography lesson (room-local, then into the world at CLS) ----------------
 const RL = (p: K3): K3 => wc(p);
 const S_C: K3 = [SCREEN.x, SCREEN.y, SCREEN.z];
-const TILLY_HEAD: K3 = [DESKS[TILLY_DESK][0], 1.12, DESKS[TILLY_DESK][1] + 0.05];
+const TILLY_HEAD: K3 = [DESKS[TILLY_DESK][0], 1.0, DESKS[TILLY_DESK][1] + 0.08];
 const TEACH_AT: K3 = [-0.35, 0, 2.85];
 const CLASS_KEYS: Key[] = (() => {
   const out: Key[] = [];
   const add = (time: number, p: K3, q: K3, fov: number) => out.push(K(time, RL(p), RL(q), fov));
-  add(CUT_CLASS, [S_C[0], S_C[1], S_C[2] - 0.3], S_C, 50);                         // the screen fills the frame: the same foam, now on a TV
+  add(CUT_CLASS, [S_C[0], S_C[1], S_C[2] - 0.24], S_C, 44);                         // the screen fills the frame: the same foam, now on a TV
   add(12.35, [S_C[0], S_C[1] + 0.01, S_C[2] - 0.62], S_C, 50);
   add(12.85, [1.25, 1.55, 0.9], [0.95, 1.25, 3.1], 48);                              // back over the front row: the TV on its trolley, the teacher beside it
   // round Tilly: from over her shoulder (watching the clip) to her face, lit by the screen
   const H = TILLY_HEAD, orbit = (time: number, az: number, r: number, up: number, q: K3, fov: number) =>
     add(time, [H[0] + r * Math.sin(az), H[1] + up, H[2] + r * Math.cos(az)], q, fov);
-  orbit(13.3, 2.6, 1.05, 0.18, [0.9, 1.2, 2.6], 44);
-  orbit(13.65, 2.05, 0.98, 0.12, [H[0] + 0.1, H[1], H[2] + 1.2], 42);
-  orbit(14.0, 1.35, 0.9, 0.06, [H[0] + 0.05, H[1] - 0.02, H[2] + 0.25], 40);
-  orbit(14.4, 0.95, 0.86, 0.04, H, 40);
-  orbit(W.teacher, 0.85, 0.86, 0.04, H, 40);
+  orbit(13.3, 2.65, 1.7, 0.3, [0.9, 1.2, 2.6], 42);
+  orbit(13.7, 2.0, 1.65, 0.2, [H[0] + 0.1, H[1] + 0.05, H[2] + 1.0], 40);
+  orbit(14.05, 1.3, 1.6, 0.12, [H[0], H[1] + 0.02, H[2] + 0.2], 38);
+  orbit(14.4, 0.85, 1.55, 0.1, H, 36);
+  orbit(W.teacher, 0.75, 1.55, 0.1, H, 36);
   // «معلم الجغرافيا»: round behind her again, the teacher and his TV ahead
-  orbit(15.15, 1.6, 1.0, 0.12, [H[0] - 0.3, 1.25, H[2] + 1.6], 42);
-  orbit(15.6, 2.55, 1.15, 0.2, [0.3, 1.35, 2.9], 44);
+  orbit(15.15, 1.6, 1.7, 0.25, [H[0] - 0.4, 1.25, H[2] + 1.8], 40);
+  orbit(15.6, 2.6, 1.8, 0.35, [0.3, 1.35, 2.9], 42);
   add(16.0, [0.95, 1.35, 1.2], S_C, 46);                                           // to the TV: the diagram, two plates under the sea
   add(W.quake, [S_C[0], S_C[1], S_C[2] - 0.55], S_C, 48);
   add(16.9, [S_C[0], S_C[1], S_C[2] - 0.2], S_C, 48);
@@ -213,9 +229,9 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
       <primitive object={focus} />
       <directionalLight position={sunP} target={focus} intensity={inClass ? 2.6 : 3.1} color={inClass ? '#fff3e4' : SUN_COL} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
         shadow-camera-left={-sh} shadow-camera-right={sh} shadow-camera-top={sh} shadow-camera-bottom={-sh} shadow-camera-near={1} shadow-camera-far={220} />
-      <Beach t={t} sw={swashAt(t)} light={{sun: SUN_DIR, sunCol: SUN_COL}} show={!inClass} />
+      <Beach t={t} sw={swashAt(t)} light={{sun: SUN_DIR, sunCol: SUN_COL}} show={!inClass} prints={footprints(t)} />
       <Classroom t={t} show={inClass} />
-      <KitActors actors={inClass ? classActors(t) : family(t)} sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} site={{color: inClass ? '#fff3e4' : SUN_COL}} />
+      <KitActors actors={inClass ? classActors(t) : family(t)} sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} site={{color: inClass ? '#fff3e4' : SUN_COL}} oldShare={OLD_SHARE} />
     </>
   );
 };

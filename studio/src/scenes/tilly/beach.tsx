@@ -44,9 +44,10 @@ float cells2(vec2 p){ vec2 i = floor(p), f = fract(p); float d = 1.0;
 `;
 
 function sandMaterial() {
-  const m = new THREE.MeshStandardMaterial({...ph('coast_sand_01', [150, 150], '2k'), color: '#ffffff', roughness: 1, metalness: 0});
+  const m = new THREE.MeshStandardMaterial({...ph(SAND_SCAN, [1, 1], '2k'), color: '#ffffff', roughness: 1, metalness: 0});
   m.normalScale.set(0.9, 0.9); 
-  const U = {uT: {value: 0}, uP: {value: 7}, uR: {value: 2}, uSea: {value: 0}, uWet: {value: 3}, uFroth: {value: 0}, uSlope: {value: SLOPE}};
+  const U = {uT: {value: 0}, uP: {value: 7}, uR: {value: 2}, uSea: {value: 0}, uWet: {value: 3}, uFroth: {value: 0}, uSlope: {value: SLOPE},
+    uPrints: {value: Array.from({length: MAX_PRINTS}, () => new THREE.Vector4())}, uNP: {value: 0}};
   m.userData.U = U;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
@@ -54,8 +55,41 @@ function sandMaterial() {
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 uniform float uT, uP, uR, uSea, uWet, uFroth, uSlope; varying vec3 vWp;
+uniform vec4 uPrints[${MAX_PRINTS}]; uniform int uNP;
 ${NOISE}
-float gWater, gFoam, gWet;
+float gWater, gFoam, gWet, gPrint, gRel;
+/** the sand's small relief (m): footprints left by the family, wind ripples on the dry sand, fine rills where the backwash ran */
+float relief(vec2 p, float wet, float water) {
+  float h = 0.0; gPrint = 0.0;
+  for (int i = 0; i < ${MAX_PRINTS}; i++) {
+    if (i >= uNP) break;
+    vec4 q = uPrints[i]; vec2 r = p - q.xy;
+    if (dot(r, r) > 0.12) continue;
+    vec2 f = vec2(sin(q.z), cos(q.z)), l = vec2(f.y, -f.x);
+    vec2 a = vec2(dot(r, l), dot(r, f)) / q.w;               // in foot lengths: x across, y along
+    float heel = length((a - vec2(0.0, -0.3)) / vec2(0.17, 0.2));
+    float ball = length((a - vec2(0.03, 0.14)) / vec2(0.22, 0.24));
+    float toes = length((a - vec2(0.04, 0.36)) / vec2(0.2, 0.09));
+    float k = min(min(heel, ball), toes);
+    float dent = 1.0 - smoothstep(0.55, 1.0, k), rim = smoothstep(0.85, 1.05, k) * (1.0 - smoothstep(1.05, 1.5, k));
+    float fresh = 1.0 - 0.85 * water;                          // the swash softens a print it runs over
+    h += (-0.014 * dent + 0.0035 * rim) * fresh;
+    gPrint = max(gPrint, dent * fresh);
+  }
+  float dir = dot(p, vec2(0.93, 0.37)) + 0.35 * fbm2(p * 0.6);
+  float wind = sin(dir * 6.2831 / 0.085) * 0.5 + 0.5; wind = wind * wind;
+  h += 0.004 * wind * (1.0 - wet) * smoothstep(0.35, 0.75, fbm2(p * 0.25 + 7.0));
+  float rill = sin((p.y + 0.4 * fbm2(p * vec2(0.8, 0.3))) * 6.2831 / 0.11 + p.x * 3.0);
+  h += 0.0016 * rill * wet * (1.0 - water) * smoothstep(0.3, 0.7, fbm2(p * 0.4 + 3.0));
+  return h;
+}
+vec3 bumped(vec3 N, float h) { // Mikkelsen's surface gradient from screen derivatives (view space)
+  vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition);
+  float dhx = dFdx(h), dhy = dFdy(h);
+  vec3 r1 = cross(dpy, N), r2 = cross(N, dpx); float det = dot(dpx, r1);
+  vec3 grad = sign(det) * (dhx * r1 + dhy * r2);
+  return normalize(abs(det) * N - grad);
+}
 void swash(){
   vec2 p = vWp.xz;
   float d = vWp.z - uSea / uSlope;                          // metres up the beach from today's waterline
@@ -78,7 +112,12 @@ void swash(){
 }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
 swash();
-{ vec2 p = vWp.xz; float mac = fbm2(p * 0.045) ;
+gRel = relief(vWp.xz, gWet, gWater);
+{ vec2 p = vWp.xz;
+  vec2 uvB = mat2(0.8, -0.6, 0.6, 0.8) * p / ${(SAND_TILE * 2.3).toFixed(2)} + vec2(0.37, 0.11);
+  vec4 tB = texture2D(map, uvB);
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * tB.rgb, smoothstep(0.35, 0.65, fbm2(p * 0.13 + 11.0)) * 0.7);
+  float mac = fbm2(p * 0.045) ;
   // Mai Khao's sand is pale cream: the scan (a brown beach) is lifted and desaturated, its grain kept
   diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 0.6) * vec3(2.9, 3.0, 2.85);
   diffuseColor.rgb *= 0.9 + 0.2 * mac;                                         // big soft patches so the scan does not tile
@@ -88,25 +127,34 @@ swash();
   diffuseColor.rgb *= 1.0 - 0.18 * tide;                                       // the old high-water line: a scatter of darker bits
   diffuseColor.rgb *= mix(vec3(1.0), vec3(0.74, 0.72, 0.7), gWet);                                    // wet sand: darker
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.92, 0.9) + vec3(0.03, 0.12, 0.13), gWater * 0.8); // the sheet of water: sand seen through turquoise
+  diffuseColor.rgb *= 1.0 - 0.07 * gPrint * (1.0 - gWet) - 0.12 * gPrint * gWet;           // the inside of a print: a touch darker, wetter
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.93, 0.93), gFoam); }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 roughnessFactor = mix(roughnessFactor, 0.32, gWet * 0.8);
 roughnessFactor = mix(roughnessFactor, 0.06, gWater * (1.0 - gFoam));`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-normal = normalize(mix(normal, normalize(vNormal), clamp(gWater * 1.2, 0.0, 0.9)));`);
+normal = normalize(mix(normal, normalize(vNormal), clamp(gWater * 1.2, 0.0, 0.9)));
+{ float near = 1.0 - smoothstep(6.0, 16.0, length(vViewPosition));
+  if (near > 0.0) normal = bumped(normal, gRel * near); }`);
   };
   return m;
 }
 
+/** metres covered by one tile of the sand scan (the scan is about a 1.5 m patch of real beach) */
+export const SAND_TILE = 1.4;
+/** the Poly Haven sand scan in use */
+export const SAND_SCAN = 'coast_sand_01';
+export const MAX_PRINTS = 96;
 function sandGeo() {
   const W = 700, Z0 = -60, Z1 = 140, nx = 280, nz = 200;
   const g = new THREE.PlaneGeometry(W, Z1 - Z0, nx, nz);
   g.rotateX(-Math.PI / 2);
-  const p = g.attributes.position as THREE.BufferAttribute;
+  const p = g.attributes.position as THREE.BufferAttribute, uv = g.attributes.uv as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i) + (Z0 + Z1) / 2;
     // dense near the action: squeeze the rows toward the shore
     p.setZ(i, z); p.setY(i, sandY(x, z));
+    uv.setXY(i, x / SAND_TILE, z / SAND_TILE);
   }
   g.computeVertexNormals();
   return g;
@@ -340,7 +388,7 @@ const WAVES35: Wave[] = [
 
 export type BeachLight = {sun: THREE.Vector3; sunCol: string};
 /** the whole beach. Everything heavy is built once; per frame only uniforms, the sea and the palms' sway change. */
-export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; show?: boolean}> = ({t, sw, light, show = true}) => {
+export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; show?: boolean; prints?: [number, number, number, number][]}> = ({t, sw, light, show = true, prints = []}) => {
   const {scene, camera, gl} = useThree();
   const W = useMemo(() => {
     const root = new THREE.Group();
@@ -388,6 +436,8 @@ export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; show?: bo
   useLayoutEffect(() => {
     W.root.visible = show;
     const U = W.sm.userData.U;
+    const n = Math.min(prints.length, MAX_PRINTS); U.uNP.value = n;
+    for (let i = 0; i < n; i++) (U.uPrints.value[i] as THREE.Vector4).set(...prints[i]);
     U.uT.value = t; U.uP.value = sw.P; U.uR.value = sw.Rmax; U.uSea.value = sw.sea; U.uWet.value = sw.wet; U.uFroth.value = sw.froth;
     W.sea.mesh.position.y = sw.sea;
     W.sea.mat.transparent = true;

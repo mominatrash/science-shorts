@@ -136,8 +136,10 @@ function drawClip(x: CanvasRenderingContext2D, t: number) {
       x.strokeStyle = 'rgba(255,240,210,0.25)'; x.lineWidth = 1.5;
       for (let k = 1; k < 5; k++) { x.beginPath(); pts.slice(0, 2).forEach(([px, py], i) => { const yy = py + dy + k * 14; i ? x.lineTo(px, yy) : x.moveTo(px, yy); }); x.stroke(); }
     };
-    plate([[0, 262], [250, 286], [330, 384], [0, 384]], '#7a5636', 0);
-    plate([[250, 272], [512, 250], [512, 384], [300, 384]], '#946a42', -jolt);
+    plate([[0, 262], [250, 286], [330, 384], [0, 384]], '#5d4a3c', 0);
+    plate([[250, 272], [512, 250], [512, 384], [300, 384]], '#6e5847', -jolt);
+    x.fillStyle = 'rgba(214,190,140,0.9)'; x.fillRect(0, 258, 250, 6); x.save(); x.translate(0, -jolt); x.beginPath(); x.moveTo(250, 268); x.lineTo(512, 246); x.lineTo(512, 252); x.lineTo(250, 274); x.fill(); x.restore();
+    x.fillStyle = '#e04b3c'; x.beginPath(); x.arc(262, 300, 5 + 3 * Math.sin(u * 6) * (t > 16.36 ? 1 : 0), 0, Math.PI * 2); x.fill(); // where the plates lock
     x.globalAlpha = 1;
   }
   // the CRT: scanlines, a soft vignette and a slight glow in the middle
@@ -221,9 +223,9 @@ function buildClassroom(): Cls {
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.w, SCREEN.h), new THREE.MeshBasicMaterial({map: tvTex, toneMapped: false}));
   scr.rotation.y = Math.PI; scr.position.set(0, SCREEN.y, -0.245); tv.add(scr);
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.w + 0.02, SCREEN.h + 0.02), new THREE.MeshPhysicalMaterial({color: '#000000', roughness: 0.06, transparent: true, opacity: 0.18, depthWrite: false, clearcoat: 1}));
-  glass.rotation.y = Math.PI; glass.position.set(0, SCREEN.y, -0.248); tv.add(glass);
+  glass.rotation.y = Math.PI; glass.position.set(0, SCREEN.y, -0.248); void glass;
   root.add(tv);
-  const glow = new THREE.PointLight('#9fe0ff', 1.6, 5, 2); glow.position.set(SCREEN.x, SCREEN.y, SCREEN.z - 0.6); root.add(glow);
+  const glow = new THREE.PointLight('#9fe0ff', 1.6, 5, 2); glow.position.set(SCREEN.x, SCREEN.y - 0.4, SCREEN.z - 1.2); root.add(glow);
   // outside: a school field, a hedge and bare winter trees under the sky
   const grass = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({color: '#6f8f4a', roughness: 1})); grass.rotation.x = -Math.PI / 2; grass.position.set(x1 + 60, -0.3, 0); grass.receiveShadow = true; root.add(grass);
   const hedgeM = new THREE.MeshStandardMaterial({color: '#3f5a2c', roughness: 1});
