@@ -555,9 +555,9 @@ const World: React.FC<{t: number; cam: Cam; away?: boolean}> = ({t, cam, away = 
   const camD = Math.hypot(cam.x - cam.tx, cam.y - cam.ty, cam.z - cam.tz), sh = t > 49.8 && onBeach ? 42 : clamp(camD * 0.9, 10, 40);
   return (
     <>
-      <hemisphereLight args={inClass ? ['#e4ecf6', '#b8a890', 0.5] : inSea ? ['#8fd3ee', '#0b2a40', 0.7] : ['#cfe6ff', '#f3dcb6', 0.75]} />
+      <hemisphereLight args={inClass ? ['#e4ecf6', '#b8a890', 0.5] : inSea ? ['#8fd3ee', '#0b2a40', 0.7] : ['#cfe2fa', '#bfa684', 0.5]} />
       <primitive object={focus} />
-      <directionalLight position={sunP} target={focus} intensity={inClass ? 2.6 : inSea ? 2.3 : 3.1} color={inClass ? '#fff3e4' : inSea ? '#e9f7ff' : SUN_COL} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
+      <directionalLight position={sunP} target={focus} intensity={inClass ? 2.6 : inSea ? 2.3 : 3.5} color={inClass ? '#fff3e4' : inSea ? '#e9f7ff' : SUN_COL} castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0002} shadow-normalBias={0.03}
         shadow-camera-left={-sh} shadow-camera-right={sh} shadow-camera-top={sh} shadow-camera-bottom={-sh} shadow-camera-near={1} shadow-camera-far={220} />
       <Beach t={t} sw={swashAt(t)} light={{sun: SUN_DIR, sunCol: SUN_COL}} show={onBeach && !away} prints={footprints(t)} water={WATER(t)} />
       <Flood t={t} show={onBeach && !away} />
@@ -682,12 +682,12 @@ export const TillyEpisode: React.FC<{noCaps?: boolean; atFrame?: number; kid?: b
   return (
     <AbsoluteFill style={{background: '#000', direction: 'ltr', fontFamily: 'Cairo, sans-serif'}}>
       {ready && (
-        <div style={{position: 'absolute', inset: 0, filter: 'brightness(1.04) contrast(1.05) saturate(1.06)'}}>
+        <div style={{position: 'absolute', inset: 0, filter: 'brightness(1.03) contrast(1.09) saturate(0.97)'}}>
           <ThreeCanvas width={1080} height={1920} shadows gl={{antialias: false, preserveDrawingBuffer: true}} dpr={1}>
             <CamRig cam={cam} offsetY={-60} />
             <World t={tw} cam={cam} away={away} />
             <Post dof={camD < 6} focus={[cam.tx, cam.ty, cam.tz]} focusRange={camD * 1.4} bokeh={2.4} blurDim={0.08} aberration={0.0012}
-              ao={0.9} aoRadius={0.7} bloom={0.55} bloomThreshold={1.1} vignette={0.22} sat={0.08} />
+              ao={1.3} aoRadius={0.8} bloom={0.55} bloomThreshold={1.1} vignette={0.26} sat={0.0} />
           </ThreeCanvas>
         </div>
       )}

@@ -45,7 +45,7 @@ float cells2(vec2 p){ vec2 i = floor(p), f = fract(p); float d = 1.0;
 
 function sandMaterial() {
   const m = new THREE.MeshStandardMaterial({...ph(SAND_SCAN, [1, 1], '2k'), color: '#ffffff', roughness: 1, metalness: 0});
-  m.normalScale.set(0.9, 0.9); 
+  m.normalScale.set(1.35, 1.35); 
   const U = {uT: {value: 0}, uP: {value: 7}, uR: {value: 2}, uSea: {value: 0}, uWet: {value: 3}, uFroth: {value: 0}, uSlope: {value: SLOPE},
     uWetMap: {value: ph(WET_SCAN, [1, 1], '2k').map}, uPrints: {value: Array.from({length: MAX_PRINTS}, () => new THREE.Vector4())}, uNP: {value: 0}};
   m.userData.U = U;
@@ -257,7 +257,7 @@ export function makePalm(h: number, lean: number, dir: number, seed: number): Pa
 export const HOTEL = {z: 60, x0: -46, x1: 46, floors: 4, fh: 3.2, depth: 14, bay: 4};
 function hotel() {
   const g = new THREE.Group(), H = HOTEL, W = H.x1 - H.x0, Ht = H.floors * H.fh + 0.6;
-  const wall = new THREE.MeshStandardMaterial({...ph('white_stucco', [W / 3, Ht / 3]), color: '#fffaf1', roughness: 0.92});
+  const wall = new THREE.MeshStandardMaterial({...ph('white_stucco', [W / 3, Ht / 3]), color: '#eee4d3', roughness: 0.92}); wall.normalScale?.set(1.6, 1.6);
   const roofM = new THREE.MeshStandardMaterial({...ph('clay_roof_tiles', [W / 3, 4]), color: '#ffffff', roughness: 0.8});
   const glass = new THREE.MeshStandardMaterial({color: '#2b4a5c', roughness: 0.05, metalness: 0.6, envMapIntensity: 1.6});
   const frame = new THREE.MeshStandardMaterial({color: '#7a5a3c', roughness: 0.6});
@@ -315,6 +315,25 @@ function hotel() {
   return g;
 }
 
+/** a soft stone mottle (grey, so the colour sets the tone): big cloudy patches and fine speckle, 1 repeat ≈ 9 m */
+let MOTTLE: THREE.Texture | null = null;
+function stoneMottle() {
+  if (MOTTLE) return MOTTLE;
+  const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d')!;
+  x.fillStyle = '#e4e4e4'; x.fillRect(0, 0, N, N);
+  let sd = 7; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  for (let i = 0; i < 160; i++) {                       // cloudy patches, drawn 9 times so the edges wrap
+    const cx = r() * N, cy = r() * N, rad = 25 + 70 * r(), v = 200 + Math.floor(55 * r()), a = 0.08 + 0.1 * r();
+    for (const dx of [-N, 0, N]) for (const dy of [-N, 0, N]) {
+      const gr = x.createRadialGradient(cx + dx, cy + dy, 0, cx + dx, cy + dy, rad);
+      gr.addColorStop(0, `rgba(${v},${v},${v},${a})`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`); x.fillStyle = gr; x.fillRect(cx + dx - rad, cy + dy - rad, rad * 2, rad * 2);
+    }
+  }
+  for (let i = 0; i < 9000; i++) { const v = 150 + Math.floor(100 * r()); x.fillStyle = `rgba(${v},${v},${v},0.35)`; x.fillRect(r() * N, r() * N, 1 + r() * 1.5, 1 + r() * 1.5); }
+  MOTTLE = new THREE.CanvasTexture(c); MOTTLE.wrapS = MOTTLE.wrapT = THREE.RepeatWrapping; MOTTLE.repeat.set(0.31, 0.31); MOTTLE.colorSpace = THREE.SRGBColorSpace;
+  return MOTTLE;
+}
+
 // ---------------- pool, wall, umbrellas, loungers ----------------
 export const POOL = {x: 2, z: 44, w: 26, d: 9};
 function grounds() {
@@ -322,7 +341,8 @@ function grounds() {
   // the deck: tiles all round the pool (four pieces, so the pool is a real hole)
   const P = POOL, pt = ph('patio_tiles', [1, 1]);
   // Dec 15 «حسن المكان»: pale travertine (the patio set's own colour read orange): its tile relief only, on a warm stone white
-  const dm = new THREE.MeshStandardMaterial({normalMap: pt.normalMap, normalScale: new THREE.Vector2(0.8, 0.8), roughnessMap: pt.roughnessMap, color: '#e9e0cf', roughness: 0.9});
+  // Dec 15 «المنطقة قدام الفندق فاقعة»: a darker, warmer stone (it blew out to white), a mottle that breaks the big flat area, deeper tile relief
+  const dm = new THREE.MeshStandardMaterial({map: stoneMottle(), normalMap: pt.normalMap, normalScale: new THREE.Vector2(1.25, 1.25), roughnessMap: pt.roughnessMap, color: '#c2b49d', roughness: 0.9});
   const px0 = P.x - P.w / 2, px1 = P.x + P.w / 2, pz0 = P.z - P.d / 2, pz1 = P.z + P.d / 2;
   for (const [x0, x1, z0, z1] of [[-140, 140, 30, pz0], [-140, 140, pz1, 90], [-140, px0, pz0, pz1], [px1, 140, pz0, pz1]]) {
     const w = x1 - x0, d = z1 - z0, geo = new THREE.BoxGeometry(w, 0.3, d);
@@ -330,18 +350,18 @@ function grounds() {
     const deck = new THREE.Mesh(geo, dm); deck.position.set((x0 + x1) / 2, GROUND_Y - 0.12, (z0 + z1) / 2); deck.receiveShadow = true; g.add(deck);
   }
   // the pool: tiled walls and water
-  const tile = new THREE.MeshStandardMaterial({...ph('square_tiles', [P.w / 1.2, 2]), color: '#dff6ff', roughness: 0.3});
+  const tile = new THREE.MeshStandardMaterial({...ph('square_tiles', [P.w / 1.2, 2]), color: '#9fc4c9', roughness: 0.3});
   const basin = new THREE.Mesh(new THREE.BoxGeometry(P.w, 1.6, P.d), [tile, tile, tile, tile, tile, tile].map((m) => { const c = m.clone(); c.side = THREE.BackSide; return c; }));
   basin.position.set(P.x, GROUND_Y - 0.8 + 0.04, P.z); basin.receiveShadow = true; g.add(basin);
-  const coping = new THREE.MeshStandardMaterial({color: '#f6efe2', roughness: 0.7});
+  const coping = new THREE.MeshStandardMaterial({...ph('plastered_wall', [8, 0.3]), color: '#d6cab5', roughness: 0.8});
   for (const [sx, sz, w, d] of [[0, -1, P.w + 1.2, 0.6], [0, 1, P.w + 1.2, 0.6], [-1, 0, 0.6, P.d], [1, 0, 0.6, P.d]] as const) {
     const c = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, d), coping); c.position.set(P.x + sx * (P.w / 2 + 0.3), GROUND_Y + 0.08, P.z + sz * (P.d / 2 + 0.3)); c.receiveShadow = c.castShadow = true; g.add(c);
   }
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(P.w, P.d), new THREE.MeshPhysicalMaterial({color: '#39c8d8', roughness: 0.04, metalness: 0, transmission: 0, transparent: true, opacity: 0.82,
-    clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.3}));
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(P.w, P.d), new THREE.MeshPhysicalMaterial({color: '#2a8796', roughness: 0.04, metalness: 0, transmission: 0, transparent: true, opacity: 0.86,
+    clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 0.9}));
   water.rotation.x = -Math.PI / 2; water.position.set(P.x, GROUND_Y - 0.12, P.z); water.name = 'poolWater'; g.add(water);
   // the beach wall with an opening of steps
-  const wm = new THREE.MeshStandardMaterial({...ph('plastered_wall', [30, 0.5]), color: '#fbf3e6', roughness: 0.9});
+  const wm = new THREE.MeshStandardMaterial({...ph('plastered_wall', [30, 0.5]), color: '#e2d6c1', roughness: 0.9}); wm.normalScale?.set(1.5, 1.5);
   for (const [x0, x1] of [[-140, -2.2], [2.2, 140]]) {
     const w = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.9, 0.5), wm); w.position.set((x0 + x1) / 2, GROUND_Y + 0.15, 30.2); w.castShadow = w.receiveShadow = true; g.add(w);
   }
@@ -511,7 +531,7 @@ export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; show?: bo
       p.g.position.set(x, sandY(x, z), z); root.add(p.g); palms.push(p);
     }
     // umbrellas and loungers on the dry sand, Thai-style colours
-    const LC = ['#f6f2ea', '#2c93ad', '#f6f2ea', '#ee7a45'];
+    const LC = ['#e6dfd2', '#2a7b8d', '#e6dfd2', '#cf6e48'];
     const things: Thing[] = [];
     const put = (o: THREE.Object3D, x: number, z: number, y: number, ry: number, kind: 'u' | 'l') => { o.position.set(x, y, z); o.rotation.y = ry; root.add(o); things.push({o, x, y, z, ry, kind, seed: things.length * 1.7}); };
     // the pool deck: loungers in a row on the sea side and the hotel side of the pool, two umbrellas
@@ -541,7 +561,7 @@ export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; show?: bo
     scene.backgroundRotation.set(0, SKY_ROT, 0); scene.environmentRotation.set(0, SKY_ROT, 0);
     scene.environmentIntensity = 0.6; scene.backgroundIntensity = 1.0;
     scene.fog = new THREE.Fog(HAZE, 140, 900);
-    gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.0;
+    gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 0.9;
     return () => { scene.fog = null; };
   }, [scene, gl]);
   useLayoutEffect(() => { if (scene.fog) (scene.fog as THREE.Fog).far = show ? 900 : 1e6; });
