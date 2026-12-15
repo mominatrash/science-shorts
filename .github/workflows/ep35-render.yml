@@ -89,13 +89,19 @@ jobs:
           ls out/seq | sort -V | tail -n +$((DROP + 1)) > keep.txt
           test "$(wc -l < keep.txt)" -eq $((B - A + 1))
           mkdir -p out/keep; n=0; while read -r f; do ln -s "$PWD/out/seq/$f" "out/keep/$(printf %06d $n).png"; n=$((n + 1)); done < keep.txt
+          # master: H.264 High 8-bit (plays on every device)
           ffmpeg -y -loglevel error -framerate 30 -i out/keep/%06d.png -c:v libx264 -preset slow -crf ${{ needs.plan.outputs.crf }} \
             -profile:v high -level:v 4.2 -pix_fmt yuv420p -r 30 out/part_${{ matrix.i }}.mp4
-          ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames,width,height -of compact out/part_${{ matrix.i }}.mp4
+          # for publishing: HEVC Main10 10-bit from the same PNG frames (tag hvc1 so iPhone and Apple apps play it)
+          ffmpeg -y -loglevel error -framerate 30 -i out/keep/%06d.png -c:v libx265 -preset slow -crf 16 -pix_fmt yuv420p10le \
+            -profile:v main10 -tag:v hvc1 -x265-params log-level=error -r 30 out/p10_${{ matrix.i }}.mp4
+          ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames,width,height,pix_fmt -of compact out/part_${{ matrix.i }}.mp4 out/p10_${{ matrix.i }}.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: part_${{ matrix.i }}
-          path: studio/out/part_${{ matrix.i }}.mp4
+          path: |
+            studio/out/part_${{ matrix.i }}.mp4
+            studio/out/p10_${{ matrix.i }}.mp4
           retention-days: 3
   join:
     needs: [plan, part]
@@ -122,31 +128,33 @@ jobs:
       - name: join the parts and add the approved sound
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
-          ls parts | sort -t_ -k2 -n | sed 's/^/file parts\//' > list.txt
-          cat list.txt
           mkdir -p out previews
-          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy out/video.mp4
           T=${{ needs.plan.outputs.tag }}
-          ffmpeg -y -loglevel error -i out/video.mp4 -i audio35/ep35_mix.m4a -map 0:v -map 1:a -c:v copy -c:a copy -shortest -movflags +faststart previews/$T.mp4
-          ls -la previews/$T.mp4
-          ffprobe -v error -count_frames -show_entries format=duration:stream=codec_name,profile,width,height,r_frame_rate,pix_fmt,nb_read_frames -of compact previews/$T.mp4
-          if [ $(stat -c %s previews/$T.mp4) -gt 95000000 ]; then
-            sha256sum previews/$T.mp4 | awk '{print $1}' > previews/$T.mp4.sha256
-            split -b 90m -d previews/$T.mp4 previews/$T.mp4.part_
-            cp previews/$T.mp4 out/whole.mp4 && rm previews/$T.mp4
-          fi
+          for kind in part p10; do
+            ls parts | grep "^${kind}_" | sort -t_ -k2 -n | sed 's/^/file parts\//' > list_$kind.txt
+            cat list_$kind.txt
+            [ -s list_$kind.txt ] || continue
+            O=previews/$T.mp4; [ $kind = p10 ] && O=previews/${T}_10bit.mp4
+            ffmpeg -y -loglevel error -f concat -safe 0 -i list_$kind.txt -c copy out/video_$kind.mp4
+            ffmpeg -y -loglevel error -i out/video_$kind.mp4 -i audio35/ep35_mix.m4a -map 0:v -map 1:a -c:v copy -c:a copy -shortest -movflags +faststart $O
+            ls -la $O
+            ffprobe -v error -count_frames -show_entries format=duration:stream=codec_name,profile,width,height,r_frame_rate,pix_fmt,nb_read_frames -of compact $O
+            if [ $(stat -c %s $O) -gt 95000000 ]; then
+              sha256sum $O | awk '{print $1}' > $O.sha256
+              split -b 90m -d $O $O.part_
+              rm $O
+            fi
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ needs.plan.outputs.tag }}
-          path: |
-            studio/previews/${{ needs.plan.outputs.tag }}.mp4
-            studio/out/whole.mp4
+          path: studio/previews/${{ needs.plan.outputs.tag }}*
           retention-days: 7
       - name: commit the video to the branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
-          git add -f --sparse previews/${{ needs.plan.outputs.tag }}.mp4*
+          git add -f --sparse previews/${{ needs.plan.outputs.tag }}*
           git commit -m "ep35 render ${{ needs.plan.outputs.tag }} [skip ci]"
           ok=0
           for i in 1 2 3 4 5; do

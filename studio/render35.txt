@@ -1,6 +1,6 @@
-# ep35 full render (Momin approved Dec 15 23:43)
+# ep35 final render: full master (H.264 8-bit, crf 12) + 10-bit HEVC for publishing (Momin, Dec 15 23:45)
 chunks 20
 range 0 2129
 scale 1
-crf 17
-tag ep35_tilly_full
+crf 12
+tag ep35_tilly_master
