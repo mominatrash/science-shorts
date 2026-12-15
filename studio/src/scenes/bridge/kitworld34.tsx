@@ -397,3 +397,38 @@ export function standSign(text: string, w = 2.6) {
   const face2 = face.clone(); face2.rotation.y = Math.PI; face2.position.z = -0.08; g.add(face2);
   STAND.set(text, g); return g.clone();
 }
+
+/*
+ * the page's signature, mizwala.ar, put where a name would really be (three places, small, never over a face or the action):
+ *  - 1831: a cast-iron maker's plate on the south-east tower, just under the bracket that holds the bolt (the bolt close-up)
+ *  - today: a maker's label on two of the yellow dampers (the dampers shot)
+ *  - today: a shop sign over the awning of the building behind the platoon (the last shots)
+ * BRAND.on = false takes all three away.
+ */
+export const BRAND = {on: true, text: 'mizwala.ar'};
+type BrandKind = 'cast' | 'label' | 'shop';
+const BRAND_TEX = new Map<BrandKind, THREE.Texture>();
+function brandTex(kind: BrandKind) {
+  const hit = BRAND_TEX.get(kind); if (hit) return hit;
+  const W = kind === 'shop' ? 1024 : 768, H = kind === 'shop' ? 160 : kind === 'label' ? 128 : 224;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d')!;
+  const [bg, rim, ink, font] = kind === 'cast' ? ['#26272b', '#7d8088', '#eadfc4', 'bold 118px Georgia, "DejaVu Serif", serif']
+    : kind === 'label' ? ['#f1f0ea', '#1b1b1d', '#151517', 'bold 78px Arial, "DejaVu Sans", sans-serif']
+    : ['#f3e8cf', '#1f4d3a', '#1f4d3a', 'bold italic 104px Georgia, "DejaVu Serif", serif'];
+  x.fillStyle = bg; roundRect(x, 3, 3, W - 6, H - 6, kind === 'label' ? 10 : 22); x.fill();
+  x.strokeStyle = rim; x.lineWidth = kind === 'cast' ? 12 : 7; roundRect(x, 14, 14, W - 28, H - 28, kind === 'label' ? 6 : 14); x.stroke();
+  if (kind === 'cast') for (const px of [40, W - 40]) { x.fillStyle = '#8f939b'; x.beginPath(); x.arc(px, H / 2, 13, 0, Math.PI * 2); x.fill(); }
+  x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (kind === 'cast') { x.fillStyle = '#0d0d0f'; x.fillText(BRAND.text, W / 2 + 3, H / 2 + 7); } // the raised letters' shadow
+  x.fillStyle = ink; x.fillText(BRAND.text, W / 2, H / 2 + 4);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; BRAND_TEX.set(kind, t); return t;
+}
+/** a flat plate with the signature, facing +z, w metres wide (height from the texture's shape) */
+export function brandPlate(kind: BrandKind, w: number) {
+  const t = brandTex(kind), img = t.image as HTMLCanvasElement, h = (w * img.height) / img.width;
+  const mat = new THREE.MeshStandardMaterial({map: t, roughness: kind === 'cast' ? 0.55 : 0.6, metalness: kind === 'cast' ? 0.25 : 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
+  const g = new THREE.Group();
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); g.add(face);
+  if (kind !== 'label') { const back = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.03), new THREE.MeshStandardMaterial({color: kind === 'cast' ? '#26272b' : '#1f4d3a', roughness: 0.6})); back.position.z = -0.016; back.castShadow = true; g.add(back); face.position.z = 0.001; }
+  return g;
+}

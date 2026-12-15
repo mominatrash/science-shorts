@@ -633,7 +633,27 @@ const KEYS: Key[] = [
   K(BRIDGE_DUR - 0.1, [LAST[0], LAST[1] + 1.5, LAST[2]], 364, 1, 2.3, 52),
 ];
 
-const PATH: Key[] = [...KEYS].sort((a, b) => a[0] - b[0]);
+/*
+ * the camera after the kit's review (camera_and_cuts.md: never inside a mesh, nothing at the lens, no sweep across a face).
+ * CAM.kit = false (or test variant 10) gives back the camera as it was. Three moves are fixed:
+ *  - «بس خطواتهم كلها وحدة» → «تعجبهم الهزة»: the drop from over the west rail to the front of the column went through
+ *    the front man's hat; it now goes forward first, above the heads and ahead of the front row, then down in front of them.
+ *  - «فيطلعون كلهم عايشين»: they came up the bank through the lens; the camera now rises over them as they arrive.
+ *  - «وبعد سنين طويلة»: the climb out passed through the south-east back stay; it now rises on the centre line, clear of
+ *    the stays and towers, and turns down the river only once it is above them.
+ */
+export const CAM = {kit: true};
+const camKit = (keys: Key[]): Key[] => {
+  const drop = new Set([A(17, 0.95), A(18, 0.14)]);
+  const tF = A(12, 1.0);
+  return [...keys.filter(([t]) => !drop.has(t)),
+    PA(tF, [-1.55, 2.95, frontZ(tF) - 1.35], col(tF, -0.3, 1.45, 0), 50),
+    K(A(17, 0.95), [0, 1.15, -16.4], 189, 24, 5.6, 52),
+    PA(A(18, 0.04), [-0.2, 5.2, -21.4], [0, 0.6, -17.6], 52),
+    PA(A(18, 0.16), [0.2, 10.5, -25.5], [22, 8, -6], 54),
+  ];
+};
+const pathOf = (keys: Key[]): Key[] => [...keys].sort((a, b) => a[0] - b[0]);
 // smooth camera: every channel (position, target, lens, roll) goes through the keys on a monotone cubic in time
 // (no overshoot), then the whole path is low-passed with a gaussian, so speed and turning change gently everywhere:
 // no jumps, no jerks, no sudden stops. Sampled once per frame and read back with a cubic between samples.
@@ -653,7 +673,7 @@ function hermite(xs: number[], ys: number[], m: number[], t: number) {
   return (2 * u ** 3 - 3 * u * u + 1) * ys[i] + (u ** 3 - 2 * u * u + u) * h * m[i] + (-2 * u ** 3 + 3 * u * u) * ys[i + 1] + (u ** 3 - u * u) * h * m[i + 1];
 }
 const CAM_HZ = 30;
-const CAM_SAMPLES = (() => {
+const samplesOf = (PATH: Key[]) => {
   const xs = PATH.map((k) => k[0]);
   const ch = (f: (k: Cam) => number) => {const ys = PATH.map(([, k]) => f(k)); return {ys, m: monoSlopes(xs, ys)};};
   const chans = [ch((k) => k.x), ch((k) => k.y), ch((k) => k.z), ch((k) => k.tx), ch((k) => k.ty), ch((k) => k.tz), ch((k) => k.fov), ch((k) => k.roll ?? 0)];
@@ -699,8 +719,13 @@ const CAM_SAMPLES = (() => {
     }
   }
   return sm;
-})();
+};
+const CAM_SAMPLES_OLD = samplesOf(pathOf(KEYS));
+const CAM_SAMPLES_KIT = samplesOf(pathOf(camKit(KEYS)));
+const camKitOn = () => CAM.kit && DBG.v !== 10;
+const camSamples = () => (camKitOn() ? CAM_SAMPLES_KIT : CAM_SAMPLES_OLD);
 export function camAt(t: number): Cam {
+  const CAM_SAMPLES = camSamples();
   const N = CAM_SAMPLES[0].length;
   const u = clamp(t * CAM_HZ, 0, N - 1), i = Math.min(Math.floor(u), N - 2), f = u - i;
   const g = (c: number[]) => {
@@ -738,7 +763,7 @@ function gradeAt(t: number): Grade {
 
 // ---------------- whip blur ----------------
 /** how fast the picture moves (frame heights per second): turning plus zooming, from the camera path itself */
-const MOTION = (() => {
+const motionOf = (CAM_SAMPLES: number[][]) => {
   const N = CAM_SAMPLES[0].length, out: number[] = new Array(N).fill(0);
   const at = (i: number) => {
     const [x, y, z, tx, ty, tz, fov] = CAM_SAMPLES.map((c) => c[i]);
@@ -752,9 +777,10 @@ const MOTION = (() => {
   out[0] = out[1];
   // a touch of smoothing so the blur breathes in and out with the move
   return out.map((_, i) => { let a = 0, w = 0; for (let k = -3; k <= 3; k++) { const j = clamp(i + k, 0, N - 1), g = Math.exp(-0.5 * (k / 1.5) ** 2); a += out[j] * g; w += g; } return a / w; });
-})();
+};
+const MOTION_OLD = motionOf(CAM_SAMPLES_OLD), MOTION_KIT = motionOf(CAM_SAMPLES_KIT);
 /** blur in px (1080 wide): none while a shot holds, rising only inside the fast moves between shots (Rick's whip-blur) */
-const whipBlur = (t: number) => { const m = MOTION[clamp(Math.round(t * CAM_HZ), 0, MOTION.length - 1)]; return clamp((m - 0.9) * 2.2, 0, 5); };
+const whipBlur = (t: number) => { const MOTION = camKitOn() ? MOTION_KIT : MOTION_OLD; const m = MOTION[clamp(Math.round(t * CAM_HZ), 0, MOTION.length - 1)]; return clamp((m - 0.9) * 2.2, 0, 5); };
 /** the one stylised glitch, on the biggest beat: the bolt snapping */
 const glitch = (t: number) => { const k = t - BREAK; return k < 0 || k > 0.32 ? 0 : (1 - k / 0.32) * (0.6 + 0.4 * Math.sin(k * 90)); };
 
@@ -859,7 +885,7 @@ const World: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
  * [start, file (a bare name is one of the ep33 recorded sounds; a path is under public/), volume]
  */
 const WHOOSHES: [number, number][] = (() => {
-  const out: [number, number][] = [];
+  const out: [number, number][] = [], MOTION = CAM.kit ? MOTION_KIT : MOTION_OLD;
   for (let i = 2; i < MOTION.length - 2; i++) {
     const m = MOTION[i];
     if (m < 1.1 || m < MOTION[i - 1] || m < MOTION[i + 1]) continue;

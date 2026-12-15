@@ -13,7 +13,7 @@ import {clamp, lerp} from '../../lib/anim';
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {WORLD} from './horizon34';
 import {paintedWood} from '../../kit34/painted_wood';
-import {antiTile, paintedGirder, paintedStone, standSign, wallSigns, flowersIn, kitHouse, kitTowers, Smoke, Wildflowers} from './kitworld34';
+import {BRAND, brandPlate, antiTile, paintedGirder, paintedStone, standSign, wallSigns, flowersIn, kitHouse, kitTowers, Smoke, Wildflowers} from './kitworld34';
 
 /*
  * Ep34 world: one river along x, crossed twice.
@@ -428,6 +428,7 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
   const nutMat = useMemo(() => new THREE.MeshStandardMaterial({color: '#6c6660', metalness: 0.5, roughness: 0.4}), []);
   const hangerZ = useMemo(() => Array.from({length: 15}, (_, i) => -14 + i * 2), []);
   const kitT = useMemo(() => kitTowers({X: TOWER_X, Z: TOWER_Z, H: TOWER_H, HALF, DECK_W}), []);
+  const makerPlate = useMemo(() => { const g = brandPlate('cast', 0.38); g.position.set(TOWER_X - 0.26, CHAIN_TOP - 0.74, -TOWER_Z + 0.57); return g; }, []);
   return (
     <group>
       <mesh geometry={deck.g} material={WORLD.kit ? deckMat : m.planks} castShadow receiveShadow />
@@ -468,6 +469,8 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
         ))}
       </Ink>
       )}
+      {/* the maker's plate on the south-east tower, under the bolt's bracket (the page's signature, see BRAND) */}
+      {WORLD.kit && BRAND.on && <primitive object={makerPlate} />}
       {/* the bolt that gives way: through the chain's eye at the top of the south-east tower */}
       {!boltGone && (
         <group position={BOLT}>
@@ -512,16 +515,22 @@ const officeWin = (seed: number) => paintTex(`offwin_b${seed}`, 512, 512, (c) =>
     }
   }
 }, [1, 1]);
-const Block: React.FC<{p: V3; s: V3; seed: number; m: Mats}> = ({p, s, seed, m}) => {
+const Block: React.FC<{p: V3; s: V3; seed: number; m: Mats; shop?: boolean}> = ({p, s, seed, m, shop}) => {
   const mat = useMemo(() => {
     const t = officeWin(seed).clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, Math.round(s[0] / 8)), Math.max(1, Math.round(s[1] / 9.6))); // ~2.4 m a floor, windows the size of a door
     return new THREE.MeshStandardMaterial({map: t, normalMap: tex('concrete_pavement_nor_gl.jpg', [2, 4], false), normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.8});
   }, [seed, s[0], s[1]]); // eslint-disable-line react-hooks/exhaustive-deps
   const relief = useMemo(() => kitRelief(s, seed, p[2] > 0 ? -1 : 1, m), [seed, s[0], s[1], s[2], p[2], m]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shopSign = useMemo(() => {
+    if (!shop || !WORLD.kit || !BRAND.on) return null;
+    const street = p[2] > 0 ? -1 : 1, fh = s[1] / (Math.max(1, Math.round(s[1] / 9.6)) * 4);
+    const g = brandPlate('shop', Math.min(3.4, s[0] * 0.45)); g.position.set(0, fh + 0.36, street * (s[2] / 2 + 0.19)); g.rotation.y = street > 0 ? 0 : Math.PI; return g;
+  }, [shop, s[0], s[1], s[2], p[2]]); // eslint-disable-line react-hooks/exhaustive-deps
   if (PROPS.kit) return (
     <group position={p}>
       <Ink width={0.06}><mesh material={mat} position={[0, s[1] / 2, 0]} castShadow receiveShadow><boxGeometry args={s} /></mesh></Ink>
       <Ink width={0.05}><primitive object={relief} /></Ink>
+      {shopSign && <primitive object={shopSign} />}
     </group>
   );
   return (
@@ -567,6 +576,8 @@ const CITY: {p: V3; s: V3}[] = (() => {
   }
   return out;
 })();
+/** the building behind the platoon at the end: its shop gets the page's name over the awning */
+const SHOP_I = (() => { let bi = -1, bd = 1e9; CITY.forEach((b, i) => { if (b.p[2] < 0 && b.p[2] > -46 && Math.abs(b.p[0] - MX) < bd) { bd = Math.abs(b.p[0] - MX); bi = i; } }); return bi; })();
 const CITY_TREES: TreeSpot[] = [1, -1].flatMap((s) => Array.from({length: 13}, (_, i) => ({p: [MX - 90 + i * 15, 0, s * 26] as V3, h: 7 + ((i * 7) % 3), kind: 'tree_small_02' as const, rot: i * 1.3 + s}))).filter((t) => Math.abs(t.p[0] - MX) > 12) // keep the bridge ends clear
   .concat([[-9.5, -30.5, 6.4], [5.6, -30, 7.2], [9.8, -27.5, 6]].map(([x, z, h], i) => ({p: [MX + x, 0, z] as V3, h, kind: 'tree_small_02' as const, rot: i * 2.1}))); // and a few behind the platoon
 const LAMPS = [1, -1].flatMap((s) => Array.from({length: 12}, (_, i) => MX - 66 + i * 12).filter((x) => Math.abs(x - MX) > 4)
@@ -583,7 +594,7 @@ export const City: React.FC<{m: Mats}> = ({m}) => (
         <mesh material={WORLD.kit ? kitQuay().pave : m.pave} rotation={[-Math.PI / 2, 0, 0]} position={[MX, 0.02, s * 21]} receiveShadow><planeGeometry args={[200, 15]} /></mesh>
       </group>
     ))}
-    {CITY.map((b, i) => <Block key={i} p={b.p} s={b.s} seed={i} m={m} />)}
+    {CITY.map((b, i) => <Block key={i} p={b.p} s={b.s} seed={i} m={m} shop={i === SHOP_I} />)}
     {/* real street trees (Poly Haven tree_small_02) and riverside lamps (street_lamp_01) */}
     <FarWood spots={CITY_TREES} />
     <Instanced slug="street_lamp_01" items={LAMPS} shadow />
@@ -638,6 +649,7 @@ export const NewBridge: React.FC<{d: NewDeck; m: Mats; t: number}> = ({d, m, t})
   const damper = useMemo(() => new THREE.MeshStandardMaterial({color: '#e8b21c', roughness: 0.45, metalness: 0.3}), []);
   const rod = useMemo(() => new THREE.MeshStandardMaterial({color: '#e9edf0', roughness: 0.15, metalness: 1}), []);
   const armZ = useMemo(() => Array.from({length: 9}, (_, i) => -16 + i * 4), []);
+  const dampLabels = useMemo(() => new Map([0, 4].map((z) => { const g = brandPlate('label', 0.95); g.position.set(0.218, 0, -0.12); g.rotation.y = Math.PI / 2; return [z, g] as [number, THREE.Group]; })), []);
   const signsNB = useMemo(() => [-1, 1].map((e) => { const g = standSign('MILLENNIUM BRIDGE', 3.0); g.position.set(3.7, 0, e * 22); g.rotation.y = e > 0 ? 0 : Math.PI; return g; }), []);
   return (
     <group position={[MX, 0, 0]}>
@@ -664,6 +676,7 @@ export const NewBridge: React.FC<{d: NewDeck; m: Mats; t: number}> = ({d, m, t})
                   <mesh material={damper} rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.2, 0.2, 2.0, 20]} /></mesh>
                   <mesh material={rod} position={[0, 0, 1.6]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.06, 0.06, 1.3, 12]} /></mesh>
                   <mesh material={rod} position={[0, 0.24, 0]}><boxGeometry args={[0.08, 0.3, 0.3]} /></mesh>
+                  {WORLD.kit && BRAND.on && s > 0 && dampLabels.has(z) && <primitive object={dampLabels.get(z)!} />}
                 </group>
               );
             })}
