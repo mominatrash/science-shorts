@@ -33,8 +33,9 @@ export const F = {
   calm: {eyes: 'moon', lid: 0.45, mouth: 'line'} as Face,
   smile: {eyes: 'moon', lid: 0.42, mouth: 'smile'} as Face,
   happy: {eyes: 'arc', mouth: 'smile'} as Face,
-  curious: {eyes: 'moon', lid: 0.3, mouth: 'smirk', brows: {ang: 0.12, height: 0.04}} as Face,
-  worried: {eyes: 'O', mouth: 'wavy', brows: {ang: 0.26, height: 0.05}} as Face,
+  // Momin, Dec 15: no crooked mouths (smirk / wavy). Every mouth is symmetric: a smile, a short line or a small round 'o'.
+  curious: {eyes: 'moon', lid: 0.22, mouth: 'o', mouthOpen: 0.5, mouthScale: 0.8, brows: {ang: 0.12, height: 0.06}} as Face,
+  worried: {eyes: 'O', mouth: 'o', mouthOpen: 0.8, mouthScale: 1, brows: {ang: 0.26, height: 0.06}} as Face,
   scared: {eyes: 'O', mouth: 'o', mouthOpen: 1, brows: {ang: 0.32, height: 0.08}} as Face,
   stern: {eyes: 'moon', lid: 0.55, mouth: 'line', brows: {ang: -0.16, height: 0}} as Face,
 };
