@@ -7,7 +7,7 @@ studio/public/ep34_bridge/sfx_cand/<key>__<id>.mp3, with title, author, url, dur
 import json, os, re, sys, time, urllib.parse, urllib.request, html
 
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) sfx-fetch"}
-OUT = "studio/public/ep34_bridge/sfx_cand"
+OUT = os.environ.get("SFX_OUT", "studio/public/ep34_bridge/sfx_cand")
 os.makedirs(OUT, exist_ok=True)
 
 def get(url):
@@ -31,7 +31,7 @@ def page(sid):
             "title": html.unescape(title.group(1)) if title else "", "author": user.group(1) if user else ""}
 
 res = json.load(open(f"{OUT}/cand.json")) if os.path.exists(f"{OUT}/cand.json") else {}
-for line in open("studio/sfx34.txt", encoding="utf-8"):
+for line in open(os.environ.get("SFX_LIST", "studio/sfx34.txt"), encoding="utf-8"):
     w = line.split()
     if not w or w[0].startswith("#"): continue
     key, rest = w[0], w[1:]

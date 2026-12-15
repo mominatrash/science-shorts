@@ -1,0 +1,29 @@
+# Finds CC0 sound effects on Freesound for ep35 (studio/sfx35.txt) and commits the candidates to the branch.
+name: ep35 sfx
+on:
+  push:
+    branches: [ep35-tilly]
+    paths: [studio/sfx35.txt]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /studio/sfx35.txt
+            /studio/public/ep35_tilly/sfx_cand/
+      - run: python3 tools/ep34_fetch_sfx.py
+        env: {SFX_LIST: studio/sfx35.txt, SFX_OUT: studio/public/ep35_tilly/sfx_cand}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git add -f studio/public/ep35_tilly/sfx_cand
+          git commit -m "ep35 sfx candidates [skip ci]" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin ep35-tilly && git push origin HEAD:ep35-tilly && exit 0; sleep $((i*4)); done; exit 1
