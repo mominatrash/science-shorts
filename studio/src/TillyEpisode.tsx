@@ -10,7 +10,7 @@ import {Beach, sandY, type Swash} from './scenes/tilly/beach';
 import {Actor, KitActors, S_ADULT, stepFeet, type K3} from './scenes/bridge/actors34';
 import {blinking} from './scenes/bridge/cast34';
 import {local, type Face} from './kit34/character/skeleton';
-import {DAD, F, HOLLY, MUM, TEACHER, TILLY, TILLY_SCHOOL, pupil35} from './scenes/tilly/cast35';
+import {DAD, F, HOLLY, KID_FACE, MUM, TEACHER, TILLY, TILLY_SCHOOL, kidStyle, pupil35} from './scenes/tilly/cast35';
 import {Classroom, DESKS, SCREEN, TILLY_DESK, wc} from './scenes/tilly/classroom';
 import {QUAKE, PUSH, SEA0, SPLIT, Undersea} from './scenes/tilly/undersea';
 
@@ -99,9 +99,9 @@ function family(t: number): Actor[] {
       footR: st.footR, footL: st.footL, handR: hR, handL: hL, face: blinking(face(t), f, seed * 7)}});
   };
   // Tilly: walks, slows, then turns to the sea and looks down at the water at her feet
-  one('tilly', 0.4, TILLY, 1, (t) => t < W.notice - 0.2 ? F.smile : t < W.foam - 0.6 ? F.curious : F.worried,
+  one('tilly', 0.4, kidStyle(TILLY), 1, (t) => t < W.notice - 0.2 ? F.smile : t < W.foam - 0.6 ? F.curious : F.worried,
     (t) => Math.PI / 2 + 0.42 * Math.PI * sm(W.notice - 0.3, W.notice + 0.7, t), (t) => ({faceY: 0.09 * sm(W.notice, W.notice + 0.8, t)}));
-  one('holly', 0.35, HOLLY, 2, () => F.happy, () => Math.PI / 2);
+  one('holly', 0.35, kidStyle(HOLLY), 2, () => F.happy, () => Math.PI / 2);
   one('mum', 0.47, MUM, 3, () => F.smile, () => Math.PI / 2);
   one('dad', 0.5, DAD, 4, () => F.calm, () => Math.PI / 2);
   return out;
@@ -120,7 +120,7 @@ function classActors(t: number): Actor[] {
     const hips: K3 = [0, 0.06, 0];
     const chin = !me && i % 5 === 2; // a chin on a hand, elbow on the desk
     const desk = (r: number) => local(hips, turn, r, 0.86, 0.62);
-    out.push({pos: wc([x, 0.37, z + 0.08]), s, style: me ? TILLY_SCHOOL : pupil35(i),
+    out.push({pos: wc([x, 0.37, z + 0.08]), s, style: me ? kidStyle(TILLY_SCHOOL) : pupil35(i),
       pose: {hips, turn, lean: [0, chin ? 0.14 : 0.06], head: {turn: look, tilt: (chin ? 0.16 : 0.04 * Math.sin(t * 0.9 + i)), faceY: -0.02},
         footR: {p: local(hips, turn, 0.17, -0.74, 0.52), heading: turn, toe: 0.25}, footL: {p: local(hips, turn, -0.17, -0.74, 0.5), heading: turn, toe: 0.25},
         kneePoleR: dl(turn, 0.1, 0.6, 1), kneePoleL: dl(turn, -0.1, 0.6, 1),
@@ -315,7 +315,8 @@ const ScreenOut: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-export const TillyEpisode: React.FC<{noCaps?: boolean; atFrame?: number}> = ({atFrame}) => {
+export const TillyEpisode: React.FC<{noCaps?: boolean; atFrame?: number; kid?: boolean}> = ({atFrame, kid = false}) => {
+  KID_FACE.on = kid;
   const now = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = (atFrame ?? now) / fps;

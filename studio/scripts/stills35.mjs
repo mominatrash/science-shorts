@@ -14,9 +14,10 @@ const push = (file) => { if (process.env.PUSH !== '1') return; chain = chain.the
   execSync(`git add --sparse previews && git commit -q -m "ep35 preview still ${path.basename(file)} [skip ci]"`, {stdio: 'ignore'});
   for (let k = 0; k < 12; k++) { try { execSync("git pull -q --rebase origin ep35-tilly && git push -q origin HEAD:ep35-tilly", {stdio: "ignore"}); break; } catch { execSync(`sleep ${2 + Math.floor(Math.random() * 6)}`); } }
 } catch (e) { console.log('push failed', String(e).slice(0, 120)); } }); };
-const [list, sc = '0.5', capsArg = 'false'] = process.argv.slice(2);
+const [list, sc = '0.5', capsArg = 'false', kidArg = 'false'] = process.argv.slice(2);
+const SUF = kidArg === 'true' ? '_kid' : '';
 const frames = list.split(',').map(Number);
-const inputProps = {frames, caps: capsArg === 'true'};
+const inputProps = {frames, caps: capsArg === 'true', kid: kidArg === 'true'};
 const serveUrl = await bundle({entryPoint: path.resolve('src/ep35.tsx'), publicDir: path.resolve('out/ep35_public')});
 const chromiumOptions = {gl: 'swangle'};
 const puppeteerInstance = await openBrowser('chrome', {chromiumOptions});
@@ -28,9 +29,9 @@ const one = async () => {
     const i = next++, n = frames[i], t0 = Date.now();
     try {
       await renderStill({composition, serveUrl, frame: i, inputProps, puppeteerInstance, imageFormat: 'jpeg', jpegQuality: 88, scale: Number(sc),
-        timeoutInMilliseconds: 240000, output: `out/stills/TillyEpisode_${String(n).padStart(4, '0')}.jpg`});
+        timeoutInMilliseconds: 240000, output: `out/stills/TillyEpisode_${String(n).padStart(4, '0')}${SUF}.jpg`});
       console.log('OK', n, Date.now() - t0, 'ms');
-      push(`out/stills/TillyEpisode_${String(n).padStart(4, '0')}.jpg`);
+      push(`out/stills/TillyEpisode_${String(n).padStart(4, '0')}${SUF}.jpg`);
     } catch (e) { bad++; console.log('FAIL', n, Date.now() - t0, 'ms', String(e).split('\n')[0].slice(0, 200)); }
   }
 };

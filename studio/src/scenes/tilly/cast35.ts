@@ -31,6 +31,11 @@ export const crowd35 = (i: number): Style3 => ({...BASE, seed: 400 + i, width: 0
   clothes: [{t: 'plain', color: TEES[(i * 7) % TEES.length]}], hat: hsh(i * 5) < 0.2 ? {t: 'straw', color: '#E9C46A', band: TEES[i % TEES.length]} : null,
   hair: {color: HAIR[(i * 3) % HAIR.length], theta: 0.85 + hsh(i * 5) * 0.25}, mark: i % 7 === 3 ? {t: 'mustache'} : undefined});
 
+/** preview switch (stills only, off in the episode): the Mizwala child face on Tilly and Holly, our oval eyes with the shine, freckles and blush, no mustache */
+export const KID_FACE = {on: false};
+export const KIDF = {marks: ['freckles', 'blush'], glasses: false};
+export const kidStyle = <T extends Style3>(s: T): T => (KID_FACE.on ? ({...s, oldFace: KIDF} as T) : s);
+
 export const F = {
   calm: {eyes: 'moon', lid: 0.45, mouth: 'line'} as Face,
   smile: {eyes: 'moon', lid: 0.42, mouth: 'smile'} as Face,

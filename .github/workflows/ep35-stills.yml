@@ -61,7 +61,8 @@ jobs:
           git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
           SC=$(awk '$1=="scale"{print $2}' stills35.txt); SC=${SC:-0.5}
           CAPS=$(awk '$1=="caps"{print "true"}' stills35.txt); CAPS=${CAPS:-false}
-          PUSH=1 node scripts/stills35.mjs "${{ matrix.frame }}" "$SC" "$CAPS" > out-log.txt 2>&1 || true
+          KID=$(awk '$1=="kid"{print "true"}' stills35.txt); KID=${KID:-false}
+          PUSH=1 node scripts/stills35.mjs "${{ matrix.frame }}" "$SC" "$CAPS" "$KID" > out-log.txt 2>&1 || true
           grep -E "^(OK|FAIL|done|push)" out-log.txt || tail -40 out-log.txt
           ls out/stills/*.jpg >/dev/null 2>&1 || { tail -60 out-log.txt; exit 1; }
       - uses: actions/upload-artifact@v4

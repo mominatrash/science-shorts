@@ -3,9 +3,9 @@ import {Composition, registerRoot, useCurrentFrame} from 'remotion';
 import {TillyEpisode, TILLY_FRAMES, TL_FPS} from './TillyEpisode';
 
 /** ep35 on its own: a small, fast bundle (public: out/ep35_public, see scripts/ep35-public.mjs) */
-const Pick: React.FC<{frames: number[]; caps?: boolean}> = ({frames, caps = false}) => {
+const Pick: React.FC<{frames: number[]; caps?: boolean; kid?: boolean}> = ({frames, caps = false, kid = false}) => {
   const i = useCurrentFrame(), n = frames[Math.min(i, frames.length - 1)];
-  return <TillyEpisode noCaps={!caps} atFrame={n} />;
+  return <TillyEpisode noCaps={!caps} atFrame={n} kid={kid} />;
 };
 registerRoot(() => (
   <>
