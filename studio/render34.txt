@@ -1,6 +1,6 @@
-chunks 10
-range 1860 2050
+chunks 8
+range 1975 2050
 scale 1
 crf 16
 comp BridgeEpisode
-tag ep34_v6_end
+tag ep34_v7_end
