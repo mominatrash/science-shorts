@@ -408,6 +408,7 @@ export const Beach: React.FC<{t: number; sw: Swash; light: BeachLight; show?: bo
     for (let x = -70; x <= 70; x += 7 + 4 * hs(s)) {
       s++;
       const z = 26 + 7 * hs(s * 3), h = 8 + 4 * hs(s * 5);
+      if (Math.abs(x) < 3.4) continue;                      // the steps from the beach stay clear (the guard stands there)
       const p = makePalm(h, 0.12 + 0.18 * hs(s * 7), -Math.PI / 2 + (hs(s * 11) - 0.5) * 1.2, s);
       p.g.position.set(x, sandY(x, z), z); p.g.rotation.y = hs(s * 13) * 6; root.add(p.g); palms.push(p);
     }

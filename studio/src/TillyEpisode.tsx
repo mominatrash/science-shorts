@@ -10,7 +10,7 @@ import {Beach, sandY, makePalm, GROUND_Y, type Swash} from './scenes/tilly/beach
 import {Actor, KitActors, S_ADULT, stepFeet, type K3} from './scenes/bridge/actors34';
 import {blinking} from './scenes/bridge/cast34';
 import {local, type Face} from './kit34/character/skeleton';
-import {DAD, F, GUARD, HOLLY, KID_FACE, MUM, TEACHER, TILLY, TILLY_SCHOOL, kidStyle, pupil35} from './scenes/tilly/cast35';
+import {DAD, F, GUARD, HOLLY, KID_FACE, MUM, TEACHER, TILLY, TILLY_SCHOOL, crowd35, kidStyle, pupil35} from './scenes/tilly/cast35';
 import {Classroom, DESKS, SCREEN, TILLY_DESK, wc} from './scenes/tilly/classroom';
 import {QUAKE, PUSH, SEA0, SPLIT, Undersea} from './scenes/tilly/undersea';
 
@@ -101,12 +101,14 @@ const T_AT: PK = [0, -2.4, 3.6];
 const PATHS: Record<Who, PK[]> = {
   tilly: [[TL2, 0, 2.5], [25.8, 0, 2.5], [27.0, T_AT[1], T_AT[2]], [34.85, T_AT[1], T_AT[2]], [JUMP0, -2.5, 5.1], [JUMP, -0.6, 26.0], [37.75, -0.6, 27.9]],
   holly: [[TL2, -1, 3.7], [34.7, -1, 3.7], [JUMP0, -1.4, 5.2], [JUMP, -1.5, 25.6], [37.8, -1.5, 27.5]],
-  mum: [[TL2, -1.9, 4.4], [JUMP0, -1.9, 4.4], [JUMP, -2.6, 12.5], [44.0, -2.6, 12.5]],
+  mum: [[TL2, -1.9, 4.4], [JUMP0, -1.9, 4.4], [JUMP, -2.6, 12.5], [44.1, -2.6, 12.5], [47.4, -0.9, 27.4]],   // «أمها لحقتهم تركض»
   // dad wanders down to look at the empty sea while Tilly talks, then believes her and leads the girls up
   dad: [[TL2, -3.3, 5.5], [25.9, -3.3, 5.5], [27.6, -3.4, 1.8], [34.95, -3.4, 1.8], [JUMP0, -3.1, 3.5], [JUMP, 0.25, 26.4], [37.7, 0.25, 28.4]],
 };
 /** speed up over the first third, then walk on steadily (no stop before the cut) */
 const easeIn = (v: number) => { const a = 0.35; return v < a ? (v * v) / (2 * a * (1 - a / 2)) : (v - a / 2) / (1 - a / 2); };
+/** who breaks into a run, and from when */
+const RUN: Partial<Record<Who, number>> = {mum: 44.1};
 const isJump = (a: PK, b: PK) => b[0] - a[0] < 0.06;
 function pathAt(P: PK[], tau: number): [number, number] {
   if (tau <= P[0][0]) return [P[0][1], P[0][2]];
@@ -134,9 +136,9 @@ const DIST = (() => {
 const distAt = (k: Who, tau: number) => { const d = DIST[k], u = clamp((tau - TL2) * 120, 0, d.length - 1), i = Math.floor(u), j = Math.min(i + 1, d.length - 1); return lerp(d[i], d[j], u - i); };
 /** angle keys (rad, absolute heading); env eases between them */
 const TURNS: Record<Who, [number, number][]> = {
-  tilly: [[25.55, 0.92 * Math.PI], [25.95, 5.1], [26.8, 5.1], [27.2, 6.84], [27.95, 6.84], [28.3, 8.6], [29.3, 8.6], [29.7, 6.84], [33.9, 6.84], [34.35, 9.6], [34.85, 9.6], [35.2, 12.5], [JUMP0, 12.5], [JUMP, 12.57], [37.6, 12.57]],
+  tilly: [[25.55, 0.92 * Math.PI], [25.95, 5.1], [26.8, 5.1], [27.2, 6.84], [27.95, 6.84], [28.3, 7.3], [29.3, 7.3], [29.7, 6.84], [33.9, 6.84], [34.35, 9.6], [34.85, 9.6], [35.2, 12.5], [JUMP0, 12.5], [JUMP, 12.57], [37.6, 12.57]],
   holly: [[26.2, Math.PI / 2], [26.9, 4.64], [34.4, 4.64], [34.9, 6.3], [JUMP, 6.3]],
-  mum: [[26.3, Math.PI / 2], [27.0, 3.7], [30.55, 3.7], [31.0, 5.6], [31.95, 5.6], [32.4, 3.7], [JUMP0, 3.7], [JUMP, Math.PI], [44, Math.PI]],
+  mum: [[26.3, Math.PI / 2], [27.0, 3.7], [30.55, 3.7], [31.0, 5.6], [31.95, 5.6], [32.4, 3.7], [JUMP0, 3.7], [JUMP, Math.PI], [43.9, Math.PI], [44.3, 0.11], [47.4, 0.11]],
   dad: [[25.9, Math.PI / 2], [26.3, 3.2], [27.4, 3.2], [27.9, Math.PI], [33.8, Math.PI], [34.3, 0.5], [35.0, 0.5], [35.35, 0.15], [JUMP0, 0.15], [JUMP, 0.0], [37.5, 0.0], [37.8, 0.3]],
 };
 const talking = (t: number, a: number, b: number, k = 1) => t > a && t < b && Math.sin(t * 10.5 * k) + 0.45 * Math.sin(t * 4.3 * k + 1) > 0.05;
@@ -152,10 +154,13 @@ function family2(t: number): Actor[] {
     const w = WALK[k], P = PATHS[k], sd = side(t);
     const hip = (tau: number): [number, number] => pathAt(P, side(tau) === sd ? tau : (sd ? JUMP + 1e-3 : JUMP0 - 1e-3));
     const [x, z] = hip(t), pos: K3 = [x, sandY(x, z), z], turn = env(TURNS[k], t);
-    const st = stepFeet({t, hip, ph: (tau) => (Math.PI * (walked(w, TL2) + distAt(k, tau))) / w.step + seed, pos, s, turn, lift: 0.32, drop: 0.1, width: 0.16});
-    const sw = swingHands(st.hips, turn, st.fwdR, 0.26), hips: K3 = [st.hips[0], st.hips[1] + bob, st.hips[2]];
+    const r0 = RUN[k], running = r0 !== undefined && t > r0, d0 = r0 !== undefined ? distAt(k, r0) : 0;
+    const eff = (tau: number) => { const d = distAt(k, tau); return r0 !== undefined && tau > r0 ? d0 + (d - d0) / 1.9 : d; };   // running: longer strides
+    const st = stepFeet({t, hip, ph: (tau) => (Math.PI * (walked(w, TL2) + eff(tau))) / w.step + seed, pos, s, turn, lift: running ? 0.55 : 0.32, drop: 0.1, width: 0.16});
+    const sw = running ? swingHands(st.hips, turn, st.fwdR, 0.55, 0.42, 0.55) : swingHands(st.hips, turn, st.fwdR, 0.26);
+    const hips: K3 = [st.hips[0], st.hips[1] + bob - (running ? 0.06 * st.e : 0), st.hips[2]];
     const [hR, hL] = arms(hips, turn, sw, st.e);
-    out.push({pos, s, style, pose: {hips, turn, lean: fwdLean(turn, lean0 + 0.1 * st.e), head: {tilt: 0.04 * Math.sin(t * 1.7 + seed), ...head},
+    out.push({pos, s, style, pose: {hips, turn, lean: fwdLean(turn, lean0 + (running ? 0.2 : 0.1) * st.e), head: {tilt: 0.04 * Math.sin(t * 1.7 + seed), ...head, turn: turn + (head.turn ?? 0)},
       footR: st.footR, footL: st.footL, handR: hR, handL: hL, face: blinking(face, f, seed * 7)}});
   };
   // ---- Tilly: «قالت لأمها إن فيه تسونامي جاي» points at the sea, «للفندق» at the hotel; «ظلت مصرة» pleads with both hands
@@ -165,8 +170,8 @@ function family2(t: number): Actor[] {
     const plead = sm(32.0, 32.4, t) * (1 - sm(34.5, 34.9, t)), toSea = sm(28.1, 28.4, t) * (1 - sm(29.15, 29.4, t)), toHotel = sm(29.75, 30.0, t) * (1 - sm(30.8, 31.2, t));
     mk('tilly', 0.4, TILLY, 1, face, (hips, turn, [r, l]) => {
       let R = r, L = l;
-      if (toSea > 0) L = lerpV(l, pointHand(hips, turn, Math.PI * 0.98, 0.98), toSea);
-      if (toHotel > 0) R = lerpV(r, pointHand(hips, turn, 0.15, 1.0), toHotel);
+      if (toSea > 0) { const p = pointHand(hips, turn, 2.2, 1.2, 1.0); if (Math.sin(turn - 2.2) >= 0) R = lerpV(r, p, toSea); else L = lerpV(l, p, toSea); }
+      if (toHotel > 0) R = lerpV(r, pointHand(hips, turn, 0.0, 1.45, 0.85), toHotel);
       if (plead > 0) { const j = 0.05 * Math.sin(t * 9); R = lerpV(R, local(hips, turn, 0.3, 0.8 + j, 0.5), plead); L = lerpV(L, local(hips, turn, -0.3, 0.8 - j, 0.5), plead); }
       return [R, L];
     }, {faceY: 0.04 * (1 - sm(25.6, 26.0, t)) + 0.1 * sm(37.6, 38.0, t), turn: t > JUMP ? 0.55 * sm(37.6, 38.1, t) : 0, tilt: 0.06 * Math.sin(t * 2.2) * plead}, 0.025 * plead * Math.abs(Math.sin(t * 9)), 0.04 + 0.06 * plead);
@@ -176,9 +181,9 @@ function family2(t: number): Actor[] {
   // ---- Mum: turns to Tilly; «ما صدقتها»: laughs, looks at the calm sea, waves it away; then listens
   {
     const laugh = t > 30.5 && t < 32.0, wave = sm(30.9, 31.15, t) * (1 - sm(31.8, 32.1, t));
-    const face: Face = laugh ? {eyes: 'arc', mouth: 'smile', mouthOpen: talking(t, 30.6, 31.9, 1.3) ? 0.5 : 0.15} as Face : t > 32.2 ? F.calm : F.smile;
+    const face: Face = laugh ? {eyes: 'arc', mouth: 'smile', mouthOpen: talking(t, 30.6, 31.9, 1.3) ? 0.5 : 0.15} as Face : t > 43.9 ? F.scared : t > 32.2 ? F.calm : F.smile;
     mk('mum', 0.47, MUM, 3, face, (hips, turn, [r, l]) => wave > 0 ? [lerpV(r, local(hips, turn, 0.55, 0.75, 0.35 + 0.12 * Math.sin(t * 13)), wave), l] : [r, l],
-      {turn: env(TURNS.mum, t) + 0.28 * Math.sin(t * 8.5) * sm(30.95, 31.2, t) * (1 - sm(31.6, 31.9, t)), tilt: 0.05 * Math.sin(t * 6) * (laugh ? 1 : 0)});
+      {turn: 0.28 * Math.sin(t * 8.5) * sm(30.95, 31.2, t) * (1 - sm(31.6, 31.9, t)), tilt: 0.05 * Math.sin(t * 6) * (laugh ? 1 : 0)});
   }
   // ---- Dad: «لين اقتنع أبوها»: turns to Tilly, a nod, then leads the girls up the beach
   {
@@ -194,9 +199,41 @@ function family2(t: number): Actor[] {
     }, {tilt: 0.05 * Math.sin(t * 5) * (say ? 1 : 0), faceY: -0.06 * nod * Math.abs(Math.sin(t * 12))});
   }
   out.push(guardActor(t));
+  out.push(...crowd(t));
   return out;
 }
 type Pose3Head = {turn?: number; tilt?: number; faceY?: number};
+// ---------------- the beach crowd: people out on the sand watching the sea go out; at the guard's warning they turn and hurry for the hotel ----------------
+const hh = (n: number) => { const x = Math.sin(n * 91.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
+type Walk2 = {x: number; z: number; tx: number; tz: number; t0: number; v: number; s: number; seed: number; i: number; look: number};
+const CROWD: Walk2[] = Array.from({length: 22}, (_, i) => {
+  const left = i % 2 === 0, z = 2 + 19 * hh(i * 5 + 2);
+  let x = (left ? -1 : 1) * (1 + 10 * hh(i * 3 + 1)) - 1;
+  if (Math.abs(x + 2) < 4.5 && z < 11) x += left ? -5.5 : 5.5;     // not where the family stands before the cut
+  const kid = i % 6 === 4;
+  return {x, z, tx: Math.sign(x) * Math.min(Math.abs(x) * 0.3, 1.6), tz: 29.4, t0: 43.45 + 0.9 * hh(i * 11) + Math.abs(x) * 0.02, v: kid ? 2.3 : 1.7 + 1.3 * hh(i * 13),
+    s: kid ? 0.37 : 0.45 + 0.06 * hh(i * 17), seed: 600 + i, i, look: Math.PI + (hh(i * 19) - 0.5) * 0.9};
+});
+function crowdAt(c: Walk2, tau: number): [number, number] {
+  const dx = c.tx - c.x, dz = c.tz - c.z, L = Math.hypot(dx, dz), u = tau - c.t0;
+  const d = Math.min(L, u <= 0 ? 0 : u < 0.5 ? c.v * u * u : c.v * (u - 0.25));   // half a second to get going
+  return [c.x + (dx * d) / L, c.z + (dz * d) / L];
+}
+function crowd(t: number): Actor[] {
+  if (t < TL2) return [];
+  const f = t * TL_FPS;
+  return CROWD.map((c) => {
+    const hip = (tau: number) => crowdAt(c, tau), [x, z] = hip(t), pos: K3 = [x, sandY(x, z), z];
+    const moving = t > c.t0, head = Math.atan2(c.tx - c.x, c.tz - c.z), turn = lerp(c.look, head + (head < 0 && c.look > 0 ? 2 * Math.PI : 0), sm(c.t0 - 0.25, c.t0 + 0.2, t));
+    const st = stepFeet({t, hip, ph: (tau) => (Math.PI * Math.hypot(hip(tau)[0] - c.x, hip(tau)[1] - c.z)) / (c.v > 2.2 ? 0.95 : 0.62) + c.seed, pos, s: c.s, turn, lift: c.v > 2.2 ? 0.5 : 0.34, drop: 0.1, width: 0.16});
+    const run = c.v > 2.2, sw = run ? swingHands(st.hips, turn, st.fwdR, 0.5, 0.42, 0.55) : swingHands(st.hips, turn, st.fwdR, 0.28);
+    const shade = !moving && c.i % 3 === 0 ? sm(0, 0.3, 1) : 0;   // some shade their eyes at the strange sea
+    const hR = shade ? local(st.hips, turn, 0.2, 1.75, 0.45) : sw[0];
+    const face: Face = moving ? (run ? F.scared : F.worried) : c.i % 4 === 1 ? F.smile : F.curious;
+    return {pos, s: c.s, style: crowd35(c.i), pose: {hips: st.hips, turn, lean: fwdLean(turn, 0.04 + (run ? 0.18 : 0.1) * st.e), head: {tilt: 0.04 * Math.sin(t * 1.5 + c.seed), faceY: shade ? 0.05 : 0},
+      footR: st.footR, footL: st.footL, handR: hR, handL: sw[1], face: blinking(face, f, c.seed)}} as Actor;
+  });
+}
 // ---------------- the guard: listens to dad, a call on his radio confirms it, then he turns to the beach and waves everybody off it ----------------
 const RADIO_UP: [number, number] = [40.55, 41.85];
 function guardActor(t: number): Actor {
@@ -211,7 +248,7 @@ function guardActor(t: number): Actor {
   const shout = t > 42.6 && Math.sin(t * 6.3) > -0.4;
   const face: Face = t > 42.55 ? {...F.scared, mouthOpen: shout ? 1 : 0.5, mouthScale: shout ? 1.25 : 0.9} : t > 41.4 ? F.worried : t > 37.9 ? F.stern : F.calm;
   return {pos, s, style: GUARD, hat: {t: 'peaked', color: '#1F2F55', band: '#D9B13A'}, pose: {hips, turn, lean: fwdLean(turn, 0.02 + 0.05 * wave),
-    head: {tilt: 0.03 * Math.sin(t * 1.3) + 0.12 * radio, turn: -0.15 * radio}, footR: st.footR, footL: st.footL, handR: hR, handL: hL, face: blinking(face, f, 41)}};
+    head: {tilt: 0.03 * Math.sin(t * 1.3) + 0.12 * radio, turn: turn - 0.15 * radio}, footR: st.footR, footL: st.footL, handR: hR, handL: hL, face: blinking(face, f, 41)}};
 }
 /** the guard's radio: in his right hand, up at his ear for the call; a small amber light blinks while it talks */
 const Radio: React.FC<{t: number}> = ({t}) => {
@@ -373,14 +410,14 @@ export const GUARD_AT: [number, number] = [1.1, 29.9];
 const HOTEL_KEYS: Key[] = [
   K(35.8, [-1.0, GY + 1.6, 33.7], [-0.4, GY + 0.75, 27.0], 46),         // (never seen)
   K(JUMP, [-0.2, GY + 1.6, 33.6], [-0.55, GY + 0.75, 27.2], 46),
-  K(37.4, [1.2, GY + 1.55, 33.3], [0.2, GY + 0.85, 28.0], 44),          // «قال للحارس»: dad's face over the guard's shoulder
-  K(40.3, [1.25, GY + 1.5, 32.7], [0.2, GY + 0.95, 28.3], 40),
+  K(37.4, [1.5, GY + 1.55, 33.3], [0.2, GY + 0.85, 28.0], 44),          // «قال للحارس»: dad's face over the guard's shoulder
+  K(40.3, [1.55, GY + 1.5, 32.7], [0.2, GY + 0.95, 28.3], 40),
   K(41.0, [3.1, GY + 1.45, 31.6], [1.0, GY + 1.15, 29.6], 42),           // «وصله بلاغ»: round the guard to his face, the radio at his ear
   K(41.6, [3.0, GY + 1.35, 28.6], [1.1, GY + 1.25, 29.9], 40),
   K(42.5, [2.9, GY + 1.4, 28.3], [1.1, GY + 1.3, 29.9], 40),
-  K(43.3, [3.6, GY + 3.2, 31.5], [0.0, GY + 0.4, 20.0], 46),            // «ينبه الناس»: up over his shoulder, the beach below
-  K(44.3, [3.0, GY + 5.5, 34.5], [-1.5, 0.6, 14.0], 48),
-  K(TILLY_DUR, [3.0, GY + 5.5, 34.5], [-1.5, 0.6, 14.0], 48),
+  K(43.3, [3.4, GY + 2.6, 31.6], [0.3, GY + 0.6, 22.0], 46),            // «ينبه الناس»: up and round behind him, the beach below
+  K(44.3, [1.0, GY + 3.0, 33.6], [-0.5, 0.3, 14.0], 46),               // the guard waving from the steps, people hurrying up the sand, mum running
+  K(TILLY_DUR, [1.0, GY + 3.0, 33.6], [-0.5, 0.3, 14.0], 46),
 ];
 const CAM_HZ = 30, CAM_SIGMA = 0.3;
 function monotone(ts: number[], ys: number[]) {
