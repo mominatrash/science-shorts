@@ -161,12 +161,12 @@ function build(): GlobeParts {
     o.position.copy(p.d).multiplyScalar(R); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.d);
     g.add(o); return {o, th: p.th};
   });
-  // columns: height in proportion to dead + missing (Indonesia's ~168k = 0.42 R)
+  // columns: height in proportion to dead + missing (Indonesia's ~168k = 0.34 R (clear of the caption))
   const colM = new THREE.MeshStandardMaterial({color: '#ff4d5e', emissive: '#8a1626', emissiveIntensity: 0.55, roughness: 0.4, transparent: true, opacity: 0.92});
   const vmax = Math.max(...PINS.map((p) => p.v));
   const order = [...PINS].sort((a, b) => b.v - a.v);
   const cols = PINS.map((p) => {
-    const h = Math.max(0.05, 0.42 * R * (p.v / vmax));
+    const h = Math.max(0.05, 0.34 * R * (p.v / vmax));
     const m = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 1, 24).translate(0, 0.5, 0), colM);
     m.position.copy(p.d).multiplyScalar(R); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.d);
     g.add(m); return {o: m, h, i: order.indexOf(p)};
