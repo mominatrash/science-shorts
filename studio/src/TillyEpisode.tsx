@@ -463,11 +463,14 @@ const BEACH2_KEYS: Key[] = (() => {
     K(24.3, [c[0] + 0.35, 1.5, 5.0], [c[0] + 0.55, 0.45, -6], 48),     // «يتغير»: over her shoulder, the sea pulling back
     K(25.6, [0.2, 1.5, 5.4], [0.3, 0.5, -6], 48),
     K(26.6, [-2.4, 1.45, 7.3], [-1.8, 0.95, 3.5], 48),                   // she runs to her mum: the camera swings round to the land side
+    // the talk, Rex-style: the camera all but stops while someone speaks, creeping in on the speaker; it moves only between lines
     K(27.4, [-3.75, 1.55, 7.55], [-2.15, 0.9, 4.0], 48),                 // Tilly's face, mum, the empty sea behind them
-    K(30.5, [-3.6, 1.5, 7.3], [-2.1, 0.9, 4.0], 48),
-    K(32.0, [-3.45, 1.4, 6.9], [-2.25, 0.9, 3.9], 46),                   // «ظلت مصرة»: closer
-    K(33.6, [-3.5, 1.45, 7.1], [-2.4, 0.9, 3.8], 46),
-    K(34.45, [-3.4, 1.6, 8.2], [-3.0, 0.9, 3.0], 46),                    // «اقتنع أبوها»: dad, down by the water, turns to her
+    K(30.25, [-3.45, 1.42, 6.95], [-2.25, 0.92, 3.9], 46),               // a slow creep in on Tilly while she tells her (her pointing arm stays in)
+    K(30.75, [-2.85, 1.45, 6.6], [-1.95, 1.05, 4.25], 43),               // «ما صدقتها»: drift over to mum laughing
+    K(31.8, [-2.7, 1.42, 6.3], [-1.95, 1.07, 4.3], 41),
+    K(32.3, [-2.95, 1.18, 5.75], [-2.38, 0.95, 3.62], 41),               // «ظلت مصرة»: on Tilly pleading, mum's shoulder at the edge
+    K(34.15, [-2.8, 1.12, 5.35], [-2.4, 0.95, 3.6], 38),                 // creeping closer while she begs
+    K(34.5, [-3.4, 1.6, 8.2], [-3.0, 0.9, 3.0], 46),                     // «اقتنع أبوها»: dad, down by the water, turns to her
     K(35.3, [-3.4, 1.6, 8.4], [-2.9, 0.9, 3.2], 46),
     K(35.8, [-3.0, 1.6, 8.8], [-2.8, 0.9, 3.8], 46),                     // they come up the beach; the camera slides past a palm (the wipe)
     K(36.2, [-2.0, 1.6, 9.3], [-2.7, 0.95, 4.4], 46),
