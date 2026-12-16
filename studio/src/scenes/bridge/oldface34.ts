@@ -166,7 +166,7 @@ function marks(c: Ctx, list: string[], ex: number, hair: string) {
     c.fillStyle = "rgba(170,100,70,0.75)";
     for (const s of [-1, 1]) for (const [ddx, ddy] of [[0, 0], [0.025, -0.012], [0.045, 0.006], [0.018, 0.016], [0.05, -0.02]]) { c.beginPath(); c.arc(s * (ex - 0.01 + ddx), -0.07 + ddy, 0.0065, 0, 7); c.fill(); }
   }
-  if (m.has("button")) { c.strokeStyle = "rgba(150,90,80,0.9)"; c.lineWidth = 0.009; c.beginPath(); c.arc(0, -0.072, 0.014, 1.15 * Math.PI, 1.85 * Math.PI); c.stroke(); }
+  if (m.has("button")) { c.strokeStyle = "rgba(150,90,80,0.9)"; c.lineWidth = 0.009; c.beginPath(); c.arc(-0.004, -0.07, 0.013, -0.55 * Math.PI, 0.55 * Math.PI); c.stroke(); }   // a small «)» nose, not a second smile
   if (m.has("fewfreckles")) { c.fillStyle = "rgba(170,100,70,0.55)"; for (const s of [-1, 1]) for (const [ddx, ddy] of [[0.012, 0], [0.034, -0.01], [0.026, 0.012]]) { c.beginPath(); c.arc(s * (ex - 0.01 + ddx), -0.075 + ddy, 0.0055, 0, 7); c.fill(); } }
   if (m.has("mole")) { c.fillStyle = "#3a2a26"; c.beginPath(); c.arc(0.085, -0.12, 0.011, 0, 7); c.fill(); }
   if (m.has("bags")) { c.strokeStyle = "rgba(60,50,70,0.55)"; c.lineWidth = 0.006; for (const s of [-1, 1]) for (const d of [0, 0.016]) { c.beginPath(); c.arc(s * ex, -0.02 - d, 0.03, 1.2 * Math.PI, 1.8 * Math.PI); c.stroke(); } }
