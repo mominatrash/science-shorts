@@ -51,27 +51,27 @@ export function alive(a: Actor, t: number, act: Act = {}): Actor {
   };
   const [bx, bz] = torso(t);
   // laugh: anticipation (lean back), then doubled over in bounces
-  const lb = laugh * (Math.abs(Math.sin(t * 7.2)) * 0.32 - 0.22 * (1 - sm(0, 0.3, laugh)) - 0.08);
+  // (Momin, Dec 16 07:15: «ليش بيضلو ينقزو وهم بيحكو»): no fast bounces; one doubled-over pose with a slow heave
+  const heave = Math.sin(t * 4.4), lb = laugh * (0.2 + 0.05 * heave - 0.3 * (1 - sm(0, 0.35, laugh)));
   const bend: [number, number] = [(p.bend?.[0] ?? 0) + bx + fx * lb, (p.bend?.[1] ?? 0) + bz + fz * lb];
   const lean: [number, number] = [(p.lean?.[0] ?? 0) + 0.4 * bx + 0.25 * fx * lb, (p.lean?.[1] ?? 0) + 0.4 * bz + 0.25 * fz * lb];
   // the hips settle: down a touch on the stressed syllables (weight) and with the breath
-  const hips: V3 = [p.hips[0] - rx * 0.05 * shift(t) * en, p.hips[1] + 0.012 * breath * en - 0.05 * beat * talk - 0.06 * laugh * Math.abs(Math.sin(t * 7.2)), p.hips[2] - rz * 0.05 * shift(t) * en];
+  const hips: V3 = [p.hips[0] - rx * 0.05 * shift(t) * en, p.hips[1] + 0.01 * breath * en, p.hips[2] - rz * 0.05 * shift(t) * en];   // the hips never hop
   // ---- head: pose to pose; faster and bigger while talking; nods on the beats; the eyes get there first
-  const hP = talk > 0.3 ? 0.75 + 0.35 * hs(seed * 4.1) : 1.5 + 1.2 * hs(seed * 4.1);
-  const ht = holdNoise(t, seed + 21, hP, 0.3), hl = holdNoise(t + 0.14, seed + 21, hP, 0.2);   // eyes lead by 0.14 s
-  const hTilt = holdNoise(t, seed + 31, hP * 1.3, 0.35);
-  const nod = talk * beat;
+  const hP = talk > 0.3 ? 1.25 + 0.4 * hs(seed * 4.1) : 1.8 + 1.2 * hs(seed * 4.1);
+  const ht = holdNoise(t, seed + 21, hP, 0.45), hl = holdNoise(t + 0.14, seed + 21, hP, 0.3);   // eyes lead by 0.14 s
+  const hTilt = holdNoise(t, seed + 31, hP * 1.3, 0.5);
+  const nod = talk * beat;   // beat comes in already smoothed (a slow envelope, not per syllable)
   const h = p.head ?? {};
   const head = {...h,
     turn: (h.turn ?? g) + ht * (0.22 + 0.14 * talk) * en,
-    tilt: (h.tilt ?? 0) + hTilt * (0.17 + 0.1 * talk) * en - 0.3 * laugh * Math.abs(Math.sin(t * 7.2 + 0.6)),
-    faceY: (h.faceY ?? 0) - 0.14 * nod + 0.025 * breath * en - 0.08 * laugh,
-    dy: (h.dy ?? 0) - 0.05 * nod,
+    tilt: (h.tilt ?? 0) + hTilt * (0.15 + 0.06 * talk) * en - laugh * (0.22 + 0.04 * Math.sin(t * 4.4 + 0.6)),
+    faceY: (h.faceY ?? 0) - 0.07 * nod + 0.02 * breath * en - 0.08 * laugh,
   };
   // ---- hands: follow-through (they trail the torso by ~0.12 s) and a beat gesture while talking
   const [lx, lz] = torso(t - 0.12), drag: V3 = [(lx - bx) * 0.9, 0, (lz - bz) * 0.9];
   const side = hs(seed * 8.3) > 0.5 ? 1 : -1, gestP = 1.4;
-  const gest = (act.hands ?? 1) * talk * sm(0.15, 0.6, holdNoise(t, seed + 41, gestP, 0.22) * 0.5 + 0.5) + 0.6 * (act.hands ?? 1) * talk * beat;
+  const gest = (act.hands ?? 1) * talk * sm(0.15, 0.6, holdNoise(t, seed + 41, gestP, 0.22) * 0.5 + 0.5) ;
   const g3: V3 = [-rx * side * 0.12 * gest + fx * 0.2 * gest, 0.42 * gest, -rz * side * 0.12 * gest + fz * 0.2 * gest];
   const handR = add3(add3(p.handR, drag), side > 0 ? g3 : [0, 0, 0]), handL = add3(add3(p.handL, drag), side < 0 ? g3 : [0, 0, 0]);
   // laughing: a hand goes to the belly

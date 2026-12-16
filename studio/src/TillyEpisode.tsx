@@ -193,7 +193,6 @@ function family2(t: number): Actor[] {
     const plead = sm(32.0, 32.4, t) * (1 - sm(34.5, 34.9, t));
     // runs up worried, pleads with her brows up, then (dad believes her) sure of herself
     const face: Face = lips(t > 34.9 ? (t > JUMP ? F.sure : F.worried) : plead > 0.5 ? F.plead : F.worried, t, say);
-    const nodT = sayW * beat(t);
     const _p = 0, toSea = sm(28.1, 28.4, t) * (1 - sm(29.15, 29.4, t)), toHotel = sm(29.75, 30.0, t) * (1 - sm(30.8, 31.2, t));
     mk('tilly', 0.4, TILLY, 1, face, (hips, turn, [r, l]) => {
       let R = r, L = l;
@@ -201,9 +200,9 @@ function family2(t: number): Actor[] {
       const point = (a: number, up: number, reach: number, u: number) => { const p = pointHand(hips, turn, a, up, reach); if (Math.sin(turn - a) >= 0) R = lerpV(R, p, u); else L = lerpV(L, p, u); };
       if (toSea > 0) point(3.9, 1.15, 1.05, toSea);
       if (toHotel > 0) point(0.75, 1.3, 1.0, toHotel);
-      if (plead > 0) { const j = 0.05 * Math.sin(t * 9); R = lerpV(R, local(hips, turn, 0.3, 0.8 + j, 0.5), plead); L = lerpV(L, local(hips, turn, -0.3, 0.8 - j, 0.5), plead); }
+      if (plead > 0) { const j = 0.02 * Math.sin(t * 3.2); R = lerpV(R, local(hips, turn, 0.3, 0.8 + j, 0.5), plead); L = lerpV(L, local(hips, turn, -0.3, 0.8 - j, 0.5), plead); }
       return [R, L];
-    }, {faceY: 0.04 * (1 - sm(25.6, 26.0, t)) + 0.1 * sm(37.6, 38.0, t) - 0.08 * nodT, turn: t > JUMP ? 0.55 * sm(37.6, 38.1, t) : 0, tilt: 0.06 * Math.sin(t * 2.2) * plead + 0.05 * sayW * Math.sin(t * 3.1)}, 0.025 * plead * Math.abs(Math.sin(t * 9)) + 0.02 * nodT, 0.04 + 0.06 * plead);
+    }, {faceY: 0.04 * (1 - sm(25.6, 26.0, t)) + 0.1 * sm(37.6, 38.0, t), turn: t > JUMP ? 0.55 * sm(37.6, 38.1, t) : 0, tilt: 0.04 * Math.sin(t * 2.2) * plead}, 0, 0.04 + 0.06 * plead);
   }
   // ---- Holly: watches her sister, then goes with dad
   mk('holly', 0.35, HOLLY, 2, t < 27 ? F.happy : t < 30.5 ? F.curious : t < 34.6 ? F.worried : F.sure, (_h, _t, sw) => sw, {turn: 0.35 * win(t, 27.1, 34.4, 0.3), tilt: 0.08 * win(t, 30.5, 31.9)});
@@ -211,13 +210,13 @@ function family2(t: number): Actor[] {
   {
     const laugh = t > 30.5 && t < 32.0, wave = sm(30.9, 31.15, t) * (1 - sm(31.8, 32.1, t));
     const face: Face = laugh ? lips({...F.laugh, ox: {...F.laugh.ox, tears: t - 30.5}}, t, true, 0.5) : t > 43.9 ? F.scared : t > 33.2 ? F.worried : t > 32.2 ? F.curious : t < 27.2 ? F.smile : F.curious;
-    mk('mum', 0.47, MUM, 3, face, (hips, turn, [r, l]) => wave > 0 ? [lerpV(r, local(hips, turn, 0.55, 0.75, 0.35 + 0.12 * Math.sin(t * 13)), wave), l] : [r, l],
-      {turn: 0.28 * Math.sin(t * 8.5) * sm(30.95, 31.2, t) * (1 - sm(31.6, 31.9, t)), tilt: 0.09 * Math.sin(t * 7) * (laugh ? 1 : 0), faceY: -0.06 * (laugh ? Math.abs(Math.sin(t * 7)) : 0)}, laugh ? 0.03 * Math.abs(Math.sin(t * 7)) : 0);
+    mk('mum', 0.47, MUM, 3, face, (hips, turn, [r, l]) => wave > 0 ? [lerpV(r, local(hips, turn, 0.55, 0.75, 0.35 + 0.1 * Math.sin(t * 6)), wave), l] : [r, l],
+      {turn: 0.16 * Math.sin(t * 4.6) * sm(30.95, 31.2, t) * (1 - sm(31.6, 31.9, t))}, 0);
   }
   // ---- Dad: «لين اقتنع أبوها»: turns to Tilly, a nod, then leads the girls up the beach
   {
     const nod = sm(34.55, 34.7, t) * (1 - sm(34.95, 35.1, t));
-    const sayW = win(t, 37.78, 40.45), say = sayW > 0.5, nodD = sayW * beat(t);
+    const sayW = win(t, 37.78, 40.45), say = sayW > 0.5;
     const toGirl = sm(38.4, 38.7, t) * (1 - sm(39.3, 39.6, t)), toSea = sm(39.65, 39.9, t) * (1 - sm(40.6, 40.9, t));
     // «اقتنع أبوها»: from a doubtful look at the empty sea to sure; at the guard he says it with his brows down, sure
     const face: Face = t > JUMP ? lips(t > 40.5 ? F.worried : F.sure, t, say) : t > 34.6 ? F.sure : t > 32.0 ? F.watch : t > 27.4 ? F.curious : F.calm;
@@ -226,7 +225,7 @@ function family2(t: number): Actor[] {
       if (toGirl > 0) L_ = lerpV(l, pointHand(hips, turn, 4.18, 0.75, 0.8), toGirl);
       if (toSea > 0) R_ = lerpV(r, local(hips, turn, 0.55, 1.15, -0.35), toSea);   // a thumb over the shoulder, back at the sea
       return [R_, L_];
-    }, {tilt: 0.05 * Math.sin(t * 3) * sayW, faceY: -0.09 * nod * Math.abs(Math.sin(t * 12)) - 0.08 * nodD}, 0.02 * nodD);
+    }, {faceY: -0.1 * nod}, 0);
   }
   out.push(guardActor(t));
   out.push(...crowd(t));
@@ -341,8 +340,10 @@ function balcony(t: number): Actor[] {
 
 /** who is acting what right now (the alive layer, Momin Dec 16 06:39: not robots) */
 function actOf(a: Actor, t: number): Act {
-  const st = a.style, b = beat(t) * 6;
-  const say = (w: number): Act => ({talk: w, beat: clamp(b, 0, 1) * w});
+  const st = a.style;
+  // a slow envelope of the voice (0.4 s), so nods follow phrases and not every syllable (Momin: they kept hopping)
+  let bs = 0; for (let i = 0; i < 8; i++) bs += beat(t - i * 0.05); const b = clamp(bs * 1.5, 0, 1);
+  const say = (w: number): Act => ({talk: w, beat: b * w});
   if (st === TILLY) return {...say(win(t, 27.08, 30.4) + win(t, 32.04, 34.3) + win(t, 39.64, 40.4)), hands: 1 - win(t, 28.0, 31.2, 0.3) - win(t, 31.9, 34.9, 0.3)};
   if (st === DAD) return say(win(t, 37.78, 40.45));
   if (st === MUM) return {laugh: win(t, 30.5, 32.0, 0.25)};
@@ -478,12 +479,14 @@ const BEACH2_KEYS: Key[] = (() => {
     K(25.6, [0.2, 1.5, 5.4], [0.3, 0.5, -6], 48),
     K(26.6, [-2.4, 1.45, 7.3], [-1.8, 0.95, 3.5], 48),                   // she runs to her mum: the camera swings round to the land side
     // the talk, Rex-style: the camera all but stops while someone speaks, creeping in on the speaker; it moves only between lines
+    // (Momin, Dec 16 07:15: «زوم اقوى عالوجوه وتبديل بينهم بسلاسة»): close on whoever speaks, smooth pans between them
     K(27.4, [-3.75, 1.55, 7.55], [-2.15, 0.9, 4.0], 48),                 // Tilly's face, mum, the empty sea behind them
-    K(30.25, [-3.45, 1.42, 6.95], [-2.25, 0.92, 3.9], 46),               // a slow creep in on Tilly while she tells her (her pointing arm stays in)
-    K(30.75, [-2.85, 1.45, 6.6], [-1.95, 1.05, 4.25], 43),               // «ما صدقتها»: drift over to mum laughing
-    K(31.8, [-2.7, 1.42, 6.3], [-1.95, 1.07, 4.3], 41),
-    K(32.3, [-2.95, 1.18, 5.75], [-2.38, 0.95, 3.62], 41),               // «ظلت مصرة»: on Tilly pleading, mum's shoulder at the edge
-    K(34.15, [-2.8, 1.12, 5.35], [-2.4, 0.95, 3.6], 38),                 // creeping closer while she begs
+    K(28.0, [-3.02, 1.22, 5.64], [-2.3, 0.92, 3.8], 38),                 // push in on Tilly telling her (waist up: the pointing still reads)
+    K(30.3, [-2.92, 1.18, 5.4], [-2.32, 0.93, 3.75], 37),
+    K(30.75, [-2.47, 1.31, 5.69], [-1.95, 1.07, 4.3], 36),               // «ما صدقتها»: pan over to mum's face laughing
+    K(31.85, [-2.42, 1.28, 5.55], [-1.95, 1.08, 4.32], 35),
+    K(32.35, [-2.75, 1.09, 4.9], [-2.4, 0.95, 3.6], 36),                 // «ظلت مصرة»: back to Tilly, close on her face
+    K(34.15, [-2.7, 1.07, 4.7], [-2.4, 0.95, 3.6], 34),                  // creeping closer while she begs
     K(34.5, [-3.4, 1.6, 8.2], [-3.0, 0.9, 3.0], 46),                     // «اقتنع أبوها»: dad, down by the water, turns to her
     K(35.3, [-3.4, 1.6, 8.4], [-2.9, 0.9, 3.2], 46),
     K(35.8, [-3.0, 1.6, 8.8], [-2.8, 0.9, 3.8], 46),                     // they come up the beach; the camera slides past a palm (the wipe)
