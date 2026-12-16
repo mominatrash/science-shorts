@@ -1,4 +1,4 @@
-# ep35 final render: full master (H.264 8-bit, crf 12) + 10-bit HEVC for publishing (Momin, Dec 15 23:45)
+# ep35 final render: full master (H.264 8-bit, crf 12) + 10-bit HEVC for publishing (Momin, Dec 15 23:45), try 2
 chunks 20
 range 0 2129
 scale 1

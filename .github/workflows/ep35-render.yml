@@ -95,7 +95,7 @@ jobs:
           # for publishing: HEVC Main10 10-bit from the same PNG frames (tag hvc1 so iPhone and Apple apps play it)
           ffmpeg -y -loglevel error -framerate 30 -i out/keep/%06d.png -c:v libx265 -preset slow -crf 16 -pix_fmt yuv420p10le \
             -profile:v main10 -tag:v hvc1 -x265-params log-level=error -r 30 out/p10_${{ matrix.i }}.mp4
-          ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames,width,height,pix_fmt -of compact out/part_${{ matrix.i }}.mp4 out/p10_${{ matrix.i }}.mp4
+          for f in out/part_${{ matrix.i }}.mp4 out/p10_${{ matrix.i }}.mp4; do ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames,width,height,pix_fmt -of compact $f; done
       - uses: actions/upload-artifact@v4
         with:
           name: part_${{ matrix.i }}
