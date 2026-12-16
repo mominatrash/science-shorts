@@ -481,12 +481,12 @@ const BEACH2_KEYS: Key[] = (() => {
     // the talk, Rex-style: the camera all but stops while someone speaks, creeping in on the speaker; it moves only between lines
     // (Momin, Dec 16 07:15: «زوم اقوى عالوجوه وتبديل بينهم بسلاسة»): close on whoever speaks, smooth pans between them
     K(27.4, [-3.75, 1.55, 7.55], [-2.15, 0.9, 4.0], 48),                 // Tilly's face, mum, the empty sea behind them
-    K(28.0, [-3.02, 1.22, 5.64], [-2.3, 0.92, 3.8], 38),                 // push in on Tilly telling her (waist up: the pointing still reads)
-    K(30.3, [-2.92, 1.18, 5.4], [-2.32, 0.93, 3.75], 37),
-    K(30.75, [-2.47, 1.31, 5.69], [-1.95, 1.07, 4.3], 36),               // «ما صدقتها»: pan over to mum's face laughing
-    K(31.85, [-2.42, 1.28, 5.55], [-1.95, 1.08, 4.32], 35),
-    K(32.35, [-2.75, 1.09, 4.9], [-2.4, 0.95, 3.6], 36),                 // «ظلت مصرة»: back to Tilly, close on her face
-    K(34.15, [-2.7, 1.07, 4.7], [-2.4, 0.95, 3.6], 34),                  // creeping closer while she begs
+    K(28.0, [-3.19, 1.37, 5.81], [-2.35, 1.25, 3.65], 38),               // push in on Tilly telling her, at her eye level (chest up: the pointing still reads)
+    K(30.3, [-3.13, 1.36, 5.65], [-2.35, 1.25, 3.65], 38),
+    K(30.75, [-2.61, 1.65, 6.25], [-1.92, 1.55, 4.38], 36),              // «ما صدقتها»: pan over to mum's face laughing
+    K(31.85, [-2.56, 1.64, 6.11], [-1.92, 1.55, 4.38], 36),
+    K(32.35, [-2.9, 1.4, 5.45], [-2.4, 1.3, 3.6], 36),                   // «ظلت مصرة»: back to Tilly, close on her face
+    K(34.15, [-2.84, 1.39, 5.26], [-2.4, 1.3, 3.6], 34),                 // creeping closer while she begs
     K(34.5, [-3.4, 1.6, 8.2], [-3.0, 0.9, 3.0], 46),                     // «اقتنع أبوها»: dad, down by the water, turns to her
     K(35.3, [-3.4, 1.6, 8.4], [-2.9, 0.9, 3.2], 46),
     K(35.8, [-3.0, 1.6, 8.8], [-2.8, 0.9, 3.8], 46),                     // they come up the beach; the camera slides past a palm (the wipe)
