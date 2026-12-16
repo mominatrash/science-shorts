@@ -48,8 +48,12 @@ const OPEN_M = new Set(['talkA', 'talkB', 'teeth', 'grin', 'laugh', 'o']);
 /** a face that says the line: the old mouth shapes follow the voice; between syllables the mouth goes back to the face's own (closed) mouth */
 function lips(face: Face, t: number, on: boolean, big = 0): Face {
   if (!on || !face.ox) return face;
-  const v = voAt(t) * (1 + big), base = face.ox.mouth ?? 'line', shut = OPEN_M.has(base) ? 'line' : base;
-  const mouth = v < 0.12 ? shut : v < 0.42 ? 'talkA' : v < 0.78 ? 'talkB' : big > 0.3 ? 'laugh' : 'teeth';
+  // (Momin, Dec 16 07:47: «حركة التم كثير سريعة»): the mouth holds each shape ~0.17 s (animated on fives, like a hand-made cartoon),
+  // reading the voice averaged over that hold, so it follows the syllables and not every frame of loudness
+  const H = big > 0.3 ? 0.2 : 0.17, t0 = Math.floor(t / H) * H;
+  let v = 0; for (let i = 0; i < 5; i++) v += voAt(t0 + (i + 0.5) * H / 5); v = (v / 5) * (1 + big);
+  const base = face.ox.mouth ?? 'line', shut = OPEN_M.has(base) ? 'line' : base;
+  const mouth = v < 0.16 ? shut : v < 0.5 ? 'talkA' : big > 0.3 && v > 0.85 ? 'laugh' : 'talkB';
   return {...face, ox: {...face.ox, mouth}};
 }
 /** in a window of seconds (soft edges so a head settles) */
