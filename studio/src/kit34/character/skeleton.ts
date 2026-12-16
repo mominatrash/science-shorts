@@ -34,6 +34,10 @@ export interface Face {
   look?: [number, number];                                    // "big" eyes: pupil offset (−1..1)
   /** ep34: the old ep34 face features for this person (hybrid face); missing = the kit's own face */
   old?: { marks?: string[]; stache?: string; stacheCol?: string; glasses?: boolean };
+  /** ep35: the old face's own expression (Momin, Dec 16: «بدي نستخدم الوجوه تاعتنا مع تعابيرها كلها»); missing = mapped from the kit face.
+   *  eyes/mouth: the old ep34 shapes; brow: + inner ends up (worry), − down (anger); look: −1..1 eyes to the side; sweat 0..1; tears: running time (s) */
+  ox?: { eyes?: "lid" | "open" | "ring" | "closed" | "blink" | "angry" | "smug" | "down"; mouth?: "line" | "smile" | "grin" | "teeth" | "o" | "talkA" | "talkB" | "frown" | "smirk" | "laugh";
+    brow?: number; look?: number; sweat?: number; tears?: number };
 }
 
 export interface Pose3 {

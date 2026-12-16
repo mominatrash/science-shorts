@@ -18,6 +18,7 @@ import {FACE_READ} from './kit34/character/paint';
 import {DAD, F, GUARD, HOLLY, KID_FACE, MUM, TEACHER, TILLY, TILLY_SCHOOL, crowd35, kidStyle, pupil35} from './scenes/tilly/cast35';
 import {Classroom, DESKS, SCREEN, TILLY_DESK, wc} from './scenes/tilly/classroom';
 import {QUAKE, PUSH, SEA0, SPLIT, Undersea} from './scenes/tilly/undersea';
+import VOENV from './scenes/tilly/voenv35.json';
 import {COLS_T, GLOBE_IN, GLOBE_OUT, Globe, TOTAL, globeCam, hitCount, readyGlobe} from './scenes/tilly/globe';
 
 loadFont({family: 'Cairo', url: staticFile('fonts/Cairo.ttf'), weight: '200 1000'});
@@ -39,11 +40,27 @@ const env = (k: [number, number][], t: number) => {
   return k[k.length - 1][1];
 };
 
+// ---------------- talking (Momin, Dec 16: like Rex: the mouth moves on every syllable of the line, the head nods on the stresses) ----------------
+/** the voice's syllable envelope (0..1, 30 per second, from vo.wav): a peak on each syllable, a dip between them */
+export const voAt = (t: number) => { const u = clamp(t * 30, 0, VOENV.length - 1), i = Math.floor(u), j = Math.min(i + 1, VOENV.length - 1); return lerp(VOENV[i], VOENV[j], u - i); };
+const OPEN_M = new Set(['talkA', 'talkB', 'teeth', 'grin', 'laugh', 'o']);
+/** a face that says the line: the old mouth shapes follow the voice; between syllables the mouth goes back to the face's own (closed) mouth */
+function lips(face: Face, t: number, on: boolean, big = 0): Face {
+  if (!on || !face.ox) return face;
+  const v = voAt(t) * (1 + big), base = face.ox.mouth ?? 'line', shut = OPEN_M.has(base) ? 'line' : base;
+  const mouth = v < 0.12 ? shut : v < 0.42 ? 'talkA' : v < 0.78 ? 'talkB' : big > 0.3 ? 'laugh' : 'teeth';
+  return {...face, ox: {...face.ox, mouth}};
+}
+/** in a window of seconds (soft edges so a head settles) */
+const win = (t: number, a: number, b: number, e = 0.15) => sm(a - e, a, t) * (1 - sm(b, b + e, t));
+/** a head nod on the stresses: the voice's rise (0..1) */
+const beat = (t: number) => Math.max(0, voAt(t) - voAt(t - 0.1));
+
 // ---------------- beats (seconds on the voice) ----------------
 /** the cut under the foam: from the beach into the TV in the classroom (hidden by the bubbles) */
 export const CUT_CLASS = 11.72;
-/** Momin, Dec 15: mix our own Mizwala faces with the skill's, as in ep34 (half the people wear the old face features) */
-const OLD_SHARE = 0.5;
+/** Momin, Dec 16: «بدي نستخدم الوجوه تاعتنا مع تعابيرها كلها»: our own Mizwala faces on everybody */
+const OLD_SHARE = 1;
 /** through the TV, into the same diagram made real: under the sea (the screen fills the frame at this moment) */
 export const CUT_SEA = 16.95;
 /** «والحين»: up out of the water, back on the beach with Tilly (under a wash of bubbles) */
@@ -171,9 +188,12 @@ function family2(t: number): Actor[] {
   };
   // ---- Tilly: «قالت لأمها إن فيه تسونامي جاي» points at the sea, «للفندق» at the hotel; «ظلت مصرة» pleads with both hands
   {
-    const say = talking(t, 27.15, 30.35) || talking(t, 32.1, 34.3, 1.15) || talking(t, 39.7, 40.3, 1.2);
-    const face: Face = {...F.worried, mouthOpen: say ? 0.95 : 0.45, mouthScale: say ? 1.1 : 0.8};
-    const plead = sm(32.0, 32.4, t) * (1 - sm(34.5, 34.9, t)), toSea = sm(28.1, 28.4, t) * (1 - sm(29.15, 29.4, t)), toHotel = sm(29.75, 30.0, t) * (1 - sm(30.8, 31.2, t));
+    const sayW = win(t, 27.08, 30.4) + win(t, 32.04, 34.3) + win(t, 39.64, 40.4), say = sayW > 0.5;
+    const plead = sm(32.0, 32.4, t) * (1 - sm(34.5, 34.9, t));
+    // runs up worried, pleads with her brows up, then (dad believes her) sure of herself
+    const face: Face = lips(t > 34.9 ? (t > JUMP ? F.sure : F.worried) : plead > 0.5 ? F.plead : F.worried, t, say);
+    const nodT = sayW * beat(t);
+    const _p = 0, toSea = sm(28.1, 28.4, t) * (1 - sm(29.15, 29.4, t)), toHotel = sm(29.75, 30.0, t) * (1 - sm(30.8, 31.2, t));
     mk('tilly', 0.4, TILLY, 1, face, (hips, turn, [r, l]) => {
       let R = r, L = l;
       // headings chosen so the arm reads across the frame (the sea is back-left of camera view, the hotel behind it, up the beach to the right)
@@ -182,29 +202,30 @@ function family2(t: number): Actor[] {
       if (toHotel > 0) point(0.75, 1.3, 1.0, toHotel);
       if (plead > 0) { const j = 0.05 * Math.sin(t * 9); R = lerpV(R, local(hips, turn, 0.3, 0.8 + j, 0.5), plead); L = lerpV(L, local(hips, turn, -0.3, 0.8 - j, 0.5), plead); }
       return [R, L];
-    }, {faceY: 0.04 * (1 - sm(25.6, 26.0, t)) + 0.1 * sm(37.6, 38.0, t), turn: t > JUMP ? 0.55 * sm(37.6, 38.1, t) : 0, tilt: 0.06 * Math.sin(t * 2.2) * plead}, 0.025 * plead * Math.abs(Math.sin(t * 9)), 0.04 + 0.06 * plead);
+    }, {faceY: 0.04 * (1 - sm(25.6, 26.0, t)) + 0.1 * sm(37.6, 38.0, t) - 0.08 * nodT, turn: t > JUMP ? 0.55 * sm(37.6, 38.1, t) : 0, tilt: 0.06 * Math.sin(t * 2.2) * plead + 0.05 * sayW * Math.sin(t * 3.1)}, 0.025 * plead * Math.abs(Math.sin(t * 9)) + 0.02 * nodT, 0.04 + 0.06 * plead);
   }
   // ---- Holly: watches her sister, then goes with dad
-  mk('holly', 0.35, HOLLY, 2, t < 30.5 ? F.happy : F.curious, (_h, _t, sw) => sw);
+  mk('holly', 0.35, HOLLY, 2, t < 27 ? F.happy : t < 30.5 ? F.curious : t < 34.6 ? F.worried : F.sure, (_h, _t, sw) => sw, {turn: 0.35 * win(t, 27.1, 34.4, 0.3), tilt: 0.08 * win(t, 30.5, 31.9)});
   // ---- Mum: turns to Tilly; «ما صدقتها»: laughs, looks at the calm sea, waves it away; then listens
   {
     const laugh = t > 30.5 && t < 32.0, wave = sm(30.9, 31.15, t) * (1 - sm(31.8, 32.1, t));
-    const face: Face = laugh ? {eyes: 'arc', mouth: 'smile', mouthOpen: talking(t, 30.6, 31.9, 1.3) ? 0.5 : 0.15} as Face : t > 43.9 ? F.scared : t > 32.2 ? F.calm : F.smile;
+    const face: Face = laugh ? lips({...F.laugh, ox: {...F.laugh.ox, tears: t - 30.5}}, t, true, 0.5) : t > 43.9 ? F.scared : t > 33.2 ? F.worried : t > 32.2 ? F.curious : t < 27.2 ? F.smile : F.curious;
     mk('mum', 0.47, MUM, 3, face, (hips, turn, [r, l]) => wave > 0 ? [lerpV(r, local(hips, turn, 0.55, 0.75, 0.35 + 0.12 * Math.sin(t * 13)), wave), l] : [r, l],
-      {turn: 0.28 * Math.sin(t * 8.5) * sm(30.95, 31.2, t) * (1 - sm(31.6, 31.9, t)), tilt: 0.05 * Math.sin(t * 6) * (laugh ? 1 : 0)});
+      {turn: 0.28 * Math.sin(t * 8.5) * sm(30.95, 31.2, t) * (1 - sm(31.6, 31.9, t)), tilt: 0.09 * Math.sin(t * 7) * (laugh ? 1 : 0), faceY: -0.06 * (laugh ? Math.abs(Math.sin(t * 7)) : 0)}, laugh ? 0.03 * Math.abs(Math.sin(t * 7)) : 0);
   }
   // ---- Dad: «لين اقتنع أبوها»: turns to Tilly, a nod, then leads the girls up the beach
   {
     const nod = sm(34.55, 34.7, t) * (1 - sm(34.95, 35.1, t));
-    const say = talking(t, 37.8, 40.35, 1.1);
+    const sayW = win(t, 37.78, 40.45), say = sayW > 0.5, nodD = sayW * beat(t);
     const toGirl = sm(38.4, 38.7, t) * (1 - sm(39.3, 39.6, t)), toSea = sm(39.65, 39.9, t) * (1 - sm(40.6, 40.9, t));
-    const face: Face = t > JUMP ? {...F.worried, mouthOpen: say ? 0.8 : 0.3, mouthScale: say ? 1.05 : 0.8} : t > 34.3 ? F.stern : F.calm;
+    // «اقتنع أبوها»: from a doubtful look at the empty sea to sure; at the guard he says it with his brows down, sure
+    const face: Face = t > JUMP ? lips(t > 40.5 ? F.worried : F.sure, t, say) : t > 34.6 ? F.sure : t > 32.0 ? F.watch : t > 27.4 ? F.curious : F.calm;
     mk('dad', 0.5, DAD, 4, face, (hips, turn, [r, l]) => {
       let R_ = r, L_ = l;
       if (toGirl > 0) L_ = lerpV(l, pointHand(hips, turn, 4.18, 0.75, 0.8), toGirl);
       if (toSea > 0) R_ = lerpV(r, local(hips, turn, 0.55, 1.15, -0.35), toSea);   // a thumb over the shoulder, back at the sea
       return [R_, L_];
-    }, {tilt: 0.05 * Math.sin(t * 5) * (say ? 1 : 0), faceY: -0.06 * nod * Math.abs(Math.sin(t * 12))});
+    }, {tilt: 0.05 * Math.sin(t * 3) * sayW, faceY: -0.09 * nod * Math.abs(Math.sin(t * 12)) - 0.08 * nodD}, 0.02 * nodD);
   }
   out.push(guardActor(t));
   out.push(...crowd(t));
@@ -237,7 +258,7 @@ function crowd(t: number): Actor[] {
     const run = c.v > 2.2, sw = run ? swingHands(st.hips, turn, st.fwdR, 0.5, 0.42, 0.55) : swingHands(st.hips, turn, st.fwdR, 0.28);
     const shade = !moving && c.i % 3 === 0 ? sm(0, 0.3, 1) : 0;   // some shade their eyes at the strange sea
     const hR = shade ? local(st.hips, turn, 0.2, 1.75, 0.45) : sw[0];
-    const face: Face = moving ? (run ? F.scared : F.worried) : c.i % 4 === 1 ? F.smile : F.curious;
+    const face: Face = moving ? (run ? F.scared : F.worried) : t > 42.7 ? F.shock : c.i % 4 === 1 ? F.smile : c.i % 4 === 2 ? F.watch : F.curious;
     return {pos, s: c.s, style: crowd35(c.i), pose: {hips: st.hips, turn, lean: fwdLean(turn, 0.04 + (run ? 0.18 : 0.1) * st.e), head: {tilt: 0.04 * Math.sin(t * 1.5 + c.seed), faceY: shade ? 0.05 : 0},
       footR: st.footR, footL: st.footL, handR: hR, handL: sw[1], face: blinking(face, f, c.seed)}} as Actor;
   });
@@ -254,7 +275,8 @@ function guardActor(t: number): Actor {
   let hR = lerpV(r0, local(hips, turn, 0.52, 1.46, 0.55), radio), hL = l0;
   if (wave > 0) { hR = lerpV(hR, local(hips, turn, 0.55 + 0.25 * w1, 2.05, 0.25), wave); hL = lerpV(hL, local(hips, turn, -0.55 - 0.25 * w2, 2.05, 0.25), wave); }
   const shout = t > 42.6 && Math.sin(t * 6.3) > -0.4;
-  const face: Face = t > 42.55 ? {...F.scared, mouthOpen: shout ? 1 : 0.5, mouthScale: shout ? 1.25 : 0.9} : t > 41.4 ? F.worried : t > 37.9 ? F.stern : F.calm;
+  // listens doubtful, the radio confirms it (eyes go round), then shouts the warning with the voice
+  const face: Face = t > 42.55 ? lips(F.scared, t, t < 44.2, 0.6) : t > 41.4 ? F.shock : t > 40.8 ? F.worried : t > 37.9 ? F.curious : F.calm;
   return {pos, s, style: GUARD, hat: {t: 'peaked', color: '#1F2F55', band: '#D9B13A'}, pose: {hips, turn, lean: fwdLean(turn, 0.02 + 0.05 * wave),
     head: {tilt: 0.03 * Math.sin(t * 1.3) + 0.12 * radio, turn: turn - 0.15 * radio}, footR: st.footR, footL: st.footL, handR: hR, handL: hL, face: blinking(face, f, 41)}};
 }
@@ -297,20 +319,20 @@ function balcony(t: number): Actor[] {
   const rail = (hips: K3, s: number, r: number): K3 => local(hips, turn, r, 0.88 / s - 1.21, (BALC_Z - 58.42) / s);
   // Tilly: points out at the sea, then at the wave as it comes
   const pt = sm(49.4, 49.7, t) * (1 - sm(52.6, 53.0, t));
-  one(-0.35, 0.4, TILLY, 1, 0.1, t > 50.4 ? F.scared : F.worried, (hips, [r, l]) => {
+  one(-0.35, 0.4, TILLY, 1, 0.1, t > 50.2 ? F.shock : F.worried, (hips, [r, l]) => {
     const R = pt > 0 ? lerpV(r, pointHand(hips, turn, Math.PI - 0.55, 1.05, 1.0), pt) : r;
     return [R, lerpV(l, rail(hips, 0.4, -0.3), sm(49.0, 49.4, t))];
   }, {turn: 0.15 * Math.sin(t * 0.8) * (1 - see)});
   // Holly: holds on to mum
-  one(-0.95, 0.35, HOLLY, 2, 0.25, t > 50.6 ? F.scared : F.curious, (hips, [r, l]) => [lerpV(r, local(hips, turn, 0.55, 0.45, 0.15), sm(48.9, 49.3, t)), lerpV(l, rail(hips, 0.35, -0.3), sm(49.1, 49.5, t))]);
+  one(-0.95, 0.35, HOLLY, 2, 0.25, t > 50.4 ? F.scared : F.worried, (hips, [r, l]) => [lerpV(r, local(hips, turn, 0.55, 0.45, 0.15), sm(48.9, 49.3, t)), lerpV(l, rail(hips, 0.35, -0.3), sm(49.1, 49.5, t))]);
   // Mum: «تضرب الشاطئ»: both hands up to her mouth
   const gasp = sm(51.2, 51.6, t);
-  one(0.3, 0.47, MUM, 3, 0.0, t > 50.5 ? F.scared : F.worried, (hips, [r, l]) => [
+  one(0.3, 0.47, MUM, 3, 0.0, t > 50.3 ? F.shock : F.worried, (hips, [r, l]) => [
     lerpV(lerpV(r, rail(hips, 0.47, 0.32), sm(49.0, 49.4, t)), local(hips, turn, 0.13, 1.32, 0.5), gasp),
     lerpV(lerpV(l, rail(hips, 0.47, -0.32), sm(49.0, 49.4, t)), local(hips, turn, -0.13, 1.32, 0.5), gasp)]);
   // Dad: both hands on the rail, then one arm round Tilly
   const hold = sm(51.8, 52.3, t);
-  one(0.95, 0.5, DAD, 4, 0.15, t > 50.5 ? F.scared : F.stern, (hips, [r, l]) => [
+  one(0.95, 0.5, DAD, 4, 0.15, t > 50.4 ? F.scared : F.sure, (hips, [r, l]) => [
     lerpV(r, rail(hips, 0.5, 0.35), sm(49.0, 49.4, t)),
     lerpV(lerpV(l, rail(hips, 0.5, -0.35), sm(49.0, 49.4, t)), local(hips, turn, -0.9, 0.55, 0.1), hold)]);
   return out;
@@ -328,17 +350,17 @@ function family(t: number): Actor[] {
       footR: st.footR, footL: st.footL, handR: hR, handL: hL, face: blinking(face(t), f, seed * 7)}});
   };
   // Tilly: walks, slows, then turns to the sea and looks down at the water at her feet
-  one('tilly', 0.4, kidStyle(TILLY), 1, (t) => t < W.notice - 0.2 ? F.smile : t < W.foam - 0.6 ? F.curious : F.worried,
+  one('tilly', 0.4, kidStyle(TILLY), 1, (t) => t < W.notice - 0.2 ? F.smile : t < W.foam - 0.6 ? F.curious : t < W.foam + 0.5 ? F.shock : F.worried,
     (t) => Math.PI / 2 + 0.42 * Math.PI * sm(W.notice - 0.3, W.notice + 0.7, t), (t) => ({faceY: 0.09 * sm(W.notice, W.notice + 0.8, t)}));
   one('holly', 0.35, kidStyle(HOLLY), 2, () => F.happy, () => Math.PI / 2);
   one('mum', 0.47, MUM, 3, () => F.smile, () => Math.PI / 2);
-  one('dad', 0.5, DAD, 4, () => F.calm, () => Math.PI / 2);
+  one('dad', 0.5, DAD, 4, () => F.happy, () => Math.PI / 2);
   return out;
 }
 
 // ---------------- the class: 12 pupils at their desks watching the TV, the teacher beside it ----------------
 const dl = (turn: number, r: number, u: number, f: number): K3 => local([0, 0, 0], turn, r, u, f);
-const KID_FACES = [F.calm, F.curious, F.smile, F.calm, F.curious, F.happy];
+const KID_FACES = [F.calm, F.curious, F.smile, F.watch, F.curious, F.happy];
 function classActors(t: number): Actor[] {
   const f = t * TL_FPS, out: Actor[] = [];
   DESKS.forEach(([x, z], i) => {
@@ -354,18 +376,18 @@ function classActors(t: number): Actor[] {
         footR: {p: local(hips, turn, 0.17, -0.74, 0.52), heading: turn, toe: 0.25}, footL: {p: local(hips, turn, -0.17, -0.74, 0.5), heading: turn, toe: 0.25},
         kneePoleR: dl(turn, 0.1, 0.6, 1), kneePoleL: dl(turn, -0.1, 0.6, 1),
         handR: chin ? local(hips, turn, 0.1, 1.5, 0.5) : desk(0.22), handL: me ? desk(-0.12) : desk(-0.24),
-        face: blinking(me ? (t > W.quake - 0.2 ? F.worried : {eyes: 'moon', lid: 0.9, mouth: 'o', mouthOpen: 0.45, mouthScale: 0.75, brows: {ang: 0.16, height: 0.08}} as Face) : KID_FACES[i % KID_FACES.length], f, seed)}});
+        face: blinking(me ? (t > W.quake - 0.2 ? F.shock : {...F.curious, ox: {eyes: 'open', mouth: 'o', brow: 0.6}} as Face) : KID_FACES[i % KID_FACES.length], f, seed)}});
   });
   // the teacher: stands by the TV, half to the class, and points at the screen as he explains
   const h = Math.PI - 0.4, hips: K3 = [0, 1.18, 0], talk = sm(W.teacher - 0.4, W.teacher + 0.1, t);
   const point = sm(W.teacher, W.teacher + 0.6, t);
   const handR = point > 0 ? local(hips, h, lerp(0.36, 1.1, point), lerp(0.2, 0.95, point) + 0.03 * Math.sin(t * 3), lerp(0.1, 0.35, point)) : local(hips, h, 0.36, 0.2, 0.1);
-  const mouthOn = talk > 0.5 && Math.sin(t * 10.5) + 0.4 * Math.sin(t * 4.1) > 0.1;
+  const mouthOn = t > 15.55 && t < 17.0;   // «شرح لهم…»
   out.push({pos: wc(TEACH_AT), s: S_ADULT, style: TEACHER,
     pose: {hips, turn: h, lean: [0.02, 0.03], head: {turn: h + 0.15 * Math.sin(t * 0.5) - 0.25 * point, tilt: 0.04 * Math.sin(t * 1.3)},
       footR: {p: dl(h, 0.2, 0.034, 0.08), heading: h - 0.15}, footL: {p: dl(h, -0.2, 0.034, -0.12), heading: h + 0.2},
       handR, handL: local(hips, h, -0.34, 0.45, 0.32),
-      face: blinking(mouthOn ? {...F.smile, mouth: 'o', mouthOpen: 0.45} : F.smile, f, 77)}});
+      face: blinking(lips(F.smile, t, mouthOn), f, 77)}});
   return out;
 }
 

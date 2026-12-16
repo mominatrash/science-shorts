@@ -31,33 +31,42 @@ export function drawOldFace(f: Face, dx: number, dy: number, comp: number): HTML
   x.save(); x.beginPath(); x.ellipse(0, 0, 0.488, 0.488 * 0.93, 0, 0, Math.PI * 2); x.clip();
   x.lineCap = "round"; x.lineJoin = "round";
   const ey0 = (f.eyesY ?? 0) + dy; // kit eye line (D, y down)
-  const ex = 0.088, lk = 0;
-  const kind = eyeKind(f), blink = Math.min(1, Math.max(0, f.blink ?? 0)), ab = 1 - blink;
+  const ox = f.ox, ex = 0.088, lk = (ox?.look ?? 0) * 0.025;
+  const blink = Math.min(1, Math.max(0, f.blink ?? 0)), ab = 1 - blink;
+  const kind = ox?.eyes && blink <= 0.85 ? ox.eyes : eyeKind(f);
   // features in the old metres, y up, origin at the old eye line
   x.save(); x.translate(dx, ey0 - 0.012); x.scale(K * comp, -K);
   for (const s of [-1, 1]) {
     const cx = s * ex + lk;
     x.strokeStyle = OUT; x.fillStyle = OUT; x.lineWidth = 0.014;
-    if (kind === "lid") {
-      x.beginPath(); x.ellipse(cx, -0.005, 0.03, 0.036 * Math.max(0.15, ab), 0, Math.PI, Math.PI * 2); x.closePath(); x.fill();
-      x.beginPath(); x.moveTo(cx - 0.045, 0.003); x.lineTo(cx + 0.045, 0.003); x.lineWidth = 0.016; x.stroke();
+    if (kind === "lid" || kind === "smug" || kind === "down") {
+      const drop = kind === "down" ? -0.015 : 0, cl = cx + lk;   // smug: the lid slants down to the outer corner; down: the eyes drop
+      x.beginPath(); x.ellipse(cl, -0.005 + drop, 0.03, 0.036 * Math.max(0.15, ab), 0, Math.PI, Math.PI * 2); x.closePath(); x.fill();
+      x.beginPath(); x.moveTo(cl - 0.045, 0.003 + drop + (kind === "smug" ? -s * 0.008 : 0)); x.lineTo(cl + 0.045, 0.003 + drop + (kind === "smug" ? s * 0.008 : 0)); x.lineWidth = 0.016; x.stroke();
     } else if (kind === "open" || kind === "angry") {
-      x.beginPath(); x.ellipse(cx, 0, 0.03, 0.042 * Math.max(0.12, ab), 0, 0, 7); x.fill();
-      if (ab > 0.4) { x.fillStyle = "#fff"; x.beginPath(); x.arc(cx - 0.01, 0.015 * ab, 0.009, 0, 7); x.fill(); }
+      x.beginPath(); x.ellipse(cx + lk, 0, 0.03, 0.042 * Math.max(0.12, ab), 0, 0, 7); x.fill();
+      if (ab > 0.4) { x.fillStyle = "#fff"; x.beginPath(); x.arc(cx + lk - 0.01, 0.015 * ab, 0.009, 0, 7); x.fill(); }
     } else if (kind === "ring") {
       x.beginPath(); x.ellipse(cx, 0.005, 0.05, 0.05 * Math.max(0.15, ab), 0, 0, 7); x.fillStyle = "#fff"; x.fill(); x.lineWidth = 0.013; x.stroke();
-      x.fillStyle = OUT; x.beginPath(); x.arc(cx, 0.005, 0.012, 0, 7); x.fill();
+      x.fillStyle = OUT; x.beginPath(); x.arc(cx + lk * 1.2, 0.005, 0.012, 0, 7); x.fill();
     } else if (kind === "blink") {
       x.beginPath(); x.moveTo(cx - 0.034, -0.006); x.lineTo(cx + 0.034, -0.006); x.lineWidth = 0.016; x.stroke();
     } else {
       x.beginPath(); x.arc(cx, -0.02, 0.034, Math.PI * 0.1, Math.PI * 0.9); x.lineWidth = 0.016; x.stroke();
     }
     // brow: the kit's angle and height, drawn as the old straight brow
+    if (ox?.brow !== undefined) {
+      // the old brow: + lifts the inner ends (worry, pleading), − pulls them down (anger, resolve); angry eyes pull them down more
+      const bb = ox.brow, by = (kind === "ring" ? 0.085 : 0.07) + Math.abs(bb) * 0.01, ang = kind === "angry" ? 0.03 : 0;
+      x.beginPath(); x.moveTo(cx + lk * 0.6 - s * 0.04, by + bb * 0.025 - ang); x.lineTo(cx + lk * 0.6 + s * 0.04, by - bb * 0.025);
+      x.lineWidth = o.marks?.includes("bigbrows") ? 0.03 : 0.016; x.strokeStyle = OUT; x.stroke();
+    } else {
     const b = f.brows ?? { ang: 0, height: 0 };
     const by = (kind === "ring" ? 0.085 : 0.07) + b.height / K;
     x.save(); x.translate(cx, by); x.rotate(-s * b.ang); // y is flipped here, so the kit's angle turns the other way
     x.beginPath(); x.moveTo(-0.04, 0); x.lineTo(0.04, 0);
     x.lineWidth = o.marks?.includes("bigbrows") ? 0.03 : 0.016; x.strokeStyle = OUT; x.stroke(); x.restore();
+    }
   }
   if (o.glasses) {
     x.strokeStyle = "#2a2024"; x.lineWidth = 0.011;
@@ -65,9 +74,11 @@ export function drawOldFace(f: Face, dx: number, dy: number, comp: number): HTML
     x.beginPath(); x.moveTo(-ex + 0.058, 0.01); x.quadraticCurveTo(0, 0.03, ex - 0.058, 0.01); x.stroke();
   }
   marks(x, o.marks ?? [], ex, o.stacheCol ?? "#3b2a22");
+  if (ox?.sweat) sweat(x, Math.min(1, ox.sweat));
+  if (ox?.tears !== undefined) tears(x, ox.tears, ex);
   x.restore();
   // mouth: slides 1.43 times as far as the eyes (as the kit's)
-  x.save(); x.translate(1.43 * dx + (f.mouthX ?? 0) * comp, ey0 - 0.012 + 0.13 * K); x.rotate(f.mouthTilt ?? 0); x.scale(K * comp * (f.mouthScale ?? 1), -K);
+  x.save(); x.translate(1.43 * dx + (f.mouthX ?? 0) * comp + lk * 0.6 * K * comp, ey0 - 0.012 + 0.13 * K); x.rotate(f.mouthTilt ?? 0); x.scale(K * comp * (f.mouthScale ?? 1), -K);
   mouth(x, f);
   if (o.stache) stache(x, o.stache, o.stacheCol ?? "#3b2a22");
   x.restore();
@@ -77,7 +88,7 @@ export function drawOldFace(f: Face, dx: number, dy: number, comp: number): HTML
 
 function mouth(c: Ctx, f: Face) {
   c.strokeStyle = OUT; c.lineWidth = 0.016;
-  let m: string = f.mouth;
+  let m: string = f.ox?.mouth ?? f.mouth;
   if (m === "talk") { const h = f.talk?.h ?? 0; m = h < 0.015 ? "line" : h < 0.06 ? "talkA" : "talkB"; }
   if (m === "wavy") m = "frown";
   if (m === "line") { c.beginPath(); c.moveTo(-0.045, 0); c.lineTo(0.045, 0); c.stroke(); }
@@ -94,6 +105,7 @@ function mouth(c: Ctx, f: Face) {
     if (m !== "talkA") {
       const th = Math.min(0.03, h * 0.5);
       c.fillStyle = "#ffffff"; c.fillRect(-w, 0.03 - th, 2 * w, th);
+      if (f.ox) { c.strokeStyle = "rgba(40,30,34,0.8)"; c.lineWidth = 0.005; for (let i = 1; i < 6; i++) { const tx = -w + (2 * w * i) / 6; c.beginPath(); c.moveTo(tx, 0.03); c.lineTo(tx, 0.03 - th); c.stroke(); } }
       c.fillStyle = "#c8505a"; c.beginPath(); c.ellipse(0, -h + 0.01, w * 0.55, h * 0.35, 0, 0, 7); c.fill();
     }
     c.restore();
@@ -149,6 +161,30 @@ function marks(c: Ctx, list: string[], ex: number, hair: string) {
   if (m.has("nose")) { c.strokeStyle = OUT; c.lineWidth = 0.009; c.beginPath(); c.moveTo(-0.012, -0.02); c.quadraticCurveTo(0.04, -0.06, 0, -0.075); c.stroke(); }
   if (m.has("sideburns")) { c.fillStyle = hair; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 0.247, 0.065); c.lineTo(s * 0.204, 0.065); c.lineTo(s * 0.219, -0.075); c.lineTo(s * 0.25, -0.045); c.closePath(); c.fill(); } }
   c.restore();
+}
+
+/** a drop of sweat at the temple (old coordinates: y up, origin on the eye line) */
+function sweat(c: Ctx, a: number) {
+  c.save(); c.globalAlpha = a;
+  const sx = 0.209, sy = 0.105 - (1 - a) * 0.02;
+  c.beginPath(); c.moveTo(sx, sy + 0.07);
+  c.bezierCurveTo(sx + 0.04, sy + 0.01, sx + 0.035, sy - 0.03, sx, sy - 0.03);
+  c.bezierCurveTo(sx - 0.035, sy - 0.03, sx - 0.04, sy + 0.01, sx, sy + 0.07);
+  sf(c, "#7fc6ef", 0.011);
+  c.restore();
+}
+/** laughing tears: drops spring from the outer eye corners and arc away, with a wet streak down each cheek */
+function tears(c: Ctx, t: number, ex: number) {
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
+    const k = (t * 2.4 + i / 3 + (s > 0 ? 0.17 : 0)) % 1;
+    const x = s * (ex + 0.05 + 0.2 * k), y = 0.1 * k - 0.32 * k * k, r = 0.024 * (1 - 0.35 * k);
+    c.beginPath(); c.moveTo(x, y + r * 1.9);
+    c.bezierCurveTo(x + r * 1.2, y + r * 0.2, x + r, y - r, x, y - r);
+    c.bezierCurveTo(x - r, y - r, x - r * 1.2, y + r * 0.2, x, y + r * 1.9);
+    sf(c, "#8fd2f7", 0.009);
+  }
+  c.strokeStyle = "rgba(120,200,245,0.7)"; c.lineWidth = 0.014;
+  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * (ex + 0.04), -0.01); c.quadraticCurveTo(s * (ex + 0.07), -0.06, s * (ex + 0.06), -0.1); c.stroke(); }
 }
 
 /** installed as the kit's face drawer: only faces that carry `old` get the old features */
