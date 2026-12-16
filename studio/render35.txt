@@ -3,4 +3,4 @@ chunks 6
 range 885 1049
 scale 0.5
 crf 18
-tag ep35_alive_test
+tag ep35_alive_test2

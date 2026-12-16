@@ -343,7 +343,7 @@ function balcony(t: number): Actor[] {
 function actOf(a: Actor, t: number): Act {
   const st = a.style, b = beat(t) * 6;
   const say = (w: number): Act => ({talk: w, beat: clamp(b, 0, 1) * w});
-  if (st === TILLY) return say(win(t, 27.08, 30.4) + win(t, 32.04, 34.3) + win(t, 39.64, 40.4));
+  if (st === TILLY) return {...say(win(t, 27.08, 30.4) + win(t, 32.04, 34.3) + win(t, 39.64, 40.4)), hands: 1 - win(t, 28.0, 31.2, 0.3) - win(t, 31.9, 34.9, 0.3)};
   if (st === DAD) return say(win(t, 37.78, 40.45));
   if (st === MUM) return {laugh: win(t, 30.5, 32.0, 0.25)};
   if (st === GUARD) return say(win(t, 42.55, 44.2));
