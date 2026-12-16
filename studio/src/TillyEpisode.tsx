@@ -129,14 +129,15 @@ const T_AT: PK = [0, -2.4, 3.6];
 const PATHS: Record<Who, PK[]> = {
   tilly: [[TL2, 0, 2.5], [25.8, 0, 2.5], [27.0, T_AT[1], T_AT[2]], [34.85, T_AT[1], T_AT[2]], [JUMP0, -2.5, 5.1], [JUMP, -0.6, 26.0], [37.75, -0.6, 27.9]],
   holly: [[TL2, -1, 3.7], [34.7, -1, 3.7], [JUMP0, -1.4, 5.2], [JUMP, -1.5, 25.6], [37.8, -1.5, 27.5]],
-  mum: [[TL2, -1.9, 4.4], [JUMP0, -1.9, 4.4], [JUMP, -2.6, 12.5], [44.1, -2.6, 12.5], [47.4, -0.9, 27.4]],   // «أمها لحقتهم تركض»
-  // dad wanders down to look at the empty sea while Tilly talks, then believes her and leads the girls up
-  dad: [[TL2, -3.3, 5.5], [25.9, -3.3, 5.5], [27.6, -3.4, 1.8], [34.95, -3.4, 1.8], [JUMP0, -3.1, 3.5], [JUMP, 0.25, 26.4], [37.7, 0.25, 28.4]],
+  // «أمها لحقتهم تركض» (Momin, Dec 16 07:48: her legs were too fast for the ground she covered): a shorter, longer-lasting run at a real running speed
+  mum: [[TL2, -1.9, 4.4], [JUMP0, -1.9, 4.4], [JUMP, -2.4, 16.5], [43.6, -2.4, 16.5], [48.2, -0.95, 27.2]],
+  // (Momin, Dec 16 07:48: dad was too far, outside the talk): he joins the family, just behind Tilly, listens, looks where she points, believes her and leads the girls up
+  dad: [[TL2, -3.3, 5.5], [25.9, -3.3, 5.5], [27.6, -3.15, 2.9], [34.95, -3.15, 2.9], [JUMP0, -3.0, 4.6], [JUMP, 0.25, 26.4], [37.7, 0.25, 28.4]],
 };
 /** speed up over the first third, then walk on steadily (no stop before the cut) */
 const easeIn = (v: number) => { const a = 0.35; return v < a ? (v * v) / (2 * a * (1 - a / 2)) : (v - a / 2) / (1 - a / 2); };
 /** who breaks into a run, and from when */
-const RUN: Partial<Record<Who, number>> = {mum: 44.1};
+const RUN: Partial<Record<Who, number>> = {mum: 43.6};
 const isJump = (a: PK, b: PK) => b[0] - a[0] < 0.06;
 function pathAt(P: PK[], tau: number): [number, number] {
   if (tau <= P[0][0]) return [P[0][1], P[0][2]];
@@ -166,8 +167,8 @@ const distAt = (k: Who, tau: number) => { const d = DIST[k], u = clamp((tau - TL
 const TURNS: Record<Who, [number, number][]> = {
   tilly: [[25.55, 0.92 * Math.PI], [25.95, 5.1], [26.8, 5.1], [27.2, 6.84], [27.95, 6.84], [28.4, 4.6], [29.25, 4.6], [29.7, 6.84], [33.9, 6.84], [34.35, 9.6], [34.85, 9.6], [35.2, 12.5], [JUMP0, 12.5], [JUMP, 12.57], [37.6, 12.57]],
   holly: [[26.2, Math.PI / 2], [26.9, 4.64], [34.4, 4.64], [34.9, 6.3], [JUMP, 6.3]],
-  mum: [[26.3, Math.PI / 2], [27.0, 3.7], [30.55, 3.7], [31.0, 5.6], [31.95, 5.6], [32.4, 3.7], [JUMP0, 3.7], [JUMP, Math.PI], [43.9, Math.PI], [44.3, 0.11], [47.4, 0.11]],
-  dad: [[25.9, Math.PI / 2], [26.3, 3.2], [27.4, 3.2], [27.9, Math.PI], [33.8, Math.PI], [34.3, 0.5], [35.0, 0.5], [35.35, 0.15], [JUMP0, 0.15], [JUMP, 0.0], [37.5, 0.0], [37.8, 0.3]],
+  mum: [[26.3, Math.PI / 2], [27.0, 3.7], [30.55, 3.7], [31.0, 5.6], [31.95, 5.6], [32.4, 3.7], [JUMP0, 3.7], [JUMP, Math.PI], [43.2, Math.PI], [43.6, 0.11], [48.2, 0.11]],
+  dad: [[25.9, Math.PI / 2], [26.3, 3.2], [27.4, 3.2], [27.9, 0.8], [28.5, 0.8], [28.9, 3.7], [30.3, 3.7], [30.7, 0.7], [33.8, 0.7], [34.3, 0.82], [35.0, 0.82], [35.35, 0.15], [JUMP0, 0.15], [JUMP, 0.0], [37.5, 0.0], [37.8, 0.3]],
 };
 const talking = (t: number, a: number, b: number, k = 1) => t > a && t < b && Math.sin(t * 10.5 * k) + 0.45 * Math.sin(t * 4.3 * k + 1) > 0.05;
 /** a hand pointing along world heading a, from the shoulder, as seen by the figure facing `turn` */
@@ -183,7 +184,7 @@ function family2(t: number): Actor[] {
     const hip = (tau: number): [number, number] => pathAt(P, side(tau) === sd ? tau : (sd ? JUMP + 1e-3 : JUMP0 - 1e-3));
     const [x, z] = hip(t), pos: K3 = [x, sandY(x, z), z], turn = env(TURNS[k], t);
     const r0 = RUN[k], running = r0 !== undefined && t > r0, d0 = r0 !== undefined ? distAt(k, r0) : 0;
-    const eff = (tau: number) => { const d = distAt(k, tau); return r0 !== undefined && tau > r0 ? d0 + (d - d0) / 1.9 : d; };   // running: longer strides
+    const eff = (tau: number) => { const d = distAt(k, tau); return r0 !== undefined && tau > r0 ? d0 + (d - d0) / 1.5 : d; };   // running: longer strides (1.5 steps' length: the feet still reach the ground under her)
     const st = stepFeet({t, hip, ph: (tau) => (Math.PI * (walked(w, TL2) + eff(tau))) / w.step + seed, pos, s, turn, lift: running ? 0.55 : 0.32, drop: 0.1, width: 0.16});
     const sw = running ? swingHands(st.hips, turn, st.fwdR, 0.55, 0.42, 0.55) : swingHands(st.hips, turn, st.fwdR, 0.26);
     const hips: K3 = [st.hips[0], st.hips[1] + bob - (running ? 0.06 * st.e : 0), st.hips[2]];
@@ -491,8 +492,8 @@ const BEACH2_KEYS: Key[] = (() => {
     K(31.85, [-2.39, 1.64, 6.17], [-1.75, 1.55, 4.44], 36),
     K(32.35, [-2.9, 1.4, 5.45], [-2.4, 1.3, 3.6], 36),                   // «ظلت مصرة»: back to Tilly, close on her face
     K(34.15, [-2.84, 1.39, 5.26], [-2.4, 1.3, 3.6], 34),                 // creeping closer while she begs
-    K(34.5, [-3.4, 1.6, 8.2], [-3.0, 0.9, 3.0], 46),                     // «اقتنع أبوها»: dad, down by the water, turns to her
-    K(35.3, [-3.4, 1.6, 8.4], [-2.9, 0.9, 3.2], 46),
+    K(34.45, [-2.25, 1.8, 4.68], [-3.12, 1.65, 2.95], 36),               // «اقتنع أبوها»: close on dad's face over Tilly's shoulder as he turns to her and nods
+    K(35.05, [-2.3, 1.78, 4.55], [-3.1, 1.62, 2.98], 34),
     K(35.8, [-3.0, 1.6, 8.8], [-2.8, 0.9, 3.8], 46),                     // they come up the beach; the camera slides past a palm (the wipe)
     K(36.2, [-2.0, 1.6, 9.3], [-2.7, 0.95, 4.4], 46),
     K(36.6, [-0.8, 1.6, 9.8], [-2.6, 0.95, 5.0], 46),                    // (never seen: keeps the slide going through the cut)

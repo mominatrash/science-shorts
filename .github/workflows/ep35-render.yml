@@ -82,7 +82,7 @@ jobs:
       - name: render frames ${{ matrix.a }}-${{ matrix.b }} (video only; starts 5 frames early and drops them)
         run: |
           set -o pipefail
-          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
+          (sudo apt-get -qq update || true) && sudo apt-get -qq install -y ffmpeg > /dev/null
           A=${{ matrix.a }}; B=${{ matrix.b }}; A0=$(( A > 5 ? A - 5 : 0 )); DROP=$(( A - A0 ))
           npx remotion render src/ep35.tsx TillyEpisode out/seq --frames=$A0-$B --public-dir=out/ep35_public --sequence --image-format=png \
             --gl=swangle --concurrency=$(nproc) --scale=${{ needs.plan.outputs.scale }} --muted --timeout=900000 --log=info 2>&1 | grep -v "THREE.Clock" | tail -40
@@ -127,7 +127,7 @@ jobs:
           merge-multiple: true
       - name: join the parts and add the approved sound
         run: |
-          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
+          (sudo apt-get -qq update || true) && sudo apt-get -qq install -y ffmpeg > /dev/null
           mkdir -p out previews
           T=${{ needs.plan.outputs.tag }}
           for kind in part p10; do
