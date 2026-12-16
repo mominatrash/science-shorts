@@ -73,7 +73,7 @@ export const F = {
   sure: {eyes: 'moon', lid: 0.6, mouth: 'line', ox: {eyes: 'lid', mouth: 'line', brow: 0.15}} as Face,
   // Momin, Dec 16 night: at the foam Tilly is uneasy and thinking back to the lesson, not shocked with her mouth wide open
   uneasy: {eyes: 'O', mouth: 'line', brows: {ang: 0.2, height: 0.04}, ox: {eyes: 'open', mouth: 'wobble', brow: 0.75, look: -0.5, sweat: 0.35}} as Face,
-  think: {eyes: 'moon', lid: 0.6, mouth: 'line', mouthTilt: 0.12, brows: {ang: 0.2, height: 0.04}, ox: {eyes: 'lid', mouth: 'line', brow: 0.65, look: 0.9, sweat: 0.35}} as Face,
+  think: {eyes: 'moon', lid: 0.6, mouth: 'line', mouthTilt: 0.12, brows: {ang: 0.2, height: 0.04}, ox: {eyes: 'open', mouth: 'line', brow: 0.45, look: 0.9, sweat: 0.3}} as Face,
   watch: {eyes: 'moon', lid: 0.7, mouth: 'line', ox: {eyes: 'down', mouth: 'line', brow: 0.3}} as Face,
 };
 
