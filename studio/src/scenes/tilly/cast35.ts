@@ -69,7 +69,7 @@ export const F = {
   laugh: {eyes: 'arc', mouth: 'laugh', ox: {eyes: 'closed', mouth: 'laugh', brow: 0.4}} as Face,
   smug: {eyes: 'moon', lid: 0.5, mouth: 'smirk', ox: {eyes: 'smug', mouth: 'smirk', brow: 0.6}} as Face,
   plead: {eyes: 'O', mouth: 'o', ox: {eyes: 'open', mouth: 'line', brow: 1.1, sweat: 1}} as Face,
-  sure: {eyes: 'moon', lid: 0.6, mouth: 'line', ox: {eyes: 'lid', mouth: 'line', brow: -0.2}} as Face,
+  sure: {eyes: 'moon', lid: 0.6, mouth: 'line', ox: {eyes: 'lid', mouth: 'line', brow: 0.15}} as Face,
   watch: {eyes: 'moon', lid: 0.7, mouth: 'line', ox: {eyes: 'down', mouth: 'line', brow: 0.3}} as Face,
 };
 

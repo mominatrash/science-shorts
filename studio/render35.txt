@@ -1,6 +1,5 @@
-# ep35 test 4: slower mouth, dad in the talk with a close-up, mum's run at a real speed; 29.5-47.4 s, half size (Momin, Dec 16 07:47-07:48)
 chunks 12
-range 885 1420
+range 795 1094
 scale 0.5
 crf 18
-tag ep35_alive_test4
+tag ep35_ep33faces_test
