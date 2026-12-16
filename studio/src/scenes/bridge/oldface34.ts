@@ -6,6 +6,9 @@ import type { Face } from "../../kit34/character/skeleton";
 const OUT = "#321D26";
 const K = 0.488 / 0.255; // the old head radius (m) → the kit face circle (D)
 const N = 512;
+/** ep35: the car episode's (ep33) proportions: features `scale` times the ep34 size (the kit head shows bigger than the old face circle),
+ *  the ep33 lid line and the glint on the glasses. ep34 keeps scale 1, ep33 false. */
+export const OLDFACE = {scale: 1, ep33: false};
 
 type Ctx = CanvasRenderingContext2D;
 function sf(c: Ctx, fill: string, lw: number) { c.fillStyle = fill; c.fill(); c.lineWidth = lw; c.strokeStyle = OUT; c.stroke(); }
@@ -35,14 +38,19 @@ export function drawOldFace(f: Face, dx: number, dy: number, comp: number): HTML
   const blink = Math.min(1, Math.max(0, f.blink ?? 0)), ab = 1 - blink;
   const kind = ox?.eyes && blink <= 0.85 ? ox.eyes : eyeKind(f);
   // features in the old metres, y up, origin at the old eye line
-  x.save(); x.translate(dx, ey0 - 0.012); x.scale(K * comp, -K);
+  const FS = OLDFACE.scale;
+  x.save(); x.translate(dx, ey0 - 0.012 * FS); x.scale(K * comp * FS, -K * FS);
   for (const s of [-1, 1]) {
     const cx = s * ex + lk;
     x.strokeStyle = OUT; x.fillStyle = OUT; x.lineWidth = 0.014;
     if (kind === "lid" || kind === "smug" || kind === "down") {
       const drop = kind === "down" ? -0.015 : 0, cl = cx + lk;   // smug: the lid slants down to the outer corner; down: the eyes drop
       x.beginPath(); x.ellipse(cl, -0.005 + drop, 0.03, 0.036 * Math.max(0.15, ab), 0, Math.PI, Math.PI * 2); x.closePath(); x.fill();
+      if (OLDFACE.ep33) {   // ep35 (Momin: the car episode's faces): the lid exactly as ep33 drew it (smug: only the inner end tips up)
+        x.beginPath(); x.moveTo(cl - 0.045, drop + (kind === "smug" ? s * 0.008 : 0.003)); x.lineTo(cl + 0.045, drop + (kind === "smug" ? 0 : 0.003)); x.lineWidth = 0.016; x.stroke();
+      } else {
       x.beginPath(); x.moveTo(cl - 0.045, 0.003 + drop + (kind === "smug" ? -s * 0.008 : 0)); x.lineTo(cl + 0.045, 0.003 + drop + (kind === "smug" ? s * 0.008 : 0)); x.lineWidth = 0.016; x.stroke();
+      }
     } else if (kind === "open" || kind === "angry") {
       x.beginPath(); x.ellipse(cx + lk, 0, 0.03, 0.042 * Math.max(0.12, ab), 0, 0, 7); x.fill();
       if (ab > 0.4) { x.fillStyle = "#fff"; x.beginPath(); x.arc(cx + lk - 0.01, 0.015 * ab, 0.009, 0, 7); x.fill(); }
@@ -72,13 +80,14 @@ export function drawOldFace(f: Face, dx: number, dy: number, comp: number): HTML
     x.strokeStyle = "#2a2024"; x.lineWidth = 0.011;
     for (const s of [-1, 1]) { x.beginPath(); x.arc(s * ex, 0, 0.058, 0, 7); x.stroke(); }
     x.beginPath(); x.moveTo(-ex + 0.058, 0.01); x.quadraticCurveTo(0, 0.03, ex - 0.058, 0.01); x.stroke();
+    if (OLDFACE.ep33) { x.strokeStyle = "rgba(255,255,255,0.9)"; x.lineWidth = 0.008; for (const s of [-1, 1]) { x.beginPath(); x.arc(s * ex, 0, 0.042, 1.8, 2.4); x.stroke(); } }
   }
   marks(x, o.marks ?? [], ex, o.stacheCol ?? "#3b2a22");
   if (ox?.sweat) sweat(x, Math.min(1, ox.sweat));
   if (ox?.tears !== undefined) tears(x, ox.tears, ex);
   x.restore();
   // mouth: slides 1.43 times as far as the eyes (as the kit's)
-  x.save(); x.translate(1.43 * dx + (f.mouthX ?? 0) * comp + lk * 0.6 * K * comp, ey0 - 0.012 + 0.13 * K); x.rotate(f.mouthTilt ?? 0); x.scale(K * comp * (f.mouthScale ?? 1), -K);
+  x.save(); x.translate(1.43 * dx + (f.mouthX ?? 0) * comp + lk * 0.6 * K * comp * FS, ey0 + (-0.012 + 0.13 * K) * FS); x.rotate(f.mouthTilt ?? 0); x.scale(K * comp * FS * (f.mouthScale ?? 1), -K * FS);
   mouth(x, f);
   if (o.stache) stache(x, o.stache, o.stacheCol ?? "#3b2a22");
   x.restore();

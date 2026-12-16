@@ -3,6 +3,8 @@
 // Tilly Smith (10), her sister Holly (7), their mum Penny and dad Colin, on holiday in Phuket; the hotel guard; the beach crowd.
 import type {Style3} from '../../kit34/character/build';
 import type {Face} from '../../kit34/character/skeleton';
+import {OLDFACE} from '../bridge/oldface34';
+OLDFACE.scale = 1.28; OLDFACE.ep33 = true;   // ep35: the car episode's face proportions and lids
 
 const SKIN = '#FFF3E3';
 const BASE = {stripeA: '#E54826', stripeB: '#F9F0E7', bandana: '#E13525', dots: '#FBEDE6', skin: SKIN, skinShade: [0.82, 0.78, 0.94] as [number, number, number]};
@@ -52,21 +54,23 @@ export const kidStyle = <T extends Style3>(s: T): T => s;   // the girls carry t
 
 // Momin, Dec 16: «بدي نستخدم الوجوه تاعتنا مع تعابيرها كلها»: each face carries our old face's own expression (ox):
 // open oval eyes with the shine, half lids, smug lids, ring eyes, closed happy arcs; straight brows that lift or knit; the old mouths with teeth; sweat; tears
+// Momin, Dec 16 evening: «روح شوف حلقة السيارات وتستخدم وجوهها وتعابيرها»: the expressions now speak the car episode's (ep33) language:
+// half-lidded eyes are the resting look (calm, curious, sure), smug lids with a smirk, closed eyes with a toothy grin for joy,
+// ring eyes with an o and sweat for alarm, laughing with closed eyes and tears; brows lift (+) more than they knit.
 export const F = {
-  calm: {eyes: 'moon', lid: 0.45, mouth: 'line', ox: {eyes: 'open', mouth: 'line', brow: 0}} as Face,
-  smile: {eyes: 'moon', lid: 0.42, mouth: 'smile', ox: {eyes: 'open', mouth: 'smile', brow: 0.15}} as Face,
-  happy: {eyes: 'arc', mouth: 'smile', ox: {eyes: 'closed', mouth: 'grin', brow: 0.25}} as Face,
-  curious: {eyes: 'moon', lid: 0.78, mouth: 'smirk', brows: {ang: 0.12, height: 0.04}, ox: {eyes: 'open', mouth: 'smirk', brow: 0.45}} as Face,
-  worried: {eyes: 'O', mouth: 'o', mouthOpen: 0.8, mouthScale: 1, brows: {ang: 0.26, height: 0.06}, ox: {eyes: 'open', mouth: 'frown', brow: 1, sweat: 0.8}} as Face,
-  scared: {eyes: 'O', mouth: 'o', mouthOpen: 1, brows: {ang: 0.32, height: 0.08}, ox: {eyes: 'ring', mouth: 'o', brow: 1.2, sweat: 1}} as Face,
-  stern: {eyes: 'moon', lid: 0.55, mouth: 'line', brows: {ang: -0.16, height: 0}, ox: {eyes: 'lid', mouth: 'line', brow: -0.8}} as Face,
-  // new ones for the acting
-  shock: {eyes: 'O', mouth: 'o', mouthOpen: 1, ox: {eyes: 'ring', mouth: 'teeth', brow: 1.3, sweat: 0.6}} as Face,
-  laugh: {eyes: 'arc', mouth: 'laugh', ox: {eyes: 'closed', mouth: 'laugh', brow: 0.3}} as Face,
-  smug: {eyes: 'moon', lid: 0.5, mouth: 'smirk', ox: {eyes: 'smug', mouth: 'smirk', brow: -0.25}} as Face,
-  plead: {eyes: 'O', mouth: 'o', ox: {eyes: 'open', mouth: 'frown', brow: 1.4, sweat: 1}} as Face,
-  sure: {eyes: 'moon', lid: 0.6, mouth: 'line', ox: {eyes: 'open', mouth: 'line', brow: -0.6}} as Face,
-  watch: {eyes: 'moon', lid: 0.7, mouth: 'line', ox: {eyes: 'down', mouth: 'line', brow: 0.4}} as Face,
+  calm: {eyes: 'moon', lid: 0.45, mouth: 'line', ox: {eyes: 'lid', mouth: 'line', brow: 0.1}} as Face,
+  smile: {eyes: 'moon', lid: 0.42, mouth: 'smile', ox: {eyes: 'lid', mouth: 'smile', brow: 0.3}} as Face,
+  happy: {eyes: 'arc', mouth: 'smile', ox: {eyes: 'closed', mouth: 'grin', brow: 0.4}} as Face,
+  curious: {eyes: 'moon', lid: 0.78, mouth: 'smirk', brows: {ang: 0.12, height: 0.04}, ox: {eyes: 'lid', mouth: 'smirk', brow: 0.4}} as Face,
+  worried: {eyes: 'O', mouth: 'o', mouthOpen: 0.8, mouthScale: 1, brows: {ang: 0.26, height: 0.06}, ox: {eyes: 'open', mouth: 'line', brow: 0.8, sweat: 0.7}} as Face,
+  scared: {eyes: 'O', mouth: 'o', mouthOpen: 1, brows: {ang: 0.32, height: 0.08}, ox: {eyes: 'ring', mouth: 'o', brow: 1, sweat: 1}} as Face,
+  stern: {eyes: 'moon', lid: 0.55, mouth: 'line', brows: {ang: -0.16, height: 0}, ox: {eyes: 'lid', mouth: 'line', brow: -0.5}} as Face,
+  shock: {eyes: 'O', mouth: 'o', mouthOpen: 1, ox: {eyes: 'ring', mouth: 'o', brow: 1, sweat: 0.6}} as Face,
+  laugh: {eyes: 'arc', mouth: 'laugh', ox: {eyes: 'closed', mouth: 'laugh', brow: 0.4}} as Face,
+  smug: {eyes: 'moon', lid: 0.5, mouth: 'smirk', ox: {eyes: 'smug', mouth: 'smirk', brow: 0.6}} as Face,
+  plead: {eyes: 'O', mouth: 'o', ox: {eyes: 'open', mouth: 'line', brow: 1.1, sweat: 1}} as Face,
+  sure: {eyes: 'moon', lid: 0.6, mouth: 'line', ox: {eyes: 'lid', mouth: 'line', brow: -0.2}} as Face,
+  watch: {eyes: 'moon', lid: 0.7, mouth: 'line', ox: {eyes: 'down', mouth: 'line', brow: 0.3}} as Face,
 };
 
 /** the classroom in England, two weeks before (Momin's script: a geography lesson). Navy V-neck jumpers over white shirts. */
