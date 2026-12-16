@@ -62,6 +62,12 @@ export function drawOldFace(f: Face, dx: number, dy: number, comp: number): HTML
     } else {
       x.beginPath(); x.arc(cx, -0.02, 0.034, Math.PI * 0.1, Math.PI * 0.9); x.lineWidth = 0.016; x.stroke();
     }
+    // ep35 Tilly (Momin, Dec 16 night: «غير وجه تلي»): two short lashes at each outer eye corner
+    if (o.marks?.includes("lashes") && kind !== "ring" && kind !== "blink" && kind !== "closed") {
+      const lx = (kind === "open" || kind === "angry") ? cx + lk + s * 0.026 : cx + lk + s * 0.043, ly = (kind === "open" || kind === "angry") ? 0.026 * Math.max(0.3, ab) : 0.004;
+      x.lineWidth = 0.011; x.strokeStyle = OUT;
+      for (const [ax, ay] of [[0.022, 0.012], [0.016, 0.024]]) { x.beginPath(); x.moveTo(lx, ly); x.lineTo(lx + s * ax, ly + ay); x.stroke(); }
+    }
     // brow: the kit's angle and height, drawn as the old straight brow
     if (ox?.brow !== undefined) {
       // the old brow: + lifts the inner ends (worry, pleading), − pulls them down (anger, resolve); angry eyes pull them down more
@@ -87,7 +93,7 @@ export function drawOldFace(f: Face, dx: number, dy: number, comp: number): HTML
   if (ox?.tears !== undefined) tears(x, ox.tears, ex);
   x.restore();
   // mouth: slides 1.43 times as far as the eyes (as the kit's)
-  x.save(); x.translate(1.43 * dx + (f.mouthX ?? 0) * comp + lk * 0.6 * K * comp * FS, ey0 + (-0.012 + 0.13 * K) * FS); x.rotate(f.mouthTilt ?? 0); x.scale(K * comp * FS * (f.mouthScale ?? 1), -K * FS);
+  x.save(); x.translate(1.43 * dx + (f.mouthX ?? 0) * comp + lk * 0.6 * K * comp * FS, ey0 + (-0.012 + 0.13 * K) * FS); x.rotate(f.mouthTilt ?? 0); x.scale(K * comp * FS * (f.mouthScale ?? 1) * (o.mouthK ?? 1), -K * FS * (o.mouthK ?? 1));
   mouth(x, f);
   if (o.stache) stache(x, o.stache, o.stacheCol ?? "#3b2a22");
   x.restore();
@@ -159,6 +165,8 @@ function marks(c: Ctx, list: string[], ex: number, hair: string) {
     c.fillStyle = "rgba(170,100,70,0.75)";
     for (const s of [-1, 1]) for (const [ddx, ddy] of [[0, 0], [0.025, -0.012], [0.045, 0.006], [0.018, 0.016], [0.05, -0.02]]) { c.beginPath(); c.arc(s * (ex - 0.01 + ddx), -0.07 + ddy, 0.0065, 0, 7); c.fill(); }
   }
+  if (m.has("button")) { c.strokeStyle = "rgba(150,90,80,0.9)"; c.lineWidth = 0.009; c.beginPath(); c.arc(0, -0.072, 0.014, 1.15 * Math.PI, 1.85 * Math.PI); c.stroke(); }
+  if (m.has("fewfreckles")) { c.fillStyle = "rgba(170,100,70,0.55)"; for (const s of [-1, 1]) for (const [ddx, ddy] of [[0.012, 0], [0.034, -0.01], [0.026, 0.012]]) { c.beginPath(); c.arc(s * (ex - 0.01 + ddx), -0.075 + ddy, 0.0055, 0, 7); c.fill(); } }
   if (m.has("mole")) { c.fillStyle = "#3a2a26"; c.beginPath(); c.arc(0.085, -0.12, 0.011, 0, 7); c.fill(); }
   if (m.has("bags")) { c.strokeStyle = "rgba(60,50,70,0.55)"; c.lineWidth = 0.006; for (const s of [-1, 1]) for (const d of [0, 0.016]) { c.beginPath(); c.arc(s * ex, -0.02 - d, 0.03, 1.2 * Math.PI, 1.8 * Math.PI); c.stroke(); } }
   if (m.has("wrinkles")) { c.strokeStyle = "rgba(60,50,70,0.45)"; c.lineWidth = 0.006; for (const d of [0, 0.022]) { c.beginPath(); c.moveTo(-0.07, 0.125 + d); c.quadraticCurveTo(0, 0.135 + d, 0.07, 0.125 + d); c.stroke(); } }

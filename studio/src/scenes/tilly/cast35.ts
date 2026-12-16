@@ -14,7 +14,8 @@ const hsh = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
 export const TILLY: Style3 = {...BASE, seed: 351, width: 0.92,
   clothes: [{t: 'plain', color: '#FF6F4E'}, {t: 'band', s0: 0.0, s1: 0.07, color: '#FFE9DC'}],
   hat: null, hair: {color: '#C98F4E', theta: 0.95, tufts: 2}, ponytail: {color: '#C98F4E', band: '#FF4F9A', az: Math.PI, length: 0.5},
-  oldFace: {marks: ['freckles', 'blush'], glasses: false}} as Style3;   // Momin, Dec 16: our faces on the girls too
+  // Momin, Dec 16 night: «غير وجه تلي وممكن صغر تمها وشيل الخدود الحمر»: a new face, lashes, a button nose, a few light freckles, a smaller mouth, no red cheeks
+  oldFace: {marks: ['lashes', 'button', 'fewfreckles'], mouthK: 0.72, glasses: false}} as Style3;
 /** Holly: short fair bob, a yellow tee */
 export const HOLLY: Style3 = {...BASE, seed: 352, width: 0.9,
   clothes: [{t: 'plain', color: '#FFC83D'}], hat: null, hair: {color: '#D9AE6A', theta: 1.15, tufts: 3},
@@ -70,6 +71,9 @@ export const F = {
   smug: {eyes: 'moon', lid: 0.5, mouth: 'smirk', ox: {eyes: 'smug', mouth: 'smirk', brow: 0.6}} as Face,
   plead: {eyes: 'O', mouth: 'o', ox: {eyes: 'open', mouth: 'line', brow: 1.1, sweat: 1}} as Face,
   sure: {eyes: 'moon', lid: 0.6, mouth: 'line', ox: {eyes: 'lid', mouth: 'line', brow: 0.15}} as Face,
+  // Momin, Dec 16 night: at the foam Tilly is uneasy and thinking back to the lesson, not shocked with her mouth wide open
+  uneasy: {eyes: 'O', mouth: 'line', brows: {ang: 0.2, height: 0.04}, ox: {eyes: 'open', mouth: 'frown', brow: 0.75, look: -0.5, sweat: 0.35}} as Face,
+  think: {eyes: 'moon', lid: 0.6, mouth: 'line', mouthTilt: 0.14, brows: {ang: 0.2, height: 0.04}, ox: {eyes: 'lid', mouth: 'frown', brow: 0.65, look: 0.9, sweat: 0.35}} as Face,
   watch: {eyes: 'moon', lid: 0.7, mouth: 'line', ox: {eyes: 'down', mouth: 'line', brow: 0.3}} as Face,
 };
 
