@@ -1,6 +1,6 @@
-# ep35 test 4: slower mouth (holds each shape ~0.17 s), 29.5-35 s, half size (Momin, Dec 16 07:47)
-chunks 6
-range 885 1049
+# ep35 test 4: slower mouth, dad in the talk with a close-up, mum's run at a real speed; 29.5-47.4 s, half size (Momin, Dec 16 07:47-07:48)
+chunks 12
+range 885 1420
 scale 0.5
 crf 18
 tag ep35_alive_test4
