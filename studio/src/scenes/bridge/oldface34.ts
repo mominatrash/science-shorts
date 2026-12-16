@@ -106,7 +106,8 @@ function mouth(c: Ctx, f: Face) {
   let m: string = f.ox?.mouth ?? f.mouth;
   if (m === "talk") { const h = f.talk?.h ?? 0; m = h < 0.015 ? "line" : h < 0.06 ? "talkA" : "talkB"; }
   if (m === "wavy") m = "frown";
-  if (m === "line") { c.beginPath(); c.moveTo(-0.045, 0); c.lineTo(0.045, 0); c.stroke(); }
+  if (m === "wobble") { c.beginPath(); c.moveTo(-0.045, 0); c.bezierCurveTo(-0.03, 0.016, -0.012, -0.014, 0.003, 0); c.bezierCurveTo(0.018, 0.014, 0.034, -0.012, 0.047, 0.004); c.stroke(); }   // ep35: an uneasy wobbly mouth
+  else if (m === "line") { c.beginPath(); c.moveTo(-0.045, 0); c.lineTo(0.045, 0); c.stroke(); }
   else if (m === "smile") { c.beginPath(); c.arc(0, 0.045, 0.06, 1.25 * Math.PI, 1.75 * Math.PI); c.stroke(); }
   else if (m === "frown") { c.beginPath(); c.arc(0, -0.05, 0.055, 0.2 * Math.PI, 0.8 * Math.PI); c.stroke(); }
   else if (m === "smirk") { c.beginPath(); c.moveTo(-0.05, 0); c.quadraticCurveTo(0.02, -0.01, 0.06, 0.03); c.stroke(); }

@@ -36,7 +36,7 @@ export interface Face {
   old?: { marks?: string[]; stache?: string; stacheCol?: string; glasses?: boolean; mouthK?: number };
   /** ep35: the old face's own expression (Momin, Dec 16: «بدي نستخدم الوجوه تاعتنا مع تعابيرها كلها»); missing = mapped from the kit face.
    *  eyes/mouth: the old ep34 shapes; brow: + inner ends up (worry), − down (anger); look: −1..1 eyes to the side; sweat 0..1; tears: running time (s) */
-  ox?: { eyes?: "lid" | "open" | "ring" | "closed" | "blink" | "angry" | "smug" | "down"; mouth?: "line" | "smile" | "grin" | "teeth" | "o" | "talkA" | "talkB" | "frown" | "smirk" | "laugh";
+  ox?: { eyes?: "lid" | "open" | "ring" | "closed" | "blink" | "angry" | "smug" | "down"; mouth?: "line" | "smile" | "grin" | "teeth" | "o" | "talkA" | "talkB" | "frown" | "smirk" | "laugh" | "wobble";
     brow?: number; look?: number; sweat?: number; tears?: number };
 }
 
