@@ -1,5 +1,6 @@
-chunks 12
-range 795 1094
-scale 0.5
-crf 18
-tag ep35_ep33faces_test
+# ep35 full render with the car-episode faces (Momin approved Dec 16 19:30)
+chunks 20
+range 0 2129
+scale 1
+crf 12
+tag ep35_tilly_v3_master
