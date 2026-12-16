@@ -1,6 +1,6 @@
-# ep35 alive-layer test: mum laughing + Tilly pleading, 29.5-35 s, half size (Momin, Dec 16 06:39: not robots)
+# ep35 test 3: no hopping while talking + close-ups and smooth pans between speakers, 29.5-35 s, half size (Momin, Dec 16 07:15)
 chunks 6
 range 885 1049
 scale 0.5
 crf 18
-tag ep35_alive_test2
+tag ep35_alive_test3
