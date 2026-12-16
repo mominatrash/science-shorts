@@ -1,6 +1,6 @@
-# ep35 rebuild preview: our faces + Rex camera, 25-53 s, half size (Momin, Dec 16 05:48)
-chunks 20
-range 750 1589
+# ep35 alive-layer test: mum laughing + Tilly pleading, 29.5-35 s, half size (Momin, Dec 16 06:39: not robots)
+chunks 6
+range 885 1049
 scale 0.5
 crf 18
-tag ep35_v2_preview
+tag ep35_alive_test

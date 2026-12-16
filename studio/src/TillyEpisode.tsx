@@ -19,6 +19,7 @@ import {DAD, F, GUARD, HOLLY, KID_FACE, MUM, TEACHER, TILLY, TILLY_SCHOOL, crowd
 import {Classroom, DESKS, SCREEN, TILLY_DESK, wc} from './scenes/tilly/classroom';
 import {QUAKE, PUSH, SEA0, SPLIT, Undersea} from './scenes/tilly/undersea';
 import VOENV from './scenes/tilly/voenv35.json';
+import {alive, type Act} from './scenes/tilly/alive35';
 import {COLS_T, GLOBE_IN, GLOBE_OUT, Globe, TOTAL, globeCam, hitCount, readyGlobe} from './scenes/tilly/globe';
 
 loadFont({family: 'Cairo', url: staticFile('fonts/Cairo.ttf'), weight: '200 1000'});
@@ -338,6 +339,19 @@ function balcony(t: number): Actor[] {
   return out;
 }
 
+/** who is acting what right now (the alive layer, Momin Dec 16 06:39: not robots) */
+function actOf(a: Actor, t: number): Act {
+  const st = a.style, b = beat(t) * 6;
+  const say = (w: number): Act => ({talk: w, beat: clamp(b, 0, 1) * w});
+  if (st === TILLY) return say(win(t, 27.08, 30.4) + win(t, 32.04, 34.3) + win(t, 39.64, 40.4));
+  if (st === DAD) return say(win(t, 37.78, 40.45));
+  if (st === MUM) return {laugh: win(t, 30.5, 32.0, 0.25)};
+  if (st === GUARD) return say(win(t, 42.55, 44.2));
+  if (st === TEACHER) return say(win(t, 15.55, 17.0));
+  if (st === HOLLY) return {energy: 0.9};
+  return {energy: 0.6};   // crowd, pupils: alive but quieter
+}
+
 function family(t: number): Actor[] {
   if (t >= BALC_T) return balcony(t);
   if (t >= TL2) return family2(t);
@@ -593,7 +607,7 @@ const World: React.FC<{t: number; cam: Cam; away?: boolean}> = ({t, cam, away = 
       <Classroom t={t} show={inClass} />
       {inSea && <directionalLight position={[fx, fy + 18, fz + 70]} target={focus} intensity={1.3} color="#d6eef7" />}
       <Undersea t={t} show={inSea} camX={cam.x} camY={cam.y} />
-      <KitActors actors={away || inSea ? [] : inClass ? classActors(t) : family(t)} sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} site={{color: inClass ? '#fff3e4' : SUN_COL}} oldShare={OLD_SHARE} />
+      <KitActors actors={away || inSea ? [] : (inClass ? classActors(t) : family(t)).map((a) => alive(a, t, actOf(a, t)))} sunDir={[SUN_DIR.x, SUN_DIR.y, SUN_DIR.z]} site={{color: inClass ? '#fff3e4' : SUN_COL}} oldShare={OLD_SHARE} />
     </>
   );
 };
