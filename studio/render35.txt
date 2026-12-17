@@ -1,6 +1,6 @@
-# ep35 full render with the car-episode faces (Momin approved Dec 16 19:30)
+# ep35 full render v4 (Momin approved Dec 17 00:26: last fix, mum no longer runs through the boy)
 chunks 20
 range 0 2129
 scale 1
 crf 12
-tag ep35_tilly_v3_master
+tag ep35_tilly_v4_master
