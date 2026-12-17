@@ -241,11 +241,14 @@ type Pose3Head = {turn?: number; tilt?: number; faceY?: number};
 const hh = (n: number) => { const x = Math.sin(n * 91.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
 type Walk2 = {x: number; z: number; tx: number; tz: number; t0: number; v: number; s: number; seed: number; i: number; look: number};
 const CROWD: Walk2[] = Array.from({length: 22}, (_, i) => {
-  const left = i % 2 === 0, z = 2 + 19 * hh(i * 5 + 2);
-  let x = (left ? -1 : 1) * (1 + 10 * hh(i * 3 + 1)) - 1;
+  const left = i % 2 === 0;
+  let z = 2 + 19 * hh(i * 5 + 2), x = (left ? -1 : 1) * (1 + 10 * hh(i * 3 + 1)) - 1;
   if (Math.abs(x + 2) < 4.5 && z < 11) x += left ? -5.5 : 5.5;     // not where the family stands before the cut
+  // (Momin, Dec 17 00:26: mum ran right through this boy) he now starts further back and a little to the side, well clear of her line
+  const late = i === 16 ? 0.3 : 0;
+  if (i === 16) { x -= 0.5; z -= 4; }
   const kid = i % 6 === 4;
-  return {x, z, tx: Math.sign(x) * Math.min(Math.abs(x) * 0.3, 1.6), tz: 29.4, t0: 43.45 + 0.9 * hh(i * 11) + Math.abs(x) * 0.02, v: kid ? 2.3 : 1.7 + 1.3 * hh(i * 13),
+  return {x, z, tx: Math.sign(x) * Math.min(Math.abs(x) * 0.3, 1.6), tz: 29.4, t0: 43.45 + 0.9 * hh(i * 11) + Math.abs(x) * 0.02 + late, v: kid ? 2.3 : 1.7 + 1.3 * hh(i * 13),
     s: kid ? 0.37 : 0.45 + 0.06 * hh(i * 17), seed: 600 + i, i, look: Math.PI + (hh(i * 19) - 0.5) * 0.9};
 });
 function crowdAt(c: Walk2, tau: number): [number, number] {
