@@ -69,6 +69,7 @@ function hairFront(c: CanvasRenderingContext2D, h: Head33) {
     c.bezierCurveTo(X(-HR * 1.1), Y(HY + HR * 1.12), X(HR * 1.1), Y(HY + HR * 1.12), X(HR * 1.04), Y(HY + 0.02));
     c.bezierCurveTo(X(HR * 0.9), Y(HY + 0.14), X(HR * 0.5), Y(HY + 0.19), X(0.01), Y(HY + 0.2));
     c.bezierCurveTo(X(-HR * 0.5), Y(HY + 0.19), X(-HR * 0.9), Y(HY + 0.14), X(-HR * 1.04), Y(HY + 0.02));
+  }
   c.closePath(); sf(c, grad(c, col, shade(col, 0.7)));
   gloss(c, -0.13, HY + 0.215, 0.1, HY + 0.225, HY + 0.27);
 }
