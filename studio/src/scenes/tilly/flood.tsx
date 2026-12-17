@@ -72,13 +72,18 @@ export const Flood: React.FC<{t: number; show: boolean}> = ({t, show}) => {
     if (!M.mesh.visible) return;
     const {pos, col, nx} = M;
     for (let j = 0; j < ZS.length; j++) {
-      const z = ZS[j];
+      const zr = ZS[j];
       for (let i = 0; i < nx; i++) {
-        const x = XS[i], k = (j * nx + i) * 3, base = floodBase(x, z), u = frontZ(t, x) - z, d = floodDepth(t, x, z);
+        // Momin, Dec 17: «فليكر لما تبدأ الموجة تمشي»: the front ran over fixed grid rows 1 m apart, ~1.6 m a frame, so the face and crest
+        // were rebuilt from different rows each frame and jumped. Now the rows near the front follow it: every row from B behind the front
+        // onwards is drawn smoothly into the last B metres (dense at the face, the same shape every frame); the last row is the foot.
+        const x = XS[i], k = (j * nx + i) * 3, f = frontZ(t, x), B = 12;
+        const z = zr > f - B ? f - B * Math.exp(-(zr - (f - B)) / B) : zr;
+        const base = floodBase(x, z), u = f - z, d = floodDepth(t, x, z);
         let y: number;
-        if (u < 0) y = base - 1.6;                                            // not reached: tucked under the ground (the row before it makes the front face)
+        if (j === ZS.length - 1 && u < 0.5) y = base - 1.6;                  // the foot of the face, tucked under the ground
         else {
-          y = base + d + 0.1 * Math.sin(x * 0.7 + t * 3.1 + z * 0.5) * Math.min(1, d) + 0.05 * Math.sin(x * 2.3 - t * 4.7 + z * 1.9);
+          y = base + d + 0.1 * Math.sin(x * 0.7 + t * 3.1 + z * 0.5) * Math.min(1, d);
           if (d < 0.3) y -= (0.3 - d) * 2.5;                                  // the thin tail far out sinks under the sea
         }
         pos[k] = x; pos[k + 1] = y; pos[k + 2] = z;
@@ -88,7 +93,9 @@ export const Flood: React.FC<{t: number; show: boolean}> = ({t, show}) => {
         // foam lines lying along the front (a bore drags parallel streaks behind it), broken up along x
         const n = 0.5 + 0.5 * Math.sin(u * 1.6 + 2.0 * Math.sin(x * 0.09) + 1.3 * Math.sin(x * 0.23 + 1.1) + 0.6 * Math.sin(x * 0.61 + z * 0.2));
         const brk = 0.5 + 0.5 * Math.sin(x * 0.37 + 1.7 * Math.sin(z * 0.11) + u * 0.2);
-        const foam = u < 0 ? 1 : Math.max(smt(4.5, 0.5, u) * (0.8 + 0.2 * brk), 0.5 * smt(0.72, 0.95, n) * smt(0.25, 0.6, brk) * smt(28, 5, u));
+        // the streaks only where the rows are fine enough to hold them (coarse rows far out made them pop on and off)
+        const fine = z > f - B ? 1 : smt(-12, -2, z);
+        const foam = Math.max(smt(4.5, 0.5, u) * (0.8 + 0.2 * brk), 0.5 * fine * smt(0.72, 0.95, n) * smt(0.25, 0.6, brk) * smt(28, 5, u));
         c.lerp(FOAM, foam);
         col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b;
       }

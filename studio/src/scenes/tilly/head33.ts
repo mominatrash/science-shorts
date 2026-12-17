@@ -39,12 +39,17 @@ function hairBehind(c: CanvasRenderingContext2D, h: Head33, k: number, back: boo
     c.closePath(); sf(c, grad(c, col, shade(col, 0.7)));
     if (!back) { c.beginPath(); c.ellipse(X(bx + s * 0.035), Y(by + 0.005), S(0.026), S(0.04), s * 0.5, 0, 7); sf(c, h.ponyBand ?? '#ff4f9a', 0.012); }
   } else if (h.hair33 === 'bob' || h.hair33 === 'long') {
-    const lo = h.hair33 === 'bob' ? HY - 0.13 : HY - 0.36, w = h.hair33 === 'bob' ? HR * 1.2 : HR * 1.22;
-    c.beginPath(); c.moveTo(X(-w), Y(HY + 0.05));
-    c.bezierCurveTo(X(-w * 1.04), Y(HY + HR * 1.25), X(w * 1.04), Y(HY + HR * 1.25), X(w), Y(HY + 0.05));
-    c.bezierCurveTo(X(w * 1.02), Y(lo + 0.08), X(w * 0.95), Y(lo), X(w * 0.7), Y(lo));
-    c.lineTo(X(-w * 0.7), Y(lo)); c.bezierCurveTo(X(-w * 0.95), Y(lo), X(-w * 1.02), Y(lo + 0.08), X(-w), Y(HY + 0.05));
-    c.closePath(); sf(c, grad(c, col, shade(col, 0.68)));
+    // Momin, Dec 17: «حوالين راسها صندوق شعر غريب طالع زي الدقن ... خليه شعر مفروض عادي»: no block under the chin any more.
+    // A cap of hair behind the crown and a soft lock down each side, hugging the head and ending in a rounded tip at the jaw (bob) or the shoulder (long).
+    const long = h.hair33 === 'long', end = long ? HY - 0.2 : HY - 0.07, out = long ? HR * 1.2 : HR * 1.14;
+    c.beginPath(); c.ellipse(X(0), Y(HY + 0.04), S(HR * 1.12), S(HR * 1.1), 0, Math.PI, 2 * Math.PI); c.closePath(); sf(c, grad(c, col, shade(col, 0.68)));
+    for (const s of [-1, 1]) {
+      c.beginPath(); c.moveTo(X(s * HR * 0.7), Y(HY + HR * 0.85));
+      c.bezierCurveTo(X(s * HR * 1.12), Y(HY + HR * 0.75), X(s * out), Y(HY + 0.05), X(s * out), Y(end + 0.07));
+      c.bezierCurveTo(X(s * out), Y(end - 0.01), X(s * HR * 0.98), Y(end - 0.03), X(s * HR * 0.88), Y(end + 0.02));   // the rounded tip
+      c.lineTo(X(s * HR * 0.7), Y(end + 0.06)); c.closePath();
+      sf(c, grad(c, col, shade(col, 0.68)));
+    }
   }
 }
 
