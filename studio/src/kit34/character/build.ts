@@ -31,7 +31,8 @@ export interface Style3 {
   coatTail?: { color: string; lining?: string; length?: number };          // long coat open at the front: a tail that hangs from the waist, follows the legs and flies with pose.coat
   earring?: { side: 1 | -1; color?: string };                              // hoop earring (side −1 = left of the image with the face to camera)
   size?: number;                                                           // scale of the whole character from the feet (1.07 = 7 % taller)
-  ponytail?: { color: string; band: string; az?: number; length?: number }; // braided ponytail coming out of the nape towards az (rad; 0 = the face), sways with head.swing
+  ponytail?: { color: string; band: string; az?: number; length?: number };
+  head33?: unknown;                                                        // ep35: the whole head is drawn by an episode (HEAD33) as one camera-facing card // braided ponytail coming out of the nape towards az (rad; 0 = the face), sways with head.swing
 }
 export const RED_PIRATE: Style3 = { stripeA: "#E54826", stripeB: "#F9F0E7", bandana: "#E13525", dots: "#FBEDE6", skin: "#FBF6F1", skinShade: [0.916, 0.89, 0.946] };
 export const BLUE_PIRATE: Style3 = { stripeA: "#384786", stripeB: "#F5ECE8", bandana: "#2C8ADC", dots: "#F4F4FB", skin: "#FDF8F5", skinShade: [0.9, 0.885, 0.95], width: 1.04 };
@@ -164,6 +165,9 @@ function stroke(g: THREE.Group, trash: THREE.BufferGeometry[], pts: THREE.Vector
   for (const p of [pts[0], pts[pts.length - 1]]) { const m = new THREE.Mesh(ball, mat); m.position.copy(p); m.scale.setScalar(radius); g.add(m); }
 }
 
+/** ep35 (Momin, Dec 17): an episode may draw the whole head (outline, hair, hat, face) as one card facing the camera.
+ *  draw(face, style.head33, k = turn −1..1 seen from the camera, back, down 0..1) → canvas; size = card side in D, oy = card centre above the head centre in D */
+export const HEAD33: { draw: null | ((face: Pose3["face"], h: unknown, k: number, back: boolean, down: number) => HTMLCanvasElement); size: number; oy: number } = { draw: null, size: 2.1, oy: 0.2 };
 void sphere;
 export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group {
   const M = DIM, g = new THREE.Group(), trash: (THREE.BufferGeometry | THREE.Texture | THREE.Material)[] = [];
@@ -240,6 +244,8 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   const headTurn = pose.head?.turn ?? pose.turn;
   head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), jt.headAxis).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), headTurn));
   const skinMat = once(`skin|${sty.skin}|${kl}`, () => paintMat({ color: sty.skin, shade: sty.skinShade, bright: 0.012, rim: 0.0, paint: 0.3, light: env.light }));
+  const use33 = !!(HEAD33.draw && sty.head33);
+  if (!use33) {
   // ink ring: a disc facing the camera in the plane of the head centre, in front of the torso (closed ring, sheet §1);
   // it sits 0.013 D lower: the line is 1.5 times thicker at the chin (sheet §3)
   const yf0 = jt.headAxis.clone().addScaledVector(toCam, -jt.headAxis.dot(toCam)).normalize(), xf0 = new THREE.Vector3().crossVectors(yf0, toCam);
@@ -312,6 +318,7 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
     }
     const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, 0.014, 6, false); trash.push(geo); head.add(new THREE.Mesh(geo, once("strap", () => inkMat("#1F1A22"))));
   }
+  }
   g.add(head); g.userData.head = head;   // ep34: the bridge episode hangs its own hats (shako, helmet, cap) on the head
 
   // --- face: a layer facing the camera; the features slide k·t and compress 1 − k·|t| (k = 0.5); from behind there is no face ---
@@ -320,7 +327,17 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   const a = Math.abs(rel), sg = Math.sign(rel);
   // ep34: with the camera above a head seen from behind, the pitched face slid up onto the hair as a white patch: from behind and above, no face
   const elCam = Math.asin(Math.max(-1, Math.min(1, toCam.dot(jt.headAxis))));
-  if (a < (FACE_OPT.pitch && elCam > 0.3 ? 1.75 : 2.6)) {
+  if (use33) {   // ep35: the car episode's whole head, one card in front of the head centre (sized like the face layer below)
+    const back = a > 2.0, k33 = back ? 0 : sg * Math.min(1, a / (Math.PI / 2)), down = Math.max(0, Math.min(1, (pose.head?.faceY ?? 0) * 8));
+    const tex = new THREE.CanvasTexture(HEAD33.draw!(pose.face, sty.head33, k33, back, down)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; trash.push(tex);
+    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false }); trash.push(mat);
+    const AHEAD = 0.57, dCam = Math.max(dist - (BIAS + AHEAD), Math.min(0.2, 0.6 * kc * (dist - 0.52))), kf = dCam / dist;
+    const yf = jt.headAxis.clone().addScaledVector(toCam, -jt.headAxis.dot(toCam)).normalize(), xf = new THREE.Vector3().crossVectors(yf, toCam);
+    const card = new THREE.Mesh(once("gHead33", () => new THREE.PlaneGeometry(1, 1)), mat);
+    card.position.copy(jt.head).addScaledVector(toCam, dist - dCam).addScaledVector(yf, HEAD33.oy * kf); card.scale.setScalar(HEAD33.size * kf);
+    card.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xf, yf, toCam)); card.renderOrder = 5; g.add(card);
+  }
+  else   if (a < (FACE_OPT.pitch && elCam > 0.3 ? 1.75 : 2.6)) {
     const K = 0.5;
     const G60 = Math.PI / 3, G90 = Math.PI / 2;
     const slide = a <= G60 ? K * Math.sin(a) : a <= G90 ? 0.433 + 0.42 * ((a - G60) / (G90 - G60)) : 0.853 + 0.17 * ((a - G90) / (Math.PI / 4)); // in R: k·sin up to 60°, then to the edge

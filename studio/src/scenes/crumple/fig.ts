@@ -4,16 +4,16 @@
 
 export const PPM = 480; // canvas pixels per metre
 export const CW = 1.5, CH = 2.5; // card size (m)
-const OUT = '#221a20'; // near-black, slightly violet
-const LW = 0.022; // contour (≈4.5 % of head width)
+export const OUT = '#221a20'; // near-black, slightly violet
+export const LW = 0.022; // contour (≈4.5 % of head width)
 const LW_FACE = 0.014;
 export const HEAD = '#f8f5ef';
 const HEAD_SH = '#e6dfd6';
 
 type Ctx = CanvasRenderingContext2D;
-const X = (x: number) => (x + CW / 2) * PPM;
-const Y = (y: number) => (CH - 0.05 - y) * PPM;
-const S = (v: number) => v * PPM;
+export const X = (x: number) => (x + CW / 2) * PPM;
+export const Y = (y: number) => (CH - 0.05 - y) * PPM;
+export const S = (v: number) => v * PPM;
 
 export type Look = {
   shirt: string; shirtDk: string; legs: string; shoe?: string;
@@ -31,10 +31,12 @@ export type Look = {
   /** mustache shape (colour is `mustache`) */
   stache?: 'walrus' | 'pencil' | 'handlebar' | 'chevron' | 'toothbrush' | 'bushy';
   /** small face details that make extras read as different people */
+  /** ep35 (Tilly): mouth size factor, lashes at the outer eye corners, a small «)» nose */
+  mouthK?: number; lashes?: boolean; buttonNose?: boolean;
   marks?: ('freckles' | 'mole' | 'blush' | 'bags' | 'wrinkles' | 'stubble' | 'scar' | 'bigbrows' | 'nose' | 'sideburns')[];
 };
 export type Eyes = 'lid' | 'open' | 'ring' | 'closed' | 'angry' | 'smug' | 'down' | 'blink';
-export type Mouth = 'line' | 'smile' | 'grin' | 'teeth' | 'o' | 'talkA' | 'talkB' | 'frown' | 'smirk' | 'laugh';
+export type Mouth = 'wobble' | 'line' | 'smile' | 'grin' | 'teeth' | 'o' | 'talkA' | 'talkB' | 'frown' | 'smirk' | 'laugh';
 /** turn: head turn, -1..1 (+ = toward screen-right); by default it follows look, so a figure looking aside turns its head */
 export type Face = { eyes: Eyes; mouth: Mouth; brow?: number; sweat?: number; look?: number; tears?: number; turn?: number;
   /** anger (Rick's railroad boss): rage 0..1 fills the face with violet from the chin up; steam = seconds since the steam started */
@@ -70,7 +72,7 @@ export const bobOf = (p: Pose) => p.bob - KNEEL_DROP * (p.kneel ?? 0) - SIT_DROP
 export const REST: Pose = { L: { a1: 0.18, a2: 0.1 }, R: { a1: 0.18, a2: 0.1 }, lean: 0, bob: 0, tilt: 0, stance: 0 };
 
 // figure geometry (metres, feet at y = 0)
-const HY = 1.36, HR = 0.255; // head centre / radius
+export const HY = 1.36, HR = 0.255; // head centre / radius
 const SHY = 1.02, SHX = 0.135; // shoulders
 const UA = 0.23, FA = 0.22; // arm segments
 const HIPY = 0.5;
@@ -78,11 +80,11 @@ const HIPY = 0.5;
 export const LIFT = 0.32;
 const TORSO_X = 0.8; // the torso is narrower than the head
 
-function sf(c: Ctx, fill: string | CanvasGradient, lw = LW) {
+export function sf(c: Ctx, fill: string | CanvasGradient, lw = LW) {
   c.fillStyle = fill; c.fill();
   c.lineWidth = S(lw); c.strokeStyle = OUT; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
 }
-function grad(c: Ctx, a: string, b: string, x0 = -0.22, x1 = 0.24) {
+export function grad(c: Ctx, a: string, b: string, x0 = -0.22, x1 = 0.24) {
   const g = c.createLinearGradient(X(x0), 0, X(x1), 0); g.addColorStop(0, a); g.addColorStop(1, b); return g;
 }
 
@@ -346,7 +348,7 @@ function torsoBack(c: Ctx, look: Look) {
 }
 
 /** back of the head: the hair covers the crown and the back down to the neck line; bald men keep a horseshoe fringe */
-function backHair(c: Ctx, look: Look) {
+export function backHair(c: Ctx, look: Look) {
   const col = look.hairCol ?? '#3b2a22';
   c.save(); headPath(c); c.clip();
   if (look.hair === 'side' || look.hair === 'pomp') {
@@ -372,7 +374,7 @@ function backHair(c: Ctx, look: Look) {
 }
 
 /** the reference heads are a soft rounded square, a little wider than tall, flatter on top */
-function headPath(c: Ctx) {
+export function headPath(c: Ctx) {
   c.beginPath();
   const n = 2.9, rx = HR * 1.04, ry = HR * 0.98;
   for (let i = 0; i <= 96; i++) {
@@ -400,7 +402,7 @@ function headInk(c: Ctx, k: number) {
   }
   c.closePath(); c.fillStyle = OUT; c.fill();
 }
-function headDisc(c: Ctx, k = 0, rage = 0, t = 0) {
+export function headDisc(c: Ctx, k = 0, rage = 0, t = 0) {
   headInk(c, k);
   headPath(c);
   const g = c.createRadialGradient(X(-0.08), Y(HY + 0.08), S(0.05), X(0), Y(HY), S(HR * 1.15));
@@ -425,7 +427,7 @@ function headDisc(c: Ctx, k = 0, rage = 0, t = 0) {
   c.restore();
 }
 
-function hairAndHat(c: Ctx, look: Look, front: boolean, hatLift?: number, hatRot?: number, turnK = 0) {
+export function hairAndHat(c: Ctx, look: Look, front: boolean, hatLift?: number, hatRot?: number, turnK = 0) {
   const col = look.hairCol ?? '#3b2a22';
   if (!front) return;
   if (look.hair === 'side') {
@@ -524,19 +526,19 @@ function hairAndHat(c: Ctx, look: Look, front: boolean, hatLift?: number, hatRot
 }
 
 /** the glossy white streak the reference draws on hair and hats */
-function gloss(c: Ctx, x0: number, y0: number, x1: number, y1: number, peak: number) {
+export function gloss(c: Ctx, x0: number, y0: number, x1: number, y1: number, peak: number) {
   c.save(); c.lineCap = 'round';
   c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = S(0.014);
   c.beginPath(); c.moveTo(X(x0), Y(y0)); c.quadraticCurveTo(X((x0 + x1) / 2), Y(peak), X(x1), Y(y1)); c.stroke();
   c.restore();
 }
-function shade(hex: string, k: number) {
+export function shade(hex: string, k: number) {
   const n = parseInt(hex.slice(1), 16);
   const r = Math.round(((n >> 16) & 255) * k), g = Math.round(((n >> 8) & 255) * k), b = Math.round((n & 255) * k);
   return `rgb(${r},${g},${b})`;
 }
 
-function face(c: Ctx, f: Face, look: Look) {
+export function face(c: Ctx, f: Face, look: Look) {
   const ey = HY + 0.015, ex = 0.088, lk = (f.look ?? 0) * 0.025;
   c.lineCap = 'round'; c.lineJoin = 'round';
   for (const s of [-1, 1]) {
@@ -557,6 +559,11 @@ function face(c: Ctx, f: Face, look: Look) {
       c.beginPath(); c.moveTo(X(x - 0.034), Y(ey - 0.006)); c.lineTo(X(x + 0.034), Y(ey - 0.006)); c.lineWidth = S(0.016); c.stroke();
     } else if (f.eyes === 'closed') {
       c.beginPath(); c.arc(X(x), Y(ey - 0.02), S(0.034), Math.PI * 1.1, Math.PI * 1.9); c.lineWidth = S(0.016); c.stroke();
+    }
+    if (look.lashes && (f.eyes === 'lid' || f.eyes === 'smug' || f.eyes === 'down' || f.eyes === 'open' || f.eyes === 'angry')) {
+      const op = f.eyes === 'open' || f.eyes === 'angry', lx = x + s * (op ? 0.026 : 0.043), ly = ey + (op ? 0.026 : 0.003) + (f.eyes === 'down' ? -0.015 : 0);
+      c.lineWidth = S(0.011); c.strokeStyle = OUT;
+      for (const [ax, ay] of [[0.022, 0.012], [0.016, 0.024]]) { c.beginPath(); c.moveTo(X(lx), Y(ly)); c.lineTo(X(lx + s * ax), Y(ly + ay)); c.stroke(); }
     }
     // brows
     const b = f.brow ?? 0;
@@ -579,7 +586,11 @@ function face(c: Ctx, f: Face, look: Look) {
   const my = HY - 0.115, mx = lk * 0.6;
   c.strokeStyle = OUT; c.lineWidth = S(LW_FACE + 0.002);
   const m = f.mouth;
-  if (m === 'line') { c.beginPath(); c.moveTo(X(mx - 0.045), Y(my)); c.lineTo(X(mx + 0.045), Y(my)); c.stroke(); }
+  if (look.buttonNose) { c.save(); c.strokeStyle = 'rgba(150,90,80,0.9)'; c.lineWidth = S(0.009); c.beginPath(); c.arc(X(lk * 0.4 - 0.004), Y(ey - 0.075), S(0.013), -0.55 * Math.PI, 0.55 * Math.PI); c.stroke(); c.restore(); }
+  const mk = look.mouthK ?? 1;
+  c.save(); if (mk !== 1) { c.translate(X(mx), Y(my)); c.scale(mk, mk); c.translate(-X(mx), -Y(my)); }
+  if (m === 'wobble') { c.beginPath(); c.moveTo(X(mx - 0.045), Y(my)); c.bezierCurveTo(X(mx - 0.03), Y(my + 0.016), X(mx - 0.012), Y(my - 0.014), X(mx + 0.003), Y(my)); c.bezierCurveTo(X(mx + 0.018), Y(my + 0.014), X(mx + 0.034), Y(my - 0.012), X(mx + 0.047), Y(my + 0.004)); c.stroke(); }
+  else if (m === 'line') { c.beginPath(); c.moveTo(X(mx - 0.045), Y(my)); c.lineTo(X(mx + 0.045), Y(my)); c.stroke(); }
   else if (m === 'smile') { c.beginPath(); c.arc(X(mx), Y(my + 0.045), S(0.06), 0.25 * Math.PI, 0.75 * Math.PI); c.stroke(); }
   else if (m === 'frown') { c.beginPath(); c.arc(X(mx), Y(my - 0.05), S(0.055), 1.2 * Math.PI, 1.8 * Math.PI); c.stroke(); }
   else if (m === 'smirk') { c.beginPath(); c.moveTo(X(mx - 0.05), Y(my)); c.quadraticCurveTo(X(mx + 0.02), Y(my - 0.01), X(mx + 0.06), Y(my + 0.03)); c.stroke(); }
@@ -607,6 +618,7 @@ function face(c: Ctx, f: Face, look: Look) {
     c.quadraticCurveTo(X(mx - w * 0.9), Y(my - h), X(mx - w), Y(my + 0.01)); c.closePath();
     c.strokeStyle = OUT; c.lineWidth = S(LW_FACE); c.stroke();
   }
+  c.restore();
   if (look.mustache) stache(c, look.stache ?? 'walrus', look.mustache, mx, my);
   if (look.straw) {
     // wheat straw from the mouth corner, angled down and out, with a seed head
@@ -752,7 +764,7 @@ function steam(c: Ctx, t: number) {
 }
 
 /** an ear on side s of the head (shown when the head turns away from it); a = 0..1 how far it shows */
-function ear(c: Ctx, s: number, a: number, look: Look) {
+export function ear(c: Ctx, s: number, a: number, look: Look) {
   const x = s * (HR * 0.98 + 0.012 * a), y = HY - 0.01;
   c.save();
   c.beginPath(); c.ellipse(X(x), Y(y), S(0.03 + 0.012 * a), S(0.058), s * 0.15, 0, 7);

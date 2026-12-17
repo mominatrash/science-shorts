@@ -370,7 +370,7 @@ function family(t: number): Actor[] {
       footR: st.footR, footL: st.footL, handR: hR, handL: hL, face: blinking(face(t), f, seed * 7)}});
   };
   // Tilly: walks, slows, then turns to the sea and looks down at the water at her feet
-  one('tilly', 0.4, kidStyle(TILLY), 1, (t) => t < W.notice - 0.2 ? F.smile : t < W.foam - 0.6 ? F.curious : t < W.foam + 0.2 ? F.uneasy : F.think,   // Momin, Dec 16 night: uneasy, thinking back to the lesson, not shocked
+  one('tilly', 0.4, kidStyle(TILLY), 1, (t) => t < W.notice - 0.2 ? F.smile : t < W.foam - 0.6 ? F.probe : t < W.foam + 0.2 ? F.uneasy : F.think,   // Momin, Dec 16 night: uneasy, thinking back to the lesson, not shocked
     (t) => Math.PI / 2 + 0.42 * Math.PI * sm(W.notice - 0.3, W.notice + 0.7, t), (t) => ({faceY: 0.09 * sm(W.notice, W.notice + 0.8, t)}));
   one('holly', 0.35, kidStyle(HOLLY), 2, () => F.happy, () => Math.PI / 2);
   one('mum', 0.47, MUM, 3, () => F.smile, () => Math.PI / 2);

@@ -95,7 +95,7 @@ export const KitActors: React.FC<{actors: Actor[]; sunDir: V3W; site: SiteLight;
       const st = pose !== a.pose && (a.style as {mark?: {t: string}}).mark?.t === 'mustache' ? {...a.style, mark: undefined} : a.style; // the old face draws its own mustache
       const c = buildCharacter(pose, st, env);
       grp.add(c);
-      if (a.hat) (c.userData.head as THREE.Object3D).add(makeHat34(a.hat, light));
+      if (a.hat && !(a.style as Style3 & {head33?: unknown}).head33) (c.userData.head as THREE.Object3D).add(makeHat34(a.hat, light));
       if (a.musket) {
         const hand = (c.userData.joints.handR as THREE.Vector3).clone(), d = new THREE.Vector3(...a.musket).normalize();
         const m = makeMusket(light); m.position.copy(hand.addScaledVector(d, -0.32)); m.quaternion.setFromUnitVectors(Y, d); grp.add(m);
