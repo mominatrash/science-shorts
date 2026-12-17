@@ -64,12 +64,11 @@ function hairFront(c: CanvasRenderingContext2D, h: Head33) {
     c.bezierCurveTo(X(HR * 0.92), Y(HY + 0.08), X(HR * 0.85), Y(HY + 0.12), X(HR * 0.7), Y(HY + 0.125));
     for (let i = 0; i <= 6; i++) { const x = HR * 0.7 - (i / 6) * HR * 1.4; c.lineTo(X(x), Y(HY + 0.125 + (i % 2 ? 0.008 : 0))); }
     c.bezierCurveTo(X(-HR * 0.85), Y(HY + 0.12), X(-HR * 0.92), Y(HY + 0.08), X(-HR * 1.04), Y(HY - 0.02));
-  } else {   // long: parted in the middle, falling past the cheeks
-    c.moveTo(X(-HR * 1.05), Y(HY - 0.1));
-    c.bezierCurveTo(X(-HR * 1.12), Y(HY + HR * 1.12), X(HR * 1.12), Y(HY + HR * 1.12), X(HR * 1.05), Y(HY - 0.1));
-    c.bezierCurveTo(X(HR * 0.95), Y(HY + 0.02), X(HR * 0.7), Y(HY + 0.15), X(0.01), Y(HY + 0.17));
-    c.bezierCurveTo(X(-HR * 0.7), Y(HY + 0.15), X(-HR * 0.95), Y(HY + 0.02), X(-HR * 1.05), Y(HY - 0.1));
-  }
+  } else {   // long: parted in the middle; the length shows past the cheeks from the hair behind, so the face stays clear
+    c.moveTo(X(-HR * 1.04), Y(HY + 0.02));
+    c.bezierCurveTo(X(-HR * 1.1), Y(HY + HR * 1.12), X(HR * 1.1), Y(HY + HR * 1.12), X(HR * 1.04), Y(HY + 0.02));
+    c.bezierCurveTo(X(HR * 0.9), Y(HY + 0.14), X(HR * 0.5), Y(HY + 0.19), X(0.01), Y(HY + 0.2));
+    c.bezierCurveTo(X(-HR * 0.5), Y(HY + 0.19), X(-HR * 0.9), Y(HY + 0.14), X(-HR * 1.04), Y(HY + 0.02));
   c.closePath(); sf(c, grad(c, col, shade(col, 0.7)));
   gloss(c, -0.13, HY + 0.215, 0.1, HY + 0.225, HY + 0.27);
 }
