@@ -48,14 +48,14 @@ const plateAt = (t: number): PlateAt => (i, j, th, y) => {
 };
 
 // ---------- the hero ----------
-const STAND: Pose = {hip: [0, 1.28], lean: 0.05, handR: [-0.52, 1.42], handL: [0.74, 1.66], footR: [-0.22, 0], footL: [0.22, 0], kneeR: -0.55, kneeL: 0.5};
+const STAND: Pose = {hip: [0, 1.28], lean: 0.05, handR: [-0.52, 1.08], handL: [0.74, 1.66], bendR: 0.8, footR: [-0.13, 0], footL: [0.34, 0], kneeR: -0.25, kneeL: -0.7};
 const lp = (a: [number, number], b: [number, number], u: number): [number, number] => [mix(a[0], b[0], u), mix(a[1], b[1], u)];
 const BITE = 0.8, KNOCK = 2.27, BITE2 = 4.66;
 type Act = {who: Who; pose: Pose; face: Face; held: Held[]; over?: 'L'};
 function hero(t: number): Act {
   if (t < KNOCK) {
     const up = sm(0.42, 0.72, t) - sm(1.35, 1.6, t), bitten = t > BITE, chew = bitten && t < 2.0, k = Math.sin(t * 24), nod = chew ? 0.022 * k : 0, bend = Math.sin(t * 5) * 0.012, react = back((t - 2.02) / 0.12) * (t > 2.02 ? 1 : 0);
-    const pose: Pose = {...STAND, hip: [0, 1.28 - 0.03 * up + bend], lean: mix(0.1, -0.03, up) - 0.08 * react, handL: lp(lp([0.76, 1.72 + bend], [0.86, 2.24 + nod], up), [0.9, 1.5], react), bendL: -1, handR: lp([-0.5, 1.4], [-0.66, 1.75], react), head: {tilt: -0.06 * up + nod, dy: -nod * 0.6 + 0.06 * react, dx: 0.03 * up}, hat: {up: 0.1 * react}};
+    const pose: Pose = {...STAND, hip: [0, 1.28 - 0.03 * up + bend], lean: mix(0.1, -0.03, up) - 0.08 * react, handL: lp(lp([0.76, 1.72 + bend], [0.86, 2.24 + nod], up), [0.9, 1.5], react), bendL: -1, handR: lp([-0.5, 1.06 + bend * 2], [-0.72, 1.75], react), head: {tilt: -0.06 * up + nod, dy: -nod * 0.6 + 0.06 * react, dx: 0.03 * up}, hat: {up: 0.1 * react}};
     const face: Face = react ? {eyes: 'ring', mouth: 'o', brow: 1, browUp: 1.2, dx: 0.02, look: [0.2, -0.6]} : t < 0.5 ? {eyes: 'lid', mouth: 'smirk', browUp: 0.5, dx: 0.08, look: [0.6, 0], blink: t > 0.24 && t < 0.31} : t < BITE ? {eyes: 'open', mouth: 'yum', browUp: 0.9, dx: 0.075, blush: true, look: [0.7, 0.5]} : {eyes: 'happy', mouth: chew ? 'chew' : 'smile', browUp: 0.8 + 0.2 * k, dx: 0.06, blush: true, cheek: 0.85 + 0.2 * k};
     const ang = mix(-0.06, Math.PI - 0.32, up); return {who: HERO, pose, face, held: [{side: 'L', ang: mix(ang, -0.5, react), draw: bread(t < 0.3 ? 0.5 + t : 0.85, bitten)}], over: up > 0.35 ? 'L' : undefined};
   }
@@ -82,7 +82,7 @@ const Plate: React.FC<{t: number}> = ({t}) => {
   const g = useMemo(() => { const a = (Math.PI * 2) / COLS, w = 2 * R * Math.sin(a / 2) * 0.86, h = (TH / ROWS) * 0.86, g = new THREE.BoxGeometry(w, 0.1, h, 10, 1, 1), p = g.attributes.position, uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / w, z = p.getZ(i) / h; p.setY(i, p.getY(i) + 0.55 * x * x - 0.02); uv.setXY(i, (COLS / 2 + 0.5 + x) / COLS, (0.5 - z) / ROWS); } g.computeVertexNormals(); return g; }, []);
   const k = platePos(t); if (!k) return null; return <mesh geometry={g} material={tankMat()} position={k.p} rotation={[k.e[0], 0.0, k.e[2]]} castShadow receiveShadow />;
 };
-const HP: V3 = [0.1, 0, 10.35];
+const HP: V3 = [0.1, 0.035, 10.35];
 const BOX = {x0: -1.75, x1: 1.75, y0: -0.35, y1: 4.1};
 const Hero: React.FC<{t: number}> = ({t}) => {
   const a = hero(t), k = platePos(t), p: V3 = k ? [k.p[0], k.p[1] + 0.1, k.p[2]] : HP; const ride = t > 3.6; // he turns to the left with the wave
@@ -99,7 +99,7 @@ const star = (c: C2, r: number, col = '#fff') => { c.beginPath(); for (let i = 0
 const Accents: React.FC<{t: number}> = ({t}) => {
   const k = t - KNOCK, L: React.ReactNode[] = []; const B = {x0: -1.6, x1: 1.6, y0: -1.6, y1: 1.6};
   if (k > -0.14 && k < 0) L.push(<Card key="r" pos={[mix(1.3, 0.25, (k + 0.14) / 0.14), mix(2.5, 1.75, (k + 0.14) / 0.14), 10.45]} s={0.5} box={{x0: -0.4, x1: 0.4, y0: -0.4, y1: 0.4}} shadow={false} order={8} draw={(c) => { shape(c, () => c.arc(0, 0, 0.12, 0, 7), '#5cc4ba', 0.045); c.beginPath(); c.arc(-0.04, -0.04, 0.035, 0, 7); c.fillStyle = '#fff'; c.fill(); }} />);
-  if (k >= 0 && k < 0.2) L.push(<Card key="s" pos={[0.22, 1.8, 10.5]} s={0.5} box={B} shadow={false} order={9} roll={k * 3} draw={(c) => { star(c, 0.56 * Math.sin(Math.PI * cl(0.25 + k * 3.7)), '#fff6c8'); for (let i = 0; i < 6; i++) { const a = -Math.PI + i * 0.63, q = 0.75 + k * 3.4; line(c, [[Math.cos(a) * q, Math.sin(a) * q], [Math.cos(a) * (q + 0.2), Math.sin(a) * (q + 0.2)]], 0.05); } }} />);
+  if (k >= 0 && k < 0.165) L.push(<Card key="s" pos={[0.22, 1.8, 10.5]} s={0.5} box={B} shadow={false} order={9} roll={k * 3} draw={(c) => { star(c, 0.56 * Math.sin(Math.PI * cl(0.25 + k * 3.7)), '#fff6c8'); for (let i = 0; i < 6; i++) { const a = -Math.PI + i * 0.63, q = 0.75 + k * 3.4; line(c, [[Math.cos(a) * q, Math.sin(a) * q], [Math.cos(a) * (q + 0.2), Math.sin(a) * (q + 0.2)]], 0.05); } }} />);
   if (t >= BITE && t < BITE + 0.16) L.push(<Card key="c" pos={[0.32, 1.08, 10.2]} s={0.5} box={B} shadow={false} order={9} draw={(c) => { const q = t - BITE; for (let i = 0; i < 7; i++) { const a = -2.7 + i * 0.75, r = 0.2 + q * 2.6; c.save(); c.translate(Math.cos(a) * r, Math.sin(a) * r * 0.8 + 22 * q * q); shape(c, () => c.arc(0, 0, 0.03 + 0.016 * h1(i), 0, 7), '#f0b45c', 0.02); c.restore(); } }} />);
   return <>{L}</>;
 };
@@ -108,10 +108,10 @@ const Accents: React.FC<{t: number}> = ({t}) => {
 const People: React.FC<{t: number}> = ({t}) => {
   const B = {x0: -1.6, x1: 1.6, y0: -0.3, y1: 4.2}, ring = t > 1.95, scare: Face = {eyes: 'ring', mouth: 'O', brow: 1, browUp: 1.2, dx: 0.02, sweat: t};
   if (t < BOOM + 0.05) { const j = (k: number) => (ring ? Math.max(0, Math.sin((t - 1.95) * 16 + k)) * 0.12 : 0), idle = Math.sin(t * 6) * 0.015; const P: {w: Who; p: V3; f?: boolean; pose: Pose; face: Face; held?: Held[]}[] = [
-    {w: DOCKER, p: [-4.55, 0, 10.45], pose: {...STAND, hip: [0, 1.28 + idle], handL: [0.62, 1.3], handR: [-0.5, 1.4]}, face: {eyes: 'open', mouth: 'smile', dx: 0.06, browUp: 0.6}, held: [{side: 'L', ang: 0, draw: bucket(1)}]},
-    {w: LADY, p: [2.8, 0, 11.7], f: true, pose: {...STAND, handL: [0.7, 1.65], handR: [-0.5, 1.42]}, face: {eyes: 'happy', mouth: 'smile', dx: 0.06, browUp: 0.8, blush: true}, held: [{side: 'L', ang: 0, draw: jar}]},
-    {w: COP, p: [3.9, 0, 17.8], f: true, pose: {...STAND, hip: [0, 1.28 - idle], handL: [0.55, 1.4]}, face: {eyes: 'lid', mouth: 'line', brow: -0.6, dx: 0.06}},
-    {w: BANKER, p: [-4.0, 0, 18.6], pose: {...STAND, handL: [0.55, 1.42]}, face: {eyes: 'side', mouth: 'smirk', brow: -0.3, dx: 0.07}}];
+    {w: DOCKER, p: [-4.55, 0, 10.45], pose: {...STAND, hip: [0, 1.28 + idle], lean: -0.09, handL: [0.72, 1.36], handR: [0.5, 1.5], bendR: 1, footR: [-0.3, 0], footL: [0.26, 0]}, face: {eyes: 'open', mouth: 'smile', dx: 0.06, browUp: 0.6}, held: [{side: 'L', ang: 0, draw: bucket(1)}]},
+    {w: LADY, p: [3.7, 0, 10.0], f: true, pose: {...STAND, lean: 0.1, handL: [0.88, 1.92 + idle], handR: [-0.42, 1.1]}, face: {eyes: 'happy', mouth: 'smile', dx: 0.06, browUp: 0.8, blush: true}, held: [{side: 'L', ang: 0, draw: jar}]},
+    {w: COP, p: [3.9, 0, 17.8], f: true, pose: {...STAND, hip: [0, 1.28 - idle], lean: -0.04, handL: [0.12, 1.56], handR: [-0.1, 1.62], bendR: 0.9, bendL: -0.9, footR: [-0.26, 0], footL: [0.26, 0], kneeR: -0.2, kneeL: 0.2}, face: {eyes: 'lid', mouth: 'line', brow: -0.6, dx: 0.06}},
+    {w: BANKER, p: [-2.1, 0, 15.6], pose: {...STAND, lean: -0.1, handL: [0.95, 2.5 + idle * 2], bendL: -0.6, handR: [-0.46, 1.1], head: {tilt: -0.12}}, face: {eyes: 'side', mouth: 'smirk', brow: -0.3, dx: 0.07}}];
     return <>{P.map((q, i) => <Card key={i} pos={[q.p[0], j(i), q.p[2]]} s={S} box={B} flip={q.f} draw={(c) => drawToon(c, q.w, ring ? {...q.pose, handL: [0.85, 1.9], handR: [-0.85, 1.9]} : q.pose, ring ? scare : q.face, ring ? [] : q.held ?? [])} />)}</>; }
   // safe on the roofs, hands on their heads
   const Q: [Who, number, number][] = [[LADY, 0, 1.6], [DOCKER, 0, -1.4], [COP, 6, 0.6], [BANKER, 2, 1.2], [LADY, 8, -0.8], [DOCKER, 8, 1.4]];
@@ -156,8 +156,8 @@ const World: React.FC<{t: number; px: number}> = ({t, px}) => {
 
 // ---------- captions: heavy white, thick ink, one or two words, no movement ----------
 const CAPS: [number, string][] = [[0, 'هذا كان'], [0.41, 'يغمّس خبزه'], [1.04, 'من خزّان'], [1.52, 'دبس'], [1.76, 'يسرّب'], [2.1, 'وفجأة'], [2.64, 'انفجر!'], [3.18, 'وطلع'], [3.54, 'طوفان'], [4.06, 'أسرع'], [4.47, 'من الحصان!']];
-const Caption: React.FC<{t: number}> = ({t}) => { const w = [...CAPS].reverse().find((k) => t >= k[0] - 0.001); if (!w) return null; const st: React.CSSProperties = {position: 'absolute', left: 0, right: 0, top: 1350, transform: 'translateY(-50%)', textAlign: 'center', direction: 'rtl', fontFamily: 'Cairo', fontWeight: 900, fontSize: 92, lineHeight: 1.3};
-  return <><div style={{...st, color: '#000', WebkitTextStroke: '21px #000', paintOrder: 'stroke fill', filter: 'drop-shadow(0 8px 8px rgba(0,0,0,0.45))'}}>{w[1]}</div><div style={{...st, color: '#fff'}}>{w[1]}</div></>; };
+const Caption: React.FC<{t: number}> = ({t}) => { const w = [...CAPS].reverse().find((k) => t >= k[0] - 0.001); if (!w) return null; const st: React.CSSProperties = {position: 'absolute', left: 0, right: 0, top: 1350, transform: 'translateY(-50%)', textAlign: 'center', direction: 'rtl', fontFamily: 'Cairo', fontWeight: 900, fontSize: 68, lineHeight: 1.3};
+  return <><div style={{...st, color: '#000', WebkitTextStroke: '16px #000', paintOrder: 'stroke fill', filter: 'drop-shadow(0 6px 6px rgba(0,0,0,0.45))'}}>{w[1]}</div><div style={{...st, color: '#fff'}}>{w[1]}</div></>; };
 
 export const MolassesScene: React.FC<{atFrame?: number; noCaps?: boolean; ss?: number; sound?: boolean}> = ({atFrame, noCaps = false, ss = 1, sound = true}) => {
   const f = useCurrentFrame(), {width, height} = useVideoConfig(), t = (atFrame ?? f) / MOL_FPS, [ok, setOk] = useState(false), [hold] = useState(() => delayRender('Cairo'));
