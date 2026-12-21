@@ -1,6 +1,6 @@
-chunks 20
-range 0 2050
-scale 0.5
-crf 18
-comp BridgeClean
-tag ep34_clean_half
+chunks 8
+range 1975 2050
+scale 1
+crf 16
+comp BridgeEpisode
+tag ep34_v7_end

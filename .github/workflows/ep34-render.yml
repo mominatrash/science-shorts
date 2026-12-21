@@ -18,8 +18,14 @@ jobs:
       scale: ${{ steps.p.outputs.scale }}
       crf: ${{ steps.p.outputs.crf }}
       comp: ${{ steps.p.outputs.comp }}
+      full: ${{ steps.p.outputs.full }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /studio/render34.txt
       - id: p
         run: |
           python3 - <<'PY'
@@ -32,12 +38,16 @@ jobs:
           n = int(cfg.get('chunks', ['20'])[0])
           step = -(-(b - a + 1) // n)
           chunks = [{'i': i, 'a': a + i * step, 'b': min(b, a + (i + 1) * step - 1)} for i in range(n) if a + i * step <= b]
+          # "only 3 4 6 9": render just those chunks again (parts only, no join; the parts are joined with the earlier run's)
+          only = [int(x) for x in cfg.get('only', [])]
+          if only: chunks = [c for c in chunks if c['i'] in only]
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               f.write('matrix=' + json.dumps({'include': chunks}) + '\n')
               f.write('tag=' + cfg.get('tag', ['ep34_bridge_full'])[0] + '\n')
               f.write('scale=' + cfg.get('scale', ['1'])[0] + '\n')
               f.write('crf=' + cfg.get('crf', ['14'])[0] + '\n')
               f.write('comp=' + cfg.get('comp', ['BridgeEpisode'])[0] + '\n')
+              f.write('full=' + ('0' if only else '1') + '\n')
           print(chunks)
           PY
   part:
@@ -52,6 +62,13 @@ jobs:
         working-directory: studio
     steps:
       - uses: actions/checkout@v4
+        with:
+          # studio/previews holds every finished video (over 1 GB): leave it out, it made each checkout take 2.5 minutes
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studio/previews/
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -66,7 +83,7 @@ jobs:
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
           A=${{ matrix.a }}; B=${{ matrix.b }}; A0=$(( A > 5 ? A - 5 : 0 )); DROP=$(( A - A0 ))
           npx remotion render src/ep34.tsx ${{ needs.plan.outputs.comp }} out/seq --frames=$A0-$B --public-dir=out/ep34_public --sequence --image-format=png \
-            --gl=swangle --concurrency=2 --scale=${{ needs.plan.outputs.scale }} --muted --timeout=300000 --log=info 2>&1 | grep -v "THREE.Clock" | tail -40
+            --gl=swangle --concurrency=$(nproc) --scale=${{ needs.plan.outputs.scale }} --muted --timeout=900000 --log=info 2>&1 | grep -v "THREE.Clock" | tail -40
           ls out/seq | sort -V | tail -n +$((DROP + 1)) > keep.txt
           test "$(wc -l < keep.txt)" -eq $((B - A + 1))
           mkdir -p out/keep; n=0; while read -r f; do ln -s "$PWD/out/seq/$f" "out/keep/$(printf %06d $n).png"; n=$((n + 1)); done < keep.txt
@@ -87,6 +104,13 @@ jobs:
         working-directory: studio
     steps:
       - uses: actions/checkout@v4
+        with:
+          # studio/previews holds every finished video (over 1 GB): leave it out, it made each checkout take 2.5 minutes
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studio/previews/
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -109,7 +133,7 @@ jobs:
           if-no-files-found: ignore
   join:
     needs: [plan, part, audio]
-    if: ${{ !cancelled() && needs.part.result == 'success' }}
+    if: ${{ !cancelled() && needs.part.result == 'success' && needs.plan.outputs.full != '0' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     defaults:

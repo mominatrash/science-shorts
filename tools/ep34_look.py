@@ -3,7 +3,13 @@ usage: python3 tools/ep34_look.py <dir of jpgs> [step]   (step = frames per file
 import sys, glob, re
 import numpy as np
 from PIL import Image
-from scipy import ndimage
+
+
+def _open5(m):
+    # binary opening with a 5x5 square, numpy only (no scipy): erode then dilate
+    from numpy.lib.stride_tricks import sliding_window_view as sw
+    pe = np.pad(m, 2, constant_values=False); er = sw(pe, (5, 5)).all(axis=(-1, -2))
+    pd = np.pad(er, 2, constant_values=False); return sw(pd, (5, 5)).any(axis=(-1, -2))
 
 
 def lab(rgb):
@@ -26,7 +32,7 @@ for f in files:
     C = np.hypot(a, b); h = (np.degrees(np.arctan2(b, a)) + 360) % 360
     col = C > 12; nc = max(1, col.sum())
     fam = [((h >= 30) & (h < 110) & col).sum(), ((h >= 110) & (h < 200) & col).sum(), ((h >= 200) & (h < 320) & col).sum(), (((h >= 320) | (h < 30)) & col).sum()]
-    blk = 100 * (L < 5).mean(); area = 100 * ndimage.binary_opening(L < 5, np.ones((5, 5))).mean(); worst = max(worst, blk); worst_a = max(worst_a, area)
+    blk = 100 * (L < 5).mean(); area = 100 * _open5(L < 5).mean(); worst = max(worst, blk); worst_a = max(worst_a, area)
     print(f'{n:6d} {n / 30:5.1f} {np.percentile(L, 50):5.1f} {np.percentile(L, 90) - np.percentile(L, 50):6.1f} {np.percentile(C, 90):5.1f} {blk:6.2f} {area:5.2f}  ' + ' '.join(f'{100 * x / nc:5.0f}' for x in fam))
 print(f'near-black worst frame, all pixels: {worst:.2f} % -> {"PASS" if worst <= 3 else "FAIL"} (target <= 3 %)')
 print(f'near-black worst frame, areas only (ink lines and stick legs removed): {worst_a:.2f} % -> {"PASS" if worst_a <= 3 else "FAIL"}')

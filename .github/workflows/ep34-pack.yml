@@ -1,0 +1,33 @@
+# Join the four 90 MB pieces of a finished video on the branch back into one mp4 (checked against its sha256)
+# and upload it as one downloadable artifact. studio/pack34.txt: "tag <name>" (studio/previews/<name>.mp4.part_*).
+name: ep34 pack
+on:
+  push:
+    branches: [ep34-bridge]
+    paths: [studio/pack34.txt]
+permissions:
+  contents: read
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "tag=$(awk '$1=="tag"{print $2}' pack34.txt)" >> "$GITHUB_OUTPUT"
+      - name: join the pieces and check the sha256
+        run: |
+          T=${{ steps.p.outputs.tag }}
+          mkdir -p pack
+          cat previews/$T.mp4.part_* > pack/ep34_bridge.mp4
+          echo "$(cat previews/$T.mp4.sha256)  pack/ep34_bridge.mp4" | sha256sum -c -
+          ls -la pack/ep34_bridge.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ep34_bridge
+          path: studio/pack/ep34_bridge.mp4
+          compression-level: 0
+          retention-days: 30

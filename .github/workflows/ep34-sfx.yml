@@ -1,0 +1,28 @@
+# Finds CC0 sound effects on Freesound for ep34 (studio/sfx34.txt) and commits the candidates to the branch.
+name: ep34 sfx
+on:
+  push:
+    branches: [ep34-bridge]
+    paths: [studio/sfx34.txt]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /studio/sfx34.txt
+            /studio/public/ep34_bridge/sfx_cand/
+      - run: python3 tools/ep34_fetch_sfx.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git add -f studio/public/ep34_bridge/sfx_cand
+          git commit -m "ep34 sfx candidates [skip ci]" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin ep34-bridge && git push origin HEAD:ep34-bridge && exit 0; sleep $((i*4)); done; exit 1

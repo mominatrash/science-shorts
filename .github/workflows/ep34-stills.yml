@@ -9,45 +9,63 @@ on:
 permissions:
   contents: write
 jobs:
-  stills:
+  # each listed frame on its own machine (up to 20 at once); each still is pushed to previews/ the moment it is done
+  list:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    outputs:
+      frames: ${{ steps.f.outputs.frames }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: studio/stills.txt
+      - id: f
+        run: echo "frames=[$(head -1 studio/stills.txt | tr -d ' ')]" >> $GITHUB_OUTPUT
+  stills:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        frame: ${{ fromJson(needs.list.outputs.frames) }}
     defaults:
       run:
         working-directory: studio
     steps:
+      # skip the old preview videos and stills (about 540 MB), which no render needs
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studio/previews/
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: studio/package-lock.json
       - run: npm ci
+      # the headless browser is kept between runs (npm ci empties node_modules, so it is restored after it)
+      - uses: actions/cache@v4
+        with:
+          path: studio/node_modules/.remotion
+          key: remotion-browser-${{ hashFiles('studio/package-lock.json') }}
       - run: npx remotion browser ensure
-      - name: Render stills, pushing each one to the branch as soon as it is drawn
-        env:
-          SCALE: '0.5'
-          REMOTION_GL: swangle
+      - run: node scripts/ep34-public.mjs
+      - name: Render this frame and push it
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
-          mkdir -p previews out/stills
-          push_new() {
-            for f in out/stills/*.jpg; do [ -e "$f" ] || continue; cmp -s "$f" "previews/$(basename "$f")" || cp "$f" previews/; done
-            git add previews
-            git commit -q -m "ep34 preview stills [skip ci]" || true
-            # other runs (and the main work) push to the same branch: take theirs first, then push ours
-            for i in 1 2 3; do git pull -q --rebase origin ep34-bridge && git push -q origin HEAD:ep34-bridge && break; sleep 4; done || true
-          }
-          node scripts/stills.mjs BridgeEpisode "$(head -1 stills.txt | tr -d ' ')" > out-log.txt 2>&1 &
-          pid=$!
-          while kill -0 $pid 2>/dev/null; do sleep 10; push_new; done
-          push_new
-          grep -E "^frame|rror" out-log.txt | head -60
+          SC=$(awk '$1=="scale"{print $2}' stills.txt); SC=${SC:-0.5}
+          CAPS=$(awk '$1=="caps"{print "true"}' stills.txt); CAPS=${CAPS:-false}
+          PUSH=1 node scripts/stills34.mjs "${{ matrix.frame }}" "$SC" "$CAPS" > out-log.txt 2>&1 || true
+          grep -E "^(OK|FAIL|done|push)" out-log.txt || tail -30 out-log.txt
+          ls out/stills/*.jpg >/dev/null 2>&1 || exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: stills
+          name: still-${{ matrix.frame }}
           path: |
             studio/out/stills/*.jpg
             studio/out-log.txt

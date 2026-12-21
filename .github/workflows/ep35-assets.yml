@@ -1,0 +1,31 @@
+# Downloads the CC0 assets listed in studio/assets35.txt and commits them to the ep35-tilly branch.
+name: ep35 assets
+on:
+  push:
+    branches: [ep35-tilly]
+    paths: [studio/assets35.txt, tools/ep35_fetch_assets.py]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/studio/previews/
+      - env:
+          ASSET_ROOT: studio/public/ep35_tilly
+          ASSET_LIST: studio/assets35.txt
+        run: python3 tools/ep35_fetch_assets.py
+      - run: |
+          du -sh studio/public/ep35_tilly/ph/* || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git add -f --sparse studio/public/ep35_tilly
+          git commit -m "ep35 assets [skip ci]" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin ep35-tilly && git push -q origin HEAD:ep35-tilly && break; sleep 5; done

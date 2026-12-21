@@ -1,2 +1,3 @@
-90,480,660,777,838,951,1110,1380,1734
-# rick round 1: shots per line, light per act, captions, dof
+0765
+# cover candidate: soldiers in step on the bridge, the tower behind them (765); no captions, full size
+scale 1

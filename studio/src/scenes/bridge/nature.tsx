@@ -1,5 +1,6 @@
 import React, {useLayoutEffect, useMemo, useRef} from 'react';
 import * as THREE from 'three';
+import {WORLD} from './horizon34';
 import {useThree} from '@react-three/fiber';
 import {continueRender, staticFile} from 'remotion';
 import {useGLB} from '../../three/glb';
@@ -138,7 +139,8 @@ export const GrassField: React.FC<{t: number; patches: Patch[]; perM2: number; s
     geo.setIndex(idx);
     // place blades: dense in the middle of each patch, thinning and shortening toward its edge
     const r = rnd(seed), items: {x: number; z: number; s: number; ry: number; w: number; c: THREE.Color}[] = [];
-    const tips = ['#8fb84a', '#a3c457', '#79a83d', '#b5c463', '#6f9e3a', '#c2b86a'].map((c) => new THREE.Color(c));
+    // kit pass (WORLD.kit): cleaner, more saturated greens with a fresh light green and a few dry straw tips, as the look sheet asks
+    const tips = (WORLD.kit ? ['#7fc040', '#9ad04c', '#62ad36', '#b6d75a', '#4f9a30', '#d8c36a'] : ['#8fb84a', '#a3c457', '#79a83d', '#b5c463', '#6f9e3a', '#c2b86a']).map((c) => new THREE.Color(c));
     patches.forEach((p) => {
       const n = Math.round(Math.PI * p.r * p.r * perM2 * 0.55);
       for (let i = 0; i < n; i++) {

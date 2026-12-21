@@ -1,5 +1,7 @@
 import React, {useLayoutEffect, useMemo} from 'react';
 import * as THREE from 'three';
+import {Ropes, ropeMat} from '../../kit34/rope';
+import {Builder} from '../../kit34/builder';
 import {useThree} from '@react-three/fiber';
 import {tex, canvasTex} from '../crumple/office';
 import {paintTex, speckle, rnd} from '../crumple/pbr';
@@ -9,6 +11,9 @@ import {waterNormalTex} from '../../three/common';
 import {COBBLE, GRASS, PH, SKY_HDR, macroVary} from './real34';
 import {clamp, lerp} from '../../lib/anim';
 import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {WORLD} from './horizon34';
+import {paintedWood} from '../../kit34/painted_wood';
+import {BRAND, brandPlate, antiTile, paintedGirder, paintedStone, standSign, wallSigns, flowersIn, kitHouse, kitTowers, Smoke, Wildflowers} from './kitworld34';
 
 /*
  * Ep34 world: one river along x, crossed twice.
@@ -27,7 +32,9 @@ export const CHAIN_TOP = TOWER_H - 0.7;
 export const MX = 300; // the modern bridge, downstream
 export const MHALF = 17;
 export const MDECK = 0.6;
-export const BOLT: V3 = [TOWER_X, CHAIN_TOP, -TOWER_Z]; // south-east tower: the side the camera stays on for the whole fall
+// south-east tower: the side the camera stays on for the whole fall. The pin sits in a clevis bolted to the tower's lit north face,
+// in the open, so it reads at once: the chain ends on it
+export const BOLT: V3 = [TOWER_X, CHAIN_TOP, -TOWER_Z + 0.85];
 
 /** ground height across the river (banks at 0, slope from |z| 12 to 15.5 down to the bed) */
 export const groundY = (z: number) => {
@@ -65,9 +72,11 @@ function useGround() {
     const grass = new THREE.MeshStandardMaterial({...GRASS([304, 104]), normalScale: new THREE.Vector2(1.1, 1.1), roughness: 1, color: '#cde2ae'});
     // patches of lusher and drier lawn over tens of metres, so the far fields don't show one tile repeating
     macroVary(grass, 18, [0.78, 0.8, 0.6], [1.06, 1.1, 0.98]);
+    if (WORLD.kit) antiTile(grass); // kit pass: no tile repeating from far away
     // far hills: the same lawn, bigger tiles
-    const hill = new THREE.MeshStandardMaterial({...GRASS([40, 20]), roughness: 1, color: '#7d8c68'});
+    const hill = new THREE.MeshStandardMaterial({...GRASS([40, 20]), roughness: 1, color: '#6a8452'}); // greener: the far hills read sand-white in the sun
     macroVary(hill, 40, [0.72, 0.78, 0.62], [1.05, 1.08, 0.95]);
+    if (WORLD.kit) antiTile(hill);
     // the 1831 road: real cobbles (Poly Haven cobblestone_floor_01), ~2.2 m a tile
     const cobble = new THREE.MeshStandardMaterial({...COBBLE([2.5, 13]), normalScale: new THREE.Vector2(1.2, 1.2), roughness: 1, color: '#e9dfcf'});
     const dirt = new THREE.MeshStandardMaterial({map: tex('concrete_floor_worn_001_diff.jpg', [3, 14]), normalMap: tex('gravel_floor_02_nor_gl.jpg', [4, 18], false), normalScale: new THREE.Vector2(1.1, 1.1),
@@ -83,11 +92,11 @@ function useGround() {
       roughnessMap: tex('concrete_pavement_rough.jpg', [1, 3], false), color: '#e8d3ad', roughness: 1});
     const brick = new THREE.MeshStandardMaterial({map: tex('red_brick_diff.jpg', [4, 2]), normalMap: tex('red_brick_nor_gl.jpg', [4, 2], false), roughnessMap: tex('red_brick_rough.jpg', [4, 2], false), roughness: 1});
     const slate = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [3, 2]), normalMap: tex('metal_plate_nor_gl.jpg', [3, 2], false), color: '#5d6573', roughness: 0.75, metalness: 0.15});
-    const planks = new THREE.MeshStandardMaterial({map: tex('weathered_planks_diff.jpg', [1.4, 9]), normalMap: tex('weathered_planks_nor_gl.jpg', [1.4, 9], false), normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.92, color: '#f2e2c8'});
-    const iron = new THREE.MeshStandardMaterial({map: tex('rust_coarse_01_diff.jpg', [14, 1]), normalMap: tex('rust_coarse_01_nor_gl.jpg', [14, 1], false), color: '#d8c4ae', roughness: 0.8, metalness: 0.1, emissive: new THREE.Color('#2a2420')});
-    const chain = new THREE.MeshStandardMaterial({map: tex('rust_coarse_01_diff.jpg', [30, 1]), normalMap: tex('rust_coarse_01_nor_gl.jpg', [30, 1], false), color: '#8a7e76', roughness: 0.62, metalness: 0.35});
-    const steel = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [8, 1]), normalMap: tex('metal_plate_nor_gl.jpg', [8, 1], false), roughnessMap: tex('metal_plate_rough.jpg', [8, 1], false), color: '#d6dbe0', metalness: 0.45, roughness: 0.45});
-    const alu = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [5, 40]), normalMap: tex('metal_plate_nor_gl.jpg', [5, 40], false), normalScale: new THREE.Vector2(0.45, 0.45), roughnessMap: tex('metal_plate_rough.jpg', [5, 40], false), color: '#e9ecef', metalness: 0.1, roughness: 0.55});
+    const planks = new THREE.MeshStandardMaterial({map: tex('weathered_planks_diff.jpg', [1.4, 9]), normalMap: tex('weathered_planks_nor_gl.jpg', [1.4, 9], false), normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.92, color: '#d9c7ad'});
+    const iron = new THREE.MeshStandardMaterial({map: tex('rust_coarse_01_diff.jpg', [14, 1]), normalMap: tex('rust_coarse_01_nor_gl.jpg', [14, 1], false), color: '#d2a084', roughness: 0.85, metalness: 0.05, emissive: new THREE.Color('#3a2018'), emissiveIntensity: 1}); // painted iron; the warm emissive keeps its shade coloured, never black
+    const chain = new THREE.MeshStandardMaterial({map: tex('rust_coarse_01_diff.jpg', [30, 1]), normalMap: tex('rust_coarse_01_nor_gl.jpg', [30, 1], false), color: '#9c8a80', roughness: 0.62, metalness: 0.2, emissive: new THREE.Color('#2a1c18'), emissiveIntensity: 1});
+    const steel = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [8, 1]), normalMap: tex('metal_plate_nor_gl.jpg', [8, 1], false), roughnessMap: tex('metal_plate_rough.jpg', [8, 1], false), color: '#d6dbe0', metalness: 0.45, roughness: 0.4, emissive: new THREE.Color('#1c2632'), emissiveIntensity: 1});
+    const alu = new THREE.MeshStandardMaterial({map: tex('metal_plate_diff.jpg', [5, 40]), normalMap: tex('metal_plate_nor_gl.jpg', [5, 40], false), normalScale: new THREE.Vector2(0.45, 0.45), roughnessMap: tex('metal_plate_rough.jpg', [5, 40], false), color: '#e9ecef', metalness: 0.15, roughness: 0.55, emissive: new THREE.Color('#1e2834'), emissiveIntensity: 1});
     const pave = new THREE.MeshStandardMaterial({map: tex('concrete_pavement_diff.jpg', [40, 6]), normalMap: tex('concrete_pavement_nor_gl.jpg', [40, 6], false), roughnessMap: tex('concrete_pavement_rough.jpg', [40, 6], false), roughness: 1});
     const wall = new THREE.MeshStandardMaterial({map: tex('concrete_pavement_diff.jpg', [60, 1]), normalMap: tex('concrete_pavement_nor_gl.jpg', [60, 1], false), color: '#d8cbb4', roughness: 1});
     const blk = (rep: [number, number]) => {
@@ -181,9 +190,12 @@ const winTex = () => canvasTex('win34', 256, 256, (c) => {
   c.fillStyle = 'rgba(150,190,220,0.35)'; c.fillRect(24, 24, 208, 80);
   c.fillStyle = '#e9e2d0'; c.fillRect(122, 24, 12, 208); c.fillRect(24, 122, 208, 12);
 });
-const House: React.FC<{position: V3; w: number; d: number; h: number; rotY?: number; m: Mats; wins?: number; door?: boolean}> = ({position, w, d, h, rotY = 0, m, wins = 3, door = true}) => {
+const House: React.FC<{position: V3; w: number; d: number; h: number; rotY?: number; m: Mats; wins?: number; door?: boolean; t?: number; sign?: string}> = ({position, w, d, h, rotY = 0, m, wins = 3, door = true, t, sign}) => {
   const win = useMemo(() => new THREE.MeshStandardMaterial({map: winTex(), roughness: 0.4}), []);
   const wood = useMemo(() => new THREE.MeshStandardMaterial({map: tex('rough_wood_diff.jpg', [1, 2]), normalMap: tex('rough_wood_nor_gl.jpg', [1, 2], false), color: '#7a4a2c', roughness: 0.9}), []);
+  const kit = useMemo(() => (WORLD.kit ? kitHouse(w, d, h, wins, door, Math.round(Math.abs(position[0] * 3 + position[2] * 7 + w))) : null), [w, d, h, wins, door, position[0], position[2]]); // eslint-disable-line react-hooks/exhaustive-deps
+  const signs = useMemo(() => (WORLD.kit && sign ? wallSigns(sign, 3.6, 0.56, h - 0.62, d / 2 + 0.07) : null), [sign, h, d]);
+  if (kit) return <group position={position} rotation={[0, rotY, 0]}><Ink width={0.03}><primitive object={kit} /></Ink>{signs && <primitive object={signs} />}{t !== undefined && <Smoke t={t} p={kit.userData.chim} seed={position[0]} />}</group>;
   return (
     <group position={position} rotation={[0, rotY, 0]}>
       <Ink width={0.03}>
@@ -200,19 +212,19 @@ const House: React.FC<{position: V3; w: number; d: number; h: number; rotY?: num
     </group>
   );
 };
-export const Town1831: React.FC<{m: Mats}> = ({m}) => (
+export const Town1831: React.FC<{m: Mats; t?: number}> = ({m, t}) => (
   <group>
     {/* dirt road: barracks -> bridge -> on past the south bank */}
     <mesh material={m.cobble} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 30]} receiveShadow><planeGeometry args={[5.4, 28]} /></mesh>
     <mesh material={m.cobble} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, -30]} receiveShadow><planeGeometry args={[5.4, 28]} /></mesh>
     {/* the barracks: long brick block with a slate roof and a yard wall */}
-    <House position={[0, 0, 50]} w={22} d={9} h={7} rotY={0} m={m} wins={7} />
+    <House position={[0, 0, 50]} w={22} d={9} h={7} rotY={0} m={m} t={t} wins={7} sign="BARRACKS" />
     <mesh material={m.brick} position={[-9, 0.9, 44]} castShadow receiveShadow><boxGeometry args={[12, 1.8, 0.5]} /></mesh>
     <mesh material={m.brick} position={[9, 0.9, 44]} castShadow receiveShadow><boxGeometry args={[12, 1.8, 0.5]} /></mesh>
-    <House position={[-17, 0, 30]} w={6} d={5} h={4} rotY={Math.PI / 2} m={m} wins={2} />
-    <House position={[15, 0, 26]} w={7} d={5} h={4.4} rotY={-Math.PI / 2} m={m} wins={2} />
-    <House position={[-14, 0, -27]} w={7} d={5} h={4.2} rotY={Math.PI / 2} m={m} wins={2} />
-    <House position={[16, 0, -32]} w={6} d={5} h={3.8} rotY={-Math.PI / 2} m={m} wins={2} />
+    <House position={[-17, 0, 30]} w={6} d={5} h={4} rotY={Math.PI / 2} m={m} t={t} wins={2} />
+    <House position={[15, 0, 26]} w={7} d={5} h={4.4} rotY={-Math.PI / 2} m={m} t={t} wins={2} />
+    <House position={[-14, 0, -27]} w={7} d={5} h={4.2} rotY={Math.PI / 2} m={m} t={t} wins={2} />
+    <House position={[16, 0, -32]} w={6} d={5} h={3.8} rotY={-Math.PI / 2} m={m} t={t} wins={2} />
     {/* real scanned trees (Poly Haven island_tree_01/02): light versions near the bridge, lighter ones further out */}
     <Trees spots={TOWN_NEAR} lod="lite" />
     <Trees spots={TOWN_FAR} lod="lite" shadow={false} />
@@ -301,17 +313,40 @@ const ROCKS: {p: V3; s: number; r: number}[] = [[-6.5, 14.6, 1.1], [5.8, 14.9, 0
   .map(([x, z, s], i) => ({p: [x, -0.45 - (16 - Math.abs(z)) * 0.3, z] as V3, s, r: i * 2.1}));
 
 /** close-up meadow of single blades over the lawn where the camera comes near the ground: the swing bank and both bridge feet */
-const MEADOW: Patch[] = [{c: [-13, 25], r: 11}, {c: [-5, 20.5], r: 8.5}, {c: [7, 21], r: 9}, {c: [-20, 19.5], r: 7}, {c: [18, 20], r: 7},
+export const MEADOW: Patch[] = [{c: [-13, 25], r: 11}, {c: [-5, 20.5], r: 8.5}, {c: [7, 21], r: 9}, {c: [-20, 19.5], r: 7}, {c: [18, 20], r: 7},
   {c: [-7, -21], r: 9}, {c: [7, -21], r: 9}, {c: [0, 34], r: 7}, {c: [0, -34], r: 7}];
 const meadowOut = (x: number, z: number) => Math.abs(z) < 16.45 || (Math.abs(x) < 2.85 && Math.abs(z) < 44.5) || (Math.abs(x) < 11.5 && z > 43.6);
 const MEADOW_H: [number, number] = [0.2, 0.46];
-export const Meadow: React.FC<{t: number}> = ({t}) => <GrassField t={t} patches={MEADOW} perM2={140} seed={77} h={MEADOW_H} out={meadowOut} />;
+const FLOWERS = flowersIn([...MEADOW, ...MEADOW.map((p) => ({c: p.c, r: p.r * 1.25}))], 1.6, 901, meadowOut);
+export const Meadow: React.FC<{t: number}> = ({t}) => (
+  <>
+    <GrassField t={t} patches={MEADOW} perM2={140} seed={77} h={MEADOW_H} out={meadowOut} />
+    {WORLD.kit && <Wildflowers items={FLOWERS} />}
+  </>
+);
 
 /** the swing: a big tree on the north bank, two ropes and a board; theta = swing angle (radians, along x) */
 export const SWING_PIVOT: V3 = [-12, 3.9, 25];
 export const SWING_L = 2.7;
 export const swingSeat = (theta: number): V3 => [SWING_PIVOT[0] + Math.sin(theta) * SWING_L, SWING_PIVOT[1] - Math.cos(theta) * SWING_L, SWING_PIVOT[2]];
 const SWING_TREE: TreeSpot[] = [{p: [SWING_PIVOT[0] - 2.0, 0, SWING_PIVOT[2] - 0.9], h: 7.6, kind: 'island_tree_01', rot: 0.6}];
+/** the swing's ropes from the cartoon kit (kit34/rope.ts): twisted strands painted in the shader, and each rope wound twice
+ *  round the branch, in place of the plain leather-textured cylinders (KIT_PROPS = false brings those back) */
+export const KIT_PROPS = true;
+/** read at render time (stills set kit = false for a before picture: frame numbers 70000+) */
+export const PROPS = {kit: KIT_PROPS};
+const kitRopes = (() => {
+  const mat = ropeMat('#cdb07a', {pitch: 0.045, contrast: 0.42, rough: 0.9});
+  const hang = new Ropes(), wrap = new Ropes();
+  for (const z of [-0.3, 0.3]) {
+    hang.line([new THREE.Vector3(0, 0.16, z), new THREE.Vector3(0, -SWING_L * 0.5, z), new THREE.Vector3(0, -SWING_L + 0.03, z)], 0.02, 7);
+    const pts: THREE.Vector3[] = [];
+    // two turns tight round the branch where it passes over the pivot (its centre 0.16 up, about 0.06 thick there), following its slope
+    for (let i = 0; i <= 48; i++) { const a = -Math.PI / 2 + (i / 24) * Math.PI * 2, u = -0.05 + 0.1 * (i / 48); pts.push(new THREE.Vector3(u, 0.16 + 0.223 * u + 0.08 * Math.sin(a), z + 0.08 * Math.cos(a))); }
+    wrap.line(pts, 0.02, 7);
+  }
+  return {hang: hang.mesh(mat), wrap: wrap.mesh(mat)};
+})();
 export const Swing: React.FC<{theta: number; m: Mats}> = ({theta, m}) => {
   const rope = useMemo(() => new THREE.MeshStandardMaterial({map: tex('fabric_leather_02_diff.jpg', [1, 6]), color: '#c9b58a', roughness: 1}), []);
   return (
@@ -323,8 +358,9 @@ export const Swing: React.FC<{theta: number; m: Mats}> = ({theta, m}) => {
       <mesh position={[SWING_PIVOT[0] - 0.45, SWING_PIVOT[1] + 0.06, SWING_PIVOT[2]]} rotation={[0, 0, -(Math.PI / 2 - 0.22)]} castShadow>
         <cylinderGeometry args={[0.035, 0.11, 3.4, 10]} /><meshStandardMaterial map={tex('bark_brown_02_diff.jpg', [1, 2])} normalMap={tex('bark_brown_02_nor_gl.jpg', [1, 2], false)} roughness={1} />
       </mesh>
+      {/* the wrap turns read as loose rings from the swing's camera: the ropes run up into the branch instead */}
       <group position={SWING_PIVOT} rotation={[0, 0, theta]}>
-        {[-0.3, 0.3].map((z) => <mesh key={z} material={rope} position={[0, -SWING_L / 2, z]} castShadow><cylinderGeometry args={[0.018, 0.018, SWING_L, 6]} /></mesh>)}
+        {PROPS.kit ? <primitive object={kitRopes.hang} /> : [-0.3, 0.3].map((z) => <mesh key={z} material={rope} position={[0, -SWING_L / 2, z]} castShadow><cylinderGeometry args={[0.018, 0.018, SWING_L, 6]} /></mesh>)}
         <Ink width={0.03}><mesh material={m.planks} position={[0, -SWING_L, 0]} castShadow><boxGeometry args={[0.32, 0.05, 0.78]} /></mesh></Ink>
       </group>
     </group>
@@ -362,7 +398,7 @@ const Tube: React.FC<{pts: THREE.Vector3[]; r: number; m: THREE.Material; id: st
 /** chain points from the north tower top over the deck to the south tower top (or to the fallen deck end) */
 export function chainPts(side: 1 | -1, d: OldDeck): THREE.Vector3[] {
   const x = side * TOWER_X, out: THREE.Vector3[] = [];
-  const southTop = new THREE.Vector3(x, CHAIN_TOP, -TOWER_Z);
+  const southTop = new THREE.Vector3(x, CHAIN_TOP, BOLT[2]);
   const southFallen = new THREE.Vector3(x, DROP_END + 0.9, -HALF + 0.6);
   const south = southTop.clone().lerp(southFallen, d.drop);
   const n = 18;
@@ -379,21 +415,25 @@ export function chainPts(side: 1 | -1, d: OldDeck): THREE.Vector3[] {
 
 export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGone: boolean}> = ({d, m, boltGlow, boltGone}) => {
   const deck = useBent(DECK_W, 0.24, 2 * HALF, 96);
+  const girMat = useMemo(() => paintedGirder(), []);
+  const deckMat = useMemo(() => paintedWood({base: '#7d5737', width: 0.24, len: 0, metres: 2.4, nails: false, knots: 2, variation: 0.14, edge: 0.18, seed: 34}), []);
   const girL = useBent(0.16, 0.95, 2 * HALF, 96);
   const girR = useBent(0.16, 0.95, 2 * HALF, 96);
   bend(deck, (z) => [0, oldDeckY(z, d) - 0.12]);
   bend(girL, (z) => [0, oldDeckY(z, d) + 0.47]);
   bend(girR, (z) => [0, oldDeckY(z, d) + 0.47]);
   const cL = chainPts(-1, d), cR = chainPts(1, d);
-  const boltMat = useMemo(() => new THREE.MeshStandardMaterial({color: '#4a403c', metalness: 0.8, roughness: 0.4, emissive: new THREE.Color('#ff3a1a'), emissiveIntensity: 0}), []);
-  boltMat.emissiveIntensity = boltGlow * 1.6;
-  const nutMat = useMemo(() => new THREE.MeshStandardMaterial({color: '#3a3532', metalness: 0.85, roughness: 0.38}), []);
+  const boltMat = useMemo(() => new THREE.MeshStandardMaterial({color: '#c9ccd0', metalness: 0.55, roughness: 0.35, emissive: new THREE.Color('#ff3a1a'), emissiveIntensity: 0}), []);
+  boltMat.emissiveIntensity = boltGlow * 2.6;
+  const nutMat = useMemo(() => new THREE.MeshStandardMaterial({color: '#6c6660', metalness: 0.5, roughness: 0.4}), []);
   const hangerZ = useMemo(() => Array.from({length: 15}, (_, i) => -14 + i * 2), []);
+  const kitT = useMemo(() => kitTowers({X: TOWER_X, Z: TOWER_Z, H: TOWER_H, HALF, DECK_W}), []);
+  const makerPlate = useMemo(() => { const g = brandPlate('cast', 0.38); g.position.set(TOWER_X - 0.26, CHAIN_TOP - 0.74, -TOWER_Z + 0.57); return g; }, []);
   return (
     <group>
-      <mesh geometry={deck.g} material={m.planks} castShadow receiveShadow />
-      <mesh geometry={girL.g} material={m.iron} position={[-DECK_W / 2 - 0.05, 0, 0]} castShadow receiveShadow />
-      <mesh geometry={girR.g} material={m.iron} position={[DECK_W / 2 + 0.05, 0, 0]} castShadow receiveShadow />
+      <mesh geometry={deck.g} material={WORLD.kit ? deckMat : m.planks} castShadow receiveShadow />
+      <mesh geometry={girL.g} material={WORLD.kit ? girMat : m.iron} position={[-DECK_W / 2 - 0.05, 0, 0]} castShadow receiveShadow />
+      <mesh geometry={girR.g} material={WORLD.kit ? girMat : m.iron} position={[DECK_W / 2 + 0.05, 0, 0]} castShadow receiveShadow />
       {/* hangers from each chain down to the deck edge */}
       {[[-1, cL], [1, cR]].map(([s, pts]) => hangerZ.map((z) => {
         const P = pts as THREE.Vector3[];
@@ -411,7 +451,8 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
         <Tube key={`${s}${e}`} id={`bs${s}${e}`} r={0.07} m={m.chain}
           pts={[new THREE.Vector3(s * TOWER_X, CHAIN_TOP, e * TOWER_Z), new THREE.Vector3(s * TOWER_X, CHAIN_TOP * 0.45, e * (TOWER_Z + 4.2)), new THREE.Vector3(s * TOWER_X, 0.2, e * (TOWER_Z + 7.5))]} />
       )))}
-      {/* stone towers, abutments and anchor blocks */}
+      {/* stone towers, abutments and anchor blocks: the kit's painted stone with plinth, bands, cornice, cap and sign (WORLD.kit), or as they were */}
+      {WORLD.kit ? <Ink width={0.03}><primitive object={kitT} /></Ink> : (
       <Ink width={0.03}>
         {[-1, 1].map((e) => (
           <group key={e}>
@@ -423,26 +464,32 @@ export const OldBridge: React.FC<{d: OldDeck; m: Mats; boltGlow: number; boltGon
               </group>
             ))}
             <mesh material={m.beamSt} position={[0, TOWER_H - 0.35, e * TOWER_Z]} castShadow><boxGeometry args={[2 * TOWER_X + 0.9, 0.7, 1.0]} /></mesh>
-            <mesh material={m.abutSt} position={[0, -0.85, e * (HALF + 0.4)]} castShadow receiveShadow><boxGeometry args={[DECK_W + 2.4, 1.7, 1.6]} /></mesh>
+            <mesh material={m.abutSt} position={[0, -0.99, e * (HALF + 0.4)]} castShadow receiveShadow><boxGeometry args={[DECK_W + 2.4, 1.7, 1.6]} /></mesh>
           </group>
         ))}
       </Ink>
+      )}
+      {/* the maker's plate on the south-east tower, under the bolt's bracket (the page's signature, see BRAND) */}
+      {WORLD.kit && BRAND.on && <primitive object={makerPlate} />}
       {/* the bolt that gives way: through the chain's eye at the top of the south-east tower */}
       {!boltGone && (
-        <group position={[BOLT[0], BOLT[1], BOLT[2] + 0.75]}>
-          <mesh material={boltMat} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.1, 0.1, 1.5, 14]} /></mesh>
-          {[-0.74, 0.74].map((x) => <mesh key={x} material={nutMat} position={[x, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.17, 0.17, 0.11, 6]} /></mesh>)}
-          {/* iron cheek plates that hold the pin out from the stone */}
-          {[-0.62, 0.62].map((x) => <mesh key={`c${x}`} material={m.iron} position={[x, 0, -0.2]} castShadow><boxGeometry args={[0.09, 0.5, 0.55]} /></mesh>)}
-          {/* the chain's last links: iron eye-bars hung on the bolt, so it reads as the pin holding the whole chain */}
-          {[-0.36, -0.12, 0.12, 0.36].map((x) => (
+        <group position={BOLT}>
+          {/* the iron bracket bolted to the stone, and the two cheeks of the clevis */}
+          <mesh material={m.iron} position={[0, 0, -0.27]} castShadow receiveShadow><boxGeometry args={[1.05, 1.0, 0.09]} /></mesh>
+          {[-0.4, 0.4].map((x) => <mesh key={x} material={m.iron} position={[x, -0.02, -0.06]} castShadow><boxGeometry args={[0.08, 0.5, 0.44]} /></mesh>)}
+          {[[-0.42, 0.38], [0.42, 0.38], [-0.42, -0.38], [0.42, -0.38]].map(([x, y]) => <mesh key={`r${x}${y}`} material={nutMat} position={[x, y, -0.2]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.05, 0.05, 0.06, 6]} /></mesh>)}
+          {/* the pin: bright steel, sticking well out of both cheeks */}
+          <mesh material={boltMat} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.1, 0.1, 1.3, 18]} /></mesh>
+          {[-0.62, 0.62].map((x) => <mesh key={x} material={nutMat} position={[x, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.17, 0.17, 0.1, 6]} /></mesh>)}
+          {/* the chain's last links: two eye-bars hung on the pin, running down toward the deck */}
+          {[-0.14, 0.14].map((x) => (
             <group key={`e${x}`} position={[x, 0, 0]}>
-              <mesh material={m.chain} position={[0, -0.05, 0.55]} rotation={[0.18, 0, 0]} castShadow><boxGeometry args={[0.07, 0.24, 1.1]} /></mesh>
-              <mesh material={m.chain} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.17, 0.17, 0.07, 18]} /></mesh>
+              <mesh material={m.chain} position={[0, -0.3, 0.62]} rotation={[0.5, 0, 0]} castShadow><boxGeometry args={[0.08, 0.26, 1.3]} /></mesh>
+              <mesh material={m.chain} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.2, 0.2, 0.08, 20]} /></mesh>
             </group>
           ))}
           {/* the crack opening in the pin as it heats */}
-          <mesh position={[0.53, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.108, 0.108, 0.015 + 0.05 * boltGlow, 14]} /><meshBasicMaterial color={new THREE.Color(3, 1.2, 0.3)} toneMapped={false} /></mesh>
+          <mesh position={[0.25, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.104, 0.104, 0.015 + 0.05 * boltGlow, 18]} /><meshBasicMaterial color={new THREE.Color(3, 1.2, 0.3)} toneMapped={false} /></mesh>
         </group>
       )}
     </group>
@@ -468,11 +515,24 @@ const officeWin = (seed: number) => paintTex(`offwin_b${seed}`, 512, 512, (c) =>
     }
   }
 }, [1, 1]);
-const Block: React.FC<{p: V3; s: V3; seed: number; m: Mats}> = ({p, s, seed, m}) => {
+const Block: React.FC<{p: V3; s: V3; seed: number; m: Mats; shop?: boolean}> = ({p, s, seed, m, shop}) => {
   const mat = useMemo(() => {
-    const t = officeWin(seed).clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, Math.round(s[0] / 7)), Math.max(1, Math.round(s[1] / 9))); // smaller windows: people-sized, not house-sized
+    const t = officeWin(seed).clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, Math.round(s[0] / 8)), Math.max(1, Math.round(s[1] / 9.6))); // ~2.4 m a floor, windows the size of a door
     return new THREE.MeshStandardMaterial({map: t, normalMap: tex('concrete_pavement_nor_gl.jpg', [2, 4], false), normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.8});
   }, [seed, s[0], s[1]]); // eslint-disable-line react-hooks/exhaustive-deps
+  const relief = useMemo(() => kitRelief(s, seed, p[2] > 0 ? -1 : 1, m), [seed, s[0], s[1], s[2], p[2], m]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shopSign = useMemo(() => {
+    if (!shop || !WORLD.kit || !BRAND.on) return null;
+    const street = p[2] > 0 ? -1 : 1, fh = s[1] / (Math.max(1, Math.round(s[1] / 9.6)) * 4);
+    const g = brandPlate('shop', Math.min(3.4, s[0] * 0.45)); g.position.set(0, fh + 0.36, street * (s[2] / 2 + 0.19)); g.rotation.y = street > 0 ? 0 : Math.PI; return g;
+  }, [shop, s[0], s[1], s[2], p[2]]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (PROPS.kit) return (
+    <group position={p}>
+      <Ink width={0.06}><mesh material={mat} position={[0, s[1] / 2, 0]} castShadow receiveShadow><boxGeometry args={s} /></mesh></Ink>
+      <Ink width={0.05}><primitive object={relief} /></Ink>
+      {shopSign && <primitive object={shopSign} />}
+    </group>
+  );
   return (
     <group position={p}>
       <mesh material={mat} position={[0, s[1] / 2, 0]} castShadow receiveShadow><boxGeometry args={s} /></mesh>
@@ -480,6 +540,32 @@ const Block: React.FC<{p: V3; s: V3; seed: number; m: Mats}> = ({p, s, seed, m})
     </group>
   );
 };
+/** the kit's way to give a painted block depth (Builder, inked): a ledge standing out at every floor, a deep cornice, a darker
+ *  shop floor with a striped awning on the street side, and a few boxes and a water tank on the roof */
+const AWN = ['#c8202c', '#23395b', '#2f6b4f', '#d98b1f', '#6b3a7a'];
+const awnMats = AWN.map((c) => new THREE.MeshStandardMaterial({color: c, roughness: 0.75}));
+const shopMat = new THREE.MeshStandardMaterial({color: '#3a3430', roughness: 0.6});
+const shopGlass = new THREE.MeshStandardMaterial({color: '#2b4a60', roughness: 0.15, metalness: 0.3});
+const roofMat = new THREE.MeshStandardMaterial({color: '#8d8a84', roughness: 0.9});
+const tankMat = new THREE.MeshStandardMaterial({color: '#9a6a3e', roughness: 0.85});
+function kitRelief(s: V3, seed: number, street: number, m: Mats) {
+  const B = new Builder(), r = rnd(seed * 13 + 5), [w, h, d] = s;
+  const floors = Math.max(1, Math.round(h / 9.6)) * 4, fh = h / floors;
+  for (let k = 1; k < floors; k++) B.box(w + 0.3, 0.14, d + 0.3, m.stone, 0, k * fh + 0.05, 0, 0.03);          // a ledge at every floor
+  B.box(w + 0.7, 0.55, d + 0.7, m.stone, 0, h + 0.1, 0, 0.08); B.box(w + 0.45, 0.25, d + 0.45, m.stone, 0, h - 0.25, 0, 0.04);   // cornice
+  const zf = street * (d / 2);
+  B.box(w + 0.06, fh * 0.92, 0.12, shopMat, 0, fh * 0.46, zf, 0.03);                                                // shop floor front
+  const n = Math.max(2, Math.round(w / 3.2));
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + (i + 0.5) * (w / n);
+    B.box(w / n - 0.5, fh * 0.6, 0.06, shopGlass, x, fh * 0.42, zf + street * 0.07, 0.03);                         // shop windows
+  }
+  const am = awnMats[Math.floor(r() * awnMats.length)];
+  B.box(w * 0.92, 0.09, 1.1, am, 0, fh * 0.9, zf + street * 0.55, 0.03, [street * 0.28, 0, 0]);                    // awning
+  for (let i = 0; i < 1 + Math.floor(r() * 3); i++) B.box(1 + r() * 1.6, 0.8 + r() * 0.8, 1 + r() * 1.4, roofMat, (r() - 0.5) * (w - 3), h + 0.75, (r() - 0.5) * (d - 3), 0.06);   // roof boxes
+  if (r() < 0.5) { const x = (r() - 0.5) * (w - 4), z = (r() - 0.5) * (d - 4); B.cyl(0.9, 1.5, tankMat, x, h + 2.1, z, [0, 0, 0], 14); for (const [a, b] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) B.box(0.1, 1.1, 0.1, shopMat, x + a, h + 0.9, z + b, 0); }   // water tank
+  return B.done();
+}
 const CITY: {p: V3; s: V3}[] = (() => {
   const r = rnd(34), out: {p: V3; s: V3}[] = [];
   for (const side of [1, -1]) for (let i = 0; i < 11; i++) {
@@ -490,20 +576,25 @@ const CITY: {p: V3; s: V3}[] = (() => {
   }
   return out;
 })();
+/** the building behind the platoon at the end: its shop gets the page's name over the awning */
+const SHOP_I = (() => { let bi = -1, bd = 1e9; CITY.forEach((b, i) => { if (b.p[2] < 0 && b.p[2] > -46 && Math.abs(b.p[0] - MX) < bd) { bd = Math.abs(b.p[0] - MX); bi = i; } }); return bi; })();
 const CITY_TREES: TreeSpot[] = [1, -1].flatMap((s) => Array.from({length: 13}, (_, i) => ({p: [MX - 90 + i * 15, 0, s * 26] as V3, h: 7 + ((i * 7) % 3), kind: 'tree_small_02' as const, rot: i * 1.3 + s}))).filter((t) => Math.abs(t.p[0] - MX) > 12) // keep the bridge ends clear
   .concat([[-9.5, -30.5, 6.4], [5.6, -30, 7.2], [9.8, -27.5, 6]].map(([x, z, h], i) => ({p: [MX + x, 0, z] as V3, h, kind: 'tree_small_02' as const, rot: i * 2.1}))); // and a few behind the platoon
 const LAMPS = [1, -1].flatMap((s) => Array.from({length: 12}, (_, i) => MX - 66 + i * 12).filter((x) => Math.abs(x - MX) > 4)
   .map((x) => ({p: [x, 0, s * 14.3] as V3, s: 1.1, r: s > 0 ? Math.PI : 0})));
+/** kit: the riverside walk as painted stone flags, the embankment as painted ashlar (one pair, made on first use) */
+let QUAY: {wall: THREE.Material; pave: THREE.Material} | null = null;
+const kitQuay = () => (QUAY ??= {wall: paintedStone('#a39479', '#6b604f', 2.0, 71), pave: paintedStone('#b5a487', '#76694f', 3.2, 72)});
 export const City: React.FC<{m: Mats}> = ({m}) => (
   <group>
     {/* stone embankment walls and riverside walks */}
     {[1, -1].map((s) => (
       <group key={s}>
-        <mesh material={m.wall} position={[MX, BED / 2 + 0.1, s * 13.2]} receiveShadow castShadow><boxGeometry args={[200, -BED + 0.2, 0.8]} /></mesh>
-        <mesh material={m.pave} rotation={[-Math.PI / 2, 0, 0]} position={[MX, 0.02, s * 21]} receiveShadow><planeGeometry args={[200, 15]} /></mesh>
+        <mesh material={WORLD.kit ? kitQuay().wall : m.wall} position={[MX, BED / 2 + 0.1, s * 13.2]} receiveShadow castShadow><boxGeometry args={[200, -BED + 0.2, 0.8]} /></mesh>
+        <mesh material={WORLD.kit ? kitQuay().pave : m.pave} rotation={[-Math.PI / 2, 0, 0]} position={[MX, 0.02, s * 21]} receiveShadow><planeGeometry args={[200, 15]} /></mesh>
       </group>
     ))}
-    {CITY.map((b, i) => <Block key={i} p={b.p} s={b.s} seed={i} m={m} />)}
+    {CITY.map((b, i) => <Block key={i} p={b.p} s={b.s} seed={i} m={m} shop={i === SHOP_I} />)}
     {/* real street trees (Poly Haven tree_small_02) and riverside lamps (street_lamp_01) */}
     <FarWood spots={CITY_TREES} />
     <Instanced slug="street_lamp_01" items={LAMPS} shadow />
@@ -558,20 +649,21 @@ export const NewBridge: React.FC<{d: NewDeck; m: Mats; t: number}> = ({d, m, t})
   const damper = useMemo(() => new THREE.MeshStandardMaterial({color: '#e8b21c', roughness: 0.45, metalness: 0.3}), []);
   const rod = useMemo(() => new THREE.MeshStandardMaterial({color: '#e9edf0', roughness: 0.15, metalness: 1}), []);
   const armZ = useMemo(() => Array.from({length: 9}, (_, i) => -16 + i * 4), []);
-  // painted white steel (like the real footbridge): it stays light in shade instead of going near black
-  const paint = useMemo(() => new THREE.MeshStandardMaterial({color: '#eef1f4', roughness: 0.5, metalness: 0.1}), []);
+  const dampLabels = useMemo(() => new Map([0, 4].map((z) => { const g = brandPlate('label', 0.95); g.position.set(0.218, 0, -0.5); g.rotation.y = Math.PI / 2; return [z, g] as [number, THREE.Group]; })), []);
+  const signsNB = useMemo(() => [-1, 1].map((e) => { const g = standSign('MILLENNIUM BRIDGE', 3.0); g.position.set(3.7, 0, e * 22); g.rotation.y = e > 0 ? 0 : Math.PI; return g; }), []);
   return (
     <group position={[MX, 0, 0]}>
+      {WORLD.kit && signsNB.map((g, i) => <primitive key={i} object={g} />)}
       <mesh geometry={deck.g} material={m.alu} castShadow receiveShadow />
-      <mesh geometry={rail.g} material={paint} position={[-2.0, 0, 0]} />
-      <mesh geometry={railR.g} material={paint} position={[2.0, 0, 0]} />
+      <mesh geometry={rail.g} material={m.steel} position={[-2.0, 0, 0]} />
+      <mesh geometry={railR.g} material={m.steel} position={[2.0, 0, 0]} />
       {armZ.map((z) => {
         const x = newDeckX(z, d);
         return (
           <group key={z} position={[x, MDECK, z]}>
             {[-1, 1].map((s) => (
               <group key={s}>
-                <mesh material={paint} position={[s * 2.4, -0.25, 0]} rotation={[0, 0, s * 0.5]} castShadow><boxGeometry args={[0.12, 1.1, 0.12]} /></mesh>
+                <mesh material={m.steel} position={[s * 2.4, -0.25, 0]} rotation={[0, 0, s * 0.5]} castShadow><boxGeometry args={[0.12, 1.1, 0.12]} /></mesh>
                 <mesh material={glass} position={[s * 2.0, 0.55, 0]}><boxGeometry args={[0.03, 1.05, 3.9]} /></mesh>
               </group>
             ))}
@@ -584,6 +676,7 @@ export const NewBridge: React.FC<{d: NewDeck; m: Mats; t: number}> = ({d, m, t})
                   <mesh material={damper} rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.2, 0.2, 2.0, 20]} /></mesh>
                   <mesh material={rod} position={[0, 0, 1.6]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.06, 0.06, 1.3, 12]} /></mesh>
                   <mesh material={rod} position={[0, 0.24, 0]}><boxGeometry args={[0.08, 0.3, 0.3]} /></mesh>
+                  {WORLD.kit && BRAND.on && s > 0 && dampLabels.has(z) && <primitive object={dampLabels.get(z)!} />}
                 </group>
               );
             })}
@@ -591,7 +684,7 @@ export const NewBridge: React.FC<{d: NewDeck; m: Mats; t: number}> = ({d, m, t})
         );
       })}
       {[-1, 1].map((s) => (
-        <Tube key={s} id={`mc${s}`} r={0.05} m={paint}
+        <Tube key={s} id={`mc${s}`} r={0.05} m={m.steel}
           pts={Array.from({length: 9}, (_, i) => { const z = -MHALF - 2 + i * ((2 * MHALF + 4) / 8); return new THREE.Vector3(s * 2.75 + newDeckX(z, d), MDECK - 0.75 - 0.35 * Math.sin((Math.PI * i) / 8), z); })} />
       ))}
       {/* two river piers */}
@@ -608,12 +701,29 @@ export const NewBridge: React.FC<{d: NewDeck; m: Mats; t: number}> = ({d, m, t})
 };
 
 /** splash: a white crown of drops thrown up where the deck hits the water */
+const dropTexKit = () => canvasTex('drop34k', 128, 128, (c) => {
+  const g = c.createRadialGradient(56, 56, 1, 64, 64, 60);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.62, 'rgba(244,250,253,0.95)'); g.addColorStop(0.8, 'rgba(200,226,240,0.55)'); g.addColorStop(1, 'rgba(200,226,240,0)');
+  c.fillStyle = g; c.fillRect(0, 0, 128, 128);
+});
 const dropTex = () => canvasTex('drop34', 128, 128, (c) => {
   const g = c.createRadialGradient(64, 64, 2, 64, 64, 62);
   g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.5, 'rgba(235,245,250,0.75)'); g.addColorStop(1, 'rgba(220,235,245,0)');
   c.fillStyle = g; c.fillRect(0, 0, 128, 128);
 });
-export const Splash: React.FC<{t: number; t0: number; pos: V3; n?: number; size?: number}> = ({t, t0, pos, n = 70, size = 1}) => {
+/** the wash after the splash (kit): a ring of broken foam with clear water inside it, not a solid white disc */
+const foamTex = () => canvasTex('foam34', 512, 512, (c) => {
+  const r = rnd(4242); c.clearRect(0, 0, 512, 512);
+  for (let i = 0; i < 900; i++) {
+    const a = r() * Math.PI * 2, d = 256 * (0.55 + 0.42 * Math.sqrt(r())), x = 256 + Math.cos(a) * d, y = 256 + Math.sin(a) * d, s = 3 + r() * 11;
+    const edge = 1 - Math.abs(d / 256 - 0.8) / 0.25;
+    c.fillStyle = `rgba(255,255,255,${(0.25 + 0.6 * r()) * Math.max(0, edge)})`; c.beginPath(); c.ellipse(x, y, s, s * (0.5 + r() * 0.5), a, 0, 7); c.fill();
+  }
+  for (let i = 0; i < 160; i++) { const a = r() * 6.28, d = 256 * r() * 0.6, x = 256 + Math.cos(a) * d, y = 256 + Math.sin(a) * d; // a few bubbles left inside
+    c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.arc(x, y, 1.5 + r() * 3, 0, 7); c.fill(); }
+});
+export const Splash: React.FC<{t: number; t0: number; pos: V3; n?: number; size?: number}> = ({t, t0, pos, n: n0 = 70, size = 1}) => {
+  const n = PROPS.kit ? Math.round(n0 * 1.8) : n0;
   const k = t - t0;
   if (k < 0 || k > 2.2) return null;
   const r = rnd(77);
@@ -624,13 +734,13 @@ export const Splash: React.FC<{t: number; t0: number; pos: V3; n?: number; size?
     const x = pos[0] + Math.cos(a) * sp * k * (0.6 + r() * 0.8), z = pos[2] + Math.sin(a) * sp * k * 0.9;
     const y = pos[1] + up * k - 4.9 * k * k;
     if (y < WY - 0.2) continue;
-    const s = (0.25 + 0.5 * (i % 5) / 4) * size * (1 + k);
-    out.push(<sprite key={i} position={[x, y, z]} scale={[s, s, 1]}><spriteMaterial map={dropTex()} transparent opacity={0.9 * (1 - k / life)} depthWrite={false} /></sprite>);
+    const s = PROPS.kit ? (0.1 + 0.24 * (i % 5) / 4) * size * (1 + 0.5 * k) : (0.25 + 0.5 * (i % 5) / 4) * size * (1 + k);
+    out.push(<sprite key={i} position={[x, y, z]} scale={[s, s, 1]}><spriteMaterial map={PROPS.kit ? dropTexKit() : dropTex()} transparent opacity={0.9 * (1 - k / life)} depthWrite={false} /></sprite>);
   }
   // the low white wash spreading over the water
   const ring = clamp(k / 1.6);
   out.push(<mesh key="ring" position={[pos[0], WY + 0.03, pos[2]]} rotation={[-Math.PI / 2, 0, 0]} scale={[2 + ring * 9 * size, 2 + ring * 6 * size, 1]}>
-    <circleGeometry args={[1, 40]} /><meshBasicMaterial map={dropTex()} transparent opacity={0.75 * (1 - ring)} depthWrite={false} />
+    <circleGeometry args={[1, 40]} /><meshBasicMaterial map={WORLD.kit ? foamTex() : dropTex()} transparent opacity={(WORLD.kit ? 0.9 : 0.75) * (1 - ring)} depthWrite={false} />
   </mesh>);
   return <>{out}</>;
 };
