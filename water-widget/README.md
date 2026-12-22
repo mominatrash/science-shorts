@@ -6,11 +6,19 @@
 
 </div>
 
+<div dir="rtl">
+
+## بدون Claude: على أي جوال
+
+**[افتح Water Glasses](https://htmlpreview.github.io/?https://github.com/mominatrash/science-shorts/blob/claude/awesome-meitner-e91in7/water-widget/app.html)**، وبعدين من المتصفح اختار "إضافة إلى الشاشة الرئيسية".
+
+</div>
+
 ![Water Glasses widget](preview.png)
 
 <div dir="rtl">
 
-## كيف تركّبه؟
+## وجت حقيقي على الآيفون (بده Claude)
 
 1. انسخ النص اللي بالمربع تحت (زر النسخ فوق المربع).
 2. افتح محادثة جديدة بتطبيق Claude على الآيفون، الزقه وابعته.
