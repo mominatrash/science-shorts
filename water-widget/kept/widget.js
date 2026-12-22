@@ -8,22 +8,16 @@ const START = { maxWidth: "infinity", frameAlign: "leading" };
 
 const DAY = 86400000;
 const dayAt = (year, month, day) => Date.UTC(year, month - 1, day) / DAY;
-const FORMATS = new Map(), formatOf = (locale, options) => { const key = locale + JSON.stringify(options); if (!FORMATS.has(key)) FORMATS.set(key, new Intl.DateTimeFormat(locale, options)); return FORMATS.get(key); };
-const dayOf = (when, zone) => {
-  if (typeof when === "string" && /^\d{4}-\d{2}-\d{2}([T ][\d:.]+)?$/.test(when)) return dayAt(+when.slice(0, 4), +when.slice(5, 7), +when.slice(8, 10));
-  if (typeof when === "number" && Math.abs(when) < 1e7) return when;
-  const date = new Date(typeof when === "number" && when >= 1e9 && when < 4e9 ? when * 1000 : when ?? NaN), p = {};
-  if (isNaN(date)) return NaN;
-  for (const { type, value } of formatOf("en-US", { timeZone: zone, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(date)) p[type] = +value;
-  return dayAt(p.year, p.month, p.day);
-};
-const partsOf = day => { const d = new Date(day * DAY); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, n: d.getUTCDate(), weekday: d.getUTCDay() }; };
-const hourOf = (ms, zone) => Number(formatOf("en-US", { timeZone: zone, hour: "numeric", hourCycle: "h23" }).format(new Date(ms)));
+const weekdayOf = day => new Date(day * DAY).getUTCDay();
 
-const todayKey = ctx => dayOf(ctx.now, ctx.timeZone);
+// Speed: the day and the hour come from the phone's own clock, once for each picture, with no Intl (slow to start at each tap)
+let seen = {};
+const clockOf = ctx => { if (seen.now !== ctx.now) { const d = new Date(ctx.now); seen = { now: ctx.now, day: dayAt(d.getFullYear(), d.getMonth() + 1, d.getDate()), hour: d.getHours() }; } return seen; };
+const todayKey = ctx => clockOf(ctx).day;
 const today = ctx => ctx.state.log[todayKey(ctx)] ?? 0;
 const hourAt = i => FIRST + EVERY * i;
-const due = ctx => Array.from({ length: GOAL }, (_, i) => hourAt(i)).filter(h => h <= hourOf(ctx.now, ctx.timeZone)).length;
+const dueAt = hour => Math.max(0, Math.min(GOAL, Math.floor((hour - FIRST) / EVERY) + 1));
+const due = ctx => dueAt(clockOf(ctx).hour);
 const amount = ml => (ml < 1000 ? ml + " ml" : +(ml / 1000).toFixed(2) + " L");
 const shortHour = (ctx, h) => String(ctx.units.hours === 12 ? ((h + 11) % 12) + 1 : h);
 const clock = (ctx, h) => (ctx.units.hours === 12 ? shortHour(ctx, h) + (h < 12 ? " AM" : " PM") : h + ":00");
@@ -64,7 +58,7 @@ const NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
 function week(ctx, h, w = 18) {
   const now = todayKey(ctx);
   return HStack({ spacing: 0, maxWidth: "infinity" }, [6, 5, 4, 3, 2, 1, 0].map(i => {
-    const got = ctx.state.log[now - i] ?? 0, d = partsOf(now - i).weekday;
+    const got = ctx.state.log[now - i] ?? 0, d = weekdayOf(now - i);
     return VStack({ spacing: 6, maxWidth: "infinity" },
       ZStack({ align: "bottom", width: w, height: h, frameAlign: "bottom" }, Capsule({ width: w, height: Math.max(w, h * Math.min(got, GOAL) / GOAL), fill: got ? WATER : EMPTY })),
       t(NAMES[d][0], 13, i ? "regular" : "bold", { color: i ? SOFT : INK, label: NAMES[d] + ", " + got + " of " + GOAL }));
@@ -74,32 +68,36 @@ const fullDays = ctx => { const now = todayKey(ctx), k = range(0, 7).filter(i =>
 const weekHead = ctx => HStack({ spacing: 8 }, t("Last 7 days", 17, "semibold", START), soft(fullDays(ctx)));
 
 const top = n => HStack({ spacing: 8, align: "bottom" }, hero(n, 48), Spacer({ minLength: 8 }), VStack({ align: "trailing", spacing: 2 }, soft("You drank"), t(amount(n * CUP), 20, "semibold", { contentTransition: "numericText" })));
-const foot = (ctx, n) => HStack({ spacing: 8, align: "bottom", margin: { trailing: -4, bottom: -4 } },
-  VStack({ align: "leading", spacing: 7, padding: { bottom: 5 }, ...START }, t(verdict(ctx, n), 15, "semibold"), soft(next(ctx, n))), undo(n, 40), add(40, { padding: { horizontal: 16 } }));
+const foot = (ctx, n) => VStack({ spacing: 8, margin: { horizontal: -4, bottom: -4 } },
+  HStack({ spacing: 8, padding: { horizontal: 4 } }, t(verdict(ctx, n), 15, "semibold", START), soft(n < due(ctx) ? "Since " + clock(ctx, hourAt(n)) : next(ctx, n))),
+  HStack({ spacing: 8 }, undo(n, 44), add(44, { maxWidth: "infinity" })));
 
 widget = {
   layout: 2,
   initialState: { log: {} },
   refreshMinutes: 360,
-  // A picture ahead at midnight and at the hour of each glass
+  // Speed: iOS draws each picture ahead again at every tap. So only the next 6 moments when the picture really changes
   timeline(ctx) {
-    const d = new Date(ctx.now);
-    return Array.from({ length: 36 }, (_, i) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours() + i + 1))
-      .filter(at => at.getHours() === 0 || (at.getHours() >= FIRST && (at.getHours() - FIRST) % EVERY === 0))
-      .map(at => ({ at: at.getTime() + 1000, state: {} }));
+    const d = new Date(ctx.now), n = today(ctx), list = [];
+    for (let i = 1; i <= 48 && list.length < 6; i++) {
+      const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours() + i), h = at.getHours();
+      const drunk = at.getDate() === d.getDate() ? n : 0;
+      if (h === 0 || (dueAt(h) > dueAt(h - 1) && dueAt(h) > drunk)) list.push({ at: at.getTime() + 1000, state: {} });
+    }
+    return list;
   },
   relevantNow: ctx => today(ctx) < due(ctx),
   actions: {
     add(ctx) {
-      const key = todayKey(ctx);
-      ctx.state.log[key] = Math.min(40, today(ctx) + 1);
-      for (const k of Object.keys(ctx.state.log)) if (+k < key - 60) delete ctx.state.log[k];
+      const key = todayKey(ctx), n = today(ctx);
+      ctx.state.log[key] = Math.min(40, n + 1);
+      if (n === 0) for (const k of Object.keys(ctx.state.log)) if (+k < key - 60) delete ctx.state.log[k];
     },
     undo(ctx) { if (today(ctx) > 0) ctx.state.log[todayKey(ctx)] = today(ctx) - 1; },
   },
   render(ctx) {
     const n = today(ctx), f = ctx.family, gap = () => Spacer({ minLength: 4 });
-    const root = { containerBackground: { linear: [GROUND, GROUND] }, tint: INK, color: INK, design: "rounded", padding: 4, spacing: 0, ...FULL };
+    const root = { containerBackground: { linear: [GROUND, GROUND] }, tint: INK, color: INK, design: "rounded", padding: 4, spacing: 0, animation: { curve: "snappy", duration: 0.15, value: n }, ...FULL };
     if (f === "small") return VStack({ ...root, align: "leading" },
       VStack({ align: "leading", spacing: 0, ...START }, hero(n, 28, 13), soft(next(ctx, n), 13, START)), gap(),
       glasses(ctx, n, 0, GOAL, 11, 13, false), gap(),
@@ -108,15 +106,15 @@ widget = {
       HStack({ spacing: 0, align: "top" },
         VStack({ align: "leading", width: 130, frameAlign: "leading" }, hero(n, 34)), Spacer({ minLength: 8 }),
         VStack({ align: "trailing", spacing: 6, margin: { trailing: -4, top: -4 } },
-          HStack({ spacing: 8 }, undo(n, 40), add(40, { padding: { horizontal: 14 } })),
+          HStack({ spacing: 8 }, undo(n, 40), add(40, { width: 118 })),
           soft(next(ctx, n), 13, { padding: { trailing: 4 } }))),
       gap(), glasses(ctx, n, 0, GOAL, 24, 28));
     if (f === "extraWide") return HStack({ ...root, spacing: 32 },
-      VStack({ spacing: 0, ...FULL }, top(n), gap(), grid(ctx, n, 40, 46), gap(), foot(ctx, n)),
+      VStack({ spacing: 0, ...FULL }, top(n), gap(), grid(ctx, n, 40, 44), gap(), foot(ctx, n)),
       VStack({ spacing: 0, ...FULL }, weekHead(ctx), gap(), week(ctx, 236, 28)));
     if (f === "extraLarge") return VStack({ ...root },
       top(n), gap(), grid(ctx, n, 48, 56), gap(), weekHead(ctx), Spacer({ minLength: 8, maxHeight: 14 }), week(ctx, 80), gap(), foot(ctx, n));
-    return VStack({ ...root }, top(n), gap(), grid(ctx, n, 44, 50), gap(), foot(ctx, n));
+    return VStack({ ...root }, top(n), gap(), grid(ctx, n, 40, 44), gap(), foot(ctx, n));
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
