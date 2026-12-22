@@ -3,7 +3,7 @@ const CUP = 250, PLAN = [[8, "Wake up"], [10, "Morning"], [12, "Midday"], [13, "
 const GOAL = PLAN.length;
 
 const P = (light, dark) => ({ light, dark });
-const GROUND = P("#0B55D9", "#0B2257"), INK = "#FFFFFF", SOFT = "#FFFFFFE6", WATER = P("#8CE9FF", "#63D4FF"), EMPTY = { color: "#FFFFFF", opacity: 0.24 };
+const GROUND = P("#2BD4B4", "#063F37"), INK = P("#04332D", "#FFFFFF"), SOFT = P("#04332DE6", "#FFFFFFE6"), WATER = P("#FFFFFF", "#4FE8CB"), EMPTY = { color: INK, opacity: 0.26 };
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const START = { maxWidth: "infinity", frameAlign: "leading" };
 
@@ -20,8 +20,7 @@ const hourAt = i => PLAN[i][0], nameAt = i => PLAN[i][1];
 const dueAt = hour => PLAN.filter(([h]) => h <= hour).length;
 const due = ctx => dueAt(clockOf(ctx).hour);
 const amount = ml => (ml < 1000 ? ml + " ml" : +(ml / 1000).toFixed(2) + " L");
-const shortHour = (ctx, h) => String(ctx.units.hours === 12 ? ((h + 11) % 12) + 1 : h);
-const clock = (ctx, h) => (ctx.units.hours === 12 ? shortHour(ctx, h) + (h < 12 ? " AM" : " PM") : h + ":00");
+const clock = (ctx, h, gap = " ") => ((h + 11) % 12) + 1 + gap + (h < 12 ? "AM" : "PM");   // always with AM or PM
 const left = n => Math.max(0, GOAL - n) * CUP;
 
 const t = (s, font, weight = "regular", o = {}) => Text(String(s), { font, weight, color: INK, lineLimit: 1, ...o });
@@ -44,12 +43,12 @@ const range = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
 const glasses = (ctx, n, from, to, w, h, hours = true) => HStack({ spacing: 0, maxWidth: "infinity" }, range(from, to).map(i =>
   VStack({ spacing: 4, maxWidth: "infinity", label: nameAt(i) + " glass, " + clock(ctx, hourAt(i)) + (i < n ? ", done" : ", not yet") },
     glass(w, h, i < n),
-    hours ? t(shortHour(ctx, hourAt(i)), 13, i === n ? "bold" : "regular", { color: i === n ? INK : SOFT }) : null)));
+    hours ? t(clock(ctx, hourAt(i), "\n"), 13, i === n ? "bold" : "regular", { lineLimit: 2, textAlign: "center", color: i === n ? INK : SOFT }) : null)));
 // The day's plan: each glass with its hour and its moment. The next one is bold
 const planRow = (ctx, n, from, to, w, h) => HStack({ spacing: 0, maxWidth: "infinity" }, range(from, to).map(i =>
   VStack({ spacing: 4, maxWidth: "infinity", label: nameAt(i) + " glass, " + clock(ctx, hourAt(i)) + (i < n ? ", done" : ", not yet") },
     glass(w, h, i < n),
-    t(shortHour(ctx, hourAt(i)), 13, i === n ? "bold" : "regular"),
+    t(clock(ctx, hourAt(i)), 13, i === n ? "bold" : "regular"),
     t(nameAt(i), 13, i === n ? "bold" : "regular", { color: i === n ? INK : SOFT }))));
 const grid = (ctx, n, w, h) => VStack({ spacing: 8 }, planRow(ctx, n, 0, 4, w, h), planRow(ctx, n, 4, 8, w, h));
 
@@ -116,7 +115,7 @@ widget = {
         VStack({ align: "trailing", spacing: 6, margin: { trailing: -4, top: -4 } },
           HStack({ spacing: 8 }, undo(n, 40), add(40, { width: 118 })),
           soft(next(ctx, n), 13, { padding: { trailing: 4 } }))),
-      gap(), glasses(ctx, n, 0, GOAL, 24, 28));
+      gap(), glasses(ctx, n, 0, GOAL, 27, 23));
     if (f === "extraWide") return HStack({ ...root, spacing: 32 },
       VStack({ spacing: 0, ...FULL }, top(n), gap(), grid(ctx, n, 32, 34), gap(), foot(ctx, n)),
       VStack({ spacing: 0, ...FULL }, weekHead(ctx), gap(), week(ctx, 236, 28)));

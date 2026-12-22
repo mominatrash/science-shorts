@@ -1,15 +1,15 @@
 {
- "skill": "f20da9d1.977785ce",
+ "skill": "f20da9d1.10bedfee",
  "harness": "1.1",
  "name": "Water Glasses",
- "prompt": "اعمل لي وجت على جوالي يساعدني بإني أشرب كفاية من المية كل يوم، ويكون موضح كل شيء كم باقي وقديش أشرب كل شيء. خليها إنجليزي عادي. Respond to my taps as fast as possible. اختار لون افضل. وقسم كل كاسة مع وقت معين من اليوم اذا هو موصى به يعني علميا.",
+ "prompt": "اعمل لي وجت على جوالي يساعدني بإني أشرب كفاية من المية كل يوم، ويكون موضح كل شيء كم باقي وقديش أشرب كل شيء. خليها إنجليزي عادي. Respond to my taps as fast as possible. اختار لون افضل. وقسم كل كاسة مع وقت معين من اليوم اذا هو موصى به يعني علميا. ضيف am و pm. خلي اللون تركوازي مايل للأخضر.",
  "look": {
   "level": 3,
   "style": "Eight glasses",
   "idea": "How much water is left and the next glass",
   "hero": "The amount left today, over eight glasses that fill",
   "archetype": "tiles",
-  "palette": "clear deep blue, white ink, light sky-blue water",
+  "palette": "bright turquoise leaning to green, dark green ink, white water",
   "type": "rounded"
  },
  "hosts": [],
