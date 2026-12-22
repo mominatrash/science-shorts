@@ -1,5 +1,6 @@
-// The goal: 8 glasses of 250 ml, one every 2 hours from 8 AM
-const GOAL = 8, CUP = 250, FIRST = 8, EVERY = 2;
+// The goal: 8 glasses of 250 ml. Each has its moment: spread over the day, tied to waking and meals, the last one well before sleep
+const CUP = 250, PLAN = [[8, "Wake up"], [10, "Morning"], [12, "Midday"], [13, "Lunch"], [15, "Afternoon"], [17, "Evening"], [19, "Dinner"], [20, "Last one"]];
+const GOAL = PLAN.length;
 
 const P = (light, dark) => ({ light, dark });
 const GROUND = P("#0B55D9", "#0B2257"), INK = "#FFFFFF", SOFT = "#FFFFFFE6", WATER = P("#8CE9FF", "#63D4FF"), EMPTY = { color: "#FFFFFF", opacity: 0.24 };
@@ -15,8 +16,8 @@ let seen = {};
 const clockOf = ctx => { if (seen.now !== ctx.now) { const d = new Date(ctx.now); seen = { now: ctx.now, day: dayAt(d.getFullYear(), d.getMonth() + 1, d.getDate()), hour: d.getHours() }; } return seen; };
 const todayKey = ctx => clockOf(ctx).day;
 const today = ctx => ctx.state.log[todayKey(ctx)] ?? 0;
-const hourAt = i => FIRST + EVERY * i;
-const dueAt = hour => Math.max(0, Math.min(GOAL, Math.floor((hour - FIRST) / EVERY) + 1));
+const hourAt = i => PLAN[i][0], nameAt = i => PLAN[i][1];
+const dueAt = hour => PLAN.filter(([h]) => h <= hour).length;
 const due = ctx => dueAt(clockOf(ctx).hour);
 const amount = ml => (ml < 1000 ? ml + " ml" : +(ml / 1000).toFixed(2) + " L");
 const shortHour = (ctx, h) => String(ctx.units.hours === 12 ? ((h + 11) % 12) + 1 : h);
@@ -28,8 +29,8 @@ const soft = (s, font = 15, o = {}) => t(s, font, "regular", { color: SOFT, ...o
 
 // When the next glass is
 function next(ctx, n) {
-  if (n >= GOAL) return "Tomorrow " + clock(ctx, FIRST);
-  return n < due(ctx) ? "Drink one now" : "Next at " + clock(ctx, hourAt(n));
+  if (n >= GOAL) return "Tomorrow " + clock(ctx, hourAt(0));
+  return n < due(ctx) ? "Drink one now" : nameAt(n) + " · " + clock(ctx, hourAt(n));
 }
 function verdict(ctx, n) {
   const late = due(ctx) - n;
@@ -37,13 +38,20 @@ function verdict(ctx, n) {
 }
 
 // One glass: full once you drank it
-const glass = (w, h, full) => Path({ d: [["M", 0, 0], ["L", 1, 0], ["L", 0.86, 0.9], ["Q", 0.84, 1, 0.72, 1], ["L", 0.28, 1], ["Q", 0.16, 1, 0.14, 0.9], ["Z"]], width: w, height: h, fill: full ? WATER : EMPTY, accentable: full });
+const CUP_SHAPE = [["M", 0, 0], ["L", 1, 0], ["L", 0.86, 0.9], ["Q", 0.84, 1, 0.72, 1], ["L", 0.28, 1], ["Q", 0.16, 1, 0.14, 0.9], ["Z"]];
+const glass = (w, h, full) => Path({ d: CUP_SHAPE, width: w, height: h, fill: full ? WATER : EMPTY, accentable: full });
 const range = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
 const glasses = (ctx, n, from, to, w, h, hours = true) => HStack({ spacing: 0, maxWidth: "infinity" }, range(from, to).map(i =>
-  VStack({ spacing: 4, maxWidth: "infinity", label: "Glass at " + clock(ctx, hourAt(i)) + (i < n ? ", done" : ", not yet") },
+  VStack({ spacing: 4, maxWidth: "infinity", label: nameAt(i) + " glass, " + clock(ctx, hourAt(i)) + (i < n ? ", done" : ", not yet") },
     glass(w, h, i < n),
     hours ? t(shortHour(ctx, hourAt(i)), 13, i === n ? "bold" : "regular", { color: i === n ? INK : SOFT }) : null)));
-const grid = (ctx, n, w, h) => VStack({ spacing: 12 }, glasses(ctx, n, 0, 4, w, h), glasses(ctx, n, 4, 8, w, h));
+// The day's plan: each glass with its hour and its moment. The next one is bold
+const planRow = (ctx, n, from, to, w, h) => HStack({ spacing: 0, maxWidth: "infinity" }, range(from, to).map(i =>
+  VStack({ spacing: 4, maxWidth: "infinity", label: nameAt(i) + " glass, " + clock(ctx, hourAt(i)) + (i < n ? ", done" : ", not yet") },
+    glass(w, h, i < n),
+    t(shortHour(ctx, hourAt(i)), 13, i === n ? "bold" : "regular"),
+    t(nameAt(i), 13, i === n ? "bold" : "regular", { color: i === n ? INK : SOFT }))));
+const grid = (ctx, n, w, h) => VStack({ spacing: 8 }, planRow(ctx, n, 0, 4, w, h), planRow(ctx, n, 4, 8, w, h));
 
 const hero = (n, font, label = 15) => VStack({ align: "leading", spacing: 2 },
   soft(n >= GOAL ? "You drank" : "Left today", label),
@@ -69,13 +77,13 @@ const weekHead = ctx => HStack({ spacing: 8 }, t("Last 7 days", 17, "semibold", 
 
 const top = n => HStack({ spacing: 8, align: "bottom" }, hero(n, 48), Spacer({ minLength: 8 }), VStack({ align: "trailing", spacing: 2 }, soft("You drank"), t(amount(n * CUP), 20, "semibold", { contentTransition: "numericText" })));
 const foot = (ctx, n) => VStack({ spacing: 8, margin: { horizontal: -4, bottom: -4 } },
-  HStack({ spacing: 8, padding: { horizontal: 4 } }, t(verdict(ctx, n), 15, "semibold", START), soft(n < due(ctx) ? "Since " + clock(ctx, hourAt(n)) : next(ctx, n))),
+  HStack({ spacing: 8, padding: { horizontal: 4 } }, t(verdict(ctx, n), 15, "semibold", START), soft(n < due(ctx) ? nameAt(n) + " · " + clock(ctx, hourAt(n)) : next(ctx, n))),
   HStack({ spacing: 8 }, undo(n, 44), add(44, { maxWidth: "infinity" })));
 
 widget = {
   layout: 2,
   initialState: { log: {} },
-  refreshMinutes: 360,
+  refreshMinutes: 300,
   // Speed: iOS draws each picture ahead again at every tap. So only the next 6 moments when the picture really changes
   timeline(ctx) {
     const d = new Date(ctx.now), n = today(ctx), list = [];
@@ -110,11 +118,11 @@ widget = {
           soft(next(ctx, n), 13, { padding: { trailing: 4 } }))),
       gap(), glasses(ctx, n, 0, GOAL, 24, 28));
     if (f === "extraWide") return HStack({ ...root, spacing: 32 },
-      VStack({ spacing: 0, ...FULL }, top(n), gap(), grid(ctx, n, 40, 44), gap(), foot(ctx, n)),
+      VStack({ spacing: 0, ...FULL }, top(n), gap(), grid(ctx, n, 32, 34), gap(), foot(ctx, n)),
       VStack({ spacing: 0, ...FULL }, weekHead(ctx), gap(), week(ctx, 236, 28)));
     if (f === "extraLarge") return VStack({ ...root },
-      top(n), gap(), grid(ctx, n, 48, 56), gap(), weekHead(ctx), Spacer({ minLength: 8, maxHeight: 14 }), week(ctx, 80), gap(), foot(ctx, n));
-    return VStack({ ...root }, top(n), gap(), grid(ctx, n, 40, 44), gap(), foot(ctx, n));
+      top(n), gap(), grid(ctx, n, 44, 44), gap(), weekHead(ctx), Spacer({ minLength: 8, maxHeight: 14 }), week(ctx, 80), gap(), foot(ctx, n));
+    return VStack({ ...root }, top(n), gap(), grid(ctx, n, 32, 34), gap(), foot(ctx, n));
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {

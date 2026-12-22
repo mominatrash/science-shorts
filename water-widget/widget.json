@@ -1,8 +1,8 @@
 {
- "skill": "f20da9d1.3bab2a17",
+ "skill": "f20da9d1.977785ce",
  "harness": "1.1",
  "name": "Water Glasses",
- "prompt": "اعمل لي وجت على جوالي يساعدني بإني أشرب كفاية من المية كل يوم، ويكون موضح كل شيء كم باقي وقديش أشرب كل شيء. خليها إنجليزي عادي. Respond to my taps as fast as possible. اختار لون افضل.",
+ "prompt": "اعمل لي وجت على جوالي يساعدني بإني أشرب كفاية من المية كل يوم، ويكون موضح كل شيء كم باقي وقديش أشرب كل شيء. خليها إنجليزي عادي. Respond to my taps as fast as possible. اختار لون افضل. وقسم كل كاسة مع وقت معين من اليوم اذا هو موصى به يعني علميا.",
  "look": {
   "level": 3,
   "style": "Eight glasses",
@@ -20,7 +20,7 @@
   {
    "kind": "clock",
    "origin": "inferred",
-   "every": 120
+   "every": 60
   }
  ]
 }
