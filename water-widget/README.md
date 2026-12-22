@@ -2,15 +2,7 @@
 
 <div dir="rtl">
 
-وجت للآيفون بيذكّرك كم باقي عليك مية اليوم: 8 كاسات، كل كاسة 250 مل، ولكل كاسة وقتها.
-
-</div>
-
-<div dir="rtl">
-
-## بدون Claude: على أي جوال
-
-**[افتح Water Glasses](https://htmlpreview.github.io/?https://github.com/mominatrash/science-shorts/blob/claude/awesome-meitner-e91in7/water-widget/app.html)**، وبعدين من المتصفح اختار "إضافة إلى الشاشة الرئيسية".
+وجت على شاشة الآيفون بيبين كم باقي عليك مية اليوم: 8 كاسات، كل كاسة 250 مل ولها وقتها. بدون Claude وبدون اشتراك.
 
 </div>
 
@@ -18,153 +10,174 @@
 
 <div dir="rtl">
 
-## وجت حقيقي على الآيفون (بده Claude)
+## التركيب (مرة وحدة)
 
-1. انسخ النص اللي بالمربع تحت (زر النسخ فوق المربع).
-2. افتح محادثة جديدة بتطبيق Claude على الآيفون، الزقه وابعته.
-3. لما يخلص، اضغط مطوّل على الشاشة الرئيسية، ثم Edit، ثم Add Widget، وأضف "Widgets" من Claude واختار Water Glasses.
+1. نزّل **[Scriptable](https://apps.apple.com/app/scriptable/id1405459188)** من App Store. مجاني، وبده iOS 17 أو أحدث.
+2. انسخ الكود اللي تحت من زر النسخ على زاوية المربع.
+3. افتح Scriptable، اضغط **+**، الزق الكود، وسمّيه **Water Glasses**.
+4. على الشاشة الرئيسية: ضغطة طويلة، ثم **Edit**، ثم **Add Widget**، ثم **Scriptable**، واختار الحجم.
+5. ضغطة طويلة على الوجت، ثم **Edit Widget**:
+   - **Script**: اختار Water Glasses
+   - **When Interacting**: اختار **Run Script** (ضروري عشان الأزرار تشتغل)
 
-**بدك:** iOS 26.4 أو أحدث، وأحدث نسخة من تطبيق Claude، واشتراك Pro أو Max أو Ultra.
+بعدها اضغط **+ 250 ml** كل ما تشرب كاسة. السهم بيرجّع آخر ضغطة، والعدّاد بيبدأ من جديد كل يوم.
 
 </div>
 
-```text
-Make me a Home Screen widget for my iPhone called "Water Glasses". Use this widget.js exactly as it is, do not redesign it:
+```js
+// Water Glasses: a Home Screen widget for the free Scriptable app (1.8 or later).
+// 8 glasses of 250 ml, each with its moment of the day. All data stays on this iPhone.
+const CUP = 250;
+const PLAN = [[8, "Wake up"], [10, "Morning"], [12, "Midday"], [13, "Lunch"], [15, "Afternoon"], [17, "Evening"], [19, "Dinner"], [20, "Last one"]];
+const GOAL = PLAN.length, KEY = "water-glasses";
 
-// The goal: 8 glasses of 250 ml. Each has its moment: spread over the day, tied to waking and meals, the last one well before sleep
-const CUP = 250, PLAN = [[8, "Wake up"], [10, "Morning"], [12, "Midday"], [13, "Lunch"], [15, "Afternoon"], [17, "Evening"], [19, "Dinner"], [20, "Last one"]];
-const GOAL = PLAN.length;
+const WHITE = new Color("#FFFFFF"), SOFT = new Color("#FFFFFF", 0.9), TEAL = new Color("#046A7E");
+const GROUND = Color.dynamic(TEAL, new Color("#06323D"));
 
-const P = (light, dark) => ({ light, dark });
-const GROUND = P("#046A7E", "#06323D"), INK = "#FFFFFF", SOFT = "#FFFFFFE6", WATER = P("#8DEBFA", "#5FD3E6"), EMPTY = { color: "#FFFFFF", opacity: 0.24 };
-const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
-const START = { maxWidth: "infinity", frameAlign: "leading" };
+// Today's count. A new day starts again at 0
+const now = new Date(), hour = now.getHours();
+const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].join("-");
+let saved = {};
+try { if (Keychain.contains(KEY)) saved = JSON.parse(Keychain.get(KEY)); } catch (e) {}
+let n = saved.day === today ? saved.count : 0;
 
-const DAY = 86400000;
-const dayAt = (year, month, day) => Date.UTC(year, month - 1, day) / DAY;
-const weekdayOf = day => new Date(day * DAY).getUTCDay();
+// A tap on a button runs this script again with the button's id
+const tapped = args.widgetAction ? args.widgetAction.id : null;
+if (tapped === "add") n = Math.min(40, n + 1);
+if (tapped === "undo") n = Math.max(0, n - 1);
+if (tapped) Keychain.set(KEY, JSON.stringify({ day: today, count: n }));
 
-// Speed: the day and the hour come from the phone's own clock, once for each picture, with no Intl (slow to start at each tap)
-let seen = {};
-const clockOf = ctx => { if (seen.now !== ctx.now) { const d = new Date(ctx.now); seen = { now: ctx.now, day: dayAt(d.getFullYear(), d.getMonth() + 1, d.getDate()), hour: d.getHours() }; } return seen; };
-const todayKey = ctx => clockOf(ctx).day;
-const today = ctx => ctx.state.log[todayKey(ctx)] ?? 0;
-const hourAt = i => PLAN[i][0], nameAt = i => PLAN[i][1];
-const dueAt = hour => PLAN.filter(([h]) => h <= hour).length;
-const due = ctx => dueAt(clockOf(ctx).hour);
-const amount = ml => (ml < 1000 ? ml + " ml" : +(ml / 1000).toFixed(2) + " L");
-const clock = (ctx, h, gap = " ") => ((h + 11) % 12) + 1 + gap + (h < 12 ? "AM" : "PM");   // always with AM or PM
-const left = n => Math.max(0, GOAL - n) * CUP;
+const amount = ml => ml < 1000 ? ml + " ml" : +(ml / 1000).toFixed(2) + " L";
+const half = h => h < 12 ? "AM" : "PM", twelve = h => (h + 11) % 12 + 1, clock = h => twelve(h) + " " + half(h);
+const due = PLAN.filter(p => p[0] <= hour).length, late = due - n, done = n >= GOAL;
+const moment = i => PLAN[i][1] + " · " + clock(PLAN[i][0]);
+const next = done ? "Tomorrow " + clock(PLAN[0][0]) : late > 0 ? "Drink one now" : moment(n);
+const verdict = done ? "Done for today" : late > 1 ? late + " glasses late" : late === 1 ? "Time to drink" : "On time";
 
-const t = (s, font, weight = "regular", o = {}) => Text(String(s), { font, weight, color: INK, lineLimit: 1, ...o });
-const soft = (s, font = 15, o = {}) => t(s, font, "regular", { color: SOFT, ...o });
-
-// When the next glass is
-function next(ctx, n) {
-  if (n >= GOAL) return "Tomorrow " + clock(ctx, hourAt(0));
-  return n < due(ctx) ? "Drink one now" : nameAt(n) + " · " + clock(ctx, hourAt(n));
+function text(to, s, size, weight = "regular", color = WHITE) {
+  const t = to.addText(String(s));
+  t.font = Font[weight + "RoundedSystemFont"](size);
+  t.textColor = color;
+  t.lineLimit = 1;
+  t.minimumScaleFactor = 0.7;
+  return t;
 }
-function verdict(ctx, n) {
-  const late = due(ctx) - n;
-  return n >= GOAL ? "Done for today" : late > 1 ? late + " glasses late" : late === 1 ? "Time to drink" : "On time";
+function row(to, spacing = 0) { const s = to.addStack(); s.layoutHorizontally(); s.centerAlignContent(); s.spacing = spacing; return s; }
+function column(to, spacing = 0) { const s = to.addStack(); s.layoutVertically(); s.spacing = spacing; return s; }
+// One line in the middle of its column
+function middle(to, fill) { const r = row(to); r.addSpacer(0); fill(r); r.addSpacer(0); }
+
+function cupImage(w, h, color) {
+  const c = new DrawContext(), p = new Path(), at = (x, y) => new Point(x * w, y * h);
+  c.size = new Size(w, h); c.opaque = false; c.respectScreenScale = true;
+  p.move(at(0, 0)); p.addLine(at(1, 0)); p.addLine(at(0.86, 0.9)); p.addQuadCurve(at(0.72, 1), at(0.84, 1));
+  p.addLine(at(0.28, 1)); p.addQuadCurve(at(0.14, 0.9), at(0.16, 1)); p.closeSubpath();
+  c.addPath(p); c.setFillColor(color); c.fillPath();
+  return c.getImage();
+}
+// Glasses from..to in one row. Under each: its lines of text, the next one in bold
+function glasses(to, from, end, w, h, width, lines) {
+  const r = row(to), full = cupImage(w, h, new Color("#8DEBFA")), empty = cupImage(w, h, new Color("#FFFFFF", 0.24));
+  for (let i = from; i < end; i++) {
+    if (i > from) r.addSpacer();
+    const c = column(r);
+    c.size = new Size(width, 0);
+    middle(c, m => { m.addImage(i < n ? full : empty).imageSize = new Size(w, h); });
+    if (lines) c.addSpacer(3);
+    for (const s of lines ? lines(PLAN[i]) : []) middle(c, m => text(m, s, 12, i === n ? "bold" : "regular", i === n ? WHITE : SOFT));
+  }
 }
 
-// One glass: full once you drank it
-const CUP_SHAPE = [["M", 0, 0], ["L", 1, 0], ["L", 0.86, 0.9], ["Q", 0.84, 1, 0.72, 1], ["L", 0.28, 1], ["Q", 0.16, 1, 0.14, 0.9], ["Z"]];
-const glass = (w, h, full) => Path({ d: CUP_SHAPE, width: w, height: h, fill: full ? WATER : EMPTY, accentable: full });
-const range = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
-const glasses = (ctx, n, from, to, w, h, hours = true) => HStack({ spacing: 0, maxWidth: "infinity" }, range(from, to).map(i =>
-  VStack({ spacing: 4, maxWidth: "infinity", label: nameAt(i) + " glass, " + clock(ctx, hourAt(i)) + (i < n ? ", done" : ", not yet") },
-    glass(w, h, i < n),
-    hours ? t(clock(ctx, hourAt(i), "\n"), 13, i === n ? "bold" : "regular", { lineLimit: 2, textAlign: "center", color: i === n ? INK : SOFT }) : null)));
-// The day's plan: each glass with its hour and its moment. The next one is bold
-const planRow = (ctx, n, from, to, w, h) => HStack({ spacing: 7, maxWidth: "infinity" }, range(from, to).map(i =>
-  VStack({ spacing: 4, width: 70, label: nameAt(i) + " glass, " + clock(ctx, hourAt(i)) + (i < n ? ", done" : ", not yet") },
-    glass(w, h, i < n),
-    t(clock(ctx, hourAt(i)), 13, i === n ? "bold" : "regular"),
-    t(nameAt(i), 13, i === n ? "bold" : "regular", { color: i === n ? INK : SOFT }))));
-const grid = (ctx, n, w, h) => VStack({ spacing: 8 }, planRow(ctx, n, 0, 4, w, h), planRow(ctx, n, 4, 8, w, h));
-
-const hero = (n, font, label = 15) => VStack({ align: "leading", spacing: 2 },
-  soft(n >= GOAL ? "You drank" : "Left today", label),
-  t(amount(n >= GOAL ? n * CUP : left(n)), font, "bold", { contentTransition: "numericText", accentable: true, minScale: 0.75 }));
-
-const add = (height, o = {}, small = false) => Button({ action: "add", label: "I drank a 250 ml glass" }, HStack({ spacing: small ? 4 : 6, height, background: INK, clip: "capsule", ...o },
-  Icon("plus", { font: 17, weight: "semibold", color: GROUND }), t(CUP + " ml", small ? 13 : 15, "semibold", { color: GROUND, fixedSize: true, padding: { trailing: small ? 2 : 4 } })));
-const undo = (n, size) => Button({ action: "undo", hidden: n === 0 }, Icon("arrow-bend-up-left", { label: "Undo", font: 17, weight: "semibold", color: INK, width: size, height: size, border: { color: { color: INK, opacity: 0.4 }, width: 1 }, clip: "circle" }));
-
-// The last 7 days, today at the right
-const NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-function week(ctx, h, w = 18) {
-  const now = todayKey(ctx);
-  return HStack({ spacing: 0, maxWidth: "infinity" }, [6, 5, 4, 3, 2, 1, 0].map(i => {
-    const got = ctx.state.log[now - i] ?? 0, d = weekdayOf(now - i);
-    return VStack({ spacing: 6, maxWidth: "infinity" },
-      ZStack({ align: "bottom", width: w, height: h, frameAlign: "bottom" }, Capsule({ width: w, height: Math.max(w, h * Math.min(got, GOAL) / GOAL), fill: got ? WATER : EMPTY })),
-      t(NAMES[d][0], 13, i ? "regular" : "bold", { color: i ? SOFT : INK, label: NAMES[d] + ", " + got + " of " + GOAL }));
-  }));
+// width 0: as wide as the widget lets it be
+function buttons(to, size, width = 0) {
+  const r = row(to, 8);
+  if (n > 0) {
+    const u = row(r);
+    u.size = new Size(size, size); u.cornerRadius = size / 2; u.borderWidth = 1; u.borderColor = new Color("#FFFFFF", 0.45);
+    u.addSpacer();
+    const i = u.addImage(SFSymbol.named("arrow.uturn.backward").image);
+    i.imageSize = new Size(size * 0.42, size * 0.42); i.tintColor = WHITE;
+    u.addSpacer();
+    u.setAction("Undo", { id: "undo" });
+  }
+  const a = row(r);
+  a.size = new Size(width && width - (n > 0 ? size + 8 : 0), size); a.cornerRadius = size / 2; a.backgroundColor = WHITE;
+  a.addSpacer();
+  text(a, "+ " + CUP + " ml", size > 40 ? 17 : 14, "semibold", TEAL);
+  a.addSpacer();
+  a.setAction("I drank a 250 ml glass", { id: "add" });
 }
-const fullDays = ctx => { const now = todayKey(ctx), k = range(0, 7).filter(i => (ctx.state.log[now - i] ?? 0) >= GOAL).length; return k === 0 ? "Goal: 2 L" : k === 1 ? "1 full day" : k + " full days"; };
-const weekHead = ctx => HStack({ spacing: 8 }, t("Last 7 days", 17, "semibold", START), soft(fullDays(ctx)));
+function hero(to, size, label) {
+  text(to, done ? "You drank" : "Left today", label, "regular", SOFT);
+  text(to, amount((done ? n : GOAL - n) * CUP), size, "bold");
+}
 
-const top = n => HStack({ spacing: 8, align: "bottom" }, hero(n, 48), Spacer({ minLength: 8 }), VStack({ align: "trailing", spacing: 2 }, soft("You drank"), t(amount(n * CUP), 20, "semibold", { contentTransition: "numericText" })));
-const foot = (ctx, n) => VStack({ spacing: 8, margin: { horizontal: -4, bottom: -4 } },
-  HStack({ spacing: 8, padding: { horizontal: 4 } }, t(verdict(ctx, n), 15, "semibold", START), soft(n < due(ctx) ? nameAt(n) + " · " + clock(ctx, hourAt(n)) : next(ctx, n))),
-  HStack({ spacing: 8 }, undo(n, 44), add(44, { maxWidth: "infinity" })));
+function build(family) {
+  const w = new ListWidget();
+  w.backgroundColor = GROUND;
+  // Draw again at the next moment of the plan, or at midnight
+  const coming = PLAN.map(p => p[0]).find(h => h > hour) || 24;
+  w.refreshAfterDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), coming, 0, 5);
 
-widget = {
-  layout: 2,
-  initialState: { log: {} },
-  refreshMinutes: 300,
-  // Speed: iOS draws each picture ahead again at every tap. So only the next 6 moments when the picture really changes
-  timeline(ctx) {
-    const d = new Date(ctx.now), n = today(ctx), list = [];
-    for (let i = 1; i <= 48 && list.length < 6; i++) {
-      const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours() + i), h = at.getHours();
-      const drunk = at.getDate() === d.getDate() ? n : 0;
-      if (h === 0 || (dueAt(h) > dueAt(h - 1) && dueAt(h) > drunk)) list.push({ at: at.getTime() + 1000, state: {} });
+  if (family === "accessoryInline") { w.addText(done ? "Water done" : amount((GOAL - n) * CUP) + " left"); return w; }
+  if (family === "accessoryCircular" || family === "accessoryRectangular") {
+    text(w, n + "/" + GOAL, 20, "bold").centerAlignText();
+    text(w, family === "accessoryCircular" ? "water" : next, 12).centerAlignText();
+    return w;
+  }
+  if (typeof w.addButton !== "function") { text(w, "Update Scriptable", 15, "semibold"); return w; }
+
+  if (family === "small") {
+    w.setPadding(14, 14, 12, 14);
+    hero(w, 28, 13);
+    text(w, next, 13, "regular", SOFT);
+    w.addSpacer();
+    glasses(w, 0, GOAL, 11, 13, 12);
+    w.addSpacer();
+    buttons(w, 34);
+  } else if (family === "medium") {
+    w.setPadding(12, 16, 12, 16);
+    const r = row(w);
+    r.topAlignContent();
+    hero(column(r), 32, 14);
+    r.addSpacer();
+    const c = column(r, 4);
+    buttons(c, 38, 158);
+    const line = row(c);
+    line.size = new Size(158, 0);
+    line.addSpacer();
+    text(line, next, 13, "regular", SOFT);
+    w.addSpacer();
+    glasses(w, 0, GOAL, 26, 22, 34, p => [twelve(p[0]), half(p[0])]);
+  } else {
+    w.setPadding(16, 16, 14, 16);
+    const r = row(w), lines = p => [clock(p[0]), p[1]];
+    r.bottomAlignContent();
+    hero(column(r), 44, 15);
+    r.addSpacer();
+    const c = column(r);
+    for (const [s, size, weight, color] of [["You drank", 14, "regular", SOFT], [amount(n * CUP), 20, "semibold", WHITE]]) {
+      const line = row(c);
+      line.size = new Size(90, 0);
+      line.addSpacer();
+      text(line, s, size, weight, color);
     }
-    return list;
-  },
-  relevantNow: ctx => today(ctx) < due(ctx),
-  actions: {
-    add(ctx) {
-      const key = todayKey(ctx), n = today(ctx);
-      ctx.state.log[key] = Math.min(40, n + 1);
-      if (n === 0) for (const k of Object.keys(ctx.state.log)) if (+k < key - 60) delete ctx.state.log[k];
-    },
-    undo(ctx) { if (today(ctx) > 0) ctx.state.log[todayKey(ctx)] = today(ctx) - 1; },
-  },
-  render(ctx) {
-    const n = today(ctx), f = ctx.family, gap = () => Spacer({ minLength: 4 });
-    const root = { containerBackground: { linear: [GROUND, GROUND] }, tint: INK, color: INK, design: "rounded", padding: 4, spacing: 0, animation: { curve: "snappy", duration: 0.15, value: n }, ...FULL };
-    if (f === "small") return VStack({ ...root, align: "leading" },
-      VStack({ align: "leading", spacing: 0, ...START }, hero(n, 28, 13), soft(next(ctx, n), 13, START)), gap(),
-      glasses(ctx, n, 0, GOAL, 11, 13, false), gap(),
-      HStack({ spacing: 8, margin: { horizontal: -4, bottom: -4 } }, undo(n, 32), add(36, { maxWidth: "infinity" }, true)));
-    if (f === "medium") return VStack({ ...root },
-      HStack({ spacing: 0, align: "top" },
-        VStack({ align: "leading", width: 130, frameAlign: "leading" }, hero(n, 34)), Spacer({ minLength: 8 }),
-        VStack({ align: "trailing", spacing: 6, margin: { trailing: -4, top: -4 } },
-          HStack({ spacing: 8 }, undo(n, 40), add(40, { width: 118 })),
-          soft(next(ctx, n), 13, { padding: { trailing: 4 } }))),
-      gap(), glasses(ctx, n, 0, GOAL, 27, 23));
-    if (f === "extraWide") return HStack({ ...root, spacing: 32 },
-      VStack({ spacing: 0, ...FULL }, top(n), gap(), grid(ctx, n, 32, 34), gap(), foot(ctx, n)),
-      VStack({ spacing: 0, ...FULL }, weekHead(ctx), gap(), week(ctx, 236, 28)));
-    if (f === "extraLarge") return VStack({ ...root },
-      top(n), gap(), grid(ctx, n, 44, 44), gap(), weekHead(ctx), Spacer({ minLength: 8, maxHeight: 14 }), week(ctx, 80), gap(), foot(ctx, n));
-    return VStack({ ...root }, top(n), gap(), grid(ctx, n, 32, 34), gap(), foot(ctx, n));
-  },
-  extraWide: ctx => widget.render(ctx),
-  lockScreen: {
-    circular: ctx => Gauge({ value: Math.min(today(ctx), GOAL), max: GOAL, valueLabel: String(today(ctx)), label: "Glasses", style: "circularCapacity" }),
-    rectangular: ctx => VStack({ align: "leading", spacing: 3, ...START },
-      Text(today(ctx) >= GOAL ? "Water done today" : amount(left(today(ctx))) + " water left", { font: 15, weight: "semibold", lineLimit: 1 }),
-      Text(next(ctx, today(ctx)), { font: 15, lineLimit: 1 }),
-      Progress({ value: Math.min(today(ctx), GOAL), total: GOAL })),
-    inline: ctx => Text(today(ctx) >= GOAL ? "Water done today" : amount(left(today(ctx))) + " water left"),
-  },
-  control: ctx => ({ title: "Add a glass", value: today(ctx) + " of " + GOAL, icon: "drop", action: "add" }),
-};
+    w.addSpacer();
+    glasses(w, 0, 4, 32, 32, 68, lines);
+    w.addSpacer(8);
+    glasses(w, 4, 8, 32, 32, 68, lines);
+    w.addSpacer();
+    const f = row(w);
+    text(f, verdict, 15, "semibold");
+    f.addSpacer();
+    text(f, done || late <= 0 ? next : moment(n), 14, "regular", SOFT);
+    w.addSpacer(8);
+    buttons(w, 44);
+  }
+  return w;
+}
+
+const widget = build(config.runsInWidget ? config.widgetFamily : "medium");
+if (config.runsInWidget) Script.setWidget(widget); else await widget.presentMedium();
+Script.complete();
 ```
