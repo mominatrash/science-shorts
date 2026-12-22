@@ -3,7 +3,7 @@ const CUP = 250, PLAN = [[8, "Wake up"], [10, "Morning"], [12, "Midday"], [13, "
 const GOAL = PLAN.length;
 
 const P = (light, dark) => ({ light, dark });
-const GROUND = P("#2BD4B4", "#063F37"), INK = P("#04332D", "#FFFFFF"), SOFT = P("#04332DE6", "#FFFFFFE6"), WATER = P("#FFFFFF", "#4FE8CB"), EMPTY = { color: INK, opacity: 0.26 };
+const GROUND = P("#046A7E", "#06323D"), INK = "#FFFFFF", SOFT = "#FFFFFFE6", WATER = P("#8DEBFA", "#5FD3E6"), EMPTY = { color: "#FFFFFF", opacity: 0.24 };
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const START = { maxWidth: "infinity", frameAlign: "leading" };
 
@@ -45,8 +45,8 @@ const glasses = (ctx, n, from, to, w, h, hours = true) => HStack({ spacing: 0, m
     glass(w, h, i < n),
     hours ? t(clock(ctx, hourAt(i), "\n"), 13, i === n ? "bold" : "regular", { lineLimit: 2, textAlign: "center", color: i === n ? INK : SOFT }) : null)));
 // The day's plan: each glass with its hour and its moment. The next one is bold
-const planRow = (ctx, n, from, to, w, h) => HStack({ spacing: 0, maxWidth: "infinity" }, range(from, to).map(i =>
-  VStack({ spacing: 4, maxWidth: "infinity", label: nameAt(i) + " glass, " + clock(ctx, hourAt(i)) + (i < n ? ", done" : ", not yet") },
+const planRow = (ctx, n, from, to, w, h) => HStack({ spacing: 7, maxWidth: "infinity" }, range(from, to).map(i =>
+  VStack({ spacing: 4, width: 70, label: nameAt(i) + " glass, " + clock(ctx, hourAt(i)) + (i < n ? ", done" : ", not yet") },
     glass(w, h, i < n),
     t(clock(ctx, hourAt(i)), 13, i === n ? "bold" : "regular"),
     t(nameAt(i), 13, i === n ? "bold" : "regular", { color: i === n ? INK : SOFT }))));
@@ -57,7 +57,7 @@ const hero = (n, font, label = 15) => VStack({ align: "leading", spacing: 2 },
   t(amount(n >= GOAL ? n * CUP : left(n)), font, "bold", { contentTransition: "numericText", accentable: true, minScale: 0.75 }));
 
 const add = (height, o = {}, small = false) => Button({ action: "add", label: "I drank a 250 ml glass" }, HStack({ spacing: small ? 4 : 6, height, background: INK, clip: "capsule", ...o },
-  Icon("plus", { font: 17, weight: "semibold", color: GROUND }), t(CUP + " ml", small ? 13 : 15, "semibold", { color: GROUND, fixedSize: true, padding: { trailing: 4 } })));
+  Icon("plus", { font: 17, weight: "semibold", color: GROUND }), t(CUP + " ml", small ? 13 : 15, "semibold", { color: GROUND, fixedSize: true, padding: { trailing: small ? 2 : 4 } })));
 const undo = (n, size) => Button({ action: "undo", hidden: n === 0 }, Icon("arrow-bend-up-left", { label: "Undo", font: 17, weight: "semibold", color: INK, width: size, height: size, border: { color: { color: INK, opacity: 0.4 }, width: 1 }, clip: "circle" }));
 
 // The last 7 days, today at the right
