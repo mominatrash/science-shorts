@@ -2,7 +2,7 @@
 const GOAL = 8, CUP = 250, FIRST = 8, EVERY = 2;
 
 const P = (light, dark) => ({ light, dark });
-const GROUND = P("#046A7E", "#06323D"), INK = "#FFFFFF", SOFT = "#FFFFFFE6", WATER = P("#8DEBFA", "#5FD3E6"), EMPTY = { color: "#FFFFFF", opacity: 0.24 };
+const GROUND = P("#0B55D9", "#0B2257"), INK = "#FFFFFF", SOFT = "#FFFFFFE6", WATER = P("#8CE9FF", "#63D4FF"), EMPTY = { color: "#FFFFFF", opacity: 0.24 };
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const START = { maxWidth: "infinity", frameAlign: "leading" };
 
