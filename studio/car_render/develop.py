@@ -7,12 +7,25 @@ d=sys.argv[1];o=json.load(open(d+'/conf.json'));w,h=o['w'],o['h'];ev=float(sys.a
 c=np.fromfile(d+'/hdr',np.float32).reshape(h,w,4)[::-1,:,:3].copy();c=np.nan_to_num(c,posinf=100);c=np.clip(c,0,200)
 a=np.clip(np.fromfile(d+'/aux.alb',np.float16).reshape(h,w,4)[::-1,:,:3].astype(np.float32),0,1).copy()
 n=np.fromfile(d+'/aux.nrm',np.float16).reshape(h,w,4)[::-1,:,:3].astype(np.float32).copy()
-if '--raw' not in sys.argv:
+def denoise(c,a,n):
+    c,a,n=(np.ascontiguousarray(q,np.float32) for q in(c,a,n));h,w=c.shape[:2]
     D=oidn.NewDevice();oidn.CommitDevice(D);f=oidn.NewFilter(D,'RT');r=np.zeros_like(c)
     for k,x in(('color',c),('albedo',a),('normal',n),('output',r)):oidn.SetSharedFilterImage(f,k,x,oidn.FORMAT_FLOAT3,w,h)
     L=ctypes.CDLL(oidn.__path__[0]+'/lib.linux.x64/libOpenImageDenoise.so.1.4.3');L.oidnSetFilter1b.argtypes=[ctypes.c_void_p,ctypes.c_char_p,ctypes.c_bool];L.oidnSetFilter1b(f,b'hdr',True)
-    oidn.CommitFilter(f);oidn.ExecuteFilter(f)
+    oidn.CommitFilter(f);oidn.ExecuteFilter(f);return np.maximum(r,0)
+if '--raw' not in sys.argv:
+    r=denoise(c,a,n)
     if '--keep' in sys.argv:k=float(sys.argv[sys.argv.index('--keep')+1]);r=r*(1-k)+c*k
+    if '--paint' in sys.argv: # the flakes are finer than the samples resolve: even out the lacquer (self-guided filter in log light, inside the painted area only), highlights keep their edges
+        k=float(sys.argv[sys.argv.index('--paint')+1]);H=lambda q:(q[::2,::2]+q[1::2,::2]+q[::2,1::2]+q[1::2,1::2])/4
+        m=nd.binary_erosion((a[...,0]>.3)&(a[...,1]<.03),iterations=4);W=np.clip(nd.gaussian_filter(m.astype(np.float32),2)*2-1,0,1)
+        s=np.log(np.dstack([nd.zoom(q,2,order=1) for q in np.moveaxis(denoise(H(c),H(a),H(n)),2,0)])+.01);g=s@np.array([.4,.3,.3],np.float32);M=m.astype(np.float32)
+        for R,e in((9,.16),(19,.10)):
+            u=lambda q:nd.uniform_filter(nd.uniform_filter(q*M,R),R)/np.maximum(nd.uniform_filter(nd.uniform_filter(M,R),R),1e-3)
+            mg=u(g);vg=np.maximum(u(g*g)-mg*mg,0);out=[]
+            for i in range(3):p=s[...,i];mp=u(p);A=(u(g*p)-mg*mp)/(vg+e*e);b=mp-A*mg;out.append(u(A)*g+u(b))
+            s=np.dstack(out).astype(np.float32);g=s@np.array([.4,.3,.3],np.float32)
+        W=(W*k)[...,None];r=r*(1-W)+(np.exp(s)-.01)*W
     c=np.maximum(r,0)
 x=c*2**ev
 # lens: glow + vignette
