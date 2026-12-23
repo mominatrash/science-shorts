@@ -34,3 +34,14 @@ In `three-gpu-pathtracer/src/uniforms/stratified/StratifiedSampler.js`, set `ind
 
 `fine: 1` and `ts: 2048` for the final picture (if the runner says the textures do not fit, take 1792), `fine: 2`, `ts: 1024` for tests. Run one render at a time: each takes 5 GB or more.
 What the looks are measured against: `.claude/skills/cartoon-shorts-kit/references/lit_world_lessons.md`.
+
+## The moving scene (`film/`)
+
+The street, the car and the sun stand still, so their light is path-traced once from a few cameras and every frame looks it up. Per frame only the viewer's part is worked out: mirrors of lacquer and water, people, shadows, birds, sky.
+
+1. `python film/path.py` writes the camera (`cams.json`) and prints how fast the picture moves; `src/carActing.ts` holds the acting.
+2. `python film/comp.py sizes`, then `node film/toon.cjs sizes 0 1`: every person, every frame, as large as the screen needs.
+3. `node film/light.cjs film.json out/film 14000`: a quick raster pass (colour, normal, depth). When it has every third frame, `python film/comp.py choose out/film/` picks the light cameras; the same process then traces them and rasters the other frames.
+4. `python film/comp.py fit out/b2/ 2160 3840` takes the people's light from the finished still; `sky` bakes the sky once.
+5. `python film/comp.py prepare out/film/` denoises the light; `python film/comp.py draft out/film/ 0:252:3` gives a rough motion preview in seconds; `python film/comp.py run out/film/ 0:252 wait` makes the frames (start two or three of them, they share the list).
+6. `python film/sound.py`, then encode.

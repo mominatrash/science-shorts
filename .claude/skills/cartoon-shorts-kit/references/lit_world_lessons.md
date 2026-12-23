@@ -61,6 +61,18 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 - A puddle shows only if its water stands above the stones: deepen the hollow (.045-.052 m) and put one where the camera looks at it flat, so it mirrors houses and sky.
 - One white face can glare while the others are fine, because it faces the sun: tint that card (`dim` .86), leave the light alone.
 
+## 7d. Moving pictures of a path-traced world
+- Do not trace every frame. Measured here (4 CPU cores, no graphics card): 34-43 s a frame at 1080x1920, so 8 s of film take hours and a full short most of a day.
+- The street, the car and the sun do not move, so their light is worked out once from a few cameras along the path ("light plates") and looked up by every frame through the depth of each point (`car_render/film/comp.py`).
+- Only what depends on the viewer is done per frame: the lacquer's mirror and the water's mirror (looked up in probes standing beside them), the people, their shadows and their reflections, birds, sky.
+- For that, trace the plates with the paint's clear coat off and the water sheet hidden, and lay both mirrors on afterwards. Denoising a two-sample mirror smears it.
+- People take their light from the finished still: fit a smooth light plus the sun to the pixels of each card (5 % error), then light every drawn frame with it.
+- The colour of cast shadows comes from the plates too (shaded over lit stones). Guessed ambient light made them blue.
+- SwiftShader draws with one thread unless told otherwise: `SWIFTSHADER_THREADS=4` made the still 2.5 times faster.
+- A loop of `renderSample()` inside one `page.evaluate` never lets the browser finish compiling; call it once per `evaluate`.
+- Two renders at once run out of memory (16 GB) and the kernel kills one.
+- Camera, as asked for: always moving, crashing in on faces and back out, a new expression on every close-up (change it on one frame, then hold), pull-outs faster than push-ins.
+
 ## 8. How to compare
 1. Choose reference stills with the same weather, hour and materials.
 2. Put them beside ours, then measure the same places in both (ground in sun and shade, face, top and bottom of the sky, percentiles, saturation).
@@ -76,6 +88,8 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 | Heavy noise, light differs between short runs | after `reset()` the stratified sampler hands out its cells in order | shuffle on reset (`index = l` in `StratifiedSampler.js`), `strata: 2` with 16 or 32 samples |
 
 ## 10. The user's taste, as said
+- A scene should be rich: much camera movement, zooms onto faces and back, different expressions, everybody busy. Film quality must equal the still's.
+- Long render times are not accepted as given: explain the cause in a sentence and find the quicker way.
 - Light has to look real and never garish. People take the colour of what is around them (sunset, yellow lamp).
 - Glare is refused, but do not darken the whole picture for it: bring down only the areas above about 0.36 linear (sails, horizon, sunlit stone), keep their detail, and give faces half of that correction (`develop.py --hi .45`). Target: 95th percentile of brightness about 0.82-0.90.
 - A better world must not cost sharpness of the hero object: check it on its own crop every time.
