@@ -1,0 +1,12 @@
+# Path-traced car still (three.js)
+
+Renders a 4K studio photograph of a car with three.js 0.170, three-gpu-pathtracer 0.0.23 and three-mesh-bvh 0.7.8 on the CPU (SwiftShader), then denoises and grades it.
+
+1. `npm i three@0.170 three-gpu-pathtracer@0.0.23 three-mesh-bvh@0.7.8 esbuild playwright`
+2. Fill `pub/`: `ferrari.glb` (three.js repo, `examples/models/gltf/`), `draco/` (from `three/examples/jsm/libs/draco/gltf`), and `tex/` with the `concrete_wall_008` maps from `../public/ep34_bridge/ph/`.
+3. `python tex.py` writes the procedural textures (floor, paint flakes, leather, carbon, tyre lettering).
+4. In `three-gpu-pathtracer/src/shader/bsdf/bsdf_functions.glsl.js`, change `clearcoatWeight` to `surf.clearcoat * max( 0.6, schlickFresnel( clearcoatWo.z, 0.04 ) )`: far less noise in the lacquer.
+5. `esbuild scene.js --bundle --format=esm --outfile=pub/scene.bundle.js`, with a `pub/scene.html` that loads it as a module.
+6. `node run.cjs final.json out/final 6500`, then `python develop.py out/final .45 --aces 1.12` (needs `pip install oidn==0.2.1 scipy pillow`).
+
+Car model: Ferrari 458 by vicent091036, as shipped with the three.js car example. The model file is not kept here. Everything else (materials, tyres, drilled discs, calipers, hall, lights) is built in `scene.js`.
