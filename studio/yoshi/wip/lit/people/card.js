@@ -193,12 +193,14 @@ export function card(add, a, eye, glow = 0.1, now = a) {
     // fire, steam: soft edges, and light of its own
     const f = M({ map, color: lin(0, 0, 0), transparent: true, depthWrite: false, roughness: 1, specularIntensity: 0, emissive: lin(1, 1, 1), emissiveMap: map, emissiveIntensity: a.glow });
     f.name = 'glow';
+    f.castShadow = false; // its empty part would throw the shade of a pane
     return add(prep(g), f);
   }
   if (a.w.thing) {
     // drops, snow, breath: soft edges, lit by the scene
     const f = M({ map, color: lin(0.97, 0.97, 0.97).multiplyScalar(a.dim ?? 1), transparent: true, depthWrite: false, roughness: 0.8 });
     f.name = 'glow';
+    f.castShadow = false; // its empty part would throw the shade of a pane
     return add(prep(g), f);
   }
   const m = M({
