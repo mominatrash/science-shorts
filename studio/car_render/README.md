@@ -20,3 +20,16 @@ Car model: Ferrari 458 by vicent091036, as shipped with the three.js car example
   2. Passes: `npx remotion still src/CarShot.tsx CarShot out/car/p_world.png --public-dir=out/car_public --props='{"pass":"world"}' --scale=2 --gl=swangle`, the same for `bare`, `car` and `glass`, and composition `Title` into `p_title.png`.
   3. `python compose.py out/car/ferrari_4k.png out/gl/out.png out/car out/car/car_real_in_episode.png`. It prints the largest difference between the car's pixels and the photo: 0.
 - A photo fits one angle. In a moving shot every frame of the car has to be path-traced along the same camera move.
+
+## The car in a lit world (`street.js`, `house.js`)
+
+One path-traced scene: car, granite setts, houses, quay, ship, sea and the painted people share one sun and one sky. Nothing is pasted.
+
+1. Textures: `python stone_tex.py; python town_tex.py; python slate.py`. Skies: `python sky_painted.py 84 28 6.6 .7` (own painted sky) and `python sky_photo.py 84 28 6.6 .856` (photographed sky, its sun moved). The first two numbers are the sun's side and height.
+2. Bundle `scene.js` with aliases for `three` and `react` (JSX automatic), then `node run_street.cjs street_painted.json out/b 3600` (or `street_photo.json`). `win: [x, y, w, h]` in a 1080x1920 frame renders one part of the picture at any size, for example the car alone with more samples.
+3. `python develop.py out/b .7 --sky B --clean 1.0 --con .24 --hi .45` (`A` for the photographed sky). It denoises, puts the sky in at full resolution and adds the haze of distance.
+
+In `three-gpu-pathtracer/src/uniforms/stratified/StratifiedSampler.js`, set `index = l` in `reset`, so that the first samples are shuffled too.
+
+`fine: 1` and `ts: 1792` for the final picture (2048 does not fit and turns every texture black), `fine: 2`, `ts: 1024` for tests. Run one render at a time: each takes 5 GB or more.
+What the looks are measured against: `.claude/skills/cartoon-shorts-kit/references/lit_world_lessons.md`.

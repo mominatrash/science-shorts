@@ -49,6 +49,7 @@ Between stops, decide with the references and keep going.
 | `references/look_and_light.md` | measured look targets, light per place, ink, set detail |
 | `references/character_sheet.md` | the measured character: proportions in head widths, line, colour, shading, movement |
 | `references/character_techniques.md` | face shade that follows the light, clothes on a cylinder, skeleton with planted feet |
+| `references/lit_world_lessons.md` | **read before drawing a head or lighting a set**: measured head outline, features, caps, face colour per light, scale of people and cars, what the user refused |
 | `references/acting_and_poses.md` | poses, faces, emotions, chain reactions, the big exaggeration |
 | `references/camera_and_cuts.md` | lens, movement, hook, transitions, loop |
 | `references/sound_and_subtitles.md` | voice, word timings, sound, subtitles, languages, delivery |
@@ -132,5 +133,7 @@ Between stops, decide with the references and keep going.
 - Everything sharp (blur only towards the edges, and only sometimes). Varied colour, no sepia cast; no purple or dirty-pink cast on walls and skies.
 - Word-by-word subtitles always on. No on-screen text except signs that belong to the world. No call to action.
 - Music very low; no sound effect that sounds like a voice.
+- Faces take the colour of the light around them; caps are never wider than the head; the ground is never as bright as the faces (`references/lit_world_lessons.md`).
+- **Learn as you go:** every correction or finding is written into the matching reference in the same turn, with its number and its reason.
 - What the user approved is not touched again. At most two rounds per piece, and only for serious faults.
 - Study a style by measuring it; never copy another channel's scripts, characters, shots, frames, voices or sounds.

@@ -2,10 +2,14 @@
  * The cast of the molasses scene: pure 2D vector figures, redrawn from their pose on every frame.
  * Units: D = the head's width. x right, y UP, origin on the ground between the feet. Figures are drawn facing right (the card flips them).
  */
+import {drawHead2, Look2} from './head2';
+
 export type C2 = CanvasRenderingContext2D;
 export type P2 = [number, number];
 export const INK = '#2b1a24';
-const LIMB = '#35222b';
+let LIMB = '#35222b';
+/** the second drawing style (head2.ts): on = the cast's `look2` heads, heavier lines, light from the side `sun` of the drawing (+1 right) */
+export const clampLook = {on: false, sun: -1};
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -20,6 +24,7 @@ export type Pose = {
   armsBack?: boolean; // the left arm goes behind the body
 };
 export type Who = {
+  look2?: Look2;
   body: (c: C2) => void; bodyW?: number; bodyH?: number; skirt?: (c: C2) => void;
   hat?: (c: C2) => void; hair?: (c: C2) => void; stache?: (c: C2) => void; marks?: (c: C2) => void;
 };
@@ -57,7 +62,7 @@ function limb(c: C2, a: P2, b: P2, l1: number, l2: number, bend: number, w: numb
   c.beginPath(); c.moveTo(...a); c.lineTo(...p1); c.quadraticCurveTo(j[0], j[1], p2[0], p2[1]); c.lineTo(...tip);
   c.lineWidth = w; c.strokeStyle = LIMB; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke();
   // a thin warm light along one side keeps the stick from reading as a hole
-  c.save(); c.translate(-w * 0.2, -w * 0.06); c.lineWidth = w * 0.2; c.strokeStyle = 'rgba(150,104,104,0.36)'; c.stroke(); c.restore();
+  c.save(); c.translate(-w * 0.2, -w * 0.06); c.lineWidth = w * 0.2; c.strokeStyle = 'rgba(150,104,104,0.36)'; if (clampLook.on) { c.translate(w * 0.2, w * 0.06); c.translate(-w * 0.16, -w * 0.10); c.lineWidth = w * 0.12; c.strokeStyle = 'rgba(150,136,146,0.55)'; } c.stroke(); c.restore();
   return tip;
 }
 
@@ -69,6 +74,7 @@ const headPath = (c: C2, s = 1, ox = 0, oy = 0) => { // a hand-drawn ball: a tou
   c.bezierCurveTo(...p(-0.502, -0.282), ...p(-0.268, -0.47), ...p(0.0, -0.475));
 };
 function drawHead(c: C2, w: Who, f: Face, hat: Pose['hat']) {
+  if (clampLook.on && w.look2) { drawHead2(c, w.look2, f, hat, w.hat); return; }
   // the ink: a slightly bigger ball pushed down and right, so the line is thin at the crown and heavy at the chin
   c.beginPath(); headPath(c, 1.098, 0.008, 0.012); c.closePath(); c.fillStyle = INK; c.fill();
   c.save(); c.beginPath(); headPath(c); c.closePath(); c.clip();
@@ -152,16 +158,18 @@ export const bodyPath = (c: C2, W: number, H: number, g = 0) => { // hips at y =
 };
 /** the round of the body: a soft light band on the left, the shade on the right and at the hem, over whatever the clothes are */
 function bodyLight(c: C2, W: number, H: number) {
+  c.save(); if (clampLook.on && clampLook.sun > 0) c.scale(-1, 1); // drawn for light from the left
   c.fillStyle = lg(c, -W / 2, 0, W / 2, 0, [[0, 'rgba(40,16,60,0.26)'], [0.13, 'rgba(40,16,60,0)'], [0.62, 'rgba(40,16,60,0)'], [1, 'rgba(40,16,60,0.42)']]); c.fillRect(-W, -H * 1.2, W * 2, H * 1.4);
   c.fillStyle = lg(c, 0, -0.34, 0, 0.02, [[0, 'rgba(40,16,60,0)'], [1, 'rgba(40,16,60,0.32)']]); c.fillRect(-W, -0.34, W * 2, 0.5);
   c.fillStyle = lg(c, 0, -H, 0, -H + 0.26, [[0, 'rgba(40,16,60,0.34)'], [1, 'rgba(40,16,60,0)']]); c.fillRect(-W, -H * 1.2, W * 2, H * 0.6); // under the chin
-  c.save(); c.globalAlpha = 0.5; c.beginPath(); c.moveTo(-W * 0.335, -H * 0.84); c.quadraticCurveTo(-W * 0.45, -H * 0.55, -W * 0.4, -H * 0.24); c.lineWidth = 0.045; c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineCap = 'round'; c.stroke(); c.restore();
+  c.save(); c.globalAlpha = 0.5; c.beginPath(); c.moveTo(-W * 0.335, -H * 0.84); c.quadraticCurveTo(-W * 0.45, -H * 0.55, -W * 0.4, -H * 0.24); c.lineWidth = clampLook.on ? 0.022 : 0.045; c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineCap = 'round'; c.stroke(); c.restore(); c.restore();
 }
 
 export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
+  LIMB = clampLook.on ? '#231922' : '#35222b';
   const W = w.bodyW ?? 0.84, H = w.bodyH ?? 1.12, hip: P2 = [p.hip[0], -p.hip[1]], y = (q: P2): P2 => [q[0], -q[1]];
   const rot = (x: number, yy: number): P2 => [hip[0] + x * Math.cos(p.lean) - yy * Math.sin(p.lean), hip[1] + x * Math.sin(p.lean) + yy * Math.cos(p.lean)];
-  const AW = 0.074, LW = 0.07;
+  const AW = clampLook.on ? 0.082 : 0.074, LW = clampLook.on ? 0.08 : 0.07;
   const foot = (ank: P2, a: number) => { c.save(); c.translate(...ank); c.rotate(a); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(0.03, 0.012, 0.19, 0.006); c.lineWidth = LW * 1.12; c.strokeStyle = LIMB; c.lineCap = 'round'; c.stroke(); c.restore(); };
   const arm = (side: 'R' | 'L') => {
     const sh = rot(side === 'R' ? -W * 0.36 : W * 0.36, -H * 0.79), h = y(side === 'R' ? p.handR : p.handL);
@@ -169,7 +177,7 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
     const tip = limb(c, sh, h, 0.6, 0.58, side === 'R' ? (p.bendR ?? 1) : (p.bendL ?? -1), AW, 0.8);
     const put = (e: Held) => { c.save(); c.translate(...tip); c.rotate(-e.ang); e.draw(c); c.restore(); };
     it.filter((e) => !e.front).forEach(put);
-    c.beginPath(); c.arc(tip[0], tip[1], 0.088, 0, 7); c.fillStyle = LIMB; c.fill(); c.beginPath(); c.arc(tip[0] - 0.026, tip[1] - 0.03, 0.024, 0, 7); c.fillStyle = 'rgba(170,122,120,0.6)'; c.fill();
+    c.beginPath(); c.arc(tip[0], tip[1], 0.088, 0, 7); c.fillStyle = LIMB; c.fill(); c.beginPath(); c.arc(tip[0] - 0.026, tip[1] - 0.03, 0.024, 0, 7); c.fillStyle = (clampLook.on ? 'rgba(150,136,146,0.45)' : 'rgba(170,122,120,0.6)'); c.fill();
     it.filter((e) => e.front).forEach(put);
   };
   c.save();
@@ -180,7 +188,7 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
   // body
   c.save(); c.translate(...hip); c.rotate(p.lean);
   if (w.skirt) w.skirt(c);
-  c.beginPath(); bodyPath(c, W, H, 0.052); c.closePath(); c.save(); c.translate(0.006, 0.006); c.fillStyle = INK; c.fill(); c.restore();
+  c.beginPath(); bodyPath(c, W, H, clampLook.on ? 0.062 : 0.052); c.closePath(); c.save(); c.translate(0.006, 0.006); c.fillStyle = INK; c.fill(); c.restore();
   c.save(); c.beginPath(); bodyPath(c, W, H); c.closePath(); c.clip(); w.body(c); bodyLight(c, W, H); c.restore();
   c.restore();
   if (!p.armsBack) arm('L');
@@ -199,5 +207,5 @@ export function drawArmOver(c: C2, w: Who, p: Pose, side: 'R' | 'L', held: Held[
   const sh = rot(side === 'R' ? -W * 0.36 : W * 0.36, -H * 0.79), q = side === 'R' ? p.handR : p.handL;
   const tip = limb(c, sh, [q[0], -q[1]], 0.6, 0.58, side === 'R' ? (p.bendR ?? 1) : (p.bendL ?? -1), 0.074, 0.8);
   for (const e of held.filter((x) => x.side === side)) { c.save(); c.translate(...tip); c.rotate(-e.ang); e.draw(c); c.restore(); }
-  c.beginPath(); c.arc(tip[0], tip[1], 0.088, 0, 7); c.fillStyle = LIMB; c.fill(); c.beginPath(); c.arc(tip[0] - 0.026, tip[1] - 0.03, 0.024, 0, 7); c.fillStyle = 'rgba(170,122,120,0.6)'; c.fill();
+  c.beginPath(); c.arc(tip[0], tip[1], 0.088, 0, 7); c.fillStyle = LIMB; c.fill(); c.beginPath(); c.arc(tip[0] - 0.026, tip[1] - 0.03, 0.024, 0, 7); c.fillStyle = (clampLook.on ? 'rgba(150,136,146,0.45)' : 'rgba(170,122,120,0.6)'); c.fill();
 }

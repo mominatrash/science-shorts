@@ -3,6 +3,7 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {DRACOLoader} from 'three/examples/jsm/loaders/DRACOLoader.js';
 import {MeshBVH} from 'three-mesh-bvh';
 import {WebGLPathTracer,PhysicalCamera,ShapedAreaLight} from 'three-gpu-pathtracer';
+import {street,settle,placeCar,at,CAR} from './street.js';
 const V=THREE.Vector3,TL=new THREE.TextureLoader();
 const tex=async(f,srgb,rep=1,rep2)=>{const t=await TL.loadAsync('tex/'+f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep2??rep);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.updateMatrix();return t};
 const lin=(r,g,b)=>new THREE.Color().setRGB(r,g,b,THREE.LinearSRGBColorSpace);
@@ -116,6 +117,10 @@ export async function build(o){
   for(const e of s.children.filter(e=>/^centre/.test(e.name))){const b=new THREE.Box3().setFromObject(e,true),c=b.getCenter(new V);const w=ws.reduce((p,q)=>hub[q].c.distanceTo(c)<hub[p].c.distanceTo(c)?q:p);const left=w[1]=='l';const N=new V(left?-1:1,0,0).transformDirection(stM[w]);const p=e.geometry.attributes.position;let mx=-1e9;for(let i=0;i<p.count;i++)mx=Math.max(mx,new V().fromBufferAttribute(p,i).sub(c).dot(N));horse(c.addScaledVector(N,mx),N,new V(0,1,0),.043)}
   const y=s.children.find(e=>e.name=='yellow_trim').geometry,yp=y.attributes.position,yn=y.attributes.normal;for(const sd of[-1,1]){const c=new V,N=new V,b=new THREE.Box3;let k=0;for(let i=0;i<yp.count;i++)if(yp.getX(i)*sd>.5){const v=new V().fromBufferAttribute(yp,i);b.expandByPoint(v);c.add(v);const q=new V().fromBufferAttribute(yn,i);if(q.x*sd<0)q.negate();N.add(q);k++}b.getCenter(c);N.normalize();let mx=-1e9;for(let i=0;i<yp.count;i++)if(yp.getX(i)*sd>.5)mx=Math.max(mx,new V().fromBufferAttribute(yp,i).sub(c).dot(N));horse(c.addScaledVector(N,mx),N,new V(0,1,0),(b.max.y-b.min.y)*.62)}
   window.dbg.push(window.dd.slice(-1)[0])}
+ if(o.street){settle(s,.009);const hubs=Object.values(hub).map(h=>at(h.c.x,0,h.c.z));placeCar(s,.009);const eye=at(...o.p),look=at(...o.t);
+  window.dbg.push('setts '+await street(s,{...o,eye,look,tyres:hubs.map(h=>[h[0],h[2]])},{M,lin,tex,m}));s.updateMatrixWorld(true);
+  const foc=(.28*1080)/Math.tan(8.6*Math.PI/180),k=o.h&&o.crop?1:1;const c=new PhysicalCamera(Math.atan(960/foc)*360/Math.PI,1080/1920,.5,6000);c.position.set(...eye);c.lookAt(...look);c.fStop=1e4;c.focusDistance=9;
+  const[x,y,w,h]=o.win||[0,0,1080,1920];c.setViewOffset(1080,1920,10+x,960-1239+y,w,h);c.updateMatrixWorld();return{s,c,m}}
  // set: hall
  const pl=(w,h,mat,p,ry,rx,uvm,off=0)=>{const q=new THREE.PlaneGeometry(w,h);if(uvm){const u=q.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*w/uvm+off,u.getY(i)*h/uvm)}q.computeTangents();const e=new THREE.Mesh(q,mat);e.rotation.set(rx||0,ry||0,0,'YXZ');e.position.set(...p);s.add(e);return e};
  const Y=.0035;pl(40,40,m.floor,[0,Y,0],0,-Math.PI/2,7,.31);
@@ -129,15 +134,15 @@ export async function build(o){
  return{s,c,m}}
 window.init=async o=>{window.O=o;const r=window.R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});r.setSize(16,16);
  const{s,c}=await build(o);window.S=s;window.C=c;const p=window.P=new WebGLPathTracer(r);p.synchronizeRenderSize=false;p.renderToCanvas=false;p._pathTracer.setSize(o.w,o.h);
- p.tiles.set(o.tx,o.ty);p.bounces=o.b??7;p.transmissiveBounces=6;p.filterGlossyFactor=o.fg??.35;p.renderDelay=0;p.minSamples=0;p.fadeDuration=0;p.dynamicLowRes=false;p.rasterizeScene=false;p.textureSize.set(o.ts||2048,o.ts||2048);
+ p.tiles.set(o.tx,o.ty);if(o.strata){const st=p._pathTracer.material.stratifiedTexture,i0=st.init.bind(st);st.init=(c,d,q)=>i0(c,d,o.strata)}p.bounces=o.b??7;p.transmissiveBounces=6;p.filterGlossyFactor=o.fg??.35;p.renderDelay=0;p.minSamples=0;p.fadeDuration=0;p.dynamicLowRes=false;p.rasterizeScene=false;p.textureSize.set(o.ts||2048,o.ts||2048);
  let tri=0;s.traverse(m=>{if(m.isMesh)tri+=(m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count)/3});const t=performance.now();p.setScene(s,c);return[tri,performance.now()-t,window.dbg]};
 window.tile=()=>{const t=performance.now();P.renderSample();const g=R.getContext();const T=P.target;const b=new Float32Array(4);R.readRenderTargetPixels(T,0,0,1,1,b);return[P.samples,performance.now()-t]};
 const post=async(n,a)=>{await fetch('/save?'+n,{method:'POST',body:a})};
 window.dump=async n=>{const T=P.target,w=T.width,h=T.height,b=new Float32Array(w*h*4);R.readRenderTargetPixels(T,0,0,w,h,b);await post(n,b);return[w,h]};
 window.aux=async n=>{const w=O.w,h=O.h;const T=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:4});const T2=new THREE.WebGLRenderTarget(w,h,{type:THREE.FloatType});
- const hid=[];S.traverse(x=>{if(x.isLight||x.isMesh&&x.material.name=='glass'){hid.push(x);x.visible=false}});const old=new Map;const sw=f=>S.traverse(x=>{if(x.isMesh){if(!old.has(x))old.set(x,x.material);x.material=f(old.get(x),x)}});
+ const bg=S.background;S.background=null;const hid=[];S.traverse(x=>{if(x.isLight||x.isMesh&&(x.material.name=='glass'||x.material.name=='water')){hid.push(x);x.visible=false}});const old=new Map;const sw=f=>S.traverse(x=>{if(x.isMesh){if(!old.has(x))old.set(x,x.material);x.material=f(old.get(x),x)}});
  R.toneMapping=THREE.NoToneMapping;R.outputColorSpace=THREE.LinearSRGBColorSpace;const rd=async(nn)=>{R.setRenderTarget(T);R.clear();R.render(S,C);const b=new Uint16Array(w*h*4);R.readRenderTargetPixels(T,0,0,w,h,b);await post(nn,b)};
- sw(a=>new THREE.MeshBasicMaterial({color:a.color,map:a.map,side:2}));await rd(n+'.alb');
- sw((a,x)=>{const nm=a.normalMap&&a.name!='paint'&&x.geometry.attributes.tangent;return new THREE.ShaderMaterial({side:2,defines:nm?{NM:1}:{},uniforms:{t:{value:a.normalMap},k:{value:a.normalScale?a.normalScale.x:0},u:{value:a.normalMap?a.normalMap.matrix:new THREE.Matrix3}},
- vertexShader:'varying vec3 n;varying vec2 q;varying vec3 T,B;\n#ifdef NM\nattribute vec4 tangent;uniform mat3 u;\n#endif\nvoid main(){mat3 m=mat3(modelMatrix);n=m*normal;\n#ifdef NM\nT=m*tangent.xyz;B=cross(n,T)*tangent.w;q=(u*vec3(uv,1.)).xy;\n#endif\ngl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'varying vec3 n;varying vec2 q;varying vec3 T,B;uniform sampler2D t;uniform float k;void main(){vec3 N=normalize(n);\n#ifdef NM\nvec3 c=texture2D(t,q).xyz*2.-1.;c.xy*=k;N=normalize(T*c.x+B*c.y+N*c.z);\n#endif\ngl_FragColor=vec4(N,1.);}'})});await rd(n+'.nrm');sw(a=>a);hid.forEach(x=>x.visible=true);R.setRenderTarget(null)};
+ sw(a=>new THREE.MeshBasicMaterial({color:a.color,map:a.map,vertexColors:a.vertexColors,alphaTest:a.alphaTest,side:2}));await rd(n+'.alb');
+ sw((a,x)=>{const nm=a.normalMap&&a.name!='paint'&&x.geometry.attributes.tangent;return new THREE.ShaderMaterial({side:2,defines:nm?{NM:1}:{},uniforms:{t:{value:a.normalMap},k:{value:a.normalScale?a.normalScale.x:0},am:{value:a.alphaTest?a.map:null},ca:{value:a.alphaTest?1:0},u:{value:a.normalMap?a.normalMap.matrix:new THREE.Matrix3}},
+ vertexShader:'varying vec3 n,wp;varying vec2 q,q0;varying vec3 T,B;\n#ifdef NM\nattribute vec4 tangent;uniform mat3 u;\n#endif\nvoid main(){mat3 m=mat3(modelMatrix);n=m*normal;q0=uv;wp=(modelMatrix*vec4(position,1.)).xyz;\n#ifdef NM\nT=m*tangent.xyz;B=cross(n,T)*tangent.w;q=(u*vec3(uv,1.)).xy;\n#endif\ngl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform sampler2D am;uniform float ca;varying vec3 n,wp;varying vec2 q,q0;varying vec3 T,B;uniform sampler2D t;uniform float k;void main(){if(ca>.5&&texture2D(am,q0).a<.5)discard;vec3 N=normalize(n);\n#ifdef NM\nvec3 c=texture2D(t,q).xyz*2.-1.;c.xy*=k;N=normalize(T*c.x+B*c.y+N*c.z);\n#endif\ngl_FragColor=vec4(N,distance(wp,cameraPosition)*(ca>.5?-1.:1.));}'})});await rd(n+'.nrm');sw(a=>a);hid.forEach(x=>x.visible=true);S.background=bg;R.setRenderTarget(null)};

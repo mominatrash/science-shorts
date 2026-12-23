@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2 (2026-12-23)
+- New `references/lit_world_lessons.md`: measured head outline and ink, features, caps, face colour under different lights, ground and sky values, scale of people and cars, real objects in the world.
+- `SKILL.md`: rule to write every correction into the references in the same turn.
+
 ## 1.1 (2026-12-13)
 Fixes reported by a viewer of the demo video. Thank you.
 

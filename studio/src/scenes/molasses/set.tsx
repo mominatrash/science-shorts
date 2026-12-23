@@ -76,7 +76,7 @@ export const Tank: React.FC<{at: PlateAt; open: boolean}> = ({at, open}) => {
 };
 
 // ---------- the street ----------
-type House = {z: number; w: number; floors: number; wall: string; kind: 'brick' | 'clap'; trim: string; door: string; aw: [string, string]; sign: string; sc: [string, string]; side: 1 | -1};
+export type House = {z: number; w: number; floors: number; wall: string; kind: 'brick' | 'clap'; trim: string; door: string; aw: [string, string]; sign: string; sc: [string, string]; side: 1 | -1; out?: number};
 export const HOUSES: House[] = [
   {side: -1, z: 19.5, w: 8, floors: 3, wall: '#c9513d', kind: 'brick', trim: '#fff0d8', door: '#1f7f86', aw: ['#fff3df', '#1f8f8a'], sign: 'مخبز الحارة', sc: ['#fff1d6', '#d8412f']},
   {side: -1, z: 28, w: 8.6, floors: 4, wall: '#2f9d92', kind: 'clap', trim: '#fff6e6', door: '#d8412f', aw: ['#fff3df', '#e5533b'], sign: 'سمك طازج', sc: ['#1d4c79', '#ffe9b8']},
@@ -91,15 +91,16 @@ export const HOUSES: House[] = [
 ];
 export const FLOOR = 3.7, GROUNDF = 4.1; export const roofY = (h: {floors: number}) => GROUNDF + (h.floors - 1) * FLOOR + 0.9;
 const uvBox = (w: number, h: number, d: number, k: number) => { const g = new THREE.BoxGeometry(w, h, d), p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const nx = Math.abs(n.getX(i)), ny = Math.abs(n.getY(i)); uv.setXY(i, (nx > 0.5 ? p.getZ(i) : p.getX(i)) * k, (ny > 0.5 ? p.getZ(i) : p.getY(i) + h / 2) * k); } return g; };
-function buildStreet() {
-  const A = new Builder(), GL = mat({map: glass(), roughness: 0.12, metalness: 0.1}), dark = mat({color: '#3a2a38'}), M = new Map<string, THREE.MeshStandardMaterial>(), col = (c: string, r = 0.7) => { const k = c + r; let m = M.get(k); if (!m) M.set(k, m = mat({color: c, roughness: r})); return m; };
-  HOUSES.forEach((h, idx) => {
-    const wall = h.kind === 'brick' ? mat({map: brick(h.wall, shade(h.wall, 0.2, 0, -0.25), idx + 3)}) : mat({map: clap(h.wall)}), H = roofY(h), D = 8, trim = col(h.trim), sh = col(shade(h.door, -0.02)), W = h.w - 0.12;
-    A.at([h.side * (STREET + 0.4), 0, h.z], [0, h.side === 1 ? -Math.PI / 2 : Math.PI / 2, 0], 1, () => { // local: x along the street, +z towards it
+/** `only`: nothing but these houses; the names say what each material is, for a renderer that brings its own (car_render/street.js) */
+export function buildStreet(only?: House[]) {
+  const A = new Builder(), GL = mat({name: 'pane', map: glass(), roughness: 0.12, metalness: 0.1}), dark = mat({color: '#3a2a38'}), M = new Map<string, THREE.MeshStandardMaterial>(), col = (c: string, r = 0.7) => { const k = c + r; let m = M.get(k); if (!m) M.set(k, m = mat({color: c, roughness: r})); return m; };
+  (only ?? HOUSES).forEach((h, idx) => {
+    const wall = h.kind === 'brick' ? mat({name: `brick ${h.wall}`, map: brick(h.wall, shade(h.wall, 0.2, 0, -0.25), idx + 3)}) : mat({name: `clap ${h.wall}`, map: clap(h.wall)}), H = roofY(h), D = 8, trim = col(h.trim), sh = col(shade(h.door, -0.02)), W = h.w - 0.12;
+    A.at([h.side * (STREET + 0.4 + (h.out ?? 0)), 0, h.z], [0, h.side === 1 ? -Math.PI / 2 : Math.PI / 2, 0], 1, () => { // local: x along the street, +z towards it
       A.put(uvBox(W, H - GROUNDF, D, h.kind === 'brick' ? 0.36 : 0.42), wall, [0, GROUNDF + (H - GROUNDF) / 2, -D / 2]);
       // ground floor: a painted shop front
       const sf = col(h.door); A.box(W, GROUNDF, D - 0.2, col(shade(h.door, -0.05)), 0, GROUNDF / 2, -D / 2 - 0.1, 0); for (const x of [-W / 2 + 0.2, -W * 0.02 - 0.7, W * 0.22, W / 2 - 0.2]) A.box(0.34, GROUNDF, 0.3, sf, x, GROUNDF / 2, 0.05, 0.04); A.box(W, 0.6, 0.24, sf, 0, 0.3, 0.05, 0.04);
-      const sg = mat({map: shopGlass(idx), roughness: 0.15}); A.box(W * 0.42, 2.1, 0.06, sg, -W * 0.27, 1.75, -0.02, 0); A.box(W * 0.2, 2.1, 0.06, sg, W * 0.355, 1.75, -0.02, 0); A.box(W * 0.42, 0.1, 0.16, trim, -W * 0.27, 0.68, 0.08, 0.02); A.box(0.07, 2.1, 0.1, trim, -W * 0.27, 1.75, 0.03, 0.01);
+      const sg = mat({name: 'shop', map: shopGlass(idx), roughness: 0.15}); A.box(W * 0.42, 2.1, 0.06, sg, -W * 0.27, 1.75, -0.02, 0); A.box(W * 0.2, 2.1, 0.06, sg, W * 0.355, 1.75, -0.02, 0); A.box(W * 0.42, 0.1, 0.16, trim, -W * 0.27, 0.68, 0.08, 0.02); A.box(0.07, 2.1, 0.1, trim, -W * 0.27, 1.75, 0.03, 0.01);
       A.box(1.25, 2.9, 0.12, col(shade(h.door, 0.06)), W * 0.09, 1.45, 0.0, 0.04); A.box(0.8, 1.2, 0.08, GL, W * 0.09, 2.0, 0.06, 0.02); A.ball(0.07, col('#f2c02e', 0.3), W * 0.09 + 0.44, 1.25, 0.12); A.box(1.6, 0.16, 0.5, col('#cdbfb6'), W * 0.09, 0.08, 0.25, 0.03);
       // the sign board and the awning
       const s = mat({map: sign(h.sign, h.sc[0], h.sc[1]), roughness: 0.6}); A.box(W * 0.84, 1.0, 0.1, col('#2b1a24'), 0, GROUNDF - 0.02, 0.16, 0.03); A.put(new THREE.PlaneGeometry(W * 0.82, 0.92), s, [0, GROUNDF - 0.02, 0.22]);
@@ -110,9 +111,10 @@ function buildStreet() {
           for (const q of [-1, 1]) { A.box(0.42, 1.95, 0.1, sh, x + q * 0.88, y, 0.07, 0.02); for (let l = 0; l < 6; l++) A.box(0.3, 0.05, 0.03, col(shade(h.door, 0.12)), x + q * 0.88, y - 0.75 + l * 0.3, 0.13, 0); }
           if ((k + f + idx) % 2 === 0) { A.box(1.3, 0.3, 0.34, col('#8a4b2c'), x, y - 0.9, 0.36, 0.04); for (let l = 0; l < 6; l++) { A.ball(0.16, col('#3f9b46'), x - 0.52 + l * 0.21, y - 0.7, 0.38, [1, 0.8, 1]); A.ball(0.085, col(['#ff5a6e', '#ffd34d', '#ffffff'][(l + idx) % 3]), x - 0.52 + l * 0.21, y - 0.57, 0.46); } } } }
       // cornice with brackets, a parapet
-      A.box(W + 0.25, 0.35, 0.75, trim, 0, H - 0.1, 0.18, 0.05); A.box(W + 0.05, 0.3, 0.45, sh, 0, H - 0.42, 0.1, 0.04); for (let k = 0; k < 9; k++) A.box(0.18, 0.42, 0.42, trim, -W / 2 + 0.3 + (k * (W - 0.6)) / 8, H - 0.48, 0.2, 0.03); A.box(W, 0.5, 0.3, wall, 0, H + 0.3, -0.1, 0.02); A.box(1.1, 1.8, 1.0, mat({map: brick('#b9573f', '#e9c8b0', 40 + idx)}), W * 0.28, H + 0.9, -2.6, 0.03); A.box(1.3, 0.22, 1.2, dark, W * 0.28, H + 1.9, -2.6, 0.04);
+      A.box(W + 0.25, 0.35, 0.75, trim, 0, H - 0.1, 0.18, 0.05); A.box(W + 0.05, 0.3, 0.45, sh, 0, H - 0.42, 0.1, 0.04); for (let k = 0; k < 9; k++) A.box(0.18, 0.42, 0.42, trim, -W / 2 + 0.3 + (k * (W - 0.6)) / 8, H - 0.48, 0.2, 0.03); A.box(W, 0.5, 0.3, wall, 0, H + 0.3, -0.1, 0.02); A.box(1.1, 1.8, 1.0, mat({name: 'brick #b9573f', map: brick('#b9573f', '#e9c8b0', 40 + idx)}), W * 0.28, H + 0.9, -2.6, 0.03); A.box(1.3, 0.22, 1.2, dark, W * 0.28, H + 1.9, -2.6, 0.04);
     });
   });
+  if (only) return A.done();
   // the kerbs and the pavements
   const slab = mat({map: slabs()}); for (const s of [-1, 1]) { const g = uvBox(1.55, 0.2, 60, 0.36); A.put(g, slab, [s * (STREET - 0.62), 0.1, 44]); A.box(0.2, 0.24, 60, col('#cfc3c0'), s * (STREET - 1.45), 0.12, 44, 0.04); }
   // low harbour sheds and a fence behind and beside the tank, so its sides are never empty

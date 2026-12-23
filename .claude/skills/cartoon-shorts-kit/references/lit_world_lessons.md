@@ -1,0 +1,68 @@
+# Lessons from the harbour still (heads, caps, light on faces, scale)
+
+Purpose: what worked, what the user refused, and the numbers behind it. Add to this file as soon as something new is learned, in the same turn. Measured on 107 stills (1080x1920); the code is in `studio/src/scenes/molasses/head2.ts`.
+D = width of the head skin.
+
+## 1. Head outline (never a circle, never a random wobble)
+Origin at the widest row (eye level). Radius in half-widths, every 15° clockwise from the right cheek:
+
+`1.0 .995 .99 .985 .972 .958 .968 1.015 1.035 1.006 .978 .982 1.0 .975 .943 .918 .898 .882 .873 .882 .912 .955 .987 1.0`
+
+- Widest at the eyes, low crown (0.44 D above them), chin 0.5 D below and 0.08 D off the middle, heavy jaw on one side. Every character has this same outline; tilt each head by 3-6°.
+- Ink ring in D at the same angles: `.034 .044 .054 .064 .072 .079 .080 .071 .059 .049 .042 .036 .031 .028 .027 .028 .028 .028 .028 .027 .027 .027 .028 .030`: thin on the crown, three times thicker under the chin. Colour #211822.
+- A thin cream line outside the ink on the sun's side.
+
+## 2. Features
+| Part | Numbers (D) |
+|---|---|
+| Lids | on the widest row; 0.20 long, 0.027 thick, straight; centres ±0.13 |
+| Pupil under the lid | half an ellipse, 0.093 wide, 0.11 tall, no white spot |
+| Ring eyes | radius 0.112, line 0.028, pupil 0.034, centres ±0.142 |
+| Laughing eyes | arcs 0.16 wide, 0.08 tall, line 0.033 |
+| Brows | cut slabs 0.17 long, 0.036-0.045 thick; 0.12 above the lids at rest, up to 0.19; one always higher |
+| Mouth | 0.22-0.23 below the lids; smirk 0.11, flat line 0.26, tooth grid = rounded rectangle 0.225 x 0.14 with 5 columns and 2 rows |
+| Nose | none |
+
+## 3. Caps and hair
+- **A cap is never wider than the head** (only a brim is, 1.15 D). Lower edge 0.17-0.36 D above the lids, so the forehead stays free. Caps that were bigger and lower made the face long and narrow: refused.
+- Under a cap: one small lock at the back, inside the outline. Never thick side hair on both sides.
+- Hair cap: facets, a short dark parting, long strands in two tones, ends at the widest row.
+
+## 4. Colour and shade of a face
+- By neutral day: skin (251,246,240); at the edge (231,217,230), a soft lilac ring about 0.13 D wide, stronger under the chin and away from the sun, almost nothing on the lit side.
+- **The face takes the light of its place.** Sunset or a yellow lamp: cream to peach, median (235,185,126) at the darkest and (251,209,144) at the brightest. Behind glass: blue-grey. A face that keeps its daylight white in warm light looks pasted on: refused.
+- How: the card gets a relief (normal map) blown up from its own outline, so sun, sky and the ground's bounce reach their own side of the face. Keep self-light (emission) ≤ 0.1, tinted like the sun. Do not paint the original colours back over the render.
+
+## 5. Light of a scene
+- Faces are the brightest thing. Ground stays in the middle: lit (224,190,135), shaded (167,133,106). A ground as bright as the faces was the first big fault.
+- Never flat sun everywhere. Put something outside the frame that shades the foreground and leaves the sun on the people. Low, warm sun (25-30°) gives long shadows and ties car, houses and faces together.
+- Not garish: top of the sky near (66,113,199), never R = 0. Mean saturation about 0.41-0.44, median brightness 0.36-0.53.
+- Tone curve: keep colours as they are up to about 0.76 and roll off only the highlights. A film curve (ACES) made everything grey.
+
+## 6. Scale of people and cars
+- The driver's head is 0.26-0.30 of the car's width. A person beside a low sports car is about 1.7 times as tall as the car. People lead the picture, not the car.
+
+## 7. A real object in the world
+- Never paste a photo of the object: it floats. Put the model in the scene and light both with the same sun and sky.
+- It must sink a few millimetres, tyres flatten, and a dark shadow joins it to the ground. A dark puddle right under the front reads as a detached shadow: move it away.
+- Ground: real stones as geometry with their own texture, joints with sand, puddles only where the stones dip.
+
+## 8. How to compare
+1. Choose reference stills with the same weather, hour and materials.
+2. Put them beside ours, then measure the same places in both (ground in sun and shade, face, top and bottom of the sky, percentiles, saturation).
+3. Correct the light first, the grade last. Check a crop at final resolution.
+
+## 9. Faults of the path-traced render (symptom, cause, fix)
+| Symptom | Cause | Fix |
+|---|---|---|
+| Everything with a texture is black, plain metal is fine | the texture array went over the browser's 2 GB limit (about 90 layers at 2048) and the error message was filtered out of the log | `ts: 1792`; the runner now stops on that message |
+| The car looks blurred | it was judged on a 540x960 preview, where the car is 420 px wide | judge the car on a crop at final size (`win`) |
+| The car's red looks washed out | light base colour under a strong sun, sky haze mirrored in the lacquer | darker base (.27, .0016, .0024), metalness .62 |
+| Foreground shade is black-blue | a solid wall blocks the sun | let part of the sun through (leaf shade, opacity .55); aim for warm middle tones |
+| Heavy noise, light differs between short runs | after `reset()` the stratified sampler hands out its cells in order | shuffle on reset (`index = l` in `StratifiedSampler.js`), `strata: 2` with 16 or 32 samples |
+
+## 10. The user's taste, as said
+- Light has to look real and never garish. People take the colour of what is around them (sunset, yellow lamp).
+- Glare is refused, but do not darken the whole picture for it: bring down only the areas above about 0.36 linear (sails, horizon, sunlit stone), keep their detail, and give faces half of that correction (`develop.py --hi .45`). Target: 95th percentile of brightness about 0.82-0.90.
+- A better world must not cost sharpness of the hero object: check it on its own crop every time.
+- Someone standing beside an object is fully visible beside it, legs included, not cut by it.
