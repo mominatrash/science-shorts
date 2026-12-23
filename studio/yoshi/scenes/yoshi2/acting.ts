@@ -3,14 +3,19 @@ import type { Face, Pose } from '../../people/draw';
 import { along, hop, mix, mix2, onfloor, ramp, seated, sin, snap, stride, there, V3 } from '../../people/moves';
 import { AWAY, Now, beats, blink, head, start, sway } from '../yoshi/play';
 import { CAST } from './actors';
+import { KEYS } from './camera.mjs';
+import { flight } from '../../film/camera.mjs';
 
 export const FPS = 30,
   T0 = 20.9,
   LEN = 7.35;
+/** where the camera is: a walk looks different from the side and from the front */
+const PATH = flight(KEYS, LEN, FPS),
+  eyeAt = (t: number) => PATH[Math.min(PATH.length - 1, Math.max(0, Math.round((t - T0) * FPS)))].eye as [number, number, number];
 /** the lamps of the hall go out one after another, the farthest first */
 const LAMPS = [22.8, 18, 13.2, 8.4].map((z, i) => ({ z, off: 21.95 - i * 0.14 }));
 /** he runs up the middle of the hall, past the stove, then across to the door */
-const WAY: any = [[20, 0.3, 0, 16.4], [21.5, 0.3, 0, 16.4], [22.85, 0.4, 0, 21.7], [23.4, 1.62, 0, 23.72], [30, 1.62, 0, 23.72]];
+const WAY: any = [[20, 0.3, 0, 17.0], [21.5, 0.3, 0, 17.0], [22.85, 0.4, 0, 21.7], [23.4, 1.62, 0, 23.72], [30, 1.62, 0, 23.72]];
 /** light that moves or goes out: [x, y, z, red, green, blue], for every frame */
 export const glows = (s: number) => {
   const t = s + T0,
@@ -42,7 +47,7 @@ export function act(i: number, s: number): Now {
     n.at = w.at;
     P.handL = [0.72, 2.2 + 0.03 * sin(t, 1.4)];
     P.bendL = 1;
-    stride(P, w, k, { arms: 0.4, step: 0.46, high: 0.28 });
+    stride(P, w, k, { gait: 'run', arms: 0, eye: eyeAt(t) });
     P.lean += 0.16 * peep;
     sway(P, t, 0.8, 0.014, 0.2);
     if (n.held[0]) n.held[0] = { ...n.held[0], ang: 0.2 * sin(t, 1.7) };
@@ -63,10 +68,10 @@ export function act(i: number, s: number): Now {
   }
   if (i === 1) {
     // on his round; the lamps go out over his head; he stands like a post, only his eyes move
-    const w = along([[20.5, -0.35, 0, 18.4], [21.75, -0.3, 0, 23.4], [40, -0.3, 0, 23.4]], t),
+    const w = along([[20.5, -0.35, 0, 21.5], [21.75, -0.3, 0, 23.4], [40, -0.3, 0, 23.4]], t),
       fear = snap(t, 21.82, 0.25);
     n.at = t > 23.4 ? AWAY : w.at;
-    stride(P, w, k, { arms: 1, step: 0.42, high: 0.24 });
+    stride(P, w, k, { eye: eyeAt(t) });
     P.handR = mix2(P.handR, [-0.5, 2.5], fear);
     P.handL = mix2(P.handL, [0.52, 2.5], fear);
     n.lift = 0.3 * hop(t, 21.84, 0.26);

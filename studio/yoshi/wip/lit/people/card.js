@@ -33,7 +33,7 @@ export const rimLight = (cv, side) => {
   return b;
 };
 /** a card is flat, its light is not: a relief blown up from the drawing's own outline, so sun, sky and the ground's bounce each reach their side of a face */
-const relief = (cv) => {
+export const relief = (cv) => {
   const N = 512,
     c = document.createElement('canvas');
   c.width = c.height = N;
@@ -147,20 +147,33 @@ export function paint(a, now, n) {
 export const scaleOf = (a) => S * (a.s ?? 1) * (a.order == 4 ? 0.92 : 1);
 
 /** an actor as a card in the scene, facing the camera at eye */
-export function card(add, a, eye, glow = 0.1) {
+export function card(add, a, eye, glow = 0.1, now = a) {
   const b = frame(a),
-    cv = paint(a, a, 2048),
+    cv = paint(a, now, 2048),
     g = new THREE.PlaneGeometry(b.x1 - b.x0, b.y1 - b.y0),
     q = new THREE.Object3D(),
     k = scaleOf(a),
     map = canvasTex(cv);
   g.translate((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, 0);
   q.position.set(a.p[0], a.p[1] + 0.004, a.p[2]);
-  q.lookAt(eye[0], q.position.y, eye[2]);
+  if (a.front) q.lookAt(a.p[0] + a.front[0], q.position.y, a.p[2] + a.front[1]);
+  else q.lookAt(eye[0], q.position.y, eye[2]);
   q.scale.set(a.flip ? -k : k, k, k);
   q.updateMatrix();
   g.applyMatrix4(q.matrix);
   if (a.flip) g.index.array.reverse();
+  if (a.glow) {
+    // fire, steam: soft edges, and light of its own
+    const f = M({ map, color: lin(0, 0, 0), transparent: true, depthWrite: false, roughness: 1, specularIntensity: 0, emissive: lin(1, 1, 1), emissiveMap: map, emissiveIntensity: a.glow });
+    f.name = 'glow';
+    return add(prep(g), f);
+  }
+  if (a.w.thing) {
+    // drops, snow, breath: soft edges, lit by the scene
+    const f = M({ map, color: lin(0.97, 0.97, 0.97).multiplyScalar(a.dim ?? 1), transparent: true, depthWrite: false, roughness: 0.8 });
+    f.name = 'glow';
+    return add(prep(g), f);
+  }
   const m = M({
     map,
     alphaTest: 0.5,

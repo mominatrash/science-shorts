@@ -37,7 +37,7 @@ export async function still(work) {
   const c = read(path.join(work, 'scene.json')),
     s = c.still,
     out = path.join(work, 'still');
-  const o = settings(c, { w: s.w, h: s.h, tx: 2, ty: 4, b: 5, ts: s.textures, fine: s.fine, cam: s.camera });
+  const o = settings(c, { w: s.w, h: s.h, tx: 2, ty: 4, b: 5, ts: s.textures, fine: s.fine, cam: s.camera, at: s.at });
   const b = await open(work, 'scene.html', out);
   try {
     const t = Date.now();
@@ -56,7 +56,7 @@ export async function still(work) {
 }
 
 const filmSettings = (c, cams, more) =>
-  settings(c, { w: c.film.w, h: c.film.h, tx: 1, ty: 1, b: 4, ts: c.light.textures, fine: 2, nocast: 1, bare: 1, cams, ...more });
+  settings(c, { steady: c.light.steady, w: c.film.w, h: c.film.h, tx: 1, ty: 1, b: 4, ts: c.light.textures, fine: 2, nocast: 1, bare: 1, cams, ...more });
 
 /** the quick pass; the browser starts afresh now and then because it keeps the memory of what it has sent */
 export async function raster(work, ids, note = () => {}) {
@@ -82,6 +82,35 @@ export async function raster(work, ids, note = () => {}) {
         note(ids.filter(good).length, ids.length);
       }
       tries = 0;
+    } catch (e) {
+      if (++tries > 3) throw e;
+      console.log('  the browser stopped, once more:', String(e.message).split('\n')[0].slice(0, 120));
+    } finally {
+      await b.close();
+    }
+  }
+}
+
+/** the light that arrives at every place in film/points.json, from all sides: six small pictures each */
+export async function points(work) {
+  const c = read(path.join(work, 'scene.json')),
+    out = path.join(work, 'film'),
+    places = read(path.join(out, 'points.json')),
+    size = 48,
+    sides = [[1, 0, 0], [-1, 0, 0], [0, 1, 0.001], [0, -1, 0.001], [0, 0, 1], [0, 0, -1]],
+    cams = places.flatMap((p) => sides.map((d) => ({ eye: p, look: p.map((v, k) => v + d[k]), fov: 90, roll: 0, aspect: 1 }))),
+    missing = () => cams.map((_, i) => i).filter((i) => !fs.existsSync(`${out}/Q${i}.hdr`) || !fs.existsSync(`${out}/Q${i}.json`));
+  for (let tries = 0; missing().length;) {
+    const b = await open(work, 'scene.html', out);
+    try {
+      await b.page.evaluate((o) => window.init(o), filmSettings(c, cams, { w: size, h: size }));
+      const t = Date.now();
+      for (const i of missing()) {
+        fs.writeFileSync(`${out}/Q${i}.json`, await b.page.evaluate((i) => window.cam(i), i));
+        await trace(b.page, c.light.around ?? 20, `Q${i}.hdr`);
+        tries = 0;
+      }
+      console.log(`  light at ${places.length} places, ${seconds(t)}`);
     } catch (e) {
       if (++tries > 3) throw e;
       console.log('  the browser stopped, once more:', String(e.message).split('\n')[0].slice(0, 120));

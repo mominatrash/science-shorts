@@ -57,7 +57,7 @@ def night(d, detail=0):
     height = np.degrees(np.arcsin(np.clip(d[..., 1], -1, 1)))
     up = np.maximum(height, 0)
     stops = [0, 6, 16, 32, 60, 90]
-    colours = np.array([[112, 150, 200], [84, 124, 186], [52, 88, 158], [32, 60, 124], [22, 42, 96], [17, 33, 80]], float) / 255
+    colours = np.array([[70, 104, 158], [50, 82, 142], [30, 56, 114], [18, 36, 84], [12, 25, 62], [9, 18, 48]], float) / 255
     c = np.stack([np.interp(up, stops, colours[:, k]) for k in range(3)], -1).astype(np.float32)
     az = np.arctan2(d[..., 0], -d[..., 2])
     near = 1 / np.maximum(np.sin(np.radians(up)) + 0.10, 0.03)
@@ -70,10 +70,10 @@ def night(d, detail=0):
     dx, dy = u - i - 0.2 - 0.6 * (pick(1) % 1), v - j - 0.2 - 0.6 * (pick(2) % 1)
     size = 0.035 + 0.05 * (pick(3) % 1) ** 3
     star = np.exp(-(dx * dx + dy * dy) / (size * size)) * (pick(4) > 1.15) * step(3, 14, height)
-    c = c * (1 - 0.55 * cloud[..., None]) + np.array([0.50, 0.60, 0.80]) * 0.55 * cloud[..., None]
+    c = c * (1 - 0.55 * cloud[..., None]) + np.array([0.30, 0.38, 0.56]) * 0.55 * cloud[..., None]
     c = c + (star * (1 - cloud))[..., None] * np.array([1.0, 0.97, 0.86])
     ground = np.clip(-height / 6, 0, 1)[..., None]
-    return np.clip(c * (1 - ground) + np.array([0.30, 0.38, 0.55]) * ground, 0, 1)
+    return np.clip(c * (1 - ground) + np.array([0.18, 0.25, 0.40]) * ground, 0, 1)
 
 
 def look(d, detail=0):

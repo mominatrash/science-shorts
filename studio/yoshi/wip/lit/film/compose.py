@@ -41,7 +41,7 @@ class Film:
     def open_world(self):
         self.world = light_.World(self.folder)
         self.shade, self.lit = light_.shade_and_sun(self.world, self.conf['ground'])
-        self.lights = self.read('people.json')
+        self.lights = self.read('around.json' if self.conf['light'].get('points') else 'people.json')
 
     def frame(self, f, out):
         cam, colour, normal, cover, lacquer, dist = read_raster(self.folder, f, self.w, self.h)
@@ -49,11 +49,13 @@ class Film:
         points = (eye + d * dist[..., None]).astype(np.float32)
         light, unseen = self.world.light(cam, fov, points, dist, cover)
         reach = lambda q: light_.sunlit(q, self.folder)
-        crowd = people_.people_of(f, cam, self.folder, self.cast, self.lights, self.sun, reach)
+        lamps = self.lamps_of(f)
+        crowd = people_.people_of(f, cam, self.folder, self.cast, self.lights, self.sun, reach, lamps)
         n = unit(normal)
+        light = self.glow(light, points, n, cover, lamps, crowd)
         x = light * (colour + 0.05) * self.cast_shadows(points, n, cover, crowd)
         x = self.lacquer(x, light, points, normal, n, d, cover, lacquer, dist, crowd)
-        for p in self.conf.get('puddles', []):
+        for p in self.conf.get('puddles', []) if 'water' in self.world.probes else []:
             x = self.puddle(x, p, eye, d, dist, t, crowd)
         x = x * 2**self.ev
         haze = self.conf['haze']
@@ -72,6 +74,33 @@ class Film:
         y = grade(x.astype(np.float32), drawn)
         cv2.imwrite(out, cv2.cvtColor((y * 255 + 0.5).astype(np.uint8), cv2.COLOR_RGB2BGR))
         return unseen
+
+    def lamps_of(self, f):
+        """the lights that move or flicker, in this frame: place, light on people, light on the scene that the plates lack"""
+        rows = self.cast.get('glows')
+        if not rows:
+            return []
+        out = []
+        for i, q in enumerate(rows[f]):
+            q = np.array(q, np.float32)
+            power = q[3:] * 5 / np.pi  # as scene.js sets its lamps
+            known = np.array(rows[0][i][3:], np.float32) * 5 / np.pi if self.conf['light'].get('steady') else 0
+            out.append((q[:3], power, power - known))
+        return out
+
+    def glow(self, light, points, n, cover, lamps, crowd):
+        for at, power, more in lamps:
+            if np.abs(more).max() < 1e-4 and not power.max() > 0:
+                continue
+            v = at - points
+            far = np.maximum((v * v).sum(-1), 0.02)
+            k = np.maximum((v * n).sum(-1), 0) / (far * np.sqrt(far)) * (cover > 0.3)
+            shade = np.ones(k.shape, np.float32)
+            for q in crowd:
+                shade *= 1 - q.shade_of(points, at)
+            left = light - (k * (1 - shade))[..., None] * (power - more)
+            light = np.maximum(left, light * 0.2) + (k * shade)[..., None] * more
+        return np.maximum(light, 0).astype(np.float32)
 
     def cast_shadows(self, points, n, cover, crowd):
         """the people take the sun from stones, walls and car, as deep as the light itself says"""
@@ -240,7 +269,14 @@ class Film:
         people_.fit(self.folder, os.path.join(self.work, 'still') + os.sep, c['w'], c['h'], self.cast, self.sun)
 
     def do_choose(self):
-        light_.choose(self.folder, self.cams, self.w, self.h, self.conf['probes'])
+        light_.choose(self.folder, self.cams, self.w, self.h, self.conf.get('probes', []), self.conf['light'].get('plates', 13))
+
+    def do_places(self):
+        people_.places(self.folder, self.cast)
+
+    def do_around(self):
+        s = self.conf['sun']
+        people_.around(self.folder, np.array(s.get('colour', [1.36, 0.98, 0.56])) * s['strength'] / np.pi)
 
     def do_light(self):
         light_.prepare(self.folder, self.lw, self.lh)

@@ -218,7 +218,19 @@ export async function cell(add, T, B, W, m, o) {
     const make = (split) => {
       const I = new B.constructor();
       I.box(0.42, 0.026, 0.42, old, ix, 0.036, iz, 0.01, [0, 0.3, 0]);
-      for (const a of [1.08, 2.65, 4.22, 5.79]) I.cyl(0.026, 0.03, old, ix + Math.cos(a) * 0.235, 0.06, iz + Math.sin(a) * 0.235, [0, a, 0], 6, 0.024);
+      // four bolts through the corners of the plate: washer, six-sided nut with its edges broken, the round end of the bolt
+      for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]])
+        I.at([ix, 0.049, iz], [0, 0.3, 0], 1, () => {
+          const x = u * 0.168,
+            z = v * 0.168,
+            a = u * 0.4 + v;
+          I.cyl(0.031, 0.005, old, x, 0.002, z, [0, 0, 0], 40, 0.03);
+          I.cyl(0.0225, 0.003, old, x, 0.006, z, [0, a, 0], 6, 0.0245);
+          I.cyl(0.0245, 0.013, old, x, 0.014, z, [0, a, 0], 6);
+          I.cyl(0.0245, 0.004, old, x, 0.0225, z, [0, a, 0], 6, 0.0205);
+          I.cyl(0.0125, 0.008, old, x, 0.028, z, [0, 0, 0], 28);
+          I.cyl(0.0125, 0.004, old, x, 0.034, z, [0, 0, 0], 28, 0.007);
+        });
       I.cyl(0.075, 0.04, old, ix, 0.065, iz, [0, 0, 0], 36, 0.06);
       // the ring
       I.put(new THREE.TorusGeometry(0.105, 0.02, 14, 44, split ? 4.7 : 6.2832), old, [ix, 0.165, iz], [0.12, 0.5, split ? 1.1 : 0]);
@@ -239,7 +251,7 @@ export async function cell(add, T, B, W, m, o) {
       if (split) for (let k = 0; k < 12; k++) I.box(0.02 + 0.03 * q(), 0.012, 0.018, old, ix + (q() - 0.5) * 0.6, 0.032, iz + 0.15 + (q() - 0.5) * 0.4, 0.003, [q(), q() * 3, q()]);
       return I.done().children.map((q) => add(prep(boxUV(q.geometry)), q.material));
     };
-    if (o.snap && o.bare) {
+    if (o.snap && (o.bare || o.at !== undefined)) {
       // both are there, one at a time; the light is traced with whichever stands first in time
       for (const e of make(false)) e.userData.show = [-1, o.snap];
       for (const e of make(true)) {
@@ -249,11 +261,11 @@ export async function cell(add, T, B, W, m, o) {
     } else make(broken);
 
     // ---------- what the soup leaves on the iron: beads of liquid, and when they dry, crystals of salt ----------
-    if (o.wet && o.bare) {
-      const wet = M({ vertexColors: true, roughness: 0.05 }),
+    if (o.wet && (o.bare || o.at !== undefined)) {
+      const wet = M({ vertexColors: true, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.02 }),
         sm = saltMaps(),
         salt = M({ map: sm.map, normalMap: sm.normalMap, normalScale: new THREE.Vector2(1, 1), roughness: 0.6 }),
-        clear = M({ vertexColors: true, roughness: 0.12 }),
+        clear = M({ vertexColors: true, roughness: 0.12, clearcoat: 0.6, clearcoatRoughness: 0.05 }),
         q = rnd(23),
         TOP_ = 0.049;
       wet.name = clear.name = 'paint'; // what is wet, and the faces of crystals, have a mirror
@@ -266,9 +278,9 @@ export async function cell(add, T, B, W, m, o) {
       };
       const tint = (g, f) => {
         const p = g.attributes.position,
-          C = new Float32Array(p.count * 3);
-        for (let i = 0; i < p.count; i++) C.set(f(p.getX(i), p.getY(i), p.getZ(i)), i * 3);
-        g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+          C = new Float32Array(p.count * 4);
+        for (let i = 0; i < p.count; i++) C.set([...f(p.getX(i), p.getY(i), p.getZ(i)), 1], i * 4);
+        g.setAttribute('color', new THREE.BufferAttribute(C, 4));
         return g;
       };
       /** one crystal of table salt: a cube, often a smaller one grown into its corner, faces stepped like a staircase */
@@ -279,12 +291,12 @@ export async function cell(add, T, B, W, m, o) {
             g.translate(x, y, z).applyMatrix4(T);
             g.computeVertexNormals();
             const n = g.attributes.normal;
-            const C = new Float32Array(n.count * 3);
+            const C = new Float32Array(n.count * 4);
             for (let i = 0; i < n.count; i++) {
               const v = shade * (0.8 + 0.16 * n.getY(i) + 0.05 * Math.sin(i * 1.7));
-              C.set([v * 0.97, v * 0.985, v], i * 3);
+              C.set([v * 0.97, v * 0.985, v, 1], i * 4);
             }
-            g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+            g.setAttribute('color', new THREE.BufferAttribute(C, 4));
             L.push(g);
           };
         part(s, s, 0, 0, 0, 1);
@@ -297,7 +309,7 @@ export async function cell(add, T, B, W, m, o) {
       const many = (L) => {
         const n = L.reduce((k, g) => k + g.attributes.position.count, 0),
           G = new THREE.BufferGeometry();
-        for (const [name, w] of [['position', 3], ['normal', 3], ['color', 3], ['uv', 2]]) {
+        for (const [name, w] of [['position', 3], ['normal', 3], ['color', 4], ['uv', 2]]) {
           const A = new Float32Array(n * w);
           let k = 0;
           for (const g of L) {
@@ -324,7 +336,8 @@ export async function cell(add, T, B, W, m, o) {
           s = Math.sin(0.3),
           ex = Math.abs(dx * c - dz * s) + r,
           ez = Math.abs(dx * s + dz * c) + r;
-        if (ex > 0.2 || ez > 0.2 || home < 0.085 + r) continue; // on the plate, clear of the ring's foot
+        if (ex > 0.2 || ez > 0.2 || home < 0.085 + r) continue;
+        if (Math.abs(Math.abs(dx * c - dz * s) - 0.168) < 0.034 + r && Math.abs(Math.abs(dx * s + dz * c) - 0.168) < 0.034 + r) continue; // nor under a bolt // on the plate, clear of the ring's foot
         if (pools.some(([X, Z, R]) => Math.hypot(X - x, Z - z) < R + r + 0.003)) continue;
         pools.push([x, z, r]);
       }
@@ -357,7 +370,7 @@ export async function cell(add, T, B, W, m, o) {
           const u = Math.hypot(X, Z) / r,
             c = ss(-0.2, 0.9, (X * 0.6 + Z * 0.5) / r);
           const rim = 1 - 0.6 * ss(0.8, 1, u); // thin at the edge: the dark iron shows through
-          return [(0.15 + 0.4 * c) * rim, (0.055 + 0.21 * c) * rim, (0.012 + 0.05 * c) * rim];
+          return [(0.05 + 0.24 * c) * rim, (0.018 + 0.1 * c) * rim, (0.005 + 0.018 * c) * rim];
         });
         const came = o.wet[0] + ((k * 0.618) % 1) * (o.wet[1] - o.wet[0]),
           dry = o.salt[0] + 0.1 + 0.45 * span * ((k * 0.38) % 1);

@@ -223,6 +223,7 @@ window.fast = async (ids) => {
 window.cam = (i) => {
   const c = O.cams[i];
   C.fov = c.fov;
+  if (c.aspect) C.aspect = c.aspect;
   C.position.set(...c.eye);
   C.lookAt(...c.look);
   C.rotateZ((c.roll * Math.PI) / 180);
@@ -246,7 +247,7 @@ window.sunmap = async (n, s, N = 4096, H = 9, c = [0, 0, 23]) => {
   S.background = null;
   S.traverse((x) => {
     if (x.isMesh) {
-      if (/^(glass|water|card)$/.test(x.material.name) || (x.name == 'off' && !O.bars) || x.material.opacity < 1) {
+      if (/^(glass|water|card|glow)$/.test(x.material.name) || (x.name == 'off' && !O.bars) || x.material.opacity < 1) {
         hid.push(x);
         x.visible = false;
       } else {
@@ -295,7 +296,7 @@ window.aux = async (n) => {
   S.background = null;
   const hid = [];
   S.traverse((x) => {
-    if (x.isLight || (x.isMesh && (x.material.name == 'glass' || x.material.name == 'water'))) {
+    if (x.isLight || (x.isMesh && /^(glass|water|glow)$/.test(x.material.name))) {
       hid.push(x);
       x.visible = false;
     }

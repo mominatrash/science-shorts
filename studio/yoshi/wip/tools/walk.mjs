@@ -1,0 +1,3 @@
+import fs from 'node:fs';import {pathToFileURL} from 'node:url';const {S,KIT}=process.env,W=S+'/yw';const I=p=>import(pathToFileURL(KIT+p).href);const {build}=await I('/node_modules/esbuild/lib/main.js'),{open}=await I('/film/browser.mjs');
+await build({bundle:true,logLevel:'error',format:'esm',nodePaths:[KIT+'/node_modules'],entryPoints:[S+'/walk_page.js'],outfile:W+'/pub/walk.bundle.js'});fs.writeFileSync(W+'/pub/walk.html','<body><script type="module" src="walk.bundle.js"></script></body>');
+const b=await open(W,'walk.html',W+'/look');const r=await b.page.evaluate(()=>window.go());fs.writeFileSync(S+"/walk.png",Buffer.from(r,'base64'));await b.close()

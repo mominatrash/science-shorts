@@ -1,11 +1,13 @@
 /** The prison in the far north of Japan: a long timber hall of cells under a skylight, snow on the roof, a stove, lamps, irons. */
 import * as THREE from 'three';
+import { PhysicalSpotLight } from 'three-gpu-pathtracer';
 import { Builder, M, boxUV, canvasTex, lin, n2, prep, rnd, ss, tex, v2 } from '../../engine/kit.js';
 import { barkMaps, emberMap, ringMap, stoneMap } from '../../people/real.js';
 import { Timber, boards, chain, woods, wrought } from '../../parts/timber.js';
 import { board } from './board.js';
 import { CELL, DOOR, SLOT, cell as room, heap } from './cell.js';
 import { shore } from './shore.js';
+import { Firs, print, snowStuff, terrain } from '../../parts/winter.js';
 
 const V = THREE.Vector3;
 /** half the hall's width, height of its walls, where it ends, one bay */
@@ -215,38 +217,49 @@ export async function prison(s, add, o) {
       for (const y of [1.55, 2.1, spring, 3.1]) T.box(W.slat, 2 * (y > spring ? Math.sqrt(w * w - (y - spring) ** 2) : w), 0.04, 0.045, 0, y, -0.06);
     });
     // hills, firs and a watchtower in the snow
-    const P = [],
-      I = [],
-      n = 90;
-    for (let j = 0; j <= n; j++)
-      for (let i = 0; i <= n; i++) {
-        const x = (i / n - 0.5) * 70,
-          z = END - 1.5 - (j / n) * 80,
-          d = END - z;
-        // round the camp fire the snow is trodden flat: whoever stands there stands on it
-        const camp = ss(3.4, 6, Math.hypot(x - 0.1, z + 5.9));
-        P.push(x, mixed(CAMP, -0.4 + 0.35 * n2(x * 0.3, z * 0.3) + ss(18, 70, d) * (1.6 + 2.2 * n2(x * 0.06 + 3, z * 0.05)), camp), z);
-      }
-    for (let j = 0; j < n; j++)
-      for (let i = 0; i < n; i++) {
-        const a = j * (n + 1) + i;
-        I.push(a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1);
-      }
-    const h = new THREE.BufferGeometry();
-    h.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-    h.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((P.length / 3) * 2), 2));
-    h.setIndex(I);
-    h.computeVertexNormals();
-    add(prep(h), snow);
-    const tree = (x, z, k) => {
-      const y = -0.5 + ss(18, 70, END - z) * 1.6;
-      B.cyl(0.09 * k, 0.8 * k, W.dark, x, y + 0.4 * k, z, [0, 0, 0], 8);
-      for (let q = 0; q < 4; q++) {
-        B.cyl((0.95 - q * 0.2) * k, 0.95 * k, pine, x, y + (1.0 + q * 0.6) * k, z, [0, q, 0], 11, 0.08 * k);
-        B.cyl((0.72 - q * 0.17) * k, 0.62 * k, snow, x, y + (1.19 + q * 0.6) * k, z, [0, q, 0], 11, 0.05 * k);
-      }
+    const field = snowStuff(),
+      Z = END - 1.5;
+    /** the lie of the land: drifts, rising to hills; round the camp fire the snow is trodden flat, whoever stands there stands on it */
+    const land = (x, z) => {
+      const d = END - z,
+        camp = ss(3.4, 6, Math.hypot(x - 0.1, z + 5.9));
+      return mixed(CAMP, -0.4 + 0.35 * n2(x * 0.3, z * 0.3) + ss(18, 70, d) * (1.6 + 2.2 * n2(x * 0.06 + 3, z * 0.05)), camp);
     };
-    for (const [x, z, k] of [[-2.3, -9, 0.9], [-3.6, -16, 1.1], [1.2, -21, 1.0], [-1.6, -29, 1.1], [-6.0, -30, 1.4], [3.6, -34, 1.2]]) tree(x, z, k);
+    if (!o.log) add(terrain([-35, 35], [Z - 80, Z], 0.5, land), field);
+    else {
+      // near the fire every step has left its mark: the track that leads here, and the trampled ground round the log
+      const [fx, , fz] = o.fire,
+        near = [[-4.6, 4.6], [-12.5, 0.6]],
+        inside = (x, z, m) => x > near[0][0] + m && x < near[0][1] - m && z > near[1][0] + m && z < near[1][1] - m,
+        steps = [],
+        q = rnd(23),
+        way = new THREE.CatmullRomCurve3([[2.9, -13], [1.9, -10.6], [1.25, -8.4], [0.75, -6.9], [0.3, -6.55]].map(([x, z]) => new V(x, 0, z)));
+      for (let i = 0; i < 22; i++) {
+        const p = way.getPointAt(i / 21),
+          d = way.getTangentAt(i / 21),
+          s = i % 2 ? 1 : -1;
+        steps.push(print(p.x + d.z * 0.075 * s, p.z - d.x * 0.075 * s, Math.atan2(d.x, d.z), 0.115, 0.042, 0.035));
+      }
+      for (let i = 0; i < 46; i++) {
+        const a = q() * 6.28,
+          r = 0.62 + 1.5 * q() ** 1.4;
+        steps.push(print(fx - 0.45 + Math.cos(a) * r, fz + Math.sin(a) * r * 0.8, q() * 6.28, 0.11, 0.042, 0.012 + 0.012 * q()));
+      }
+      const fine = (x, z) => {
+        const e = Math.min(x - near[0][0], near[0][1] - x, z - near[1][0], near[1][1] - z),
+          r = Math.hypot(x - fx, z - fz) + 0.05 * n2(x * 5, z * 5 + 3) + 0.02 * n2(x * 16, z * 16);
+        let y = land(x, z) - 0.012 + 0.012 * n2(x * 1.7, z * 1.7) + 0.006 * n2(x * 6, z * 6) + 0.003 * n2(x * 19, z * 19);
+        for (const f of steps) y += f(x, z);
+        y += 0.016 * ss(0.75, 0.52, r) - 0.075 * ss(0.47, 0.36, r); // a wall of old snow round the fire, and the hole it has melted
+        return y - 0.12 * ss(0.5, 0, e); // the edge dips under the wide field
+      };
+      add(terrain(...near, 0.022, fine), field);
+      add(terrain([-35, 35], [Z - 80, Z], 0.5, (x, z) => land(x, z) - (inside(x, z, 0.75) ? 0.2 : 0)), field);
+    }
+    const firs = new Firs(field);
+    for (const [x, z, k, rows] of [[-2.3, -9, 0.9, 20], [-3.6, -16, 1.1, 18], [1.2, -21, 1.0, 13], [-1.6, -29, 1.1, 12], [-6.0, -30, 1.4, 12], [3.6, -34, 1.2, 12], ...(o.log ? [[3.6, -9.6, 1.15, 20], [-5.2, -11.5, 1.25, 19], [5.4, -14.5, 1.3, 14], [2.4, -15.5, 0.95, 18], [-7.5, -17, 1.4, 13], [8, -22, 1.5, 12]] : [])])
+      firs.tree(x, Math.min(land(x, z), land(x + 0.3, z), land(x, z + 0.3)) - 0.05, z, k, rows);
+    firs.done(add, W.dark);
   }
 
   // ---------- the camp in the snow: a log to sit on, a ring of stones, charred wood, embers ----------
@@ -258,7 +271,8 @@ export async function prison(s, add, o) {
       burnt = M({ ...flat(barkMaps(1)), roughness: 0.85 }),
       cut = M({ map: ringMap(), roughness: 0.8 }),
       stone = M({ map: stoneMap(), roughness: 0.75 }),
-      embers = M({ map: emberMap(), roughness: 1 });
+      hot = emberMap(),
+      embers = M({ map: hot, roughness: 1, emissive: lin(1, 1, 1), emissiveMap: hot, emissiveIntensity: 1.6 });
     const q = rnd(8);
     /** a round of wood between two points: bark, knots, sawn ends */
     const trunk = (p, e, r0, r1, m, ends = true) => {
@@ -289,8 +303,8 @@ export async function prison(s, add, o) {
     trunk([x - 0.52, y + 0.165, z + 0.04], [x + 0.52, y + 0.165, z - 0.05], 0.17, 0.16, bark);
     heap(add, snow, { x: x - 0.42, y: y + 0.315, z, rx: 0.13, rz: 0.09, h: 0.05, seed: 3 });
     // a kettle's worth of ground without snow, wet and dark, then the embers
-    const wetGround = M({ color: lin(0.05, 0.036, 0.028), roughness: 0.6 });
-    const pan = new THREE.CircleGeometry(0.4, 60).rotateX(-Math.PI / 2),
+    const wetGround = M({ color: lin(0.06, 0.034, 0.02), roughness: 0.7 });
+    const pan = new THREE.CircleGeometry(0.44, 60).rotateX(-Math.PI / 2),
       p = pan.attributes.position;
     for (let i = 1; i < p.count; i++) {
       const a = Math.atan2(p.getZ(i), p.getX(i)),
@@ -298,7 +312,7 @@ export async function prison(s, add, o) {
       p.setX(i, p.getX(i) * s);
       p.setZ(i, p.getZ(i) * s);
     }
-    add(prep(pan.translate(fx, fy + 0.006, fz)), wetGround);
+    add(prep(pan.translate(fx, fy - 0.022, fz)), wetGround);
     const bed = new THREE.SphereGeometry(1, 40, 14, 0, 6.2832, 0, Math.PI / 2);
     bed.scale(0.25, 0.045, 0.25);
     const e = bed.attributes.position,
@@ -308,7 +322,7 @@ export async function prison(s, add, o) {
       eu.setXY(i, 0.5 + e.getX(i) * 2, 0.5 + e.getZ(i) * 2);
     }
     bed.computeVertexNormals();
-    add(prep(bed.translate(fx, fy + 0.004, fz)), embers);
+    add(prep(bed.translate(fx, fy - 0.022, fz)), embers);
     for (const [a, l] of [[0.2, 0.3], [1.5, 0.27], [2.7, 0.31], [3.9, 0.28], [5.1, 0.3]]) trunk([fx + Math.cos(a) * l, fy + 0.045, fz + Math.sin(a) * l], [fx + Math.cos(a) * 0.05, fy + 0.2, fz + Math.sin(a) * 0.05], 0.036, 0.028, burnt, false);
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * 6.2832 + 0.15 * q(),
@@ -472,6 +486,16 @@ export async function prison(s, add, o) {
   T.done(add);
   const all = B.done();
   for (const m of all.children) add(prep([iron, bright].includes(m.material) ? boxUV(m.geometry) : m.geometry), m.material);
+
+  // soft lamps the picture never shows, as a photographer would set them: [where], [what they light], radius, half angle in degrees, [r, g, b]
+  for (const [p, at, radius, angle, [r, g, b]] of o.keys ?? []) {
+    const m = Math.max(r, g, b),
+      l = new PhysicalSpotLight(new THREE.Color().setRGB(r / m, g / m, b / m, THREE.LinearSRGBColorSpace), m, 0, (angle * Math.PI) / 180, 0.8, 2);
+    l.radius = radius;
+    l.position.set(...p);
+    l.target.position.set(...at);
+    s.add(l, l.target);
+  }
 
   // never seen, only their shade: a barred window behind the camera lays its bars on the floor in front
   const shade = M({ color: lin(0.2, 0.2, 0.2), roughness: 0.9 });

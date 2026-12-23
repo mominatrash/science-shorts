@@ -64,7 +64,7 @@ def relief(alpha):
 class Person:
     """one actor in one frame: the lit drawing and where it stands"""
 
-    def __init__(self, image, actor, light, sun, eye, jump, reach=None):
+    def __init__(self, image, actor, light, sun, eye, jump, reach=None, lamps=()):
         n = image.shape[0]
         self.k, self.low = actor['k'], actor['y0']
         self.alpha = cv2.multiply(image[..., 3], 1 / 255.0, dtype=cv2.CV_32F)
@@ -84,7 +84,18 @@ class Person:
             x, y = (LEFT + u * (RIGHT - LEFT)) * self.k, (TOP - v * (TOP - self.low)) * self.k
             spots = self.at + x[..., None] * self.right + y[..., None] * np.array([0, 1, 0]) + 0.03 * self.front
             basis[..., -1] *= cv2.resize(reach(spots.astype(np.float32)), basis.shape[1::-1], interpolation=cv2.INTER_LINEAR)
-        lit = np.maximum(basis @ np.array(light, np.float32), 0) * 0.97 * actor['dim']
+        lit = np.maximum(basis @ np.array(light, np.float32), 0)
+        if lamps:  # fire, a lantern: each point of the figure by its own distance and side
+            m = basis.shape[0]
+            v, u = (np.mgrid[0:m, 0:m].astype(np.float32) + 0.5) / m
+            x, y = (LEFT + u * (RIGHT - LEFT)) * self.k, (TOP - v * (TOP - self.low)) * self.k
+            spots = self.at + x[..., None] * self.right + y[..., None] * np.array([0, 1, 0], np.float32) + 0.05 * self.front
+            for at, power, _ in lamps:
+                away = at - spots
+                far = (away * away).sum(-1) + 0.05
+                k = np.maximum((away * normal).sum(-1) / np.sqrt(far) * 0.85 + 0.15, 0) / far
+                lit += k[..., None] * power
+        lit = lit * 0.97 * actor['dim']
         self.rgb = cv2.LUT(image[..., 2::-1], LINEAR) * cv2.resize(lit, (n, n), interpolation=cv2.INTER_LINEAR)
         s = max(96, n // 4)
         self.small = cv2.resize(np.dstack([self.rgb * self.alpha[..., None], self.alpha]), (s, s), interpolation=cv2.INTER_AREA)
@@ -109,6 +120,18 @@ class Person:
         cast = look(max(0.4, s / 550)) * (1 - soft) + look(max(1.0, s / 120)) * soft
         return cast * np.clip((t - 0.015) / 0.02, 0, 1)
 
+    def shade_of(self, points, lamp):
+        """how much of a lamp's light this person keeps from the points"""
+        if self.glow:
+            return 0
+        side, other = (lamp - self.at) @ self.front, (points - self.at) @ self.front
+        t = other / np.where(np.abs(other - side) < 1e-4, 1e-4, other - side)  # where the way to the lamp crosses the card
+        a = self.small[..., 3]
+        s = a.shape[0]
+        u, v = self.pixel(points + (lamp - points) * t[..., None].astype(np.float32), s)
+        soft = cv2.GaussianBlur(a, (0, 0), max(1.0, s / 90))
+        return remap(soft, u, v, cv2.INTER_LINEAR, borderValue=0) * ((t > 0.02) & (t < 0.98))
+
     def draw(self, picture, cam, d, distance, gain):
         """puts the card into the picture, behind whatever is nearer"""
         h, w = picture.shape[:2]
@@ -129,15 +152,70 @@ class Person:
         return picture * (1 - r[..., 3:] * front) + r[..., :3] * gain * front
 
 
-def people_of(frame, cam, folder, cast, lights, sun, reach=None):
+def people_of(frame, cam, folder, cast, lights, sun, reach=None, lamps=()):
     out = []
+    if isinstance(lights, dict):
+        return people_around(frame, cam, folder, cast, lights, sun, reach, lamps)
     walks = reach is not None and any(p for row in cast.get('place') or [] for p in row)
     strongest = np.max([x[-1] for x in lights], 0)
     for i in range(len(cast['actors'])):
         actor = now(cast, frame, i)
         image = cv2.imread(f'{folder}cast/{i}_{frame}.png', cv2.IMREAD_UNCHANGED)
         light = light_at(cast, lights, strongest, i, actor['p']) if walks else lights[i]
-        out.append(Person(image, actor, light, sun, eye_of(cam), cast['lift'][frame][i], reach if walks else None))
+        out.append(Person(image, actor, light, sun, eye_of(cam), cast['lift'][frame][i], reach if walks else None, lamps))
+    return out
+
+
+def places(folder, cast):
+    """where people are in the film: a point at chest height for every 0.7 m of their ways"""
+    out = []
+    for f in range(len(cast['place'])):
+        for i, a in enumerate(cast['actors']):
+            if a.get('glow'):
+                continue
+            a = now(cast, f, i)
+            p = np.array(a['p'], float) + [0, 1.9 * a['k'], 0]
+            if p[1] > -10 and all(np.linalg.norm((p - q) * [1, 0.7, 1]) > 0.7 for q in out):
+                out.append(p)
+    json.dump([np.round(p, 3).tolist() for p in out], open(folder + 'points.json', 'w'))
+    print(len(out), 'places where people stand')
+
+
+def around(folder, sun):
+    """six small pictures round each place -> its light as smooth functions of the direction a surface faces, plus the sun"""
+    spots, size = json.load(open(folder + 'points.json')), 48
+    z = 1 - (np.arange(400) + 0.5) / 200  # directions all over the sphere
+    a = np.arange(400) * 2.39996
+    n = np.stack([np.sqrt(1 - z * z) * np.cos(a), z, np.sqrt(1 - z * z) * np.sin(a)], 1)
+    rows = []
+    for i in range(len(spots)):
+        total = np.zeros((400, 3))
+        for side in range(6):
+            name = f'{folder}Q{6 * i + side}'
+            light = np.nan_to_num(np.fromfile(name + '.hdr', np.float32).reshape(size, size, 4)[::-1][..., :3].copy())
+            level = light.max(-1)
+            calm = cv2.medianBlur(light, 5)
+            light[level > 3 * calm.max(-1) + 0.4] = calm[level > 3 * calm.max(-1) + 0.4]  # the sun itself comes extra
+            q = (np.arange(size) + 0.5) / size * 2 - 1
+            wide = 4 / size**2 / (1 + q[None] ** 2 + q[:, None] ** 2) ** 1.5  # solid angle of a pixel
+            d = rays(camera(name + '.json'), size, size).reshape(-1, 3)
+            total += np.maximum(n @ d.T, 0) @ (light.reshape(-1, 3) * wide.reshape(-1, 1)) / np.pi
+        x = np.linalg.lstsq(harmonics(n), total, rcond=None)[0]
+        rows.append(np.vstack([x, sun]).tolist())
+    json.dump({'at': spots, 'light': rows}, open(folder + 'around.json', 'w'))
+
+
+def people_around(frame, cam, folder, cast, lights, sun, reach, lamps):
+    at, rows = np.array(lights['at']), np.array(lights['light'])
+    out = []
+    for i in range(len(cast['actors'])):
+        actor = now(cast, frame, i)
+        if actor['p'][1] < -10:
+            continue
+        image = cv2.imread(f'{folder}cast/{i}_{frame}.png', cv2.IMREAD_UNCHANGED)
+        d = np.linalg.norm(at - (np.array(actor['p']) + [0, 1.9 * actor['k'], 0]), axis=1)
+        w = 1 / (d + 0.08) ** 3 * (d < d.min() + 0.75)
+        out.append(Person(image, actor, (rows * (w / w.sum())[:, None, None]).sum(0), sun, eye_of(cam), cast['lift'][frame][i], reach, lamps))
     return out
 
 

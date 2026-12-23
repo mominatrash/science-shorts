@@ -475,7 +475,7 @@ const heat = (t) => {
 /** colour of glowing soot: dark red, orange, yellow, nearly white; the hottest is not white as snow */
 const glow = (q) => {
   const k = Math.min(1.25, q);
-  return [255 * Math.min(1, k * 2.4), 255 * Math.min(1, Math.max(0, 1.28 * (k - 0.12)) ** 1.35), 255 * Math.min(1, Math.max(0, 1.1 * (k - 0.52)) ** 1.9)];
+  return [255 * Math.min(1, k * 2.4), 255 * Math.min(1, 0.27 * Math.min(1, k * 2.4) + Math.max(0, 1.18 * (k - 0.12)) ** 1.3), 255 * Math.min(1, Math.max(0, 1.1 * (k - 0.52)) ** 1.9)];
 };
 export const FLAME = [NX, NY];
 export function flamePicture(t) {

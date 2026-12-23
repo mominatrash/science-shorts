@@ -8,9 +8,14 @@ import { along, hop, mix, mix2, ramp, seated, sin, sit, snap, stride, there, Way
 import { AWAY, Now, beats, blink, head as headOf, start, sway as swing } from '../yoshi/play';
 import { Actor, bowl, irons } from '../yoshi/things';
 import { CAST, SEAT } from './actors';
+import { KEYS } from './camera.mjs';
+import { flight } from '../../film/camera.mjs';
 
 export const FPS = 30,
   LEN = 20.9;
+/** where the camera is: a walk looks different from the side and from the front */
+const PATH = flight(KEYS, LEN, FPS),
+  eyeAt = (t: number) => PATH[Math.min(PATH.length - 1, Math.max(0, Math.round(t * FPS)))].eye as [number, number, number];
 // ---------- where everybody goes ----------
 const [SX, , SZ] = SEAT;
 const YO: Way = [
@@ -30,10 +35,10 @@ const YOUNG: Way = [
   [-0.4, 2.1, 0, 24.7],
   [0.8, 1.0, 0, 24.95],
   ...beside(1.0, 24.95, 0.14, 0.8),
-  [5.35, 1.0, 0, 24.95],
-  [6.15, 0.62, 0, 26.5],
+  [5.25, 1.0, 0, 24.95],
+  [6.2, 0.62, 0, 26.5],
 ];
-const CAREFUL: Way = [[-0.5, 0.7, 0, 21.2], [0.95, 0.47, 0, 24.05], ...beside(0.47, 24.05, 0.2, 0.62)];
+const CAREFUL: Way = [[-0.5, 0.66, 0, 21.9], [0.95, 0.47, 0, 24.05], ...beside(0.47, 24.05, 0.2, 0.62)];
 const CHIEF: Way = [
   [-0.4, -1.0, 0, 21.9],
   [0.62, -0.42, 0, 23.5],
@@ -106,7 +111,7 @@ function cell(i: number, t: number): Now {
   }
   if (i === 3) {
     // the careful one brings the bowl to the slot, kneels, pushes it through, dusts his hands and goes
-    const s = along([[8.7, 1.35, 0, 21.4], [9.75, 1.72, 0, 23.25], [12.0, 1.72, 0, 23.25], [13.0, 1.3, 0, 21.6]], t);
+    const s = along([[8.7, 1.42, 0, 21.8], [9.75, 1.72, 0, 23.25], [12.0, 1.72, 0, 23.25], [13.1, 1.3, 0, 21.8]], t);
     n.at = t > 13.1 ? AWAY : s.at;
     n.flip = t > 12;
     const down = there(t, 10.35, 10.7, 11.55, 11.85),
@@ -116,7 +121,7 @@ function cell(i: number, t: number): Now {
     P.bendR = 1;
     P.handL = [0.5, 1.78];
     P.bendL = -1;
-    stride(P, s, k, { arms: 0.25, step: 0.4, high: 0.24, flip: n.flip });
+    stride(P, s, k, { arms: 0, flip: n.flip, eye: eyeAt(t) });
     P.hip = [P.hip[0] - 0.1 * down, P.hip[1] - 0.5 * down];
     P.lean += 0.42 * down;
     P.footR = mix2(P.footR, [-0.6, 0], down);
@@ -143,7 +148,7 @@ function cell(i: number, t: number): Now {
     P.handL = [0.5, 1.5];
     P.bendR = 1;
     P.bendL = -1;
-    stride(P, s, k, { arms: 0.9, step: 0.42, high: 0.24, flip: n.flip });
+    stride(P, s, k, { arms: 0.9, flip: n.flip, eye: eyeAt(t) });
     const laugh = there(t, 11.7, 11.85, 12.7, 12.86),
       point = snap(t, 12.86, 0.28) * (1 - ramp(t, 14.2, 14.5)),
       shake = laugh * sin(t, 6.5);
@@ -229,7 +234,7 @@ function hall(i: number, t: number): Now {
     const k1 = 1 - ramp(t, 0.86, 1.24) + ramp(t, 4.68, 5.04);
     P = sit(up, down, Math.min(1, k1));
     flip = t > 2.72 && t < 4.08;
-    stride(P, s, k, { arms: 0.25, step: 0.4, high: 0.24, flip });
+    stride(P, s, k, { arms: 0, flip, eye: eyeAt(t) });
     sway(0.5, 0.014, 0.1);
     const h = head();
     // he stretches when he is up, looks round at them, shrugs when he sits
@@ -265,7 +270,7 @@ function hall(i: number, t: number): Now {
     // the thin one: tiptoes in with his glass, keeps it a hand's breadth from Yoshi, sinks into his knees
     const s = along(THIN, t),
       low = ramp(t, 5.45, 5.9);
-    stride(P, s, k, { arms: 0.15, step: 0.34, high: 0.3, flip });
+    stride(P, s, k, { gait: 'sneak', arms: 0, flip, eye: eyeAt(t) });
     sway(0.7, 0.016, 0.3);
     const near = 0.06 * sin(t, 0.8);
     P.handL = [P.handL[0] + near, P.handL[1] + 0.03 * sin(t, 1.3)];
@@ -295,7 +300,7 @@ function hall(i: number, t: number): Now {
     const stand: Pose = { ...P, bendL: mix(P.bendL ?? -1, -1, walk), bendR: mix(P.bendR ?? 1, 1, walk), lean: P.lean * (1 - walk) + 0.12 * walk, handL: mix2(P.handL, [0.5, 1.5], walk), handR: mix2(P.handR, [-0.4, 1.5], walk) };
     const seat = seated({ ...P, lean: 0.06, handL: [0.42, 1.22], handR: [-0.4, 1.2], bendL: -1, bendR: 1 }, 0.66);
     P = sit(stand, seat, down);
-    stride(P, s, k, { arms: walk, step: 0.38, high: 0.22, flip });
+    stride(P, s, k, { arms: walk, flip, eye: eyeAt(t) });
     sway(0.9, 0.014 * (1 - down), 0.5);
     const h = head();
     h.tilt += 0.32 * doze + 0.05 * doze * sin(t, 0.9);
@@ -321,7 +326,7 @@ function hall(i: number, t: number): Now {
   if (i === 3) {
     // the careful one: comes up the hall at a trot, field glasses to his eyes from the first step
     const s = along(CAREFUL, t);
-    stride(P, s, k, { arms: 0.5, step: 0.4, high: 0.26, flip });
+    stride(P, s, k, { arms: 0, flip, eye: eyeAt(t) });
     P.handR = a.pose.handR;
     sway(0.6, 0.014, 0.7);
     // lowers them, looks with his own eyes, looks through them again
@@ -340,7 +345,7 @@ function hall(i: number, t: number): Now {
   // the chief: marches up, jumps on his box, swings the lantern over Yoshi's head, jumps down and comes close
   const s = along(CHIEF, t),
     off = t > 5.2 ? 1 : 0;
-  stride(P, { ...s, speed: s.speed * (1 - ramp(t, 0.5, 0.74)) }, k, { arms: 0.6, step: 0.42, high: 0.26, flip });
+  stride(P, { ...s, speed: s.speed * (1 - ramp(t, 0.5, 0.74)) }, k, { arms: 0, flip, eye: eyeAt(t) });
   sway(0.55, 0.016, 0.2);
   const air = hop(t, 0.74, 0.34) + 0.8 * hop(t, 5.22, 0.34),
     land = there(t, 1.06, 1.12, 1.16, 1.34) + there(t, 5.52, 5.58, 5.62, 5.84);
