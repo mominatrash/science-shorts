@@ -1,0 +1,302 @@
+"""Puts the film together, frame by frame, from the raster pass, the traced light, the sky and the drawn people.
+
+    python compose.py <work folder> sizes | sky | fit | choose | light | draft [every] | frames [list] [--wait]
+
+film.mjs calls these in the right order; ../references/lit_film.md explains the method.
+"""
+import json
+import os
+import sys
+import time
+
+import cv2
+import numpy as np
+
+import light as light_
+import people as people_
+import sky
+from grade import grade
+from optics import eye_of, project, rays, read_raster, sun_direction, to_linear, unit
+
+
+class Film:
+    def __init__(self, work):
+        self.work, self.folder = work, os.path.join(work, 'film') + os.sep
+        self.conf = json.load(open(os.path.join(work, 'scene.json')))
+        self.w, self.h = self.conf['film']['w'], self.conf['film']['h']
+        self.lw, self.lh = self.conf['light']['w'], self.conf['light']['h']
+        s = self.conf['sun']
+        self.sun = sun_direction(s['azimuth'], s['elevation'])
+        self.ev = self.conf['exposure']
+        self.cams = self.read('cams.json')
+        self.cast = self.read('actors.json')
+
+    def read(self, name):
+        path = self.folder + name
+        return json.load(open(path)) if os.path.exists(path) else None
+
+    # ------------------------------------------------------------ one frame
+    def open_world(self):
+        self.world = light_.World(self.folder)
+        self.shade, self.lit = light_.shade_and_sun(self.world, self.conf['ground'])
+        self.lights = self.read('people.json')
+
+    def frame(self, f, out):
+        cam, colour, normal, cover, lacquer, dist = read_raster(self.folder, f, self.w, self.h)
+        d, eye, fov, t = rays(cam, self.w, self.h), eye_of(cam), self.cams[f]['fov'], f / self.conf['film']['fps']
+        points = (eye + d * dist[..., None]).astype(np.float32)
+        light, unseen = self.world.light(cam, fov, points, dist, cover)
+        crowd = people_.people_of(f, cam, self.folder, self.cast, self.lights, self.sun)
+        n = unit(normal)
+        x = light * (colour + 0.05) * self.cast_shadows(points, n, cover, crowd)
+        x = self.lacquer(x, light, points, normal, n, d, cover, lacquer, dist, crowd)
+        for p in self.conf.get('puddles', []):
+            x = self.puddle(x, p, eye, d, dist, t, crowd)
+        x = x * 2**self.ev
+        haze = self.conf['haze']
+        far = np.where(cover > 0.5, dist, 0)
+        k = np.where(cover > 0.05, (1 - np.exp(-np.maximum(far - haze['from'], 0) / haze['depth'])) * cover, 0)[..., None]
+        x = (x * (1 - k) + k * to_linear(np.array(haze['colour']))) * np.where(cover > 0.3, 1, 0)[..., None]
+        above = self.gulls(self.world.sky(d) * 2**self.ev, t, cam)
+        x = x * cover[..., None] + above * (1 - cover)[..., None]
+        before = x.copy()
+        solid = np.where(cover > 0.3, dist, 1e4).astype(np.float32)
+        for q in sorted(crowd, key=lambda q: -np.linalg.norm(q.at - eye)):
+            x = q.draw(x, cam, d, solid, 2**self.ev)
+        x = self.lamps(x, t, cam, fov, dist)
+        drawn = (np.abs(x - before).max(-1) > 1e-4).astype(np.float32)
+        y = grade(x.astype(np.float32), drawn)
+        cv2.imwrite(out, cv2.cvtColor((y * 255 + 0.5).astype(np.uint8), cv2.COLOR_RGB2BGR))
+        return unseen
+
+    def cast_shadows(self, points, n, cover, crowd):
+        """the people take the sun from stones, walls and car, as deep as the light itself says"""
+        reach = light_.sunlit(points, self.folder) * (cover > 0.3)
+        direct = np.maximum(self.lit - self.shade, 0.01) / max(0.2, self.sun[1]) * np.maximum(n @ self.sun, 0)[..., None]
+        left = np.ones(points.shape[:2], np.float32)
+        for q in crowd:
+            left *= 1 - q.shadow(points, self.sun)
+        return 1 - ((1 - left) * reach)[..., None] * (1 - self.shade / (self.shade + direct))
+
+    def lacquer(self, x, light, points, normal, n, d, cover, amount, dist, crowd):
+        """the car paint's own mirror"""
+        box = self.conf.get('mirror')
+        if not box or 'car' not in self.world.probes:
+            return x
+        for axis, (lo, hi) in enumerate(box):
+            amount = amount * ((points[..., axis] > lo) & (points[..., axis] < hi))
+        m = amount > 0.02
+        if not m.any():
+            return x
+        h, w = m.shape
+        nn, dd = n[m], d[m].astype(np.float32)
+        facing = np.abs((dd * nn).sum(1))
+        away = dd - 2 * (dd * nn).sum(1, keepdims=True) * nn
+        fresnel = (0.04 + 0.96 * (1 - facing) ** 5)[:, None] * amount[m][:, None]
+        open_ = np.clip(light[m].mean(1) / 0.32, 0, 1)[:, None] ** 1.5  # a gap that gets no light mirrors none
+        ys, xs = np.nonzero(m)
+        area = np.s_[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+        image = np.zeros((h, w, 3), np.float32)
+        image[m] = np.minimum(self.world.mirror(points[m], away, 'car', crowd), 12)
+        part, inside = image[area].copy(), m[area].astype(np.float32)
+        direction = n[area] * inside[..., None]
+        curve = np.linalg.norm(direction - cv2.blur(direction, (5, 5)) / (cv2.blur(inside, (5, 5)) + 1e-4)[..., None], axis=-1)
+        calm = cv2.medianBlur(part, 5)  # single wild pixels take their neighbours' value
+        a, b = part.mean(-1), calm.mean(-1)
+        part = np.where(((np.abs(a - b) > 0.25 * (b + 0.15)) & (cv2.erode(inside, np.ones((3, 3))) > 0))[..., None], calm, part)
+        soft = lambda s: cv2.GaussianBlur(part * inside[..., None], (0, 0), s) / (cv2.GaussianBlur(inside, (0, 0), s) + 1e-4)[..., None]
+        k = np.clip(cv2.blur(curve, (7, 7)) / 0.05, 0, 1)[..., None]
+        image[area] = soft(0.7) * (1 - k) + soft(2.6) * k  # tight curves show their mirror softer
+        x[m] = x[m] * (1 - fresnel) + image[m] * fresnel * open_
+        # clean edges: no sparks where the body ends
+        three = np.ones((3, 3), np.uint8)
+        z = np.where(cover > 0.3, dist, 200).astype(np.float32)
+        jump = cv2.dilate(z, three) - cv2.erode(z, three) > 0.04 * z
+        beside = jump & (cv2.dilate(m.astype(np.uint8), three) > 0)
+        seam = (np.linalg.norm(normal, axis=-1) < 0.93) | ((amount > 0.02) & (amount < 0.98))
+        edge = (m & (jump | seam)) | beside
+        calm = cv2.medianBlur(x.astype(np.float32), 5)
+        x[edge] = np.minimum(x[edge], calm[edge] * 1.15)
+        x[beside] = np.maximum(x[beside], calm[beside] * 0.7)
+        return x
+
+    def puddle(self, x, p, eye, d, dist, t, crowd):
+        """water lies where the view meets its level before it meets the ground; small waves run over it"""
+        cx, cz, rx, rz = p[:4]
+        down = np.where(d[..., 1] < -1e-3, d[..., 1], -1e-3)
+        reach = (self.conf['water'] - eye[1]) / down
+        spot = eye + d * reach[..., None]
+        depth = (dist - reach) * -d[..., 1]
+        near = np.clip(1.9 - ((spot[..., 0] - cx) / rx) ** 2 - ((spot[..., 2] - cz) / rz) ** 2, 0, 1)
+        wet = np.clip(depth / 0.0035, 0, 1) * (near > 0) * (d[..., 1] < -1e-3)
+        m = wet > 0.02
+        if not m.any():
+            return x
+        s, v = spot[m].astype(np.float32), d[m].astype(np.float32)
+        wave = lambda a, b, speed, phase: np.sin(s[:, 0] * a + s[:, 2] * b + t * speed + phase)
+        nx = 0.0028 * wave(21, 13, 2.1, 0) + 0.0018 * wave(-34, 27, 3.0, 2)
+        nz = 0.0028 * wave(9, 24, -1.7, 1) + 0.0018 * wave(29, 38, 2.6, 4)
+        n = np.stack([nx, np.ones(len(s), np.float32), nz], 1).astype(np.float32)
+        n /= np.linalg.norm(n, axis=1, keepdims=True)
+        c = -(v * n).sum(1)
+        fresnel = (0.053 + 0.947 * (1 - np.clip(c, 0, 1)) ** 5)[:, None]
+        image = np.minimum(self.world.mirror(s, v + 2 * c[:, None] * n, 'water', crowd), 2.6)
+        tint = np.array([0.80, 0.76, 0.68], np.float32)
+        k = wet[m][:, None]
+        x[m] = x[m] * (1 - k) + (x[m] * tint * (1 - fresnel) + image * fresnel) * k
+        return x
+
+    def lamps(self, x, t, cam, fov, dist):
+        """headlamps that flash: core, glow and a flat streak"""
+        c = self.conf.get('lamps')
+        if not c or not any(a <= t < b for a, b in c['on']):
+            return x
+        h, w = x.shape[:2]
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        for lamp in np.array(c['at']):
+            u, z = project(cam, lamp[None], w, h)
+            u = u[0]
+            if z[0] < 0.3 or not (0 <= u[0] < w and 0 <= u[1] < h):
+                continue
+            if abs(dist[int(u[1]), int(u[0])] - np.linalg.norm(lamp - eye_of(cam))) > 0.25:
+                continue  # something stands before it
+            k = h / 2 / np.tan(np.radians(fov / 2)) / z[0]
+            dx, dy = np.abs(xx - u[0]) / k, np.abs(yy - u[1]) / k
+            r = np.sqrt(dx * dx + dy * dy)
+            g = 1.7 * np.exp(-((r / 0.075) ** 2)) + 0.5 * np.exp(-r / 0.10) + 0.10 * np.exp(-r / 0.45)
+            g += 0.55 * np.exp(-dy / 0.012) * np.exp(-dx / 0.30)
+            x = x + g[..., None] * np.array([1, 0.93, 0.78], np.float32)
+        return x
+
+    def gulls(self, x, t, cam):
+        """small birds: curved tapering wings with dark tips and a slim body, beating, gliding between beats"""
+        h, w = x.shape[:2]
+        side = cam[1][:3, 0]
+        for px, py, pz, vx, vz, span, phase in self.conf.get('gulls', []):
+            p = np.array([px + vx * t, py + 0.35 * np.sin(1.1 * t + phase * 6), pz + vz * t])
+            u, z = project(cam, p[None], w, h)
+            if z[0] < 0.5:
+                continue
+            u = u[0]
+            tip, _ = project(cam, (p + side * span * 0.6)[None], w, h)
+            half = float(abs(tip[0, 0] - u[0]))
+            m = int(half * 1.6) + 4
+            x0, y0 = int(u[0]) - m, int(u[1]) - m
+            if x0 < 0 or y0 < 0 or x0 + 2 * m >= w or y0 + 2 * m >= h:
+                continue
+            fine = 8
+            art = np.zeros((2 * m * fine, 2 * m * fine, 3), np.uint8)
+            c = np.array([u[0] - x0 + 0.5, u[1] - y0 + 0.5]) * fine
+            k = half * fine
+            beats = np.sin((t * 0.45 + phase) * 2 * np.pi) > -0.2
+            beat = np.sin((t * 2.6 + phase) * 2 * np.pi) * (0.3 + 0.7 * beats)
+            flies = np.sign(vx)
+            fill = lambda pts, col: cv2.fillPoly(art, [np.round(np.asarray(pts) * k + c).astype(np.int32)], col, cv2.LINE_AA)
+            for e in (-1, 1):
+                v = np.linspace(0, 1, 24)
+                rise = (0.34 * np.sin(v * 2.0) - 0.20 * v**2) * (0.55 + 0.75 * beat) + 0.05 * v
+                top = np.stack([e * v * (1 - 0.06 * beat), -rise - 0.03], 1)
+                low = top + (0.085 * (1 - v) ** 0.6 * (1 + 0.5 * v))[:, None] * np.array([[0, 1]])
+                fill(np.concatenate([top, low[::-1]]), (235, 235, 0))
+                fill(np.concatenate([top[17:], low[17:][::-1]]), (235, 60, 0))
+            body = (int(c[0] + flies * 0.03 * k), int(c[1]))
+            cv2.ellipse(art, body, (int(0.24 * k), max(1, int(0.062 * k))), 0, 0, 360, (235, 235, 0), -1, cv2.LINE_AA)
+            head = (int(c[0] + flies * 0.24 * k), int(c[1] - 0.03 * k))
+            cv2.circle(art, head, max(1, int(0.055 * k)), (235, 235, 0), -1, cv2.LINE_AA)
+            art = cv2.resize(art, (2 * m, 2 * m), interpolation=cv2.INTER_AREA).astype(np.float32) / 235
+            a, white = art[..., :1], np.divide(art[..., 1:2], np.maximum(art[..., :1], 1e-3))
+            feather = np.array([0.98, 0.93, 0.86], np.float32) * (0.18 + 0.82 * np.clip(white, 0, 1))
+            spot = x[y0 : y0 + 2 * m, x0 : x0 + 2 * m]
+            spot[:] = spot * (1 - a) + feather * a
+        return x
+
+    # ------------------------------------------------------------ steps
+    def do_sizes(self):
+        people_.sizes(self.folder, self.cams, self.w, self.h, self.cast)
+
+    def do_sky(self):
+        """the part of the sky the cameras can see, with room to spare"""
+        az, el = [], []
+        for q in self.cams:
+            v = np.array(q['look']) - np.array(q['eye'])
+            mid, up = np.degrees(np.arctan2(v[0], -v[2])), np.degrees(np.arctan2(v[1], np.hypot(v[0], v[2])))
+            half = q['fov'] / 2 + abs(q.get('roll', 0)) + 3
+            top = min(89, up + half)
+            wide = half / max(0.2, np.cos(np.radians(max(0, top - 8))))
+            az += [mid - wide, mid + wide]
+            el += [up - half, top]
+        # unwrap: the sheet may cross due south
+        az = np.array(az)
+        az = az[0] + (az - az[0] + 180) % 360 - 180
+        left, right = az.min(), min(az.max(), az.min() + 360)
+        sky.Window.paint(self.folder + 'sky.npz', left, right, -6, max(el), self.ev)
+
+    def do_fit(self):
+        c = self.conf['still']
+        people_.fit(self.folder, os.path.join(self.work, 'still') + os.sep, c['w'], c['h'], self.cast, self.sun)
+
+    def do_choose(self):
+        light_.choose(self.folder, self.cams, self.w, self.h, self.conf['probes'])
+
+    def do_light(self):
+        light_.prepare(self.folder, self.lw, self.lh)
+
+    def do_draft(self, every='15'):
+        """plain light, half size, in seconds: is the staging right?"""
+        os.makedirs(self.folder + 'draft', exist_ok=True)
+        flat = [[[0.9] * 3] + [[0] * 3] * 9] * len(self.cast['actors'])
+        window = sky.Window(self.folder + 'sky.npz')
+        for f in range(0, len(self.cams), int(every)):
+            cam, colour, normal, cover, _, dist = read_raster(self.folder, f, self.w, self.h, 2)
+            h, w = dist.shape
+            d = rays(cam, w, h)
+            x = colour * (0.55 + 0.75 * np.maximum(normal @ self.sun, 0))[..., None] * 1.5
+            x = (x * cover[..., None] + window(d) * 2**self.ev * (1 - cover)[..., None]).astype(np.float32)
+            solid = np.where(cover > 0.3, dist, 1e4).astype(np.float32)
+            crowd = people_.people_of(f, cam, self.folder, self.cast, flat, self.sun)
+            for q in sorted(crowd, key=lambda q: -np.linalg.norm(q.at - eye_of(cam))):
+                x = q.draw(x, cam, d, solid, 1)
+            y = np.clip(x, 0, 1) ** (1 / 2.2)
+            cv2.imwrite(f'{self.folder}draft/{f:04d}.jpg', cv2.cvtColor((y * 255).astype(np.uint8), cv2.COLOR_RGB2BGR))
+
+    def do_frames(self, which='all', *options):
+        """Several of these may run at once, beside the raster pass: each takes a frame that is ready and not yet taken."""
+        self.open_world()
+        out = os.path.join(self.work, 'frames')
+        os.makedirs(out, exist_ok=True)
+        todo = list(range(len(self.cams))) if which == 'all' else [int(q) for q in which.split(',')]
+        full = self.w * self.h * 8
+
+        def ready(f):
+            name = f'{self.folder}{f}'
+            if not all(os.path.exists(name + e) for e in ('.json', '.n16', '.a8')):
+                return False
+            return os.path.getsize(name + '.n16') == full and time.time() - os.path.getmtime(name + '.json') > 1
+
+        while todo:
+            for f in list(todo):
+                name = os.path.join(out, f'{f:04d}')
+                if os.path.exists(name + '.png'):
+                    todo.remove(f)
+                    continue
+                if not ready(f):
+                    continue
+                try:
+                    os.close(os.open(name + '.lock', os.O_CREAT | os.O_EXCL))
+                except FileExistsError:
+                    todo.remove(f)
+                    continue
+                t = time.time()
+                unseen = self.frame(f, name + '.part.png')
+                os.replace(name + '.part.png', name + '.png')
+                todo.remove(f)
+                print(f'frame {f}: {time.time() - t:.1f} s, without light of its own {100 * unseen:.2f}%', flush=True)
+            if todo:
+                if '--wait' not in options:
+                    raise SystemExit(f'not ready: frames {todo[:10]}')
+                time.sleep(2)
+
+
+if __name__ == '__main__':
+    film = Film(sys.argv[1])
+    getattr(film, 'do_' + sys.argv[2])(*sys.argv[3:])

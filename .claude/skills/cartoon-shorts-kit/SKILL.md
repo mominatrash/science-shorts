@@ -1,20 +1,19 @@
 ---
 name: cartoon-shorts-kit
-description: Make vertical 55-70 s story shorts (1080x1920, 30 fps) of flat 2D "card" characters inside a detailed painted 3D world, with narration, word-by-word subtitles, very quiet music and sound effects on the frame, rendered with three.js inside Remotion. Use it when the user asks for a cartoon short or vertical video with 2D characters in a 3D world, a history or science fable told as a short, an idea or a script for one, or says "use the cartoon shorts kit".
+description: Make vertical 55-70 s story shorts (1080x1920, 30 fps) of drawn 2D "card" characters inside a detailed 3D world with real path-traced light, with narration, word-by-word subtitles (Arabic too), very quiet music and sound effects on the frame, all from three.js code. Use it when the user asks for a cartoon short or vertical video with 2D characters in a 3D world, a history or science fable told as a short, an idea or a script for one, or says "use the cartoon shorts kit".
 ---
 
-# Cartoon shorts: 2D card characters in a painted 3D world
+# Cartoon shorts: drawn characters in a lit 3D world
 
 The short is a small fable about something real: a hook that tells what someone did, one big exaggeration, an ending that
 loops into the first frame. The characters are flat cards (the face always looks at the camera) with a 3D skeleton under them;
-the world is built in code with three.js and turned into video by Remotion, frame by frame.
+the world is built in code with three.js, lit by path tracing and turned into video frame by frame. No Blender, no video AI.
 
 ## The quality floor (read first, holds for every video)
-**Every video starts at the quality of the approved harbour scene and never goes below it.** The owner's rule. Read
-`references/lit_film.md` before planning: it says what the floor is, how to build it from an empty container
-(`studio/car_render/setup.sh`, then `film.sh`), and what to change for a new story. In short:
-- The final picture comes from the lit world (path-traced light, `studio/car_render/`), never from the older Remotion look of
-  `examples/pirate_ship/`. The older kit serves acting, timing, camera checks, voice, subtitles and quick motion drafts.
+**Every video starts at the quality of the harbour scene and never goes below it.** Read `references/lit_film.md` before
+planning: it says what the floor is, the commands from nothing to a finished film, and what to change for a new story. In short:
+- The final picture comes from the lit world (`lit/`), never from the Remotion look of
+  `examples/pirate_ship/`. The Remotion part serves acting, timing, camera checks, voice, subtitles and quick motion drafts.
 - 1080x1920, 30 pictures a second, sharp pixel for pixel, as good as the approved still. No upscaled previews, no "test quality" as a delivery.
 - `python checkers/quality_floor.py VIDEO --sheet sheet.jpg` must end in `RESULT: PASS` on the finished file, and the sheet
   (approved crops above, new video below) must be looked at. On a FAIL: fix and render again; never lower a limit, never deliver.
@@ -26,7 +25,7 @@ If something fails, show the failing line and the number; never invent a fix you
 ## Working rules (they save usage and rounds)
 1. Read only the reference for the step you are in. Never read the whole kit or the same file twice.
 2. Files over ~300 lines: `grep -n` and line ranges, never the whole file.
-3. Do not rewrite `kit/`. Copy `examples/pirate_ship/` to `shorts/<name>/` inside the working copy (same depth, so the
+3. Do not rewrite `kit/`, nor `lit/engine`, `lit/film` and the drawing in `lit/people`. A new scene: `node film.mjs new --scene <name>` in `lit/`. For a draft in Remotion copy `examples/pirate_ship/` to `shorts/<name>/` inside the working copy (same depth, so the
    `../../kit/` imports keep working) and change only your video's files. If the character system itself needs a change,
    explain it and ask first.
 4. Never open a frame at full resolution: make a contact sheet ~800 px wide and look at it once; crop only the detail you judge.
@@ -59,7 +58,7 @@ Between stops, decide with the references and keep going.
 | `references/look_and_light.md` | measured look targets, light per place, ink, set detail |
 | `references/character_sheet.md` | the measured character: proportions in head widths, line, colour, shading, movement |
 | `references/character_techniques.md` | face shade that follows the light, clothes on a cylinder, skeleton with planted feet |
-| `references/lit_world_lessons.md` | **read before drawing a head or lighting a set**: measured head outline, features, caps, face colour per light, scale of people and cars, what the user refused |
+| `references/lit_world_lessons.md` | **read before drawing a head or lighting a set**: measured head outline, features, caps, face colour per light, scale of people and cars, what goes wrong and why |
 | `references/lit_film.md` | **read first**: the quality floor, the commands from nothing to a finished film, what to change for a new video |
 | `references/quality_floor/` | approved crops and the measured limits |
 | `references/acting_and_poses.md` | poses, faces, emotions, chain reactions, the big exaggeration |
@@ -68,6 +67,9 @@ Between stops, decide with the references and keep going.
 | `references/known_errors.md` | symptom → cause → fix |
 | `kit/character/` | the character system (`build.ts`, `skeleton.ts`, `motion.ts`, `paint.ts`, `hats.ts`, `props3.ts`, `debug.ts`) |
 | `kit/` | set toolkit: `light.ts`, `sea.ts`, `ink.ts`, `painted_wood.ts`, `materials.ts`, `builder.ts`, `rope.ts`, `cloth.ts` |
+| `lit/` | **the lit world**: engine, set parts, characters, scenes, film programs (`references/lit_film.md` 5) |
+| `lit/people/` | thirteen characters, eight of them Arab, all in one drawing style |
+| `lit/scenes/harbour/` | the reference scene: copy it, never change it |
 | `examples/pirate_ship/` | a complete 10 s shot to copy: set, lights, cast, acting, camera, checks |
 | `checkers/quality_floor.py` | the last gate: PASS or FAIL against the approved film |
 | `checkers/` | `camera_check.ts`, `contacts.ts` (no render needed); `flaw_scan.py`, `hit_scan.py`, `cam_dump.cjs` (on renders) |
@@ -79,7 +81,8 @@ Between stops, decide with the references and keep going.
 - **Work in the user's working copy, never inside the skills folder.** The working copy is a folder with this kit's
   `package.json`, `kit/` and `examples/` (the README calls it `my-shorts`). If the current folder is not one, ask the user
   where to make it, copy this skill folder there (without `node_modules/`, `public/` and `out/`) and run the setup in it.
-- Setup, once per working copy: `npm install`, `npm run fetch-assets` (free CC0 skies and one texture), `npm run typecheck`
+- The lit world: `cd lit`, `node setup.mjs`. It checks Node 20+, Python 3.12+ and ffmpeg and says what is missing.
+- The Remotion part (drafts), once per working copy: `npm install`, `npm run fetch-assets` (free CC0 skies and one texture), `npm run typecheck`
   (must say nothing) and `npm run check` (must end in `RESULT: PASS`). On Windows PowerShell type `npm.cmd` / `npx.cmd`
   if `npm` is blocked ("running scripts is disabled").
 - Each short lives in `shorts/<name>/` (a copy of `examples/pirate_ship/`). Its commands:
@@ -100,14 +103,15 @@ Between stops, decide with the references and keep going.
 - One row per sentence: what the character does (one complete action), a face to camera in every beat, something happening every second, the camera move, the transition.
 
 ### Step 3. The set, with an approved still → `references/lit_film.md`, `references/look_and_light.md`
-- Build the set in the lit world and render the still with `film.sh still`. The user approves that picture; the film must then look like it.
+- Build the set in the lit world and render the still with `node film.mjs still`. The user approves that picture; the film must then look like it.
 - Write the set's level spec first: every part with its detail, materials, lights and living elements. Then build it complete, once. Never build a basic version to improve later.
 - Build it from functions you can reuse (see `examples/pirate_ship/ship.ts`, `world.ts`, `props.ts`): `Builder`, `paintedWood`, `Ropes`, `cloth`, `inkOutline`, `Sea`.
 - Light: one preset per time of day (`examples/pirate_ship/lights.ts`): a strong warm key with a crisp shadow, a blue fill, a painted sky over a free HDRI. Neutral tone mapping. Night is blue and bright, never black. Light comes from sources you can see.
 - Put everything in `layout.ts` as numbers (marks, sizes, timing, camera): the scene and the checkers read the same numbers.
 - Render ONE still at 540x960, look at it, then one at 1080. **Stop 3:** the user approves the still before anything moves.
 
-### Step 4. The characters → `references/character_sheet.md`, `references/character_techniques.md`
+### Step 4. The characters → `references/lit_film.md` 4, `references/character_sheet.md`, `references/character_techniques.md`
+- For the film: choose from `lit/people/` (`node film.mjs people` shows them) or add one as data. New characters yes, a new drawing style no. The points below are for the Remotion part.
 - `cast.ts` is data only: a `Style3` (clothes in layers, hat or hair, at most one mark on the face) and a resting `Face`. 2-4 big saturated shapes per character; invented designs, never another series' characters.
 - Unit: D = one head width. The characters hang from the set in a group scaled to `D_SCALE` (0.5 m per D in the example).
 - Built in: face shade that follows the site light (`applySiteLight`), clothes painted on an invisible cylinder, a skeleton with two-bone IK and planted feet, staged face changes (`faceChange`).
@@ -133,7 +137,7 @@ Between stops, decide with the references and keep going.
   sheet; intended events (a blink, a step) go in the meta file as `planned`, like `examples/pirate_ship/flaw_meta.json`. If your scene logs collisions, `checkers/hit_scan.py` with `cam_dump.cjs` lists the ones the lens sees.
 
 ### Step 8. Render, sound and delivery → `references/lit_film.md`, `references/sound_and_subtitles.md`
-- Render with `film.sh all`; the Remotion commands below are for drafts and for laying subtitles over the finished frames.
+- `node film.mjs film` for each scene, then `node film.mjs short` joins them with voice and subtitles. The Remotion commands below are for drafts.
 - **Gate:** `checkers/quality_floor.py` on the finished file, subtitles and sound included. Only a PASS is delivered.
 - First measure the cost: render 10 frames at 540x960, multiply, and tell the user the total before the full render.
 - `npx remotion render <entry> <Composition> out/<name>_en.mp4 --crf=16 --gl=angle --concurrency=2 --timeout=120000 > logs/render.log 2>&1`

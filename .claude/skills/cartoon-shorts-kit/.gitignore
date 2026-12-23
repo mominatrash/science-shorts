@@ -4,3 +4,6 @@ public/tex/
 public/sky/
 __pycache__/
 *.pyc
+lit/.venv/
+lit/work*/
+lit/*.mp4

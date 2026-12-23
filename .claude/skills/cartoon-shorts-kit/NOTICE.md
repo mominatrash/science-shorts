@@ -7,15 +7,33 @@ The first version of this kit was built from it, and the overall idea (three.js 
 a skill that walks Claude through the pipeline) is his. Thank you, Mr omi.
 
 His licence is included unchanged in [`LICENSE-mr-omi`](LICENSE-mr-omi) (MIT, Copyright (c) 2026 Mr omi).
-Everything written for this kit since then is under our own MIT licence in [`LICENSE`](LICENSE)
-(Copyright (c) 2026 the cartoon-shorts-kit authors).
+Everything written for this kit since then is under the licence for buyers in [`LICENSE`](LICENSE)
+(Copyright (c) 2026 the cartoon-shorts-kit authors). Versions 1.0 to 1.3 were given out under the MIT licence; that stays true for them.
 
 What changed since that starting point: the character system (`kit/character/`: skeleton with IK and planted feet,
 clothes on a cylinder, face shade that follows the light, staged face changes), the painted set toolkit (`kit/`),
-the pirate ship example, the checkers and the audio tools were written from scratch afterwards.
+the pirate ship example, the checkers, the audio tools and the whole lit world (`lit/`) were written from scratch afterwards.
 The audio tools in `audio/` are our own and are not derived from his sound code.
 
-## Third-party assets (not included: downloaded by `scripts/fetch_assets.mjs`)
+## The lit world (`lit/`): what `setup.mjs` downloads (not included)
+**You must credit the car's authors when it appears in what you publish.** A line for the description of your video:
+> Car: "Car Concept" by Eric Chadwick / Darmstadt Graphics Group GmbH, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), changed.
+
+| What | From | Licence |
+|---|---|---|
+| Car Concept (3D model; the kit takes the roof and the brand marks off and gives it its own paint and tyres) | https://github.com/KhronosGroup/glTF-Sample-Assets, Eric Chadwick / Darmstadt Graphics Group GmbH | CC BY 4.0 |
+| Cobblestone Floor 01, River Small Rocks, Weathered Brown Planks (textures, 1k) | https://polyhaven.com | CC0 |
+| Cairo, Lalezar, Aref Ruqaa, Rakkas (fonts, for signs and tyre lettering) | https://github.com/google/fonts | SIL Open Font Licence 1.1 |
+| three.js, three-mesh-bvh, esbuild | npm | MIT |
+| three-gpu-pathtracer (two small repairs are made by `setup.mjs`) | npm | MIT |
+| Playwright, and the Chromium it installs | npm, Microsoft | Apache-2.0; Chromium: BSD style |
+| numpy, scipy | PyPI | BSD |
+| Pillow | PyPI | MIT-CMU |
+| OpenCV, uharfbuzz, oidn (Intel Open Image Denoise) | PyPI | Apache-2.0 |
+
+All other textures, the sky, the houses, the ship, the characters and the sounds are made by the kit's own code.
+
+## The Remotion part: third-party assets (not included: downloaded by `scripts/fetch_assets.mjs`)
 All from **Poly Haven** (https://polyhaven.com), licence **CC0** (public domain, no attribution required; credited anyway).
 The script downloads them from Poly Haven's own file server, `https://dl.polyhaven.org/file/ph-assets/`, and from nowhere else:
 
@@ -44,8 +62,9 @@ The script downloads them from Poly Haven's own file server, `https://dl.polyhav
 - `references/sound_and_subtitles.md` suggests **Montserrat ExtraBold** for subtitles (SIL Open Font Licence, Google Fonts).
   The example does not need it: it uses the system fonts Arial Black / Arial.
 
-## The one image in the kit
-`docs/example_still.jpg` is frame 120 of the example, rendered by the kit itself (MIT, like the code). Its sky is the
+## The images in the kit
+The pictures in `references/quality_floor/` and `docs/` are rendered by the kit itself.
+`docs/example_still.jpg` is frame 120 of the example, rendered by the kit itself. Its sky is the
 Poly Haven HDRI above (CC0).
 
 ## What is NOT in the kit

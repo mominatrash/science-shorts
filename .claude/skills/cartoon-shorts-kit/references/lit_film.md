@@ -1,59 +1,93 @@
-# The quality floor, and how to reach it
+# The lit world: from code to a finished film
 
-**The floor.** The owner approved the harbour scene (8.4 s, 1080x1920, 30 fps) and said: every video starts from this quality and never goes below it. So this is where a video starts, not something it grows into. Crops of it, pixels one to one, are in `quality_floor/`; its numbers are in `quality_floor/floor.json`.
+Read this before you plan a video. It says what the quality floor is, which commands make a film, and what to change for a new story. Everything is in `lit/`.
 
-What the floor is:
-- **Light worked out by path tracing**: one sun and one sky for street, objects and people, bounce light in the shade, soft contact shadows, real mirrors in lacquer and water.
+## 1. The quality floor
+The harbour scene (`lit/scenes/harbour`, 8.4 s) is where every video starts. Crops of it, pixels one to one, are in `quality_floor/`, its numbers in `quality_floor/floor.json`. The floor means:
+- **Light worked out by path tracing**: one sun and one sky for street, objects and people; bounce light in the shade, soft contact shadows, real mirrors in lacquer and water.
 - **Built things, not pictures of things**: stones, shutters, boards, raised sign letters, lamps, trees, a ship on the horizon.
-- **People in the measured manner** (`lit_world_lessons.md` 1-4), lit by the place they stand in, their ink sharp at every distance.
-- **1080x1920 at 30 pictures a second**, no blur, no upscaling, master at crf 15.
-- **Always moving**: the camera never rests, crashes in on faces and pulls back, a new expression on every close-up, everybody busy.
+- **People in the kit's drawing** (`lit_world_lessons.md` 1-4), lit by the place they stand in, their ink sharp at every distance.
+- **1080x1920 at 30 pictures a second**, no blur, no upscaling.
+- **Always moving**: the camera never rests, goes in on faces and pulls back; a new expression on every close-up; everybody busy.
 
-Not accepted as a final: a render of the older Remotion scenes (`examples/pirate_ship`, the bridge episode's look), a preview size blown up, or a still that looks better than the film made from it. The older kit stays useful for acting, timing, camera checks, voice, subtitles and quick motion drafts.
+Not accepted as a final: a render in the older Remotion look (`examples/pirate_ship`), a preview blown up, or a film that looks worse than its own still.
 
-## From nothing to the approved film
-```
-bash studio/car_render/setup.sh            # working folder studio/out/lit: packages, model, textures, sky
-cd studio/out/lit
-bash film.sh still                         # the 4K picture; the user approves it before anything moves
-OUT=scene bash film.sh all                 # camera, people, light, frames, sound, two videos, the check
-```
-`setup.sh` fixes the versions and makes the two repairs in the path tracer. `film.sh` starts the browser again when it runs out of memory. Run nothing else heavy beside it.
+## 2. The commands
+All in `lit/`. Setup once per work folder, then the rest in this order:
 
-## A new video from the same quality
-Change these, nothing else, and work in this order:
+| Command | What you get | Time on 4 processor cores |
+|---|---|---|
+| `node setup.mjs` | programs, model, fonts, textures and sky in `lit/work/` | 5 min |
+| `node film.mjs people` | `work/people.png`: every character in the kit | seconds |
+| `node film.mjs still` | `work/still/still.png`, 2160x3840: **the user approves this picture before anything moves** | 10-15 min |
+| `node film.mjs acting` | `work/acting.png`: every person at 16 moments | seconds |
+| `node film.mjs draft` | `work/film/draft/`: every 15th frame in plain light, to judge camera and staging | 3 min |
+| `node film.mjs film --out name.mp4` | the film with sound, a small copy for a phone, the quality check | about 1 hour for 8 s |
 
-| What | Where |
+- Stopped half way? Give the same command again: finished parts are kept.
+- After a change in the set, the light or the camera: `node film.mjs clean`, then `film`. After a change of faces only: delete `work/film/cast` and `work/frames`.
+- Run nothing else heavy beside it. 16 GB of memory is enough; with less, use `--workers 1`.
+- `LIT_GPU=1` in front of the command uses the computer's graphics card and is much faster where the browser supports it. It has not been tested on every card: compare one still with and without it first.
+- `LIT_ASSETS=folder` lets `setup.mjs` take downloads from a folder, for a machine without internet.
+
+## 3. A new scene
+`node film.mjs new --scene market` copies the harbour to `lit/scenes/market/`. Never change the harbour itself: it is the yardstick. Then work in this order, and add `--scene market --work work_market` to every command:
+
+| What | File in the scene folder |
 |---|---|
-| Who stands where, clothes, size, tilt | `studio/src/carCast.ts` (`CAST`) |
-| What they do, faces, timing | `studio/src/carActing.ts` (`act(i, t)`, `LEN`) |
-| The place: houses, ground, water, signs, things | `studio/car_render/street.js`, `house.js` |
-| The hero object | the model loaded in `scene.js` |
-| Sun, sky, puddles, paint, shade | `street_painted.json` for the still, the same keys in `film/film.json` |
-| The camera, one line per key view | `K` in `film/path.py` |
-| Sound cues | `film/sound.py` |
-| Length | `LEN` in `carActing.ts`, `path.py` and `L` in `sound.py`: the same number |
+| Who stands where, size, pose, face, what they hold | `actors.ts` (`CAST`) |
+| What they do, second by second | `acting.ts` (`act(i, t)`, `LEN`) |
+| The place: houses, water, things | `set.js` (from `lit/parts/`: `ground`, `houses`, `ship`) |
+| Shop signs, Arabic or Latin | `signs.json` |
+| The hero object | `car.js`: another `.glb` in `work/pub/`, its materials in `LOOK` |
+| Sun, exposure, haze, puddles, lamps, birds | `scene.json` |
+| The camera, one line per key view | `camera.mjs` (`KEYS`) |
+| Sounds on their frame | `sound.py` |
 
-`film/comp.py` also holds places that belong to this scene; move them with the set:
-- `SUN` (same direction as the sky's), `PUD` and `WL` (the puddles and their level);
-- the box round the car that may mirror (line beginning `pt=pt*`), and `C0` in `probes()`, a point just above the shiny object;
-- `HONK` (the lamp flash) and `film/lamps.json` (written by `film/lamps.py`), `gulls`.
-- Delete `film/light.json` when sun or sky changes: `film.sh still` fits the people's light anew.
+Things in `scene.json` that belong to the place and must move with it:
+- `mirror`: the box round the shiny object; only inside it lacquer mirrors the street;
+- `probes`: five views from a point just above that object and one low over the puddle; they hold what is mirrored;
+- `lamps`: when they flash and where they are; `shadows`: half the width and the centre of the area with sharp sun shadows; `ground`: the walkable part;
+- `film.seconds` must equal `LEN` in `acting.ts`; the program says so if it does not.
 
-Copy the files for a new scene under a new name instead of overwriting the harbour: it is the yardstick.
+A short of 60 s is several such scenes; shots in the same place share one. Join them with the voice and word-by-word subtitles (Latin or Arabic):
+`node film.mjs short out.mp4 a.mp4 b.mp4 --voice voice.wav --words words.json --font Lalezar --fonts work/fonts --dissolve 6`
+(`voice.wav` and `words.json` come from `audio/voice_prep.py`), then run the check on the result. Tell the user the cost before a long render: 8 s take about an hour on four cores.
 
-A video of 60 s is several such scenes. Every set needs its own light plates; shots in the same set share them. Say the cost before a long render: measure ten frames, multiply.
+## 4. The characters
+`lit/people/cast.ts`: driver, fisherman, florist, policeman, merchant. `lit/people/cast_arab.ts`: Khalid (white robe, headcloth), the Sheikh (cloak), Noura (headscarf), Teta (grandmother), Abu Khalil (shopkeeper), the baker, the Effendi (tarboosh), the scholar (turban).
+A new one is data: copy an entry, change colours, hair, beard, cap and clothes. **Never change the drawing itself** (`draw.ts`, `head.ts`): head outline, eyes, mouths, ink and shading are the style.
+- Caps: `dome police beanie bowler top straw souwester scarf bun crop`, and `ghutra` (with or without `agal`) `hijab kufi tarboosh turban`; `beard`: `short`, `full`, `long`; `robe: true` for clothes to the ground.
+- Uniforms in their real colours, so that the job is read at once: police navy with gold buttons and a silver star.
+- Eyes: `lid open ring happy squeeze side`. Mouths: `line smirk smile grin laugh o O wobble chew teeth yum`.
 
-## Before the full render
-1. `python film/comp.py draft` (through `film/py.sh`): the motion in seconds.
-2. Six test frames spread over the scene: `bash film/py.sh run pt/out/film/ 9,57,123,...` prints `unseen`. Above 0.03, add a light plate at that frame.
-3. Put a test frame beside the approved still, same crop, pixels one to one. The film must look like the still.
+## 5. How it works
+Tracing every frame takes about 40 s a frame. But street, car and sun do not move, so their light is worked out once from some 20 cameras along the path ("light plates") and looked up for every frame. Per frame there is only a quick raster pass (3 s), and what depends on the viewer: the mirrors in lacquer and water, the people with their shadows and reflections, birds, sky. The people take their light from the finished still, which is why the still comes first.
 
-## The check, always, on the finished file
-`python .claude/skills/cartoon-shorts-kit/checkers/quality_floor.py VIDEO --sheet sheet.jpg`
-- It ends in `RESULT: PASS` or `FAIL`. A FAIL is not delivered: find the cause and render again. Never lower a limit to pass; only the owner changes the floor, and only upwards.
+| File | Does |
+|---|---|
+| `engine/render.js`, `film/trace.mjs` | the renderer in the browser, and the program that drives it |
+| `film/camera.mjs`, `film/actors.*` | the camera's path; drawing the people |
+| `film/compose.py` with `light.py`, `sky.py`, `people.py`, `optics.py`, `grade.py` | puts the frames together |
+| `film/still.py`, `film/sound.py` | develops the still; makes sounds from scratch |
+| `textures/` | paints the textures, letters the signs, lists the downloads with their licences |
+
+## 6. The check, always, on the finished file
+`python ../checkers/quality_floor.py VIDEO --sheet sheet.jpg` (the film command does it by itself).
+- It ends in `RESULT: PASS` or `FAIL`. A FAIL is not delivered: find the cause and render again. Never lower a limit to pass.
 - It measures sharpness, detail, compression, brightness, movement and loudness. It cannot see drawing or taste, so look at the sheet too: approved crops above, the new video below.
-- The limits were tried out: the approved film and its iPhone version pass; the same film upscaled from 720p, softened by 0.8 px or squeezed at crf 33 fails. The bridge episode's render fails on sharpness and compression too.
+- The limits were tried out: the approved film and its phone version pass; the same film upscaled from 720p, softened by 0.8 px or squeezed at crf 33 fails.
+- Put a frame beside the still, same crop, pixels one to one. The film must look like the still.
 
-## Before publishing
-Real makers' badges and models: check the model's licence and take the badges off.
+## 7. If something goes wrong
+| You see | Do this |
+|---|---|
+| `is not prepared: run node setup.mjs` | run setup for that work folder |
+| `The textures do not fit into memory` | lower `textures` in `scene.json` (`still` or `light`) by a quarter |
+| `the browser stopped, once more` | nothing: it goes on by itself; if it gives up, close other programs and repeat the command |
+| `unseen` above 0.03 beside a frame | the camera shows a place no light plate saw: delete `work/film/plates.json` and render again |
+| Water or lacquer shows no reflection | the object is outside the `mirror` box, or a probe stands inside something |
+| A face glares while the others are fine | give that person `dim: 0.86` in `actors.ts`; leave the light alone |
+
+## 8. Real things in a video
+A real maker's car, badge or logo needs the maker's permission; a 3D model needs a licence that allows your use. The kit's car is a free concept model without a maker (CC BY 4.0: credit its authors, see `NOTICE.md`).

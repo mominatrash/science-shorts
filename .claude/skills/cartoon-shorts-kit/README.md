@@ -1,30 +1,33 @@
 # cartoon-shorts-kit
 
-A free kit for making vertical animated story shorts with Claude: flat 2D "card" characters inside a painted 3D world,
-built in code with **three.js** and turned into video by **Remotion**.
+Make vertical animated story shorts with Claude: drawn characters in a detailed 3D world with real light.
+Everything is code (three.js): no Blender, no video AI, no templates that look like everybody else's.
 
-It has four parts:
-- **a skill** (`SKILL.md` + `references/`) that walks Claude through the whole short: script, production sheet, set, characters, animation, camera, review, checkers, render;
-- **a character system** (`kit/character/`): a 3D skeleton with planted feet under a flat drawing, clothes that turn on an invisible cylinder, a face shade that follows the light, staged face changes, mouths from word timings;
-- **an example scene** (`examples/pirate_ship/`): 10 seconds on the deck of a sloop at sea, two characters, one continuous camera;
-- **checkers** (`checkers/`) that measure the camera and every contact and say PASS or FAIL, plus tools for sound (`audio/`).
+![The harbour scene, straight from the kit](docs/harbour.jpg)
 
-![The example scene, frame 120 at 540x960](docs/example_still.jpg)
+What is in it:
+- **a skill** (`SKILL.md`, `references/`) that leads Claude through a whole short: idea, script, set, characters, acting, camera, sound, render, check;
+- **the lit world** (`lit/`): path-traced sun and sky, mirrors in lacquer and water, houses, ship, signs in any script, and one command for each step from the still to the finished video;
+- **thirteen characters** in one drawing style, eight of them Arab; a new one is a few lines of colours and clothes;
+- **a reference scene** (the harbour, 8.4 seconds) that every new scene starts from, and **a quality check** that says PASS or FAIL against it;
+- tools for voice timing, word-by-word subtitles, sound, and quick motion drafts in Remotion.
+
+![The characters](docs/characters.jpg)
 
 ## What you need
-- **Claude Code** on a paid Claude plan. A whole short uses a lot of usage: on smaller plans expect fewer shorts per week.
-- **Node.js 18 or newer** (the kit was tested with Node 26) from https://nodejs.org. To check, open a terminal and type `node -v`.
-- **About 1 GB of free disk** (dependencies ~300 MB, Remotion's browser ~300 MB once unpacked, assets 20 MB) and an internet connection for the setup.
-- **A computer with 8 GB of RAM or more** (rendering the example used ~3 GB). A graphics card makes renders much faster;
-  Remotion renders every frame in a headless browser. Tested on Windows 11; macOS and Linux should work but were not tested.
-- **The voice is yours**: record it or use a voice tool you have the rights to. The kit has no voices, music or sound effects.
-- Only for sound and the video checker: **Python 3.10+** with `pip install numpy scipy pillow` (optional: `soundfile`, `faster-whisper`) and **ffmpeg** on the PATH.
+| | |
+|---|---|
+| Claude Code | on a paid Claude plan. A whole short uses a lot of usage |
+| Computer | Windows 10/11 (64 bit), Mac with Apple chip (macOS 15 or newer), or Linux (64 bit); 16 GB of memory; 5 GB of free disk |
+| Node.js 20 or newer | https://nodejs.org |
+| Python 3.12 or 3.13 | https://www.python.org (Windows: tick "Add to PATH") |
+| ffmpeg | Windows: `winget install ffmpeg` · Mac: `brew install ffmpeg` · Linux: `apt install ffmpeg` |
+| A voice | your own recording, or a voice tool you have the rights to |
 
-## Get it working in 3 steps (Claude Code)
+## Start
 
 ### 1. Put the folder in your skills folder
-Download the kit as a ZIP (on GitHub: the green **Code** button → **Download ZIP**) and unzip it.
-GitHub names the folder `cartoon-shorts-kit-main`: **rename it to `cartoon-shorts-kit`**. Then move it into your skills folder
+Unzip the file you received. Move the folder `cartoon-shorts-kit` into your skills folder
 (create the `skills` folder if it does not exist):
 - Windows: `%USERPROFILE%\.claude\skills\cartoon-shorts-kit\` (type it like that in the File Explorer address bar)
 - macOS and Linux: `~/.claude/skills/cartoon-shorts-kit/`
@@ -35,24 +38,88 @@ Check: the file `SKILL.md` must be directly inside `cartoon-shorts-kit`, not one
 Or do step 1 in a terminal, with the ZIP in your Downloads folder:
 - Windows (PowerShell):
   ```
-  Expand-Archive "$HOME\Downloads\cartoon-shorts-kit-main.zip" "$HOME\Downloads"
+  Expand-Archive "$HOME\Downloads\cartoon-shorts-kit.zip" "$HOME\Downloads"
   New-Item -ItemType Directory -Force "$HOME\.claude\skills"
-  Move-Item "$HOME\Downloads\cartoon-shorts-kit-main" "$HOME\.claude\skills\cartoon-shorts-kit"
+  Move-Item "$HOME\Downloads\cartoon-shorts-kit" "$HOME\.claude\skills\cartoon-shorts-kit"
   ```
 - macOS and Linux (if Safari already unzipped it, skip the first line):
   ```
-  unzip ~/Downloads/cartoon-shorts-kit-main.zip -d ~/Downloads
+  unzip ~/Downloads/cartoon-shorts-kit.zip -d ~/Downloads
   mkdir -p ~/.claude/skills
-  mv ~/Downloads/cartoon-shorts-kit-main ~/.claude/skills/cartoon-shorts-kit
+  mv ~/Downloads/cartoon-shorts-kit ~/.claude/skills/cartoon-shorts-kit
   ```
 
-### 2. Run the setup steps (once, about 2 minutes plus downloads)
-The skills folder holds the instructions. You make your shorts in a **working copy** of the kit, here called `my-shorts`.
-Open a terminal (Windows: **PowerShell**; Mac: **Terminal**) and paste these lines one by one.
+### 2. Make a working copy and set it up (once, about 5 minutes)
+Open a terminal (Windows: **PowerShell**; Mac: **Terminal**) and paste the lines one by one.
+
+**Windows**
+```
+Copy-Item -Recurse "$HOME\.claude\skills\cartoon-shorts-kit" "$HOME\my-shorts"
+cd "$HOME\my-shorts\lit"
+node setup.mjs
+node film.mjs people
+```
+**macOS and Linux**
+```
+cp -R ~/.claude/skills/cartoon-shorts-kit ~/my-shorts
+cd ~/my-shorts/lit
+node setup.mjs
+node film.mjs people
+```
+The setup downloads what it needs and ends with `ready`. If something is missing on your computer it says what, and how to get it.
+The last line draws all characters into `work/people.png`: if you see them, everything works.
+
+### 3. Your first picture and film
+```
+node film.mjs still
+node film.mjs film --out harbour.mp4
+```
+The first gives `work/still/still.png`, the harbour in 4K. The second gives the film, a small copy for your phone, and a check that ends in `RESULT: PASS`.
+
+### 4. Ask for your own
+Start Claude Code **in the `my-shorts` folder** (type `claude`) and ask, in any language:
+*"Use the cartoon shorts kit to make a 60-second short about ..."*
+Claude stops four times for your okay: the idea, the script (then you record the voice), one still of the set, and the final video.
+
+## How long does it take?
+Measured on four processor cores without a graphics card, for the 8.4 second harbour:
+
+| Step | Time |
+|---|---|
+| Still in 4K | 10-15 minutes |
+| Draft of camera and movement | about 3 minutes |
+| Film, 1080x1920, 30 pictures a second | about 1 hour |
+
+More cores make it faster. `LIT_GPU=1` uses your graphics card instead; that has not been tested on every card, so compare one still first.
+On Windows PowerShell: `$env:LIT_GPU=1` before the command.
+
+## If something goes wrong
+For the lit world see also `references/lit_film.md`, part 7. `npm`, `still` and `check` in this table belong to the Remotion part below.
+
+| You see | Do this |
+|---|---|
+| `Python 3.12 or 3.13 is missing` | Install Python, open a new terminal, run `node setup.mjs` again. |
+| `... answers 403` or `fetch failed` in the setup | Your network blocks that site. Download the file in a browser, put it in a folder, and run the setup with `LIT_ASSETS=thatfolder`. |
+| The film stopped half way | Give the same command again: finished parts are kept. |
+| `npm.ps1 cannot be loaded because running scripts is disabled` | Windows PowerShell: type `npm.cmd` instead of `npm` (and `npx.cmd` instead of `npx`). |
+| `'node' is not recognized` / `command not found: npm` | Node.js is not installed, or the terminal was open before you installed it: install it and open a new terminal. |
+| `ENOENT ... package.json` | You are not in `my-shorts`: run the `cd` line again. |
+| `FAILED ... (download it by hand from ...)` in fetch-assets | Download that file by hand (table below) and run `fetch-assets` again: it skips the files you already have. |
+| `npm run check` ends in `RESULT: FAIL` | Read the line marked FAIL: it names the frame and the number. In your own short, ask Claude to fix that number. |
+| The first `still` seems stuck | It is downloading the browser (~125 MB). If it fails: `npx remotion browser ensure` (Windows: `npx.cmd remotion browser ensure`). |
+| Yellow lines `THREE.WebGLRenderer: Texture marked for update but no image data found` | Harmless: a texture was asked for before its file finished loading. Ignore them. |
+| `A delayRender() "skies and textures" was called but not cleared` or a WebGL / GPU error | The 3D scene could not use your graphics card. In `package.json`, change `--gl=angle` to `--gl=swangle` and `--concurrency=2` to `--concurrency=1` (it then draws with the processor, much slower: 30 test frames took ~65 s instead of a few seconds). |
+| Claude does not use the kit | Check that `SKILL.md` is at `.claude/skills/cartoon-shorts-kit/SKILL.md` and say "use the cartoon shorts kit". |
+
+## Quick motion drafts in Remotion (optional)
+The folder also has a simpler world for drafts, with its own example: a pirate ship. You do not need it for the lit world.
+
+![The Remotion example, frame 120 at 540x960](docs/example_still.jpg)
+
+In the folder `my-shorts`, paste these lines one by one.
 
 **Windows (PowerShell).** Type `npm.cmd`, not `npm`: on a new PC PowerShell blocks `npm` ("running scripts is disabled").
 ```
-Copy-Item -Recurse "$HOME\.claude\skills\cartoon-shorts-kit" "$HOME\my-shorts"
 cd "$HOME\my-shorts"
 npm.cmd install
 npm.cmd run fetch-assets
@@ -63,7 +130,6 @@ npm.cmd run still
 
 **macOS and Linux (Terminal).**
 ```
-cp -R ~/.claude/skills/cartoon-shorts-kit ~/my-shorts
 cd ~/my-shorts
 npm install
 npm run fetch-assets
@@ -85,25 +151,6 @@ Optional: `run render:test` renders the whole 10 s example at 540x960 to `out/te
 card), and `run studio` opens the example in your web browser, where you can scrub through it. The flicker checker for
 videos is explained in `examples/pirate_ship/README.md`.
 
-### 3. Ask for a short
-Start Claude Code **in the `my-shorts` folder** (in the same terminal: `claude`) and ask:
-*"Use the cartoon shorts kit to make a 60-second short about …"*.
-Claude stops four times for your okay: the idea, the script (then you record the voice), one still of the set, and the
-final video. Each short is built in its own folder, `shorts/<name>/`, and renders on your computer.
-
-## If something goes wrong
-| You see | Do this |
-|---|---|
-| `npm.ps1 cannot be loaded because running scripts is disabled` | Windows PowerShell: type `npm.cmd` instead of `npm` (and `npx.cmd` instead of `npx`). |
-| `'node' is not recognized` / `command not found: npm` | Node.js is not installed, or the terminal was open before you installed it: install it and open a new terminal. |
-| `ENOENT ... package.json` | You are not in `my-shorts`: run the `cd` line again. |
-| `FAILED ... (download it by hand from ...)` in fetch-assets | Download that file by hand (table below) and run `fetch-assets` again: it skips the files you already have. |
-| `npm run check` ends in `RESULT: FAIL` | Read the line marked FAIL: it names the frame and the number. In your own short, ask Claude to fix that number. |
-| The first `still` seems stuck | It is downloading the browser (~125 MB). If it fails: `npx remotion browser ensure` (Windows: `npx.cmd remotion browser ensure`). |
-| Yellow lines `THREE.WebGLRenderer: Texture marked for update but no image data found` | Harmless: a texture was asked for before its file finished loading. Ignore them. |
-| `A delayRender() "skies and textures" was called but not cleared` or a WebGL / GPU error | The 3D scene could not use your graphics card. In `package.json`, change `--gl=angle` to `--gl=swangle` and `--concurrency=2` to `--concurrency=1` (it then draws with the processor, much slower: 30 test frames took ~65 s instead of a few seconds). |
-| Claude does not use the kit | Check that `SKILL.md` is at `.claude/skills/cartoon-shorts-kit/SKILL.md` and say "use the cartoon shorts kit". |
-
 ## claude.ai (no Claude Code)
 Make a ZIP of the skill folder **without** `node_modules/`, `public/` and `out/`, so that `SKILL.md` sits in the folder at the
 top of the ZIP. In claude.ai open **Settings → Capabilities**, turn on code execution, and under **Skills** choose
@@ -113,23 +160,23 @@ sheet and the code, and run the checkers; the video itself still renders on your
 ## Folder structure
 ```
 cartoon-shorts-kit/
-├── SKILL.md                  the skill Claude follows, step by step
-├── references/               measured rules per step (script, look, characters, acting, camera, sound, known errors)
-├── kit/
-│   ├── character/            skeleton.ts, build.ts, paint.ts, motion.ts, hats.ts, props3.ts, debug.ts, Character3.tsx
-│   └── *.ts                  set toolkit: light, sea, ink, painted wood, materials, builder, rope, cloth
-├── examples/pirate_ship/     layout.ts (numbers), cast.ts, acting.ts, ship.ts, props.ts, lights.ts, world.ts,
-│                             PirateShip.tsx, Root.tsx, index.ts, checks.ts
-├── checkers/                 camera_check.ts, contacts.ts, flaw_scan.py, hit_scan.py, cam_dump.cjs
-├── audio/                    voice_prep.py, sound.py, sfxlib.py, loudness.py
-├── scripts/fetch_assets.mjs  downloads the CC0 assets
-├── docs/example_still.jpg    what `npm run still` should give you
-├── package.json, package-lock.json, tsconfig.json
-└── LICENSE, LICENSE-mr-omi, NOTICE.md
+├── SKILL.md                  what Claude follows, step by step
+├── references/               the rules and numbers for each step; lit_film.md first
+├── lit/                      THE LIT WORLD
+│   ├── setup.mjs, film.mjs   the two commands
+│   ├── scenes/harbour/       the reference scene: actors, acting, set, car, camera, sound, signs, settings
+│   ├── people/               the drawing, the clothes, the characters
+│   ├── parts/                ground, houses, ship: to build your own places
+│   ├── engine/, film/        renderer and film programs
+│   └── textures/             painted textures, sign letters, list of downloads
+├── checkers/                 quality_floor.py (the last gate) and checks for camera, contacts, flicker
+├── audio/                    voice timing, mixing, loudness
+├── kit/, examples/, scripts/ the Remotion part
+├── docs/                     pictures
+└── LICENSE, LICENSE-mr-omi, NOTICE.md, CHANGELOG.md
 ```
-Your own shorts go in `shorts/<name>/` inside the working copy.
 
-## Free assets (CC0, downloaded, not included)
+## Free assets of the Remotion part (CC0, downloaded, not included)
 `npm run fetch-assets` downloads them from Poly Haven (https://polyhaven.com, CC0). To get them by hand, open each page,
 download the size shown and save it with the name in the last column:
 
@@ -141,19 +188,15 @@ download the size shown and save it with the name in the last column:
 | Spruit Sunrise | https://polyhaven.com/a/spruit_sunrise | 2k HDR | `public/sky/spruit_sunrise_2k.hdr` |
 
 ## Honest limits
-- **It is not a one-click video maker.** Your first short will look like the example scene, not like a channel's thirtieth video. Quality comes from rounds: measure, fix, check.
-- **The checkers warn, they do not fix.** They measure and print PASS or FAIL with a number; you (or Claude) change the numbers and run them again.
-- The example is one 10 s shot, not a whole short. A short is many shots like it, cut to the voice.
-- No voices, music or sound effects are included. Build your own CC0 sound library (`audio/sfxlib.py` indexes it).
-- **No production layer yet:** there is no system for a whole short's shot list, transitions, beats or captions. The example has one shot; the cut-to-the-voice part is up to you (the references describe how, the code does not do it).
-- **Outdoor, nautical sets only.** The example world is a ship at sea. There is no kit for interiors, city streets or crowds; you build those yourself.
-- **Shadows are blobs.** Characters get soft contact shadows (a blob under the body, pushed away from the light, and one under each planted foot), not true silhouette shadows.
-- Rendering uses your computer. Measured on a PC with an RTX 3060 Ti (8 GB), an i5-12400F and 16 GB of RAM: one test frame
-  in ~25 s (most of it is preparing the code) and the 10 s example at 540x960 in ~25-30 s, using ~3 GB of RAM. Without the
-  graphics card (`--gl=swangle --concurrency=1`) 30 frames took ~65 s, so the example takes several minutes. A full 60 s short at 1080x1920 with your own,
-  bigger sets takes much longer: the skill renders 10 frames first and tells you the total before the full render.
-- Characters, stories and designs must be your own. Study a style by measuring it; do not copy anyone's frames, characters or scripts.
+- **It is not a one-click video maker.** Quality comes from rounds: look, measure, fix, check.
+- **The checkers warn, they do not fix**, and they cannot see taste. Look at the sheet they make.
+- **Rendering takes your computer's time**: about an hour for eight seconds without a graphics card.
+- The reference place is a harbour street. Another place (a room, a desert, a market) has to be built from the parts or anew; Claude does that with you.
+- No voices and no music are included.
+- **Give credit for the car** when it appears in what you publish: the line is in `NOTICE.md`. Real makers' cars and logos need their owner's permission.
+- Stories and designs must be your own. Study a style by measuring it; do not copy anyone's frames, characters or scripts.
 
-## Credits
-Started from Mr omi's free MIT skill **Claude Animated Shorts**; his licence is in `LICENSE-mr-omi`. Thank you!
-Details, asset credits and the licences of the software it uses are in `NOTICE.md`. This kit is MIT (`LICENSE`).
+## Licence and credits
+You may use the kit for any number of videos, also for money and for clients. You may not resell or share the kit itself: see `LICENSE`.
+It started from Mr omi's free MIT skill **Claude Animated Shorts**; his licence is in `LICENSE-mr-omi`. Thank you!
+All other credits are in `NOTICE.md`.

@@ -1,0 +1,54 @@
+/** Draws every person of every frame, each as large as the picture needs it. */
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { chromium } from 'playwright';
+
+async function stage(work) {
+  const browser = await chromium.launch({ handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false }),
+    page = await browser.newPage();
+  page.on('pageerror', (e) => console.error('  page error:', e.message));
+  await page.setContent('<body></body>');
+  await page.addScriptTag({ path: path.join(work, 'pub/actors.bundle.js') });
+  return { page, close: () => browser.close() };
+}
+
+export async function about(work) {
+  const s = await stage(work),
+    m = await s.page.evaluate(() => window.about());
+  await s.close();
+  fs.writeFileSync(path.join(work, 'film/actors.json'), JSON.stringify(m));
+  return m;
+}
+
+/** a contact sheet of the acting */
+export async function sheet(work, times, to) {
+  const s = await stage(work);
+  fs.writeFileSync(to, Buffer.from(await s.page.evaluate((t) => window.sheet(t), times), 'base64'));
+  await s.close();
+}
+
+/** every character of the kit */
+export async function people(work, to) {
+  const s = await stage(work);
+  fs.writeFileSync(to, Buffer.from(await s.page.evaluate(() => window.people()), 'base64'));
+  await s.close();
+}
+
+export async function draw(work, hands = Math.min(4, os.cpus().length)) {
+  const dir = path.join(work, 'film/cast'),
+    sizes = JSON.parse(fs.readFileSync(path.join(work, 'film/sizes.json'), 'utf8'));
+  fs.mkdirSync(dir, { recursive: true });
+  const todo = sizes.flatMap((row, f) => row.map((n, i) => [i, f, n])).filter(([i, f]) => !fs.existsSync(`${dir}/${i}_${f}.png`));
+  await Promise.all(
+    Array.from({ length: hands }, async () => {
+      const s = await stage(work);
+      for (let e; (e = todo.shift());) {
+        const to = `${dir}/${e[0]}_${e[1]}.png`;
+        fs.writeFileSync(to + '.part', Buffer.from(await s.page.evaluate((e) => window.drawing(...e), e), 'base64'));
+        fs.renameSync(to + '.part', to);
+      }
+      await s.close();
+    }),
+  );
+}

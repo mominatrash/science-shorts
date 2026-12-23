@@ -1,0 +1,165 @@
+"""The drawn people in the scene's own light: which light they stand in, their shadows, their place in the picture."""
+import json
+import os
+
+import cv2
+import numpy as np
+
+from optics import camera, denoise, eye_of, harmonics, project, rays, read_light, remap, to_linear
+
+LINEAR = to_linear(np.arange(256, dtype=np.float32) / 255).astype(np.float32)
+# the part of a figure that its card shows, in figure units (film/actors.js writes the lower edge, y0, per actor)
+LEFT, RIGHT, TOP = -1.8, 1.8, 4.2
+LIFT = 0.004
+
+
+def stand(actor, eye, jump=0):
+    """where a card stands: foot point, its own right, its front (towards the camera)"""
+    p = np.array(actor['p'], float)
+    front = np.array(eye, float) - p
+    front[1] = 0
+    front /= np.linalg.norm(front)
+    right = np.array([front[2], 0, -front[0]])
+    p[1] += LIFT + jump * actor['k']
+    return p, right * (-1 if actor['flip'] else 1), front
+
+
+def relief(alpha):
+    """a card is flat, its light is not: a relief blown up from the drawing's own outline"""
+    n = 512
+    a = cv2.resize(alpha, (n, n), interpolation=cv2.INTER_AREA)
+    height = np.zeros((n, n), np.float32)
+    for radius, weight in ((7, 5), (16, 14), (27, 22)):
+        b = a
+        for _ in range(3):
+            b = cv2.blur(b, (2 * radius + 1, 2 * radius + 1), borderType=cv2.BORDER_REPLICATE)
+        height += b * weight
+    p = np.pad(height, 1, mode='edge')
+    nx = -(p[1:-1, 2:] - p[1:-1, :-2]) / 2 * 1.5
+    ny = (p[2:, 1:-1] - p[:-2, 1:-1]) / 2 * 1.5
+    length = np.sqrt(nx * nx + ny * ny + 1)
+    return np.dstack([nx / length, ny / length, 1 / length]).astype(np.float32)
+
+
+class Person:
+    """one actor in one frame: the lit drawing and where it stands"""
+
+    def __init__(self, image, actor, light, sun, eye, jump):
+        n = image.shape[0]
+        self.k, self.low = actor['k'], actor['y0']
+        self.alpha = cv2.multiply(image[..., 3], 1 / 255.0, dtype=cv2.CV_32F)
+        at, right, front = stand(actor, eye, jump)
+        self.at, self.right, self.front = (q.astype(np.float32) for q in (at, right, front))
+        r = relief(self.alpha)
+        normal = r[..., :1] * self.right + r[..., 1:2] * np.array([0, 1, 0], np.float32) + r[..., 2:] * self.front
+        basis = np.concatenate([harmonics(normal), np.maximum(normal @ sun, 0)[..., None]], -1).astype(np.float32)
+        lit = np.maximum(basis @ np.array(light, np.float32), 0) * 0.97 * actor['dim']
+        self.rgb = cv2.LUT(image[..., 2::-1], LINEAR) * cv2.resize(lit, (n, n), interpolation=cv2.INTER_LINEAR)
+        s = max(96, n // 4)
+        self.small = cv2.resize(np.dstack([self.rgb * self.alpha[..., None], self.alpha]), (s, s), interpolation=cv2.INTER_AREA)
+
+    def pixel(self, points, size):
+        """points in the card's plane -> pixels of its drawing"""
+        h = points - self.at
+        u = ((h @ self.right) / self.k - LEFT) / (RIGHT - LEFT) * size - 0.5
+        v = (TOP - h[..., 1] / self.k) / (TOP - self.low) * size - 0.5
+        return u.astype(np.float32), v.astype(np.float32)
+
+    def shadow(self, points, sun):
+        """how much of the sun this person takes from the points: crisp near the feet, softer further off"""
+        t = ((self.at - points) @ self.front) / (sun @ self.front)
+        a = self.small[..., 3]
+        s = a.shape[0]
+        u, v = self.pixel(points + sun * t[..., None], s)
+        look = lambda width: remap(cv2.GaussianBlur(a, (0, 0), width), u, v, cv2.INTER_LINEAR, borderValue=0)
+        soft = np.clip(t / 2.2, 0, 1)
+        cast = look(max(0.4, s / 550)) * (1 - soft) + look(max(1.0, s / 120)) * soft
+        return cast * np.clip((t - 0.015) / 0.02, 0, 1)
+
+    def draw(self, picture, cam, d, distance, gain):
+        """puts the card into the picture, behind whatever is nearer"""
+        h, w = picture.shape[:2]
+        corners = [(LEFT, TOP), (RIGHT, TOP), (RIGHT, self.low), (LEFT, self.low)]
+        world = [self.at + self.right * x * self.k + np.array([0, y * self.k, 0]) for x, y in corners]
+        u, z = project(cam, np.array(world), w, h)
+        if z.min() < 0.1:
+            return picture
+        s = self.alpha.shape[0]
+        m = int(np.clip(max(np.linalg.norm(u[0] - u[1]), np.linalg.norm(u[1] - u[2])) * 1.15, 64, s))
+        card = np.dstack([self.rgb * self.alpha[..., None], self.alpha])
+        if m < s:
+            card = cv2.resize(card, (m, m), interpolation=cv2.INTER_AREA)
+        square = np.array([[-0.5, -0.5], [m - 0.5, -0.5], [m - 0.5, m - 0.5], [-0.5, m - 0.5]], np.float32)
+        r = cv2.warpPerspective(card, cv2.getPerspectiveTransform(square, u.astype(np.float32)), (w, h), flags=cv2.INTER_LINEAR)
+        t = ((self.at - eye_of(cam)) @ self.front) / (d @ self.front)
+        front = cv2.GaussianBlur((t < distance + 0.012).astype(np.float32), (0, 0), 0.55)[..., None]
+        return picture * (1 - r[..., 3:] * front) + r[..., :3] * gain * front
+
+
+def people_of(frame, cam, folder, cast, lights, sun):
+    out = []
+    for i, actor in enumerate(cast['actors']):
+        image = cv2.imread(f'{folder}cast/{i}_{frame}.png', cv2.IMREAD_UNCHANGED)
+        out.append(Person(image, actor, lights[i], sun, eye_of(cam), cast['lift'][frame][i]))
+    return out
+
+
+def fit(folder, still, w, h, cast, sun):
+    """The light each person stands in, read off the finished still: a smooth part from sky and surroundings plus the
+    sun, as functions of the direction a surface faces."""
+    step = 4
+    light, colour, normal = read_light(still, w, h)
+    clean = denoise(light, np.clip(colour[..., :3], 0, 1).copy(), normal[..., :3].copy())[::step, ::step]
+    colour, normal = colour[::step, ::step], normal[::step, ::step]
+    cam = camera(still + 'cam.json')
+    eye, dist = eye_of(cam), -normal[..., 3]
+    points = eye + rays(cam, w, h)[::step, ::step] * dist[..., None]
+    on_card = (dist > 0.5) & np.isfinite(dist)
+    out = []
+    for i, a in enumerate(cast['actors']):
+        p, right, front = stand(a, eye)
+        q = points - p
+        m = on_card & (np.abs(q @ front) < 0.06) & (np.abs(q @ right) < RIGHT * a['k'])
+        m &= (q[..., 1] > a['y0'] * a['k']) & (q[..., 1] < TOP * a['k']) & (colour[..., :3].min(-1) > 0.12)
+        if m.sum() < 400:
+            raise SystemExit(f'actor {i} is hardly visible in the still: choose a still that shows everybody')
+        n = normal[..., :3][m]
+        n = n / np.linalg.norm(n, axis=-1, keepdims=True)
+        basis = np.concatenate([harmonics(n), np.maximum(n @ sun, 0)[:, None]], 1)
+        e = clean[m] / colour[..., :3][m]
+        lo, hi = np.percentile(e.mean(1), [2, 97])
+        g = (e.mean(1) > lo) & (e.mean(1) < hi)
+        calm = np.diag([0.001] + [3.0] * 3 + [25.0] * 5 + [0.001]) * g.sum() * 0.002
+        x = np.linalg.solve(basis[g].T @ basis[g] + calm, basis[g].T @ e[g])
+        error = np.abs(basis[g] @ x - e[g]).mean() / e[g].mean()
+        print(f'actor {i}: light {np.round(e[g].mean(0), 2)}, of it sun {np.round(x[-1], 2)}, mean error {100 * error:.1f}%')
+        out.append(x.tolist())
+    json.dump(out, open(folder + 'people.json', 'w'))
+
+
+def sizes(folder, cams, w, h, cast):
+    """How large each drawing gets on the screen decides how large it is drawn: a multiple of 128, 384 to 3072 pixels."""
+    out = []
+    for f, q in enumerate(cams):
+        eye = np.array(q['eye'])
+        forward = np.array(q['look']) - eye
+        forward /= np.linalg.norm(forward)
+        right = np.cross(forward, [0, 1, 0])
+        right /= np.linalg.norm(right)
+        up = np.cross(right, forward)
+        zoom = h / 2 / np.tan(np.radians(q['fov'] / 2))
+        row = []
+        for i, a in enumerate(cast['actors']):
+            p, x, _ = stand(a, eye, cast['lift'][f][i])
+            spots = [p + np.array([0, b * a['k'], 0]) + c * a['k'] * x for c in (-1.2, 0, 1.2) for b in (max(0, a['y0']), 2, 2.9, 4)]
+            c = np.array(spots) - eye
+            z = c @ forward
+            v = z > 0.15
+            px = w / 2 + zoom * (c @ right) / np.maximum(z, 0.15)
+            py = h / 2 - zoom * (c @ up) / np.maximum(z, 0.15)
+            seen = v.any() and px[v].max() > -250 and px[v].min() < w + 250 and py[v].min() < h + 250
+            need = 4.5 * a['k'] * zoom / max(0.3, z[v].min()) * 1.12 if seen else 0
+            row.append(int(min(3072, max(384, np.ceil(need / 128) * 128))))
+        out.append(row)
+    json.dump(out, open(os.path.join(folder, 'sizes.json'), 'w'))
+    print('drawings: largest', np.max(out, 0).tolist(), 'pixels')

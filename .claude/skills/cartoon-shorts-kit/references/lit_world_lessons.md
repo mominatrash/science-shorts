@@ -1,6 +1,6 @@
-# Lessons from the harbour still (heads, caps, light on faces, scale)
+# Heads, faces, light and scale: the numbers
 
-Purpose: what worked, what the user refused, and the numbers behind it. Add to this file as soon as something new is learned, in the same turn. Measured on 107 stills (1080x1920); the code is in `studio/src/scenes/molasses/head2.ts`.
+Purpose: what works in the lit world, what does not, and the numbers behind it. Add to this file as soon as something new is learned, in the same turn. The drawing is in `lit/people/`.
 D = width of the head skin.
 
 ## 1. Head outline (never a circle, never a random wobble)
@@ -24,23 +24,23 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 | Nose | none |
 
 ## 3. Caps and hair
-- **A cap is never wider than the head** (only a brim is, 1.15 D). Lower edge 0.17-0.36 D above the lids, so the forehead stays free. Caps that were bigger and lower made the face long and narrow: refused.
+- **A cap is never wider than the head** (only a brim is, 1.15 D). Lower edge 0.17-0.36 D above the lids, so the forehead stays free. Bigger and lower caps make the face long and narrow.
 - Under a cap: one small lock at the back, inside the outline. Never thick side hair on both sides.
 - Hair cap: facets, a short dark parting, long strands in two tones, ends at the widest row.
 
 ## 4. Colour and shade of a face
 - By neutral day: skin (251,246,240); at the edge (231,217,230), a soft lilac ring about 0.13 D wide, stronger under the chin and away from the sun, almost nothing on the lit side.
-- **The face takes the light of its place.** Sunset or a yellow lamp: cream to peach, median (235,185,126) at the darkest and (251,209,144) at the brightest. Behind glass: blue-grey. A face that keeps its daylight white in warm light looks pasted on: refused.
+- **The face takes the light of its place.** Sunset or a yellow lamp: cream to peach, median (235,185,126) at the darkest and (251,209,144) at the brightest. Behind glass: blue-grey. A face that keeps its daylight white in warm light looks pasted on.
 - How: the card gets a relief (normal map) blown up from its own outline, so sun, sky and the ground's bounce reach their own side of the face. Keep self-light (emission) ≤ 0.1, tinted like the sun. Do not paint the original colours back over the render.
 
 ## 5. Light of a scene
-- Faces are the brightest thing. Ground stays in the middle: lit (224,190,135), shaded (167,133,106). A ground as bright as the faces was the first big fault.
+- Faces are the brightest thing. Ground stays in the middle: lit (224,190,135), shaded (167,133,106). A ground as bright as the faces is a big fault.
 - Never flat sun everywhere. Put something outside the frame that shades the foreground and leaves the sun on the people. Low, warm sun (25-30°) gives long shadows and ties car, houses and faces together.
 - Not garish: top of the sky near (66,113,199), never R = 0. Mean saturation about 0.41-0.44, median brightness 0.36-0.53.
 - Tone curve: keep colours as they are up to about 0.76 and roll off only the highlights. A film curve (ACES) made everything grey.
 
 ## 6. Scale of people and cars
-- The driver's head is 0.21-0.24 of the car's width (measured on three of the reference cars). A person beside a low sports car is about 1.4 times as tall as the car, 1.7 m against 1.2 m. People at 0.30 and 2.2 m made the car look like a toy: refused.
+- The driver's head is 0.21-0.24 of the car's width . A person beside a low sports car is about 1.4 times as tall as the car, 1.7 m against 1.2 m. People at 0.30 and 2.2 m make the car look like a toy.
 - When the story is about an object, make it big with the camera (it fills about 0.8 of the frame's width), not by changing its true size.
 
 ## 7. A real object in the world
@@ -49,11 +49,11 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 - Ground: real stones as geometry with their own texture, joints with sand, puddles only where the stones dip.
 
 ## 7b. Camera: a frame from a film, not a product photo
-- Refused: car turned 31° to the street, seen from 9 m at 0.8 m height, everyone in a row. Its lines ran to another point than the houses', so it read as a cut-out.
-- Accepted direction: the car runs along the street (turned 8-10° at most), so car, kerb and houses share one vanishing point. Camera 4 m from the nose, 1.65 m high, looking slightly down, vertical field 62°, tilted 2°.
+- Wrong: car turned 31° to the street, seen from 9 m at 0.8 m height, everyone in a row. Its lines ran to another point than the houses', so it reads as a cut-out.
+- Right: the car runs along the street (turned 8-10° at most), so car, kerb and houses share one vanishing point. Camera 4 m from the nose, 1.65 m high, looking slightly down, vertical field 62°, tilted 2°.
 - People stand at different depths round the car, each one free of the others, feet visible; nobody hidden behind the driver.
 - The sun comes from beside the camera (50° off the view), so front and flank are both lit and the shadow falls to the other side.
-- Lay it out first with sticks and a box (a small projection script, one second), then a 540x960 test, then the final.
+- Lay it out first with sticks and a box before you render.
 
 ## 7c. Shop signs, water, glare on faces
 - A printed text texture on a wall reads as a sticker. Build signs: framed board, raised letters from the font's outlines, swan-neck lamps above, and round boards on brackets with one raised icon (loaf, scissors, fish, anchor). From down the street the icon is read before the word.
@@ -63,7 +63,7 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 
 ## 7d. Moving pictures of a path-traced world
 - Do not trace every frame. Measured here (4 CPU cores, no graphics card): 34-43 s a frame at 1080x1920, so 8 s of film take hours and a full short most of a day.
-- The street, the car and the sun do not move, so their light is worked out once from a few cameras along the path ("light plates") and looked up by every frame through the depth of each point (`car_render/film/comp.py`).
+- The street, the car and the sun do not move, so their light is worked out once from a few cameras along the path ("light plates") and looked up by every frame through the depth of each point (`lit/film/light.py`).
 - Only what depends on the viewer is done per frame: the lacquer's mirror and the water's mirror (looked up in probes standing beside them), the people, their shadows and their reflections, birds, sky.
 - For that, trace the plates with the paint's clear coat off and the water sheet hidden, and lay both mirrors on afterwards. Denoising a two-sample mirror smears it.
 - People take their light from the finished still: fit a smooth light plus the sun to the pixels of each card (5 % error), then light every drawn frame with it.
@@ -71,7 +71,7 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 - SwiftShader draws with one thread unless told otherwise: `SWIFTSHADER_THREADS=4` made the still 2.5 times faster.
 - A loop of `renderSample()` inside one `page.evaluate` never lets the browser finish compiling; call it once per `evaluate`.
 - Two renders at once run out of memory (16 GB) and the kernel kills one.
-- Camera, as asked for: always moving, crashing in on faces and back out, a new expression on every close-up (change it on one frame, then hold), pull-outs faster than push-ins.
+- Camera: always moving, crashing in on faces and back out, a new expression on every close-up (change it on one frame, then hold), pull-outs faster than push-ins.
 
 ## 8. How to compare
 1. Choose reference stills with the same weather, hour and materials.
@@ -81,21 +81,20 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 ## 9. Faults of the path-traced render (symptom, cause, fix)
 | Symptom | Cause | Fix |
 |---|---|---|
-| Everything with a texture is black, plain metal is fine | the texture array went over the browser's 2 GB limit (about 90 layers at 2048) and the error message was filtered out of the log | `ts: 1792`; the runner now stops on that message |
-| The car looks blurred | it was judged on a 540x960 preview, where the car is 420 px wide | judge the car on a crop at final size (`win`) |
+| Everything with a texture is black, plain metal is fine | the texture array went over the browser's 2 GB limit (about 90 layers at 2048) and the error message was filtered out of the log | lower `textures`; the renderer stops on that message |
+| The car looks blurred | it was judged on a 540x960 preview, where the car is 420 px wide | judge the car on a crop at final size  |
 | The car's red looks washed out | light base colour under a strong sun, sky haze mirrored in the lacquer | darker base (.27, .0016, .0024), metalness .62 |
 | Foreground shade is black-blue | a solid wall blocks the sun | let part of the sun through (leaf shade, opacity .55); aim for warm middle tones |
 | Heavy noise, light differs between short runs | after `reset()` the stratified sampler hands out its cells in order | shuffle on reset (`index = l` in `StratifiedSampler.js`), `strata: 2` with 16 or 32 samples |
 
-## 10. The user's taste, as said
+## 10. What pleases
 - A scene should be rich: much camera movement, zooms onto faces and back, different expressions, everybody busy. Film quality must equal the still's.
-- Long render times are not accepted as given: explain the cause in a sentence and find the quicker way.
 - Light has to look real and never garish. People take the colour of what is around them (sunset, yellow lamp).
-- Glare is refused, but do not darken the whole picture for it: bring down only the areas above about 0.36 linear (sails, horizon, sunlit stone), keep their detail, and give faces half of that correction (`develop.py --hi .45`). Target: 95th percentile of brightness about 0.82-0.90.
+- No glare, but do not darken the whole picture for it: bring down only the areas above about 0.36 linear (sails, horizon, sunlit stone), keep their detail, and give faces half of that correction (`lit/film/grade.py`). Target: 95th percentile of brightness about 0.82-0.90.
 - A better world must not cost sharpness of the hero object: check it on its own crop every time.
 - Someone standing beside an object is fully visible beside it, legs included, not cut by it.
 
-### What the first moving scene taught (8.4 s, 252 frames, 1080x1920)
+## 11. What the first moving scene taught (8.4 s, 252 frames, 1080x1920)
 - Measured on 4 CPU cores: a light plate 30-55 s (22 of them), the raster pass 3-4 s a frame, composing 8-11 s a frame on one core with two to four frames at once. Tracing every frame took 43 s each.
 - Beside the still, a frame is nearly the same picture: same light, same reflections, same sharpness.
 - Mirrors belong to the car alone. The sign boards share the lacquer material, and a second mirror washed them out and streaked them. Limit it to the car's box.
@@ -104,4 +103,3 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 - Lamps mirrored in water look like white shards. Cap the water's mirror.
 - The raster pass does not need the path tracer. Leaving it out saves about 6 GB and a minute of start. Browser and composers share the memory.
 - Order that saves time: motion draft (seconds), six test frames spread over the scene, then all frames.
-- Measured against Rick's Clips, light, contrast, colour balance and sharpness fell inside their range at once. The camera was faster than theirs (63 against 12-41 % of the width a second); that was asked for.

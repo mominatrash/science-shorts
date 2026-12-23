@@ -1,8 +1,15 @@
 # Changelog
 
+## 2.0 (2026-12-23)
+- **The lit world is part of the kit** (`lit/`): engine, set parts, characters, the harbour scene and the film programs, rewritten to be read and changed. One setup, one command per step, on Windows, macOS and Linux.
+- **Thirteen characters** in one drawing style: driver, fisherman, florist, policeman, merchant, and eight Arab characters.
+- **Shop signs in any script**, Arabic included, as raised letters.
+- `film.mjs new` makes a scene of your own; `film.mjs short` joins scenes with voice and word-by-word subtitles.
+- Sounds are made from scratch; textures are painted by the kit or CC0; the car is free to use with credit.
+- New licence for buyers (`LICENSE`); credits in `NOTICE.md`.
+
 ## 1.3 (2026-12-23)
 - **The quality floor**: the approved harbour scene is the starting point of every video. `references/lit_film.md` (what it is, how to reach it), `references/quality_floor/` (crops and limits), `checkers/quality_floor.py` (PASS or FAIL).
-- `studio/car_render/setup.sh` and `film.sh`: from an empty container to the finished film with fixed versions.
 
 ## 1.2 (2026-12-23)
 - New `references/lit_world_lessons.md`: measured head outline and ink, features, caps, face colour under different lights, ground and sky values, scale of people and cars, real objects in the world.
