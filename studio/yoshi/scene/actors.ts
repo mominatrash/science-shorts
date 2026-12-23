@@ -175,6 +175,8 @@ export const CAST: Actor[] = [
       bendR: 1,
       footR: [-0.5, 0],
       footL: [0.18, 0],
+      turnR: 0.96,
+      turnL: 0.96,
       kneeR: -0.5,
       kneeL: -0.9,
       head: { tilt: -0.1, dx: 0.06 },

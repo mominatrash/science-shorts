@@ -3,12 +3,13 @@
  *   drawToon(c, who, pose, face, held)
  * A pose is given with y up and the ground at 0; a figure is about 3.3 units tall and its head 1 unit wide. Inside the parts y points down.
  */
+import { Boots, ankle, boot, foot } from './feet';
 import { drawHead, Look } from './head';
 
 export type C2 = CanvasRenderingContext2D;
 export type P2 = [number, number];
 export const INK = '#2b1a24';
-const LIMB = '#231922';
+export const LIMB = '#231922';
 /** the side the light comes from in the drawing: -1 left, +1 right */
 export const LIGHT = { sun: -1 };
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -42,7 +43,9 @@ export type Pose = {
   kneeR?: number;
   kneeL?: number;
   toeR?: number;
-  toeL?: number; // knees: sign of the bend; toes: rotation of the hook
+  toeL?: number; // knees: sign of the bend; toes: > 0 pressed down, the heel is up
+  turnR?: number;
+  turnL?: number; // where a foot points: 1 right, -1 left, 0 at the viewer; standing, both point outwards
   hat?: { up?: number; tilt?: number; gone?: boolean };
   armsBack?: boolean; // the left arm goes behind the body
 };
@@ -52,6 +55,8 @@ export type Who = {
   bodyW?: number;
   bodyH?: number;
   skirt?: (c: C2) => void;
+  /** leather boots, see feet.ts; without them the plain foot */
+  boots?: Boots;
   /** one long garment from the shoulders to the feet: `body` paints it, down to y = 1.16 */
   robe?: boolean;
 };
@@ -124,7 +129,7 @@ export const rg = (c: C2, x: number, y: number, r0: number, r1: number, st: [num
 };
 
 // ---------- limbs: one ink stroke through the joint, never a sharp corner ----------
-function limb(c: C2, a: P2, b: P2, l1: number, l2: number, bend: number, w: number, round = 0.5): P2 {
+function limb(c: C2, a: P2, b: P2, l1: number, l2: number, bend: number, w: number, round = 0.5, out?: { knee?: P2 }): P2 {
   let dx = b[0] - a[0],
     dy = b[1] - a[1],
     L = Math.hypot(dx, dy) || 1e-4;
@@ -138,6 +143,7 @@ function limb(c: C2, a: P2, b: P2, l1: number, l2: number, bend: number, w: numb
   const j: P2 = [a[0] + (dx / L) * m - (dy / L) * h, a[1] + (dy / L) * m + (dx / L) * h];
   const p1: P2 = [mix(j[0], a[0], round * 0.55), mix(j[1], a[1], round * 0.55)],
     p2: P2 = [mix(j[0], tip[0], round * 0.55), mix(j[1], tip[1], round * 0.55)];
+  if (out) out.knee = j;
   c.beginPath();
   c.moveTo(...a);
   c.lineTo(...p1);
@@ -256,18 +262,13 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
   ];
   const AW = 0.082,
     LW = 0.08;
-  const foot = (ank: P2, a: number) => {
-    c.save();
-    c.translate(...ank);
-    c.rotate(a);
-    c.beginPath();
-    c.moveTo(0, 0);
-    c.quadraticCurveTo(0.03, 0.012, 0.19, 0.006);
-    c.lineWidth = LW * 1.12;
-    c.strokeStyle = LIMB;
-    c.lineCap = 'round';
-    c.stroke();
-    c.restore();
+  /** a leg, its foot or boot; the pose gives the place on the floor, the ankle stands over it */
+  const leg = (hipJoint: P2, at: P2, knee: number, turn: number, pitch: number) => {
+    const up = ankle(turn, pitch, w.boots, LW);
+    const bent: { knee?: P2 } = {};
+    const tip = limb(c, hipJoint, [at[0], -at[1] - up], 0.72, 0.72, knee, LW, 0.7, bent);
+    if (w.boots) boot(c, tip, bent.knee!, turn, pitch, w.boots);
+    else foot(c, tip, turn, pitch, LW);
   };
   const arm = (side: 'R' | 'L') => {
     const sh = rot(side === 'R' ? -W * 0.36 : W * 0.36, -H * 0.79),
@@ -298,17 +299,15 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
   const hl = rot(0.15, -0.06),
     hr = rot(-0.15, -0.06);
   if (!w.skirt && !w.robe) {
-    const a = limb(c, hl, y(p.footL), 0.72, 0.72, p.kneeL ?? -1, LW, 0.7);
-    foot(a, p.toeL ?? 0);
-    const b = limb(c, hr, y(p.footR), 0.72, 0.72, p.kneeR ?? -1, LW, 0.7);
-    foot(b, p.toeR ?? 0);
+    leg(hl, p.footL, p.kneeL ?? -1, p.turnL ?? 0.8, p.toeL ?? 0);
+    leg(hr, p.footR, p.kneeR ?? -1, p.turnR ?? -0.8, p.toeR ?? 0);
   }
   // body
   c.save();
   c.translate(...hip);
   c.rotate(p.lean);
   if (w.skirt) w.skirt(c);
-  if (w.robe) for (const x of [-0.17, 0.12]) foot([x, HEM + 0.1], 0);
+  if (w.robe) for (const x of [-0.17, 0.12]) foot(c, [x, HEM + 0.1], x < 0 ? -0.8 : 0.8, 0, LW);
   const outline = w.robe ? robePath : bodyPath;
   c.beginPath();
   outline(c, W, H, 0.062);

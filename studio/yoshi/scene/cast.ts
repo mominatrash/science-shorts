@@ -1,4 +1,5 @@
 /** Yoshi and the men who must not take their eyes off him. */
+import { BLACK_BOOTS } from '../../people/feet';
 import { button, curved, star } from '../../people/clothes';
 import { brush, C2, line, shape, Who } from '../../people/draw';
 
@@ -92,6 +93,7 @@ export const CHIEF: Who = {
     hair: { col: '#d8d2da', hi: '#ffffff', dark: '#b7afbd' },
     stache: 'bushy',
   },
+  boots: BLACK_BOOTS,
   bodyW: 1.0,
   body: tunic({ ...NAVY, medal: true }),
 };
@@ -104,6 +106,7 @@ export const THIN: Who = {
     capCol: CAP,
     hair: { col: '#3b2a26', hi: '#6a4c40', dark: '#241815' },
   },
+  boots: BLACK_BOOTS,
   bodyW: 0.76,
   body: tunic({ ...NAVY, whistle: true }),
 };
@@ -117,6 +120,7 @@ export const CAREFUL: Who = {
     hair: { col: '#4a3226', hi: '#7a5642', dark: '#2c1c14' },
     stache: 'curl',
   },
+  boots: BLACK_BOOTS,
   bodyW: 0.9,
   body: tunic(NAVY),
 };
@@ -130,6 +134,7 @@ export const YOUNG: Who = {
     hair: { col: '#2d2733', hi: '#5a5266', dark: '#17131b' },
     stache: 'pencil',
   },
+  boots: BLACK_BOOTS,
   bodyW: 0.86,
   body: tunic({ ...NAVY, medal: true }),
 };

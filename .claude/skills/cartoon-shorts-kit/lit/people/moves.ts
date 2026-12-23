@@ -39,6 +39,10 @@ export const blend = (a: Pose, b: Pose, k: number): Pose => {
     bendL: n(a.bendL, b.bendL, -1),
     kneeR: n(a.kneeR, b.kneeR, -1),
     kneeL: n(a.kneeL, b.kneeL, -1),
+    toeR: n(a.toeR, b.toeR, 0),
+    toeL: n(a.toeL, b.toeL, 0),
+    turnR: n(a.turnR, b.turnR, -0.8),
+    turnL: n(a.turnL, b.turnL, 0.8),
     head: { dx: mix(A.dx, B.dx, k), dy: mix(A.dy, B.dy, k), tilt: mix(A.tilt, B.tilt, k) },
     hat: k < 0.5 ? a.hat : b.hat,
   };
@@ -89,17 +93,21 @@ export function stride(P: Pose, s: Stride, k = 0.5, { step = 0.42, high = 0.2, a
   const on = ramp(s.speed, 0, 0.45);
   if (on <= 0) return P;
   const phase = (s.run * (flip ? -1 : 1) + s.deep) / (4 * step * k),
-    foot = (u: number): P2 => {
+    foot = (u: number): [number, number, number] => {
       u = ((u % 1) + 1) % 1;
-      if (u < 0.5) return [step * (1 - 4 * u), 0];
+      if (u < 0.5) return [step * (1 - 4 * u), 0, 0];
       const q = (u - 0.5) * 2;
-      return [-step + 2 * step * (q * q * (3 - 2 * q)), high * Math.sin(Math.PI * q)];
+      return [-step + 2 * step * (q * q * (3 - 2 * q)), high * Math.sin(Math.PI * q), 0.75 * ramp(q, 0, 0.2) * (1 - ramp(q, 0.25, 0.7)) - 0.32 * ramp(q, 0.65, 0.9) * (1 - ramp(q, 0.93, 1))];
     },
     x = P.hip[0],
     a = foot(phase),
     b = foot(phase + 0.5);
   P.footR = mix2(P.footR, [x + a[0], a[1]], on);
   P.footL = mix2(P.footL, [x + b[0], b[1]], on);
+  P.toeR = mix(P.toeR ?? 0, a[2], on);
+  P.toeL = mix(P.toeL ?? 0, b[2], on);
+  P.turnR = mix(P.turnR ?? -0.8, 0.96, on); // who walks points his feet where he goes
+  P.turnL = mix(P.turnL ?? 0.8, 0.96, on);
   P.kneeR = mix(P.kneeR ?? -1, -1, on);
   P.kneeL = mix(P.kneeL ?? -1, -1, on);
   const bob = 0.05 * Math.cos(phase * 4 * Math.PI) - 0.03;
