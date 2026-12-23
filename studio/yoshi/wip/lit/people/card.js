@@ -146,6 +146,32 @@ export function paint(a, now, n) {
 /** metres per figure unit */
 export const scaleOf = (a) => S * (a.s ?? 1) * (a.order == 4 ? 0.92 : 1);
 
+/** cuts a card down to what is drawn on it, so that its empty part stands in nobody's way; false: nothing is drawn */
+function trimmed(g, cv) {
+  const n = cv.width,
+    d = cv.getContext('2d').getImageData(0, 0, n, n).data;
+  let [l, r, t, b] = [n, -1, n, -1];
+  for (let i = 3, k = 0; i < d.length; i += 4, k++)
+    if (d[i] > 2) {
+      const x = k % n,
+        y = (k / n) | 0;
+      if (x < l) l = x;
+      if (x > r) r = x;
+      if (y < t) t = y;
+      if (y > b) b = y;
+    }
+  if (r < 0) return false;
+  const { position: p, uv } = g.attributes,
+    [x0, x1, y1, y0] = [p.getX(0), p.getX(1), p.getY(0), p.getY(2)];
+  for (let i = 0; i < 4; i++) {
+    const u = (i % 2 ? r + 1 : l) / n,
+      v = (i > 1 ? b + 1 : t) / n;
+    p.setXY(i, x0 + (x1 - x0) * u, y1 + (y0 - y1) * v);
+    uv.setXY(i, u, 1 - v);
+  }
+  return true;
+}
+
 /** an actor as a card in the scene, facing the camera at eye */
 export function card(add, a, eye, glow = 0.1, now = a) {
   const b = frame(a),
@@ -155,6 +181,7 @@ export function card(add, a, eye, glow = 0.1, now = a) {
     k = scaleOf(a),
     map = canvasTex(cv);
   g.translate((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, 0);
+  if (a.w.thing && !trimmed(g, cv)) return null;
   q.position.set(a.p[0], a.p[1] + 0.004, a.p[2]);
   if (a.front) q.lookAt(a.p[0] + a.front[0], q.position.y, a.p[2] + a.front[1]);
   else q.lookAt(eye[0], q.position.y, eye[2]);

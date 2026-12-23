@@ -27,7 +27,7 @@ export const glows = (s: number) => {
     k = ramp(t, 22.05, 22.3) * (1 + 0.06 * sin(t, 3.1) + 0.04 * sin(t, 7.3));
   const low = ramp(t, 25.2, 25.5);
   const by = ramp(t, 22.9, 23.35); // at the door he holds it away from the planks
-  out.push([c[0] + 0.3 - 0.85 * by, 1.5 - 0.8 * low, c[2] + 0.35, 1.3 * k, 0.75 * k, 0.28 * k]);
+  out.push([c[0] + 0.36 - 0.91 * by, 1.45 - 0.75 * low, c[2] + 0.35 + 0.35 * (1 - by), 1.3 * k, 0.75 * k, 0.28 * k]);
   // what falls through the peephole and the slot
   const p = ramp(t, 23.4, 23.8);
   out.push([2.75, 1.7 - 1.05 * low, 24.0, 0.55 * p * k * (1 - 0.65 * low), 0.32 * p * k * (1 - 0.65 * low), 0.12 * p * k * (1 - 0.65 * low)]);
