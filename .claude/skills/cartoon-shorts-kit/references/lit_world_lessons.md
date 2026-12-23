@@ -94,3 +94,14 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 - Glare is refused, but do not darken the whole picture for it: bring down only the areas above about 0.36 linear (sails, horizon, sunlit stone), keep their detail, and give faces half of that correction (`develop.py --hi .45`). Target: 95th percentile of brightness about 0.82-0.90.
 - A better world must not cost sharpness of the hero object: check it on its own crop every time.
 - Someone standing beside an object is fully visible beside it, legs included, not cut by it.
+
+### What the first moving scene taught (8.4 s, 252 frames, 1080x1920)
+- Measured on 4 CPU cores: a light plate 30-55 s (22 of them), the raster pass 3-4 s a frame, composing 8-11 s a frame on one core with two to four frames at once. Tracing every frame took 43 s each.
+- Beside the still, a frame is nearly the same picture: same light, same reflections, same sharpness.
+- Mirrors belong to the car alone. The sign boards share the lacquer material, and a second mirror washed them out and streaked them. Limit it to the car's box.
+- Clean the car's mirror before laying it on: remove single outliers, and soften it where the surface curves strongly. Fade it where little light arrives (inside the grille), or the sky shines there.
+- Every place the camera shows needs a plate that saw it. Read the `unseen` number of test frames; above 3 % add a plate at that frame before composing the rest.
+- Lamps mirrored in water look like white shards. Cap the water's mirror.
+- The raster pass does not need the path tracer. Leaving it out saves about 6 GB and a minute of start. Browser and composers share the memory.
+- Order that saves time: motion draft (seconds), six test frames spread over the scene, then all frames.
+- Measured against Rick's Clips, light, contrast, colour balance and sharpness fell inside their range at once. The camera was faster than theirs (63 against 12-41 % of the width a second); that was asked for.
