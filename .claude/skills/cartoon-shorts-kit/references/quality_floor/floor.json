@@ -1,0 +1,79 @@
+{
+ "note": "Measured on the approved harbour scene (8.4 s, 252 frames). Checked: the scene and its iPhone version pass; the same film upscaled from 720p, softened by 0.8 px, or squeezed at crf 33 fails.",
+ "approved": {
+  "w": 1080,
+  "h": 1920,
+  "fps": 30,
+  "crisp": 0.3379,
+  "crisp_low": 0.3047,
+  "filled": 0.964,
+  "blocks": 1.032,
+  "p95": 0.869,
+  "burnt": 3e-05,
+  "still": 0,
+  "lufs": -15.0,
+  "peak": -2.1
+ },
+ "limits": {
+  "w": [
+   "width",
+   1080,
+   null
+  ],
+  "h": [
+   "height",
+   1920,
+   null
+  ],
+  "fps": [
+   "pictures per second",
+   29.9,
+   null
+  ],
+  "crisp": [
+   "crispness, typical frame",
+   0.31,
+   null
+  ],
+  "crisp_low": [
+   "crispness, softest tenth",
+   0.285,
+   null
+  ],
+  "filled": [
+   "share of the frame with real detail",
+   0.9,
+   null
+  ],
+  "blocks": [
+   "compression blocks",
+   null,
+   1.07
+  ],
+  "p95": [
+   "brightness of the light parts",
+   0.78,
+   0.92
+  ],
+  "burnt": [
+   "burnt-out white share",
+   null,
+   0.01
+  ],
+  "still": [
+   "frames where nothing moves",
+   null,
+   0.1
+  ],
+  "lufs": [
+   "loudness LUFS",
+   -16,
+   -13.5
+  ],
+  "peak": [
+   "true peak dB",
+   null,
+   -1.0
+  ]
+ }
+}

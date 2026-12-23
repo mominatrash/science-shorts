@@ -1,6 +1,6 @@
 # five seconds of sound, every cue on its frame: street, pencil, paper, horn, gasp-hops, coins of birds taking off
 import numpy as np,subprocess,json
-SR=48000;L=8.4;n=int(SR*L);P='/home/user/science-shorts/studio/public/'
+SR=48000;L=8.4;n=int(SR*L);P='studio/public/'
 def rd(f,a=0,d=None):
     c=['ffmpeg','-v','error','-ss',str(a),'-i',P+f]+(['-t',str(d)] if d else [])+['-f','f32le','-ac','2','-ar',str(SR),'-'];return np.frombuffer(subprocess.run(c,capture_output=True,check=True).stdout,np.float32).reshape(-1,2).copy()
 o=np.zeros((n,2),np.float32)

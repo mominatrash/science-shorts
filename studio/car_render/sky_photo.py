@@ -1,7 +1,7 @@
 # the photographed sky with its sun moved: python sky.py AZ(deg from +z towards +x) ELEV IRR
 import numpy as np,sys
 from scipy import ndimage as nd
-az,el,irr=map(float,sys.argv[1:4]);b=open('/home/user/science-shorts/studio/public/ep34_bridge/ph/kloofendal_48d_partly_cloudy_puresky/kloofendal_48d_partly_cloudy_puresky_4k.hdr','rb').read();i=b.index(b'\n\n')+2;p=b.index(b'\n',i)+1;d=np.frombuffer(b,np.uint8);h,w=2048,4096;out=np.zeros((h,w,4),np.uint8)
+az,el,irr=map(float,sys.argv[1:4]);b=open('studio/public/ep34_bridge/ph/kloofendal_48d_partly_cloudy_puresky/kloofendal_48d_partly_cloudy_puresky_4k.hdr','rb').read();i=b.index(b'\n\n')+2;p=b.index(b'\n',i)+1;d=np.frombuffer(b,np.uint8);h,w=2048,4096;out=np.zeros((h,w,4),np.uint8)
 for y in range(h):
     p+=4
     for c in range(4):

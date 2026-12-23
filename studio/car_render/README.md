@@ -1,5 +1,7 @@
 # Path-traced car still (three.js)
 
+**Start here:** `bash setup.sh` builds a working folder (`studio/out/lit`) with fixed versions, textures, sky and model; inside it `bash film.sh still` renders the 4K picture and `OUT=scene bash film.sh all` the moving scene, both videos and the quality check. What it is measured against and how to make a new video from it: `.claude/skills/cartoon-shorts-kit/references/lit_film.md`. The steps below explain the parts.
+
 Renders a 4K studio photograph of a car with three.js 0.170, three-gpu-pathtracer 0.0.23 and three-mesh-bvh 0.7.8 on the CPU (SwiftShader), then denoises and grades it.
 
 1. `npm i three@0.170 three-gpu-pathtracer@0.0.23 three-mesh-bvh@0.7.8 esbuild playwright`

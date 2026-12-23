@@ -106,7 +106,12 @@ def choose(d,cams,w,h,extra,maxn=13):
         best=max(fr,key=lambda g:sum((m[0]&~s).sum() for m,s in zip(M[g],seen)));gain=sum((m[0]&~s).sum() for m,s in zip(M[best],seen))
         if gain<.003*sum(q[1].sum() for q in M[best]):break
         pick.append(best);seen=[s|m[0] for m,s in zip(M[best],seen)]
-    c=[s.sum()/F[f][3].sum() for s,f in zip(seen,fr)];print('plates at frames',sorted(pick),'seen: mean %.3f, worst %.3f at frame %d'%(np.mean(c),min(c),fr[int(np.argmin(c))]))
+    share=lambda:[s.sum()/F[f][3].sum() for s,f in zip(seen,fr)]
+    for _ in range(9): # no view may be left that no plate saw: a plate goes where the gap is
+        c=share();i=int(np.argmin(c));g=fr[i]
+        if c[i]>.95 or g in pick:break
+        pick.append(g);seen=[s|m[0] for m,s in zip(M[g],seen)]
+    c=share();print('plates at frames',sorted(pick),'seen: mean %.3f, worst %.3f at frame %d'%(np.mean(c),min(c),fr[int(np.argmin(c))]))
     json.dump([{**cams[g],'f':g} for g in sorted(pick)]+extra,open(d+'plates.json','w'))
 C0=[.05,1.18,26.45] # the car's own surroundings, seen from just above its bonnet
 def probes():

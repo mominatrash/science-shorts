@@ -9,8 +9,18 @@ The short is a small fable about something real: a hook that tells what someone 
 loops into the first frame. The characters are flat cards (the face always looks at the camera) with a 3D skeleton under them;
 the world is built in code with three.js and turned into video by Remotion, frame by frame.
 
-**Be honest with the user.** This is not a magic button. The first short made with this kit will look like the example scene,
-not like a channel's thirtieth video. The checkers only WARN: they measure and say PASS or FAIL, they never fix anything.
+## The quality floor (read first, holds for every video)
+**Every video starts at the quality of the approved harbour scene and never goes below it.** The owner's rule. Read
+`references/lit_film.md` before planning: it says what the floor is, how to build it from an empty container
+(`studio/car_render/setup.sh`, then `film.sh`), and what to change for a new story. In short:
+- The final picture comes from the lit world (path-traced light, `studio/car_render/`), never from the older Remotion look of
+  `examples/pirate_ship/`. The older kit serves acting, timing, camera checks, voice, subtitles and quick motion drafts.
+- 1080x1920, 30 pictures a second, sharp pixel for pixel, as good as the approved still. No upscaled previews, no "test quality" as a delivery.
+- `python checkers/quality_floor.py VIDEO --sheet sheet.jpg` must end in `RESULT: PASS` on the finished file, and the sheet
+  (approved crops above, new video below) must be looked at. On a FAIL: fix and render again; never lower a limit, never deliver.
+- If time or the machine does not allow it, say so and give the cost. Do not quietly deliver less.
+
+**Be honest with the user.** This is not a magic button. The checkers only WARN: they measure and say PASS or FAIL, they never fix anything.
 If something fails, show the failing line and the number; never invent a fix you have not tested.
 
 ## Working rules (they save usage and rounds)
@@ -50,6 +60,8 @@ Between stops, decide with the references and keep going.
 | `references/character_sheet.md` | the measured character: proportions in head widths, line, colour, shading, movement |
 | `references/character_techniques.md` | face shade that follows the light, clothes on a cylinder, skeleton with planted feet |
 | `references/lit_world_lessons.md` | **read before drawing a head or lighting a set**: measured head outline, features, caps, face colour per light, scale of people and cars, what the user refused |
+| `references/lit_film.md` | **read first**: the quality floor, the commands from nothing to a finished film, what to change for a new video |
+| `references/quality_floor/` | approved crops and the measured limits |
 | `references/acting_and_poses.md` | poses, faces, emotions, chain reactions, the big exaggeration |
 | `references/camera_and_cuts.md` | lens, movement, hook, transitions, loop |
 | `references/sound_and_subtitles.md` | voice, word timings, sound, subtitles, languages, delivery |
@@ -57,6 +69,7 @@ Between stops, decide with the references and keep going.
 | `kit/character/` | the character system (`build.ts`, `skeleton.ts`, `motion.ts`, `paint.ts`, `hats.ts`, `props3.ts`, `debug.ts`) |
 | `kit/` | set toolkit: `light.ts`, `sea.ts`, `ink.ts`, `painted_wood.ts`, `materials.ts`, `builder.ts`, `rope.ts`, `cloth.ts` |
 | `examples/pirate_ship/` | a complete 10 s shot to copy: set, lights, cast, acting, camera, checks |
+| `checkers/quality_floor.py` | the last gate: PASS or FAIL against the approved film |
 | `checkers/` | `camera_check.ts`, `contacts.ts` (no render needed); `flaw_scan.py`, `hit_scan.py`, `cam_dump.cjs` (on renders) |
 | `audio/` | `voice_prep.py`, `sound.py`, `sfxlib.py`, `loudness.py` |
 
@@ -86,7 +99,8 @@ Between stops, decide with the references and keep going.
 ### Step 2. Production sheet → `references/production_sheet.md`
 - One row per sentence: what the character does (one complete action), a face to camera in every beat, something happening every second, the camera move, the transition.
 
-### Step 3. The set, with an approved still → `references/look_and_light.md`
+### Step 3. The set, with an approved still → `references/lit_film.md`, `references/look_and_light.md`
+- Build the set in the lit world and render the still with `film.sh still`. The user approves that picture; the film must then look like it.
 - Write the set's level spec first: every part with its detail, materials, lights and living elements. Then build it complete, once. Never build a basic version to improve later.
 - Build it from functions you can reuse (see `examples/pirate_ship/ship.ts`, `world.ts`, `props.ts`): `Builder`, `paintedWood`, `Ropes`, `cloth`, `inkOutline`, `Sea`.
 - Light: one preset per time of day (`examples/pirate_ship/lights.ts`): a strong warm key with a crisp shadow, a blue fill, a painted sky over a free HDRI. Neutral tone mapping. Night is blue and bright, never black. Light comes from sources you can see.
@@ -118,7 +132,9 @@ Between stops, decide with the references and keep going.
   composition): `python checkers/flaw_scan.py video.mp4 outdir --meta flaw_meta.json` (flicker and pops). Look at every
   sheet; intended events (a blink, a step) go in the meta file as `planned`, like `examples/pirate_ship/flaw_meta.json`. If your scene logs collisions, `checkers/hit_scan.py` with `cam_dump.cjs` lists the ones the lens sees.
 
-### Step 8. Render, sound and delivery → `references/sound_and_subtitles.md`
+### Step 8. Render, sound and delivery → `references/lit_film.md`, `references/sound_and_subtitles.md`
+- Render with `film.sh all`; the Remotion commands below are for drafts and for laying subtitles over the finished frames.
+- **Gate:** `checkers/quality_floor.py` on the finished file, subtitles and sound included. Only a PASS is delivered.
 - First measure the cost: render 10 frames at 540x960, multiply, and tell the user the total before the full render.
 - `npx remotion render <entry> <Composition> out/<name>_en.mp4 --crf=16 --gl=angle --concurrency=2 --timeout=120000 > logs/render.log 2>&1`
   (`--gl=angle` renders on the graphics card; without it the browser draws in software and a 3D scene can time out. On a
@@ -129,6 +145,7 @@ Between stops, decide with the references and keep going.
 - **Stop 4:** hand over the files with a three-line summary: what passes and what does not, with numbers. Never publish or upload anything.
 
 ## Rules that are never broken
+- **Nothing below the quality floor leaves the house** (`references/lit_film.md`).
 - Characters are 2D cards: the face always to camera, the body turns only around the vertical axis. Never a 3D volume puppet.
 - Everything sharp (blur only towards the edges, and only sometimes). Varied colour, no sepia cast; no purple or dirty-pink cast on walls and skies.
 - Word-by-word subtitles always on. No on-screen text except signs that belong to the world. No call to action.
