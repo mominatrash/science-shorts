@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { PhysicalCamera } from 'three-gpu-pathtracer';
 import { card } from '../../people/card.js';
-import { CAST, SEAT } from './actors';
+import { CAST } from '@scene/actors';
 import { prison } from './set.js';
 
 export async function build(o) {
@@ -14,7 +14,7 @@ export async function build(o) {
     s.add(e);
     return e;
   };
-  await prison(s, add, { ...o, seat: SEAT });
+  await prison(s, add, { seat: [0, 0, 25.2], ...o });
   if (!o.nocast) for (const a of CAST) card(add, a, cam.eye, o.glow);
 
   const sky = await new RGBELoader().setDataType(THREE.FloatType).loadAsync(o.hdr || 'sky.hdr');

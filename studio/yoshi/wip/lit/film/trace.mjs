@@ -1,0 +1,120 @@
+/** The two passes that need the 3D scene: path tracing (the still, the light plates) and the quick raster pass of the frames. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { open } from './browser.mjs';
+
+const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+const seconds = (t) => ((Date.now() - t) / 1000).toFixed(0) + ' s';
+
+/** scene.json -> what the renderer wants to know */
+function settings(c, more) {
+  return { ...c.set, strata: 2, fg: 0.15, hdr: 'sky.hdr', pud: c.puddles, sun: 0, ...more };
+}
+
+/** samples until the count is reached, then saves the light */
+async function trace(page, samples, name, tell) {
+  const t = Date.now();
+  let done = 0;
+  for (;;) {
+    const [n] = await page.evaluate(() => window.tile());
+    if (tell && Math.floor(n + 1e-4) > done) console.log(`  sample ${(done = Math.floor(n + 1e-4))} of ${samples}, ${seconds(t)}`);
+    if (n >= samples - 1e-4) break;
+  }
+  await page.evaluate((n) => window.dump(n), name);
+}
+
+/** where the sun reaches, seen from the sun */
+async function sunmap(page, c, out) {
+  const [a, e] = [c.sun.azimuth, c.sun.elevation].map((v) => (v * Math.PI) / 180),
+    d = [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)],
+    { half, centre } = c.shadows;
+  const j = await page.evaluate(([d, h, q]) => window.sunmap('sun', d, 4096, h, q), [d, half, centre]);
+  fs.writeFileSync(path.join(out, 'sun.json'), j);
+}
+
+/** the still: the picture to be approved before anything moves */
+export async function still(work) {
+  const c = read(path.join(work, 'scene.json')),
+    s = c.still,
+    out = path.join(work, 'still');
+  const o = settings(c, { w: s.w, h: s.h, tx: 2, ty: 4, b: 5, ts: s.textures, fine: s.fine, cam: s.camera });
+  const b = await open(work, 'scene.html', out);
+  try {
+    const t = Date.now();
+    const [triangles] = await b.page.evaluate((o) => window.init(o), o);
+    console.log(`  scene ready: ${(triangles / 1e6).toFixed(1)} million triangles, ${seconds(t)}`);
+    const cam = await b.page.evaluate(() =>
+      JSON.stringify({ p: window.C.projectionMatrixInverse.elements, m: window.C.matrixWorld.elements }),
+    );
+    fs.writeFileSync(path.join(out, 'cam.json'), cam);
+    await b.page.evaluate(() => window.aux('aux'));
+    if (c.shafts) await sunmap(b.page, c, out);
+    await trace(b.page, s.samples, 'hdr', true);
+  } finally {
+    await b.close();
+  }
+}
+
+const filmSettings = (c, cams, more) =>
+  settings(c, { w: c.film.w, h: c.film.h, tx: 1, ty: 1, b: 4, ts: c.light.textures, fine: 2, nocast: 1, bare: 1, cams, ...more });
+
+/** the quick pass; the browser starts afresh now and then because it keeps the memory of what it has sent */
+export async function raster(work, ids, note = () => {}) {
+  const c = read(path.join(work, 'scene.json')),
+    out = path.join(work, 'film'),
+    cams = read(path.join(out, 'cams.json')),
+    size = c.film.w * c.film.h * 8,
+    good = (i) =>
+      ['a8', 'json'].every((e) => fs.existsSync(`${out}/${i}.${e}`)) &&
+      fs.existsSync(`${out}/${i}.n16`) &&
+      fs.statSync(`${out}/${i}.n16`).size === size;
+  for (let tries = 0; ;) {
+    const need = ids.filter((i) => !good(i)).slice(0, 54);
+    if (!need.length) return;
+    const b = await open(work, 'scene.html', out);
+    try {
+      await b.page.evaluate((o) => window.init(o), filmSettings(c, cams, { noPT: 1 }));
+      if (!fs.existsSync(path.join(out, 'sun.json'))) {
+        await sunmap(b.page, c, out);
+      }
+      for (let i = 0; i < need.length; i += 6) {
+        await b.page.evaluate((ids) => window.fast(ids), need.slice(i, i + 6));
+        note(ids.filter(good).length, ids.length);
+      }
+      tries = 0;
+    } catch (e) {
+      if (++tries > 3) throw e;
+      console.log('  the browser stopped, once more:', String(e.message).split('\n')[0].slice(0, 120));
+    } finally {
+      await b.close();
+    }
+  }
+}
+
+/** the light plates, path traced from the cameras in film/plates.json */
+export async function plates(work) {
+  const c = read(path.join(work, 'scene.json')),
+    out = path.join(work, 'film'),
+    list = read(path.join(out, 'plates.json')),
+    missing = () => list.map((_, i) => i).filter((i) => !fs.existsSync(`${out}/L${i}.ok`));
+  for (let tries = 0; missing().length;) {
+    const b = await open(work, 'scene.html', out);
+    try {
+      await b.page.evaluate((o) => window.init(o), filmSettings(c, list, { w: c.light.w, h: c.light.h }));
+      for (const i of missing()) {
+        const t = Date.now();
+        fs.writeFileSync(`${out}/L${i}.json`, await b.page.evaluate((i) => window.cam(i), i));
+        await trace(b.page, list[i].spp ?? c.light.samples, `L${i}.hdr`);
+        await b.page.evaluate((n) => window.aux(n), 'L' + i);
+        fs.writeFileSync(`${out}/L${i}.ok`, '');
+        console.log(`  light plate ${i + 1} of ${list.length}, ${seconds(t)}`);
+        tries = 0;
+      }
+    } catch (e) {
+      if (++tries > 3) throw e;
+      console.log('  the browser stopped, once more:', String(e.message).split('\n')[0].slice(0, 120));
+    } finally {
+      await b.close();
+    }
+  }
+}
