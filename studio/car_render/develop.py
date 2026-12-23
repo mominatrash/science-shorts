@@ -37,7 +37,7 @@ if '--sky' in sys.argv: # the far sky at the picture's own resolution, and the a
     low=s_(1);hi=skyb.radiance(D,ev,2).astype(np.float32) if B else np.maximum(s_(3),0)/1.25;x+=(1-cov)[...,None]*(hi-low)*2**ev
 if '--hi' in sys.argv: # only what is too strong comes down: the exposure of the bright areas, their own detail stays (edge-aware base in log light)
     k=float(sys.argv[sys.argv.index('--hi')+1]);g=np.log2(np.maximum(x@np.array([.2126,.7152,.0722]),1e-4)).clip(-8,3);R=2*(w//90)+1;u=lambda q:nd.uniform_filter(q,R,mode='nearest');mg=u(g);A=u(g*g)-mg*mg;A=A/(A+.12);B_=u(mg*(1-A));base=u(A)*g+B_
-    t=np.log2(.36);ov=np.maximum(base-t,0);ov=ov*ov/(ov+.35);ov=np.where(CARD,ov*.55,ov) if '--sky' in sys.argv else ov;x=x*(2**(-k*ov))[...,None]
+    t=np.log2(.36);ov=np.maximum(base-t,0);ov=ov*ov/(ov+.35);ov=np.where(CARD,ov*.8,ov) if '--sky' in sys.argv else ov;x=x*(2**(-k*ov))[...,None]
 # lens: glow + vignette
 g=sum(np.dstack([nd.gaussian_filter(np.minimum(x[...,i],30),w*s) for i in range(3)])*k for s,k in((.0016,.035),(.008,.018),(.03,.010)));x=x*.94+g if '--clean' not in sys.argv else x
 yy,xx=np.mgrid[0:h,0:w];q=((xx/w-.5)**2+((yy/h-.5)*h/w)**2)*4;x*=(1/(1+(.16 if '--clean' not in sys.argv else .13)*q)**2)[...,None]

@@ -25,11 +25,12 @@ Car model: Ferrari 458 by vicent091036, as shipped with the three.js car example
 
 One path-traced scene: car, granite setts, houses, quay, ship, sea and the painted people share one sun and one sky. Nothing is pasted.
 
-1. Textures: `python stone_tex.py; python town_tex.py; python slate.py`. Skies: `python sky_painted.py 84 28 6.6 .7` (own painted sky) and `python sky_photo.py 84 28 6.6 .856` (photographed sky, its sun moved). The first two numbers are the sun's side and height.
+1. Textures: `python stone_tex.py; python town_tex.py; python slate.py`. Skies: `python sky_painted.py 52 30 6.6 .7` (own painted sky) and `python sky_photo.py 52 30 6.6 .856` (photographed sky, its sun moved). The first two numbers are the sun's side and height.
+   Sign letters: `python letters.py` (needs `uharfbuzz fonttools`, and the open fonts Lalezar and Aref Ruqaa from `@fontsource`) writes `pub/letters.json`.
 2. Bundle `scene.js` with aliases for `three` and `react` (JSX automatic), then `node run_street.cjs street_painted.json out/b 3600` (or `street_photo.json`). `win: [x, y, w, h]` in a 1080x1920 frame renders one part of the picture at any size, for example the car alone with more samples.
 3. `python develop.py out/b .7 --sky B --clean 1.0 --con .24 --hi .45` (`A` for the photographed sky). It denoises, puts the sky in at full resolution and adds the haze of distance.
 
 In `three-gpu-pathtracer/src/uniforms/stratified/StratifiedSampler.js`, set `index = l` in `reset`, so that the first samples are shuffled too.
 
-`fine: 1` and `ts: 1792` for the final picture (2048 does not fit and turns every texture black), `fine: 2`, `ts: 1024` for tests. Run one render at a time: each takes 5 GB or more.
+`fine: 1` and `ts: 2048` for the final picture (if the runner says the textures do not fit, take 1792), `fine: 2`, `ts: 1024` for tests. Run one render at a time: each takes 5 GB or more.
 What the looks are measured against: `.claude/skills/cartoon-shorts-kit/references/lit_world_lessons.md`.

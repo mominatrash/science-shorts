@@ -40,12 +40,26 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 - Tone curve: keep colours as they are up to about 0.76 and roll off only the highlights. A film curve (ACES) made everything grey.
 
 ## 6. Scale of people and cars
-- The driver's head is 0.26-0.30 of the car's width. A person beside a low sports car is about 1.7 times as tall as the car. People lead the picture, not the car.
+- The driver's head is 0.21-0.24 of the car's width (measured on three of the reference cars). A person beside a low sports car is about 1.4 times as tall as the car, 1.7 m against 1.2 m. People at 0.30 and 2.2 m made the car look like a toy: refused.
+- When the story is about an object, make it big with the camera (it fills about 0.8 of the frame's width), not by changing its true size.
 
 ## 7. A real object in the world
 - Never paste a photo of the object: it floats. Put the model in the scene and light both with the same sun and sky.
 - It must sink a few millimetres, tyres flatten, and a dark shadow joins it to the ground. A dark puddle right under the front reads as a detached shadow: move it away.
 - Ground: real stones as geometry with their own texture, joints with sand, puddles only where the stones dip.
+
+## 7b. Camera: a frame from a film, not a product photo
+- Refused: car turned 31° to the street, seen from 9 m at 0.8 m height, everyone in a row. Its lines ran to another point than the houses', so it read as a cut-out.
+- Accepted direction: the car runs along the street (turned 8-10° at most), so car, kerb and houses share one vanishing point. Camera 4 m from the nose, 1.65 m high, looking slightly down, vertical field 62°, tilted 2°.
+- People stand at different depths round the car, each one free of the others, feet visible; nobody hidden behind the driver.
+- The sun comes from beside the camera (50° off the view), so front and flank are both lit and the shadow falls to the other side.
+- Lay it out first with sticks and a box (a small projection script, one second), then a 540x960 test, then the final.
+
+## 7c. Shop signs, water, glare on faces
+- A printed text texture on a wall reads as a sticker. Build signs: framed board, raised letters from the font's outlines, swan-neck lamps above, and round boards on brackets with one raised icon (loaf, scissors, fish, anchor). From down the street the icon is read before the word.
+- Arabic letters seen from the side look piled up: stretch the word with kashidas and by 1.45, use a heavy face (Lalezar); thin calligraphic faces break up at a distance. Fully metallic gold turns black where it mirrors dark: metalness .45, a touch of emission.
+- A puddle shows only if its water stands above the stones: deepen the hollow (.045-.052 m) and put one where the camera looks at it flat, so it mirrors houses and sky.
+- One white face can glare while the others are fine, because it faces the sun: tint that card (`dim` .86), leave the light alone.
 
 ## 8. How to compare
 1. Choose reference stills with the same weather, hour and materials.

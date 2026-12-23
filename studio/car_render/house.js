@@ -1,7 +1,6 @@
 // A quayside row in the clean manner of the cartoon's own towns: calm walls, slim white trim, windows set into the wall, slate roofs, trees. Local axes: x along the street, y up, +z towards the street.
 import * as THREE from 'three';
 import {Builder} from '../src/kit34/builder';
-import {sign} from '../src/scenes/molasses/set';
 const V=THREE.Vector3;
 const rnd=sd=>()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const named=(name,o={})=>{const m=new THREE.MeshStandardMaterial(o);m.name=name;return m};
@@ -16,8 +15,37 @@ export function leaves(list,seed,cols){const r=rnd(seed),n=list.reduce((a,l)=>a+
 export function tree(seed,h){const r=rnd(seed),W=[],L=[];const seg=(a,b,r0,r1)=>{const d=new V().subVectors(b,a),g=new THREE.CylinderGeometry(r1,r0,d.length(),9);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V(0,1,0),d.clone().normalize()));g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);W.push(g)};
  const top=new V(.1,h*.42,.05);seg(new V(0,0,0),new V(.03,h*.2,0),.17,.135);seg(new V(.03,h*.2,0),top,.135,.11);for(let i=0;i<9;i++){const a=i*2.4+r(),l=h*(.20+.18*r()),b=top.clone().add(new V(Math.cos(a)*l*.75,l*(.55+.6*r()),Math.sin(a)*l*.75));seg(top.clone().add(new V(0,(r()-.7)*h*.08,0)),b,.065,.028);for(let k=0;k<5;k++){const c=b.clone().add(new V((r()-.5)*h*.24,(r()-.35)*h*.20,(r()-.5)*h*.24));seg(b,c,.024,.009);L.push({p:c.toArray(),r:[h*.105,h*.075,h*.105],n:520,s:.115})}}
  return[W,L]}
+// ---------- shop signs: carved boards with raised letters, never a printed plane ----------
+const GOLD=named('gold');
+const ext=(sh,d,bv=.004)=>new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:2,curveSegments:7});
+/** outlines from letters.json, joined and shaped; centred, scaled to fit w x h */
+function word(C,w,h,d,sx=1){const P=[];for(const gl of C){const sp=new THREE.ShapePath();for(const c of gl){if(c[0]=='M')sp.moveTo(c[1],c[2]);else if(c[0]=='L')sp.lineTo(c[1],c[2]);else if(c[0]=='Q')sp.quadraticCurveTo(...c.slice(1));else sp.bezierCurveTo(...c.slice(1))}if(gl.length)P.push(...sp.toShapes(false))}
+ const b=new THREE.Box2;for(const p of P)for(const q of p.getPoints(4))b.expandByPoint(q);const k=Math.min(w/sx/(b.max.x-b.min.x),h/(b.max.y-b.min.y)),g=ext(P,d/k,.004/k);g.translate(-(b.min.x+b.max.x)/2,-(b.min.y+b.max.y)/2,0);g.scale(k*sx,k,k);return[g,(b.max.x-b.min.x)*k*sx]}
+const lum=c=>{const q=new THREE.Color(c);return q.r*.3+q.g*.6+q.b*.1};
+function signboard(A,B,h,x,G,w,paint,LT){const W=w*.62,H=.56,y=G-.30,[bg,fg]=h.sc,ink=lum(bg)>.4?paint(fg,.35):GOLD;
+ B(W+.12,H+.06,.05,paint(fg=='#ffe7b0'||fg=='#f0cf83'?'#f3e3bd':fg,.4),x,y,.125,.018);B(W,H-.06,.03,paint(bg,.38),x,y,.150,.006);
+ const z=.170,X=W/2-.07,Y=H/2-.085;for(const s of[-1,1]){B(2*X,.012,.010,ink,x,y+s*Y,z,.003);B(.012,2*Y,.010,ink,x+s*X,y,z,.003)}
+ const[g,tw]=word(LT[h.sign],W-.75,.37,.024,1.45);A.put(g,ink,[x,y,z-.004]);
+ const a=tw/2+.16,b=X-.12;if(b-a>.12)for(const s of[-1,1]){B(b-a,.012,.012,ink,x+s*(a+b)/2,y,z,.003);const q=new THREE.OctahedronGeometry(.036);q.scale(1,1,.5);A.put(q,ink,[x+s*a,y,z+.002])}
+ // swan-neck lamps that light the board
+ const dk=paint('#1f2f2c',.35);for(const u of[-.36,0,.36]){const X0=x+u*W,c=new THREE.CatmullRomCurve3([[0,0,.18],[0,.20,.22],[0,.30,.42],[0,.22,.60],[0,.13,.63]].map(p=>new V(...p)));A.put(new THREE.TubeGeometry(c,18,.013,8),dk,[X0,G+.06,0]);const s=new THREE.CylinderGeometry(.028,.115,.12,18,1,true),t=new THREE.CylinderGeometry(.10,.024,.10,18,1,false);A.put(s,dk,[X0,G+.13,.65],[.35,0,0]);A.put(t,named('lampglass2'),[X0,G+.10,.64],[.35+Math.PI,0,0]);A.ball(.034,dk,X0,G+.075,.185)}}
+const circ=(r,n=0)=>{const s=new THREE.Shape();s.absarc(0,0,r,0,Math.PI*2);if(n){const h=new THREE.Path();h.absarc(0,0,n,0,Math.PI*2,true);s.holes.push(h)}return s};
+const poly=P=>{const s=new THREE.Shape();P.forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));return s};
+/** [raised shapes, engraved strokes on top], in a disc of radius 1 */
+const ICON={
+ scissors(){const o=[],T=(g,x,y,a)=>{g.rotateZ(a);g.translate(x,y,0);o.push(g)};for(const s of[-1,1]){T(ext(circ(.20,.115),.09,.012),s*.24,-.46,0);const b=new THREE.Shape();b.moveTo(-.055,-.30);b.lineTo(.055,-.30);b.quadraticCurveTo(.10,.30,.0,.86);b.quadraticCurveTo(-.05,.3,-.055,-.30);T(ext(b,.07,.012),s*.10,-.05,s*.36)}T(ext(circ(.05),.14,.01),0,.03,0);return[o,[]]},
+ fish(){const b=new THREE.Shape();b.moveTo(-.72,.02);b.bezierCurveTo(-.45,.42,.15,.40,.40,.06);b.lineTo(.74,.34);b.quadraticCurveTo(.60,0,.74,-.32);b.lineTo(.40,-.04);b.bezierCurveTo(.15,-.38,-.45,-.36,-.72,.02);const h=new THREE.Path();h.absarc(-.48,.07,.045,0,Math.PI*2,true);b.holes.push(h);const e=[];for(const x of[-.26,-.04,.16]){const c=new THREE.CatmullRomCurve3([[x-.03,.17,.115],[x+.05,0,.115],[x-.03,-.15,.115]].map(p=>new V(...p)));e.push(new THREE.TubeGeometry(c,10,.016,6))}return[[ext(b,.10,.02)],e]},
+ letter(){const r=ext(poly([[-.62,-.40],[.62,-.40],[.62,.40],[-.62,.40]]),.09,.02),e=[];for(const P of[[[-.62,.40],[0,-.06],[.62,.40]],[[-.62,-.40],[-.16,.04]],[[.62,-.40],[.16,.04]]])for(let i=1;i<P.length;i++)e.push(new THREE.TubeGeometry(new THREE.LineCurve3(new V(...P[i-1],.11),new V(...P[i],.11)),1,.018,6));return[[r],e]},
+ bread(){const b=new THREE.Shape();b.absellipse(0,0,.74,.30,0,Math.PI*2);const g=ext(b,.12,.05);g.rotateZ(.35);const e=[];for(const x of[-.36,-.12,.12,.36]){const t=new THREE.TubeGeometry(new THREE.LineCurve3(new V(x-.08,-.15,.175),new V(x+.08,.15,.175)),1,.024,6);t.rotateZ(.35);e.push(t)}return[[g],e]},
+ anchor(){const o=[],b=ext(poly([[-.05,-.62],[.05,-.62],[.05,.42],[-.05,.42]]),.09,.012),r=ext(circ(.15,.08),.09,.012);r.translate(0,.56,0);const c=ext(poly([[-.30,.20],[.30,.20],[.30,.29],[-.30,.29]]),.09,.012),a=new THREE.Shape();a.absarc(0,-.06,.62,Math.PI*1.12,Math.PI*1.88,false);a.absarc(0,-.02,.50,Math.PI*1.86,Math.PI*1.14,true);o.push(b,r,c,ext(a,.09,.012));for(const s of[-1,1])o.push(ext(poly([[s*.70,-.10],[s*.42,-.20],[s*.66,-.44]].sort((p,q)=>s*(p[1]-q[1]))),.09,.012));return[o,[]]},
+ clock(){const o=[ext(circ(.70,.58),.09,.012)],r=(w,l,a)=>{const g=ext(poly([[-w,-.08],[w,-.08],[w*.6,l],[-w*.6,l]]),.07,.008);g.rotateZ(a);o.push(g)};r(.04,.48,-.5);r(.05,.32,1.1);for(let k=0;k<12;k++){const g=ext(poly([[-.018,.44],[.018,.44],[.018,.53],[-.018,.53]]),.05,.005);g.rotateZ(k*Math.PI/6);o.push(g)}return[o,[]]}};
+function blade(A,B,h,x,G,paint,iron){const y=G+.98,z=.84,R=.46;A.cyl(.020,1.40,iron,x,y+.66,.66,[Math.PI/2,0,0],10);A.ball(.034,iron,x,y+.66,1.37);A.cyl(.07,.03,iron,x,y+.66,.03,[Math.PI/2,0,0],16);
+ {const p=[];for(let k=0;k<=46;k++){const t=k/46,a=t*Math.PI*3.3,r=.17*(1-t*.78);p.push(new V(0,-.19+r*Math.cos(a),.24+r*Math.sin(a)))}A.put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),60,.010,7),iron,[x,y+.64,0])}
+ for(const q of[-.2,.2]){A.cyl(.007,.24,iron,x,y+.53,z+q,[0,0,0],6)}
+ const bg=lum(h.sc[0])>.4?h.sc[1]:h.sc[0],d=new THREE.CylinderGeometry(R,R,.07,56);d.rotateZ(Math.PI/2);A.put(d,paint(bg,.35),[x,y,z]);
+ for(const s of[-1,1]){for(const[r,t]of[[R-.012,.026],[R-.075,.008]])A.put(new THREE.TorusGeometry(r,t,10,64),GOLD,[x+s*.034,y,z],[0,Math.PI/2,0]);const[o,e]=ICON[h.icon]();for(const g of o){g.scale(R*.78,R*.78,R*.45);A.put(g,GOLD,[x+s*.034,y,z],[0,s*Math.PI/2,0])}for(const g of e){g.scale(R*.78,R*.78,R*.45);A.put(g,paint(bg,.5),[x+s*.034,y,z],[0,s*Math.PI/2,0])}}}
 /** the row. spec: {z,w,floors,wall,kind,trim,shut,door,roof:'gable'|'eaves',aw,sign,sc} */
-export function row(H,X){
+export function row(H,X,LT){
  const A=new Builder(),M=new Map,paint=(c,r=.5)=>{const k=c+r;if(!M.has(k))M.set(k,named('paint',{color:c,roughness:r}));return M.get(k)},pane=named('pane'),slate=named('slate'),iron=paint('#23262c',.4),lampG=named('lampglass'),LV=[],FL=[];const br=new Map,wallM=(k,c)=>{const n=k+' '+c;if(!br.has(n))br.set(n,named(n));return br.get(n)};
  H.forEach((h,i)=>{const r=rnd(i*77+5),w=h.w-.03,G=3.7,F=3.05,top=G+(h.floors-1)*F+.35,D=8,wall=wallM(h.kind,h.wall),tr=paint(h.trim,.45),sh=paint(h.shut,.45),dr=paint(h.door,.35),gable=h.roof=='gable',rise=gable?w*.52:2.6,nw=w>8.4?4:3;
   A.at([X,0,h.z],[0,Math.PI/2,0],1,()=>{
@@ -36,11 +64,11 @@ export function row(H,X){
    for(const s of[-1,1])B(.13,db+.3,.07,tr,dx+s*(dw/2+.065),db/2+.2,.03,.01);B(1.6,.14,.55,wallM('stone','#c9c4bb'),dx,.07,.24,.02);B(1.4,.14,.30,wallM('stone','#c9c4bb'),dx,.21,.12,.02);
    for(const x of[-w/2+.14,sx+sw/2+.14,w/2-.14])B(.22,G-.55,.10,sh,x,(G-.55)/2,.04,.012);B(w*.60,.6,.07,sh,sx,.31,.03,.012);for(let k=0;k<4;k++)B(w*.60/4-.16,.36,.03,sh,sx-w*.30+(k+.5)*w*.60/4,.31,.07,.02);
    B(w,.62,.12,sh,0,G-.30,.05,.012);B(w+.06,.07,.24,tr,0,G+.045,.09,.015);B(w+.02,.05,.17,tr,0,G-.63,.07,.012);
-   A.put(new THREE.PlaneGeometry(w*.62,.50),named('sign',{map:sign(h.sign,h.sc[0],h.sc[1],1400,1400*.5/(w*.62))}),[sx,G-.30,.114]);
+   signboard(A,B,h,sx,G,w,paint,LT);
    // awning with a scalloped edge
    const aw=named('cloth',{map:cloth(h.aw[0],h.aw[1])}),aW=sw+.3;{const n=28,p=[],u=[],ix=[];for(let a=0;a<=n;a++)for(let b=0;b<=6;b++){const t=b/6,x=-aW/2+aW*a/n;p.push(sx+x,G-.72-.62*t-.05*Math.sin(Math.PI*t)-.012*Math.sin(a*1.4)*t,.10+1.15*t);u.push(a/n,1-t*.8)}for(let a=0;a<n;a++)for(let b=0;b<6;b++){const k=a*7+b;ix.push(k,k+1,k+7,k+7,k+1,k+8)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);g.computeVertexNormals();A.put(g,aw);
     const m=14,s2=new THREE.Shape();s2.moveTo(-aW/2,0);for(let k=0;k<m;k++){const x0=-aW/2+k*aW/m,x1=x0+aW/m;s2.absarc((x0+x1)/2,-.13,aW/m/2,Math.PI,2*Math.PI,false)}s2.lineTo(aW/2,0);const g2=new THREE.ShapeGeometry(s2,5),uu=g2.attributes.uv,pp=g2.attributes.position;for(let k=0;k<pp.count;k++)uu.setXY(k,pp.getX(k)/aW+.5,.1);A.put(g2,aw,[sx,G-1.335,1.255])}for(const s of[-1,1])A.cyl(.012,1.25,iron,sx+s*(aW/2-.03),G-1.05,.66,[1.05,0,0],6);
-   if(h.blade){const y=G+.95,z=.78,x=w*.40;A.cyl(.022,1.35,iron,x,y+.58,.62,[Math.PI/2,0,0],8);A.cyl(.014,.62,iron,x,y+.86,.36,[Math.PI/4+Math.PI/2,0,0],6);for(const q of[-.42,.42])A.cyl(.010,.14,iron,x,y+.51,z+q,[0,0,0],6);B(.075,.86,1.10,tr,x,y,z,.03);const mt=named('sign',{map:sign(h.blade,h.sc[0],h.sc[1],1024,790)});for(const s of[-1,1])A.put(new THREE.PlaneGeometry(1.0,.77),mt,[x+s*.040,y,z],[0,s*Math.PI/2,0])}
+   if(h.icon)blade(A,B,h,w*.40,G,paint,iron);
    // lantern by the door, down-pipe
    B(.05,.05,.3,iron,dx-.85,2.75,.18);A.cyl(.075,.26,lampG,dx-.85,2.56,.32,[0,0,0],6,.10);A.cyl(.12,.10,iron,dx-.85,2.74,.32,[0,0,0],6,.02);A.cyl(.05,top-.2,tr,w/2-.02,top/2,.09,[0,0,0],10);
    for(let f=1;f<h.floors;f++)if(f>1&&h.kind=='brick')B(w,.12,.05,tr,0,G+(f-1)*F+.18,.02,.01);

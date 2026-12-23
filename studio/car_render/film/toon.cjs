@@ -1,0 +1,4 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.setContent('<body>');await p.addScriptTag({path:__dirname+'/toon.bundle.js'});const D=__dirname+'/cast';fs.mkdirSync(D,{recursive:true});
+if(process.argv[2]=='strip'){fs.writeFileSync(__dirname+'/strip.png',Buffer.from(await p.evaluate(()=>strip([0,.45,.8,1.3,1.6,2.0,2.38,2.5,2.62,2.8,3.3,3.75,4.4,4.9],170)),'base64'))}
+else{const m=await p.evaluate(()=>meta());fs.writeFileSync(__dirname+'/meta.json',JSON.stringify(m));const N=+process.argv[2]||1024,k=+process.argv[3]||0,K=+process.argv[4]||1;for(let f=0;f<m.FPS*m.LEN;f++)if(f%K==k)for(let i=0;i<m.cast.length;i++)fs.writeFileSync(`${D}/${i}_${f}.png`,Buffer.from(await p.evaluate(([i,t,N])=>png(i,t,N),[i,f/m.FPS,N]),'base64'))}
+await b.close()})()
