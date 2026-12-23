@@ -1,7 +1,7 @@
 """Sign lettering as real outlines, so signs can be raised, gilded and lit: python letters.py <work folder> <signs.json>
 
 HarfBuzz joins and orders the letters, so Arabic comes out as a sign painter would write it. signs.json lists
-{ "text": what the scene asks for, "font": a file in textures/fonts.json, "stretched": the same text with `-` where a
+{ "text": what the scene asks for, "font": a font in <work>/fonts, without .ttf, "stretched": the same text with `-` where a
 letter's joining stroke may be drawn out }.
 """
 import json

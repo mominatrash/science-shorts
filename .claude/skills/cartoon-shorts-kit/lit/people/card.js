@@ -104,7 +104,7 @@ export function paint(a, now, n) {
   LIGHT.sun = a.flip ? -1 : 1;
   c.setTransform(n / (b.x1 - b.x0), 0, 0, n / (b.y1 - b.y0), (-b.x0 * n) / (b.x1 - b.x0), (b.y1 * n) / (b.y1 - b.y0));
   drawToon(c, a.w, now.pose, now.face, now.held ?? []);
-  if (now.over) drawArmOver(c, a.w, now.pose, now.over, now.held);
+  for (const side of now.over ?? '') drawArmOver(c, a.w, now.pose, side, now.held);
   return rimLight(cv, a.flip ? -1 : 1);
 }
 

@@ -1,0 +1,440 @@
+/** The prison in the far north of Japan: a long timber hall of cells under a skylight, snow on the roof, a stove, lamps, irons. */
+import * as THREE from 'three';
+import { Builder, M, boxUV, lin, n2, prep, rnd, ss, tex, v2 } from '../../engine/kit.js';
+import { Timber, boards, chain, woods, wrought } from '../../parts/timber.js';
+
+const V = THREE.Vector3;
+/** half the hall's width, height of its walls, where it ends, one bay */
+export const HX = 2.25,
+  EAVE = 3.3,
+  END = 4,
+  BAY = 2.4,
+  ROOF = 26.4;
+const OPEN = 1.12, // half the width of the skylight
+  RISE = 0.62; // slope of the roof
+
+const plain = (c, o = {}) => M({ color: new THREE.Color(c), roughness: 0.5, ...o });
+
+export async function prison(s, add, o) {
+  const W = await woods({
+    beam: ['bare', '#d3a97e'],
+    roof: ['paint', '#fdf8ea', 0.6],
+    floor: ['bare', '#b58d68', 0.82],
+    wet: ['bare', '#9a7450', 0.5, { clearcoat: 0.8, clearcoatRoughness: 0.12 }],
+    crate: ['bare', '#e8bd80'],
+    door: ['paint', '#c2402a', 0.5],
+    frame: ['paint', '#f4ead6', 0.55],
+    low: ['paint', '#2a9a98', 0.45],
+    high: ['paint', '#f7dc9c', 0.6],
+    rail: ['paint', '#1f6066', 0.5],
+    slat: ['paint', '#1f6066', 0.55],
+    dark: ['bare', '#3a2a22'],
+  });
+  const iron = await wrought(lin(0.2, 0.2, 0.215)),
+    bright = await wrought(lin(0.62, 0.63, 0.66)),
+    red = plain('#d8362a', { roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.15 }),
+    green = plain('#1f7a5c', { roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.1 }),
+    white = plain('#fdf8ec', { roughness: 0.35 }),
+    ink = plain('#20222e', { roughness: 0.6 }),
+    brass = plain('#e8b13a', { metalness: 0.55, roughness: 0.3, emissive: lin(0.05, 0.03, 0.005) }),
+    bulb = plain('#fff0c0', { emissive: lin(1, 0.72, 0.36), emissiveIntensity: 7 }),
+    ember = plain('#ff7a20', { emissive: lin(1, 0.3, 0.05), emissiveIntensity: 6 }),
+    snow = plain('#f4f8ff', { roughness: 0.75 }),
+    ice = plain('#dff1ff', { roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03 }),
+    pine = plain('#2f6b4c', { roughness: 0.9 });
+  const T = new Timber(7),
+    B = new Builder(),
+    r = rnd(19);
+
+  // ---------- floor ----------
+  const cams = o.cams?.length ? o.cams : [o.cam];
+  const eye = cams.reduce((a, c) => (c.eye[2] < a[2] ? c.eye : a), cams[0].eye);
+  boards(add, W.floor, W.wet, iron, { x0: -HX, x1: HX, z0: END, z1: 31.2, eye, puds: o.pud, water: -0.006 });
+  T.box(W.dark, HX * 2 + 0.6, 0.1, 31.2 - END, 0, -0.13, (31.2 + END) / 2, { r: 0 });
+
+  // ---------- the two walls of cells ----------
+  const bays = [];
+  for (let z = 30 - BAY / 2, i = 0; z > END; z -= BAY, i++) bays.push([z, i]);
+  for (const side of [-1, 1]) {
+    // everything is built for a wall along x that faces +z, then turned to its place
+    for (const [z, i] of bays) {
+      if (side > 0 && z > 27) continue; // open behind the camera: the sun comes in there
+      T.at([side * HX, 0, z], side < 0 ? Math.PI / 2 : -Math.PI / 2, () => {
+        B.at([side * HX, 0, z], [0, side < 0 ? Math.PI / 2 : -Math.PI / 2, 0], 1, () => cell(T, B, W, { iron, bright, brass, white, ink }, i, side, r));
+      });
+    }
+    // posts and the long plates that tie them
+    for (let k = 0; k <= bays.length; k++) {
+      const z = 30 - k * BAY;
+      if (side > 0 && z > 27) continue;
+      T.box(W.frame, 0.17, EAVE, 0.17, side * (HX - 0.02), EAVE / 2, z, { r: 0.016 });
+      T.box(W.rail, 0.22, 0.17, 0.22, side * (HX - 0.03), 0.085, z, { r: 0.014 });
+      // knee braces
+      if (z <= ROOF) T.beam(W.beam, [side * (HX - 0.1), 2.55, z], [side * (HX - 0.75), EAVE - 0.05, z], 0.08, 0.09, { r: 0.012 });
+    }
+    for (let k = 0; k < bays.length; k += 2) {
+      const l = Math.min(BAY * 2, 30 - k * BAY - END);
+      if (side > 0 && k === 0) continue;
+      T.box(W.beam, 0.22, 0.2, l - 0.01, side * (HX - 0.03), EAVE - 0.02, 30 - k * BAY - l / 2, { r: 0.014 });
+    }
+    // outside skin: no daylight through the joints
+    const far = side > 0 ? 27.6 : 31.2;
+    T.box(W.dark, 0.06, EAVE + 0.2, far - END, side * (HX + 0.42), EAVE / 2, (far + END) / 2, { r: 0 });
+    T.box(W.dark, 0.5, 0.06, far - END, side * (HX + 0.2), EAVE + 0.06, (far + END) / 2, { r: 0 });
+  }
+
+  // ---------- roof ----------
+  const at = (x) => EAVE + 0.12 + (HX - Math.abs(x)) * RISE;
+  for (const side of [-1, 1]) {
+    const run = HX + 0.3 - OPEN,
+      n = 8,
+      a = Math.atan(RISE);
+    for (let i = 0; i < n; i++) {
+      const x = OPEN + ((i + 0.5) / n) * run;
+      for (let z = ROOF; z > END;) {
+        const l = Math.min(2.4 + 1.6 * r(), z - END);
+        T.box(W.roof, run / n / Math.cos(a) - 0.004, 0.03, l - 0.004, side * x, at(x) + 0.09, z - l / 2, { rot: [0, 0, -side * a], along: 2, r: 0.005, vary: 0.2 });
+        z -= l;
+      }
+    }
+    T.box(W.dark, run / Math.cos(a) + 0.05, 0.03, ROOF - END, side * (OPEN + run / 2 + 0.03), at(OPEN + run / 2) + 0.15, (ROOF + END) / 2, { rot: [0, 0, -side * a], r: 0 });
+    // the curb of the skylight and a purlin
+    T.box(W.frame, 0.1, 0.24, ROOF - END, side * OPEN, at(OPEN) + 0.12, (ROOF + END) / 2, { r: 0.012 });
+    T.box(W.beam, 0.11, 0.12, ROOF - END, side * 1.72, at(1.72) - 0.03, (ROOF + END) / 2, { r: 0.012 });
+  }
+  for (let z = ROOF - 0.1; z > END; z -= BAY / 2) {
+    const main = Math.abs(((ROOF - 0.1 - z) / BAY) % 1) < 0.01;
+    for (const side of [-1, 1])
+      T.beam(W.beam, [side * HX, at(HX) - 0.02, z], [side * (OPEN - 0.02), at(OPEN) - 0.02, z], main ? 0.13 : 0.08, main ? 0.17 : 0.11, { r: 0.012 });
+    if (main) {
+      T.box(W.beam, HX * 2, 0.19, 0.14, 0, EAVE + 0.02, z, { r: 0.016 });
+      for (const side of [-1, 1]) T.box(W.beam, 0.1, at(OPEN) - EAVE, 0.1, side * (OPEN - 0.08), (at(OPEN) + EAVE) / 2, z, { r: 0.012 });
+      for (const side of [-1, 1]) B.cyl(0.02, 0.012, iron, side * (OPEN - 0.08), EAVE + 0.02, z + 0.074, [Math.PI / 2, 0, 0], 8);
+    }
+    // glazing bars of the skylight: a low ridge of white timber
+    const top = at(OPEN) + 0.62;
+    for (const side of [-1, 1])
+      T.beam(W.frame, [side * OPEN, at(OPEN) + 0.2, z], [0, top, z], main ? 0.07 : 0.045, main ? 0.08 : 0.055, { r: 0.008 });
+  }
+  T.box(W.frame, 0.09, 0.11, ROOF - END, 0, at(OPEN) + 0.62, (ROOF + END) / 2, { r: 0.012 });
+  for (const side of [-1, 1])
+    T.beam(W.frame, [side * OPEN * 0.5, at(OPEN) + 0.41, ROOF], [side * OPEN * 0.5, at(OPEN) + 0.41, END], 0.035, 0.04, { r: 0.006 });
+  // snow that lies along the foot of the glass, thicker here and there
+  {
+    const P = [],
+      I = [],
+      nz = 420,
+      nx = 14;
+    for (const side of [-1, 1]) {
+      const o0 = P.length / 3;
+      for (let j = 0; j <= nz; j++) {
+        const z = ROOF - ((ROOF - END) * j) / nz,
+          w = 0.1 + 0.06 * n2(z * 1.1 + side * 9, 3) + 0.03 * n2(z * 4, side * 5);
+        for (let i = 0; i <= nx; i++) {
+          const t = i / nx,
+            x = OPEN + 0.04 - w * t,
+            h = 0.13 * Math.sqrt(Math.max(0, 1 - t * t)) * (1 + 0.5 * n2(x * 6, z * 5)) - 0.012,
+            slope = at(OPEN) + 0.24 + (OPEN - x) * 0.375;
+          P.push(side * x, slope + h, z);
+        }
+      }
+      for (let j = 0; j < nz; j++)
+        for (let i = 0; i < nx; i++) {
+          const a = o0 + j * (nx + 1) + i;
+          I.push(a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1);
+        }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((P.length / 3) * 2), 2));
+    g.setIndex(I);
+    g.computeVertexNormals();
+    add(prep(g), snow);
+  }
+
+  for (let z = ROOF - 0.3; z > END; z -= 0.05 + 0.2 * r() * r() * 4)
+    for (const side of [-1, 1]) {
+      const l = 0.05 + 0.24 * r() ** 2.2;
+      if (r() < 0.75) B.cyl(0.002, l, ice, side * (OPEN - 0.045 - 0.02 * r()), at(OPEN) - l / 2 + 0.005, z + 0.06 * r(), [0, 0, 0], 9, 0.007 + l * 0.055);
+    }
+
+  // ---------- the far end: a tall arched window, and winter behind it ----------
+  {
+    const w = 1.15,
+      sill = 1.0,
+      spring = 2.55,
+      sh = new THREE.Shape([new THREE.Vector2(-3, 0), new THREE.Vector2(3, 0), new THREE.Vector2(3, 5.6), new THREE.Vector2(-3, 5.6)]),
+      hole = new THREE.Path();
+    hole.moveTo(-w, sill);
+    hole.lineTo(-w, spring);
+    hole.absarc(0, spring, w, Math.PI, 0, true);
+    hole.lineTo(w, sill);
+    hole.lineTo(-w, sill);
+    sh.holes.push(hole);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: false, curveSegments: 40 });
+    const u = g.attributes.uv;
+    for (let i = 0; i < u.count; i++) u.setXY(i, u.getY(i) / 1.6, u.getX(i) / 0.8);
+    g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 4).fill(1), 4));
+    g.translate(0, 0, END - 0.1);
+    add(prep(g.index ? g : (g.setIndex([...Array(g.attributes.position.count).keys()]), g)), W.high);
+    T.at([0, 0, END + 0.08], 0, () => {
+      for (let i = 0; i < 24; i++) {
+        const x = -HX + ((i + 0.5) / 24) * HX * 2;
+        T.box(W.low, (HX * 2) / 24 - 0.004, 0.92, 0.03, x, 0.5, 0, { r: 0.004 });
+      }
+      T.box(W.rail, HX * 2, 0.09, 0.07, 0, 0.99, 0.01);
+      T.box(W.frame, w * 2 + 0.4, 0.08, 0.24, 0, sill + 0.03, 0.04);
+      for (const s2 of [-1, 1]) T.box(W.frame, 0.12, spring - sill, 0.1, s2 * (w + 0.05), (spring + sill) / 2, 0);
+      for (let k = 0; k < 14; k++) {
+        const a0 = (k / 14) * Math.PI,
+          a1 = ((k + 1) / 14) * Math.PI,
+          q = w + 0.05;
+        T.beam(W.frame, [Math.cos(a0) * q, spring + Math.sin(a0) * q, 0], [Math.cos(a1) * q, spring + Math.sin(a1) * q, 0], 0.1, 0.12, { r: 0.004 });
+      }
+      for (const x of [-w * 0.5, 0, w * 0.5]) T.box(W.slat, 0.045, spring - sill + Math.sqrt(w * w - x * x), 0.05, x, (sill + spring + Math.sqrt(w * w - x * x)) / 2, -0.06);
+      for (const y of [1.55, 2.1, spring, 3.1]) T.box(W.slat, 2 * (y > spring ? Math.sqrt(w * w - (y - spring) ** 2) : w), 0.04, 0.045, 0, y, -0.06);
+    });
+    // hills, firs and a watchtower in the snow
+    const P = [],
+      I = [],
+      n = 90;
+    for (let j = 0; j <= n; j++)
+      for (let i = 0; i <= n; i++) {
+        const x = (i / n - 0.5) * 70,
+          z = END - 1.5 - (j / n) * 80,
+          d = END - z;
+        P.push(x, -0.4 + 0.35 * n2(x * 0.3, z * 0.3) + ss(18, 70, d) * (1.6 + 2.2 * n2(x * 0.06 + 3, z * 0.05)), z);
+      }
+    for (let j = 0; j < n; j++)
+      for (let i = 0; i < n; i++) {
+        const a = j * (n + 1) + i;
+        I.push(a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1);
+      }
+    const h = new THREE.BufferGeometry();
+    h.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    h.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((P.length / 3) * 2), 2));
+    h.setIndex(I);
+    h.computeVertexNormals();
+    add(prep(h), snow);
+    const tree = (x, z, k) => {
+      const y = -0.5 + ss(18, 70, END - z) * 1.6;
+      B.cyl(0.09 * k, 0.8 * k, W.dark, x, y + 0.4 * k, z, [0, 0, 0], 8);
+      for (let q = 0; q < 4; q++) {
+        B.cyl((0.95 - q * 0.2) * k, 0.95 * k, pine, x, y + (1.0 + q * 0.6) * k, z, [0, q, 0], 11, 0.08 * k);
+        B.cyl((0.72 - q * 0.17) * k, 0.62 * k, snow, x, y + (1.19 + q * 0.6) * k, z, [0, q, 0], 11, 0.05 * k);
+      }
+    };
+    for (const [x, z, k] of [[-2.3, -9, 0.9], [-3.6, -16, 1.1], [1.2, -21, 1.0], [-1.6, -29, 1.1], [-6.0, -30, 1.4], [3.6, -34, 1.2]]) tree(x, z, k);
+  }
+
+  // ---------- lamps in a row ----------
+  for (let z = ROOF - 0.1 - BAY, k = 0; z > END; z -= BAY, k++) {
+    if (k % 2) continue;
+    const y = 2.52;
+    B.cyl(0.006, EAVE - y - 0.1, ink, 0, (EAVE + y) / 2 + 0.05, z, [0, 0, 0], 6);
+    B.cyl(0.035, 0.08, brass, 0, y + 0.13, z, [0, 0, 0], 14);
+    B.cyl(0.24, 0.13, green, 0, y + 0.045, z, [0, 0, 0], 32, 0.05);
+    B.cyl(0.232, 0.12, white, 0, y + 0.036, z, [0, 0, 0], 32, 0.045);
+    B.cyl(0.247, 0.012, green, 0, y - 0.018, z, [0, 0, 0], 32);
+    B.ball(0.055, bulb, 0, y - 0.005, z);
+  }
+
+  // ---------- the stove ----------
+  B.at([1.5, 0, 20.7], [0, -0.1, 0], 1, () => {
+    B.cyl(0.36, 0.04, bright, 0, 0.02, 0, [0, 0, 0], 28);
+    for (const a of [0.8, 2.3, 3.9, 5.5]) B.cyl(0.02, 0.2, iron, Math.cos(a) * 0.19, 0.12, Math.sin(a) * 0.19, [0, 0, 0], 8);
+    B.cyl(0.22, 0.1, iron, 0, 0.26, 0, [0, 0, 0], 30, 0.26);
+    B.cyl(0.26, 0.42, iron, 0, 0.52, 0, [0, 0, 0], 30, 0.24);
+    for (const y of [0.32, 0.72]) B.put(new THREE.TorusGeometry(0.262, 0.016, 8, 34), bright, [0, y, 0], [Math.PI / 2, 0, 0]);
+    B.cyl(0.29, 0.035, iron, 0, 0.75, 0, [0, 0, 0], 30);
+    B.box(0.22, 0.2, 0.05, iron, 0, 0.52, 0.245, 0.02);
+    for (const x of [-0.06, 0, 0.06]) B.box(0.026, 0.12, 0.02, ember, x, 0.52, 0.27, 0.004);
+    B.cyl(0.012, 0.08, brass, 0.13, 0.52, 0.28, [Math.PI / 2, 0, 0], 8);
+    B.cyl(0.07, 2.2, iron, 0, 1.86, -0.12, [0, 0, 0], 20);
+    for (const y of [1.2, 1.9, 2.6]) B.cyl(0.076, 0.03, bright, 0, y, -0.12, [0, 0, 0], 20);
+    // a kettle
+    B.ball(0.12, brass, 0.02, 0.84, 0.06, [1, 0.72, 1]);
+    B.cyl(0.05, 0.02, brass, 0.02, 0.93, 0.06, [0, 0, 0], 16);
+    B.ball(0.014, ink, 0.02, 0.95, 0.06);
+    B.cyl(0.024, 0.14, brass, 0.15, 0.87, 0.06, [0, 0, -0.9], 10, 0.013);
+    B.put(new THREE.TorusGeometry(0.09, 0.008, 6, 20, Math.PI), ink, [0.02, 0.9, 0.06]);
+  });
+  // a scuttle of coal and a bench opposite
+  B.cyl(0.13, 0.24, bright, 1.85, 0.13, 21.5, [0, 0, 0], 20, 0.17);
+  for (let k = 0; k < 14; k++) B.ball(0.045, ink, 1.85 + (r() - 0.5) * 0.2, 0.25 + r() * 0.03, 21.5 + (r() - 0.5) * 0.2, [1, 0.8, 1.1]);
+
+  // ---------- red fire buckets on their rail, brooms, the board of keys ----------
+  T.box(W.beam, 0.06, 0.1, 1.7, -HX + 0.1, 1.62, 19.2, { r: 0.01 });
+  for (let k = 0; k < 4; k++) {
+    const z = 18.6 + k * 0.4;
+    B.cyl(0.012, 0.12, iron, -HX + 0.17, 1.6, z, [0, 0, Math.PI / 2], 8);
+    B.cyl(0.1, 0.23, red, -HX + 0.21, 1.3, z, [0, 0, 0], 26, 0.135);
+    B.put(new THREE.TorusGeometry(0.136, 0.008, 6, 28), red, [-HX + 0.21, 1.415, z], [Math.PI / 2, 0, 0]);
+    B.cyl(0.117, 0.05, white, -HX + 0.21, 1.3, z, [0, 0, 0], 26, 0.1245);
+    B.put(new THREE.TorusGeometry(0.135, 0.006, 6, 22, Math.PI), iron, [-HX + 0.21, 1.42, z], [0, Math.PI / 2, 0], [1, 1.4, 1]);
+  }
+  T.at([HX - 0.09, 1.72, 23.95], -Math.PI / 2, () => {
+    T.box(W.beam, 0.62, 0.44, 0.03, 0, 0, 0, { r: 0.01 });
+    T.box(W.door, 0.7, 0.05, 0.05, 0, 0.23, 0.01);
+    T.box(W.door, 0.7, 0.05, 0.05, 0, -0.23, 0.01);
+  });
+  for (let a = 0; a < 5; a++)
+    for (let b = 0; b < 2; b++) {
+      const z = 23.95 - 0.22 + a * 0.11,
+        y = 1.86 - b * 0.2;
+      B.cyl(0.006, 0.05, iron, HX - 0.13, y, z, [0, 0, Math.PI / 2], 6);
+      B.put(new THREE.TorusGeometry(0.022, 0.005, 6, 16), brass, [HX - 0.145, y - 0.022, z], [0, Math.PI / 2, 0]);
+      B.cyl(0.005, 0.075, brass, HX - 0.145, y - 0.08, z, [0, 0, 0], 6);
+      B.box(0.006, 0.024, 0.026, brass, HX - 0.145, y - 0.108, z + 0.014, 0);
+    }
+
+  // ---------- Yoshi's seat and his irons ----------
+  const [sx, , sz] = o.seat;
+  T.at([sx, 0, sz - 0.27], 0.12, () => {
+    for (const y of [0.075, 0.235, 0.395]) {
+      T.box(W.crate, 0.62, 0.145, 0.022, 0, y, 0.2);
+      T.box(W.crate, 0.62, 0.145, 0.022, 0, y, -0.2);
+      for (const q of [-1, 1]) T.box(W.crate, 0.022, 0.145, 0.38, q * 0.3, y, 0);
+    }
+    for (const q of [-1, 1]) for (const w2 of [-1, 1]) T.box(W.crate, 0.07, 0.47, 0.024, q * 0.265, 0.235, w2 * 0.223);
+    for (let k = 0; k < 4; k++) T.box(W.crate, 0.66, 0.024, 0.104, 0, 0.482, -0.165 + k * 0.11);
+    for (const q of [-1, 1]) for (const y of [0.075, 0.235, 0.395]) for (const e of [-0.016, 0.016]) B.ball(0.005, iron, sx + q * 0.265 + e, y, sz - 0.27 + 0.236 - q * 0.032);
+  });
+  // the chief stands on a box, so that he sees better
+  T.at([-0.42, 0, 23.93], -0.2, () => {
+    for (const y of [0.08, 0.235]) for (const q of [-1, 1]) {
+      T.box(W.crate, 0.6, 0.145, 0.022, 0, y, q * 0.19);
+      T.box(W.crate, 0.022, 0.145, 0.36, q * 0.29, y, 0);
+    }
+    for (let k = 0; k < 4; k++) T.box(W.crate, 0.64, 0.024, 0.1, 0, 0.32, -0.16 + k * 0.107);
+  });
+  const ball = [0.62, 0.17, 26.3];
+  B.put(new THREE.SphereGeometry(0.17, 80, 56), iron, ball);
+  B.put(new THREE.TorusGeometry(0.035, 0.011, 8, 20), iron, [ball[0] - 0.05, 0.345, ball[2] + 0.02], [0, 0.4, 0]);
+  B.cyl(0.045, 0.02, iron, ball[0] - 0.035, 0.332, ball[2] + 0.015, [0, 0, 0.2], 40);
+  const lap = [sx + 0.0, 0.585, sz + 0.07];
+  chain(B, iron, [[ball[0] - 0.05, 0.37, ball[2] + 0.02], [ball[0] - 0.16, 0.24, ball[2] + 0.02], [0.33, 0.016, 26.32], [0.16, 0.015, 26.12], [0.12, 0.016, 25.78], [0.14, 0.02, 25.48], [0.07, 0.24, 25.34], lap], 0.055, 0.0105);
+  chain(B, iron, [[-0.6, 0.05, 26.62], [-0.46, 0.017, 26.5], [-0.3, 0.015, 26.2], [-0.4, 0.015, 25.95], [-0.22, 0.016, 25.66], [-0.1, 0.02, 25.46], [-0.05, 0.26, 25.34], [lap[0] - 0.02, lap[1], lap[2]]], 0.055, 0.0105);
+  // the ring bolted to the floor
+  B.cyl(0.09, 0.014, iron, -0.63, 0.01, 26.65, [0, 0, 0], 24);
+  for (const a of [0.6, 2.2, 3.8, 5.3]) B.ball(0.012, bright, -0.63 + Math.cos(a) * 0.068, 0.02, 26.65 + Math.sin(a) * 0.068, [1, 0.6, 1]);
+  B.put(new THREE.TorusGeometry(0.05, 0.012, 8, 22), iron, [-0.63, 0.05, 26.65], [0.3, 0.7, 0]);
+
+  // a heap of snow that fell through the skylight
+  {
+    const P = [],
+      I = [],
+      n = 60,
+      m2 = 18,
+      [cx, cz] = [-1.62, 24.25];
+    for (let j = 0; j <= m2; j++)
+      for (let i = 0; i <= n; i++) {
+        const a = (i / n) * Math.PI * 2,
+          q = j / m2,
+          R = 0.33 * (1 + 0.28 * n2(Math.cos(a) * 1.3 + 4, Math.sin(a) * 1.3)) * q;
+        const x = cx + Math.cos(a) * R,
+          z = cz + Math.sin(a) * R * 1.25;
+        P.push(x, 0.2 * Math.pow(Math.cos((q * Math.PI) / 2), 0.9) * (1 + 0.35 * n2(x * 9, z * 9)) - 0.004, z);
+      }
+    for (let j = 0; j < m2; j++)
+      for (let i = 0; i < n; i++) {
+        const a = j * (n + 1) + i;
+        I.push(a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1);
+      }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((P.length / 3) * 2), 2));
+    g.setIndex(I);
+    g.computeVertexNormals();
+    add(prep(g), snow);
+  }
+
+  T.done(add);
+  const all = B.done();
+  for (const m of all.children) add(prep([iron, bright].includes(m.material) ? boxUV(m.geometry) : m.geometry), m.material);
+
+  // never seen, only their shade: a barred window behind the camera lays its bars on the floor in front
+  const shade = M({ color: lin(0.2, 0.2, 0.2), roughness: 0.9 });
+  const off = (w, h, d, x, y, z) => {
+    const g = new THREE.BoxGeometry(w, h, d);
+    g.translate(x, y, z);
+    add(prep(g), shade).name = 'off';
+  };
+  for (const [w, h, d, x, y, z] of o.bars ?? []) off(w, h, d, x, y, z);
+}
+
+/** one bay: a door with its irons between boarded walls; built along x, facing +z, its middle at x = 0 */
+function cell(T, B, W, m, i, side, r) {
+  const { iron, bright, brass, white, ink } = m,
+    D = 0.52, // half the door
+    H = 2.08,
+    back = -0.03;
+  // boards left and right of the door, teal below, cream above
+  for (const q of [-1, 1]) {
+    const from = D + 0.12,
+      to = BAY / 2 - 0.1,
+      n = 6,
+      w = (to - from) / n;
+    for (let k = 0; k < n; k++) {
+      const x = q * (from + (k + 0.5) * w);
+      T.box(W.low, w - 0.004, 1.0, 0.03, x, 0.6, back, { r: 0.006, vary: 0.06 });
+      T.box(W.high, w - 0.004, EAVE - 1.2, 0.03, x, 1.2 + (EAVE - 1.2) / 2, back, { r: 0.006, vary: 0.05 });
+    }
+    T.box(W.rail, to - from, 0.09, 0.06, (q * (from + to)) / 2, 1.14, back + 0.02, { r: 0.012 });
+    T.box(W.frame, to - from, 0.03, 0.085, (q * (from + to)) / 2, 1.2, back + 0.025, { r: 0.008 });
+    T.box(W.rail, to - from, 0.16, 0.05, (q * (from + to)) / 2, 0.08, back + 0.02, { r: 0.01 });
+    // the door's frame
+    T.box(W.frame, 0.13, H + 0.62, 0.14, q * (D + 0.065), (H + 0.62) / 2, 0.0, { r: 0.012 });
+  }
+  T.box(W.frame, D * 2 + 0.36, 0.13, 0.16, 0, H + 0.065, 0.005, { r: 0.012 });
+  T.box(W.frame, D * 2 + 0.4, 0.13, 0.17, 0, H + 0.62, 0.01, { r: 0.012 });
+  T.box(W.beam, D * 2, 0.05, 0.2, 0, 0.025, -0.02, { r: 0.01 });
+  // above it: a grille of slanting slats, dark behind
+  for (let k = 0; k < 9; k++) T.box(W.slat, 0.045, 0.46, 0.05, -D + 0.06 + k * 0.115, H + 0.34, -0.02, { r: 0.006, rot: [0, 0.5, 0] });
+  T.box(W.dark, D * 2 + 0.1, 0.6, 0.02, 0, H + 0.35, -0.3, { r: 0 });
+  for (let k = 0; k < 8; k++) T.box(W.high, 0.16, EAVE - H - 0.69, 0.03, -0.56 + k * 0.16, (EAVE + H + 0.69) / 2, back, { r: 0.006, vary: 0.05 });
+  // the leaf: five boards, three iron bands
+  const z = -0.1;
+  for (let k = 0; k < 5; k++) {
+    const w = (D * 2 - 0.02) / 5,
+      x = -D + 0.01 + (k + 0.5) * w;
+    if (k === 2) {
+      T.box(W.door, w - 0.005, 0.36, 0.06, x, 0.23, z, { r: 0.008, along: 1, vary: 0.09 });
+      T.box(W.door, w - 0.005, 0.92, 0.06, x, 1.03, z, { r: 0.008, along: 1, vary: 0.09 });
+      T.box(W.door, w - 0.005, 0.3, 0.06, x, 1.9, z, { r: 0.008, along: 1, vary: 0.09 });
+    } else T.box(W.door, w - 0.005, H - 0.05, 0.06, x, H / 2 + 0.02, z, { r: 0.008, along: 1, vary: 0.09 });
+  }
+  for (const y of [0.24, 1.18, 1.88]) {
+    B.box(D * 2 - 0.05, 0.075, 0.014, iron, 0, y, z + 0.037, 0.004);
+    for (let k = 0; k < 7; k++) B.ball(0.013, bright, -D + 0.09 + (k * (D * 2 - 0.18)) / 6, y, z + 0.044, [1, 1, 0.6]);
+    B.cyl(0.022, 0.13, iron, -D + 0.01, y, z + 0.045, [0, 0, 0], 12);
+  }
+  // the peephole and the food slot with its shelf
+  for (const [y, w, h] of [
+    [1.62, 0.26, 0.2],
+    [0.49, 0.36, 0.15],
+  ]) {
+    T.box(W.dark, w, h, 0.01, 0, y, z - 0.005, { r: 0 });
+    for (const q of [-1, 1]) {
+      B.box(w + 0.07, 0.035, 0.03, iron, 0, y + (q * (h + 0.03)) / 2, z + 0.04, 0.006);
+      B.box(0.035, h + 0.07, 0.03, iron, (q * (w + 0.03)) / 2, y, z + 0.04, 0.006);
+    }
+    if (y > 1) for (let k = 0; k < 4; k++) B.cyl(0.008, h, iron, -0.075 + k * 0.05, y, z + 0.035, [0, 0, 0], 8);
+    else B.box(w + 0.06, 0.02, 0.13, iron, 0, y - h / 2 - 0.02, z + 0.09, 0.006);
+  }
+  // bolt and padlock
+  B.box(0.34, 0.035, 0.03, bright, D - 0.12, 1.02, z + 0.06, 0.008);
+  for (const x of [D - 0.24, D - 0.08]) B.box(0.035, 0.08, 0.05, iron, x, 1.02, z + 0.055, 0.008);
+  B.put(new THREE.TorusGeometry(0.032, 0.008, 8, 18, Math.PI), bright, [D - 0.17, 0.965, z + 0.09]);
+  B.box(0.095, 0.085, 0.036, brass, D - 0.17, 0.92, z + 0.09, 0.012);
+  B.cyl(0.01, 0.04, ink, D - 0.17, 0.925, z + 0.09, [Math.PI / 2, 0, 0], 10);
+  // the number: an enamel plate, one to nine in brush strokes made of bars
+  const y = H + 0.93;
+  B.cyl(0.15, 0.02, ink, 0, y, back + 0.035, [Math.PI / 2, 0, 0], 32);
+  B.cyl(0.135, 0.024, white, 0, y, back + 0.037, [Math.PI / 2, 0, 0], 32);
+  const n = (i % 3) + 1;
+  for (let k = 0; k < n; k++) {
+    const e = n === 1 ? 0 : (k / (n - 1) - 0.5) * 0.11;
+    B.box(k === n - 1 ? 0.15 : 0.11, 0.021, 0.008, ink, 0, y - e, back + 0.051, 0);
+  }
+}

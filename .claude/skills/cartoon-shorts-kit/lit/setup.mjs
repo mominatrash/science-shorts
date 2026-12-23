@@ -123,7 +123,7 @@ export function dress(work, scene) {
   fs.writeFileSync(conf, now);
   const signs = path.join(dir, 'signs.json');
   if (fs.existsSync(signs)) run(PYTHON, [path.join(KIT, 'textures/letters.py'), work, signs]);
-  const same = JSON.stringify([old.sun, old.exposure]) === JSON.stringify([c.sun, c.exposure]);
+  const same = JSON.stringify([old.sun, old.exposure, old.skylight]) === JSON.stringify([c.sun, c.exposure, c.skylight]);
   if (!same || !fs.existsSync(path.join(work, 'pub/sky.hdr'))) {
     say('sky');
     run(PYTHON, [path.join(KIT, 'film/sky.py'), work]);

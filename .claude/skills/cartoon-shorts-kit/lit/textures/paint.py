@@ -214,8 +214,56 @@ def tyre():
     save(np.dstack([-dx * q, dy * q, q]) * 0.5 + 0.5, 'tyre_n.png')
 
 
+def timber():
+    """one sawn board, 1.6 m along, 0.8 m across: rings, pores and knots; `timber` bare, `gloss` painted and rubbed at the grain"""
+    r = np.random.default_rng(31)
+    u, v = XX / N, YY / N
+    bend = 0.030 * noise(2.6, 1, 14, 32, 5) + 0.006 * noise(1.8, 8, 90, 33, 7)
+    knots, ring = np.zeros((N, N)), np.zeros((N, N))
+    for _ in range(9):
+        x0, y0, s = r.uniform(0, 1), r.uniform(0, 1), r.uniform(0.009, 0.019)
+        dx, dy = (u - x0 + 0.5) % 1 - 0.5, (v - y0 + 0.5) % 1 - 0.5
+        d2 = (dx * 2 / 2.2) ** 2 + dy**2
+        bend = bend + 0.055 * np.sign(dy) * np.exp(-d2 / (s * 2.4) ** 2 / 2) * np.exp(-np.abs(dy) / (s * 5))
+        d = np.sqrt((dx * 2 / 1.35) ** 2 + dy**2) / s
+        knots = np.maximum(knots, step(1.08 - d, 0, 0.25))
+        ring = np.maximum(ring, np.exp(-(((d - 1.02) / 0.13) ** 2)))
+    phase = (v + bend) * 26
+    late = (0.5 + 0.5 * np.sin(2 * np.pi * phase + 1.6 * np.sin(2 * np.pi * (v + bend) * 3))) ** 3.2
+    pores, streak = noise(0.9, 30, 1000, 34, 26), noise(1.7, 3, 300, 35, 16)
+    dash = step(noise(0.5, 70, 1000, 44, 20), 1.0, 2.4)
+    c = 0.64 - 0.20 * late + 0.055 * streak + 0.06 * pores - 0.17 * dash
+    c = c * (1 - 0.42 * knots) * (1 - 0.45 * ring) * (1 + 0.07 * noise(2.4, 1, 10, 36))
+    warm = np.dstack([1.10 + 0.05 * late, 0.90 - 0.05 * late, 0.66 - 0.13 * late - 0.1 * knots])
+    crack = step(noise(1.3, 6, 700, 37, 40), 2.3, 3.0)
+    save(screen(c[..., None] * warm * (1 - 0.6 * crack[..., None])), 'timber_d.png')
+    h = -1.7 * late + 0.8 * pores - 1.6 * dash - 5 * crack - 1.2 * ring + 0.7 * knots + 0.25 * noise(1.0, 200, 900, 38, 4)
+    save(bumps(blur(h, 0.8), 0.62), 'timber_n.png')
+    rough = 0.56 + 0.14 * late + 0.05 * pores + 0.06 * noise(2, 3, 60, 39) + 0.2 * crack
+    save(np.dstack([np.ones_like(rough), np.clip(rough, 0.25, 1), np.zeros_like(rough)]), 'timber_r.png')
+    # paint over the same board: the grain still shows, a little is rubbed through
+    worn = step(noise(1.5, 5, 700, 40, 7) + 0.25 * pores, 2.05, 2.5)
+    p = 0.86 - 0.045 * late + 0.016 * streak + 0.014 * pores - 0.035 * dash + 0.02 * noise(2.3, 1, 18, 41) - 0.05 * step(noise(1.6, 4, 60, 42, 3), 1.1, 2.4)
+    p = p[..., None] * np.array([1, 0.992, 0.975]) * (1 - worn[..., None]) + (c[..., None] * warm * 0.55) * worn[..., None]
+    save(screen(p), 'gloss_d.png')
+    save(bumps(blur(-0.8 * late + 0.25 * pores - 1.6 * worn + 0.3 * noise(1.2, 20, 300, 43, 8), 0.9), 0.55), 'gloss_n.png')
+
+
+def iron():
+    """hammered wrought iron, 0.6 m: dents, scale and spots of rust"""
+    dents = noise(2.4, 9, 60, 51) + 0.35 * noise(1.6, 60, 260, 52)
+    rust = step(noise(1.8, 5, 500, 53) + 0.3 * noise(1.1, 60, 900, 54), 1.0, 2.0)[..., None]
+    c = (0.40 + 0.05 * noise(1.9, 6, 300, 55))[..., None] * np.array([0.97, 1.0, 1.06])
+    c = c * (1 - rust) + np.array([0.46, 0.20, 0.085]) * (1 + 0.22 * noise(1.2, 60, 900, 56)[..., None]) * rust
+    save(screen(c), 'iron_d.png')
+    save(bumps(blur(2.6 * dents + 1.3 * rust[..., 0] * noise(1.1, 80, 900, 57), 1), 1.0), 'iron_n.png')
+    q = 0.34 + 0.05 * noise(1.8, 10, 300, 58) + 0.5 * rust[..., 0]
+    save(np.dstack([np.ones_like(q), np.clip(q, 0.12, 1), 0.92 - 0.9 * rust[..., 0]]), 'iron_r.png')
+
+
 ALL = {'granite_r': granite, 'brick_n': brick, 'clap_n': boards, 'slate_n': slate, 'water_n': water, 'sail_d': sail}
 ALL |= {'peel_n': lacquer, 'leather_n': leather, 'tyre_n': tyre}
+ALL |= {'gloss_n': timber, 'iron_r': iron}
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)

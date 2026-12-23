@@ -103,3 +103,13 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 - Lamps mirrored in water look like white shards. Cap the water's mirror.
 - The raster pass does not need the path tracer. Leaving it out saves about 6 GB and a minute of start. Browser and composers share the memory.
 - Order that saves time: motion draft (seconds), six test frames spread over the scene, then all frames.
+
+## 12. Indoors (the prison hall, first scene inside a building)
+- The method stays the same: sun and painted sky, no lamps as main light. The hall has a skylight in view and is open behind the camera, so the sun reaches faces and floor.
+- Sun 42° high and 34° off the view; bars standing in the opening lay a striped shadow on the foreground.
+- `skylight` 3.1 instead of 1.25: with less, the roof and the back of the hall were nearly black (median brightness 0.26).
+- Bare wood everywhere makes the picture brown. Paint posts, walls and doors (cream, teal, red) and leave only floor and beams bare.
+- People in one row hide each other. Stand them at different depths, lift one on a box, and let every face be free.
+- Steel cuffs drawn as rings read as goggles; a band across the wrist reads at once.
+- Small round things near the camera need 60 or more segments: the outline shows corners at 4K.
+- Look at the staging first in plain light (seconds), then trace a small picture, then single details at final size, and only then the 4K still.

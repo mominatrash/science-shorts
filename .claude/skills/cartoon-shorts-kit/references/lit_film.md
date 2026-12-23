@@ -37,12 +37,14 @@ All in `lit/`. Setup once per work folder, then the rest in this order:
 |---|---|
 | Who stands where, size, pose, face, what they hold | `actors.ts` (`CAST`) |
 | What they do, second by second | `acting.ts` (`act(i, t)`, `LEN`) |
-| The place: houses, water, things | `set.js` (from `lit/parts/`: `ground`, `houses`, `ship`) |
+| The place: houses, water, things | `set.js` (from `lit/parts/`: `ground`, `houses`, `ship`, and `timber` for boards, beams, plank floors, chains) |
 | Shop signs, Arabic or Latin | `signs.json` |
 | The hero object | `car.js`: another `.glb` in `work/pub/`, its materials in `LOOK` |
 | Sun, exposure, haze, puddles, lamps, birds | `scene.json` |
 | The camera, one line per key view | `camera.mjs` (`KEYS`) |
 | Sounds on their frame | `sound.py` |
+
+`skylight` in `scene.json` (1.25 outdoors) is how much more light the sky gives than it shows: raise it to 2.5-3 for a room or a hall, or its shade goes black. A room also needs an opening: leave the side behind the camera open, and a skylight or a window in view.
 
 Things in `scene.json` that belong to the place and must move with it:
 - `mirror`: the box round the shiny object; only inside it lacquer mirrors the street;

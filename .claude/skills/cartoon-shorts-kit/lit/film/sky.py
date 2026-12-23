@@ -113,13 +113,13 @@ class Window:
         print(f'sky seen by the cameras: {left:.0f}..{right:.0f} degrees across, {bottom:.0f}..{top:.0f} up')
 
 
-def sphere(ev, azimuth, elevation, strength):
-    """the whole sky with the sun in it, as light"""
+def sphere(ev, azimuth, elevation, strength, glow=1.25):
+    """the whole sky with the sun in it, as light; `glow`: how much more light it gives than it shows"""
     h, w = 2048, 4096
     yy, xx = np.mgrid[0:h, 0:w]
     a, p = (xx + 0.5) / w * 2 * np.pi - np.pi, np.pi / 2 - (yy + 0.5) / h * np.pi
     d = np.stack([np.cos(p) * np.cos(a), np.sin(p), np.cos(p) * np.sin(a)], -1)
-    light = 1.25 * radiance(d, ev).astype(np.float32)
+    light = glow * radiance(d, ev).astype(np.float32)
     off = np.degrees(np.arccos(np.clip(d @ sun_direction(azimuth, elevation).astype(float), -1, 1)))
     disc = np.clip((0.42 - off) / 0.08, 0, 1)
     area = np.cos(p) * (np.pi / h) * (2 * np.pi / w)
@@ -146,6 +146,6 @@ if __name__ == '__main__':
     work = sys.argv[1]
     conf = json.load(open(os.path.join(work, 'scene.json')))
     s = conf['sun']
-    light = sphere(conf['exposure'], s['azimuth'], s['elevation'], s['strength'])
+    light = sphere(conf['exposure'], s['azimuth'], s['elevation'], s['strength'], conf.get('skylight', 1.25))
     np.save(os.path.join(work, 'pub/sky.npy'), np.minimum(light, 60))
     write_hdr(os.path.join(work, 'pub/sky.hdr'), light)
