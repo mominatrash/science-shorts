@@ -127,7 +127,8 @@ const Dust: React.FC<{t: number}> = ({t}) => { if (t < 3.1) return null; const L
 
 // ---------- light ----------
 const SUN = new THREE.Vector3(0.3, 0.76, 0.58).normalize();
-const Lights: React.FC<{t: number}> = ({t}) => {
+/** `box` overrides the shadow box (half size, centre) and may turn the sun for a shot with its own camera */
+export const Lights: React.FC<{t: number; box?: {half: number; c: V3; sun?: V3}}> = ({t, box}) => {
   const {scene, gl} = useThree(), k = camAt(t), sun = useMemo(() => { const l = new THREE.DirectionalLight('#fff0d2', 3.5); l.castShadow = true; l.shadow.mapSize.set(3072, 3072); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.03; l.shadow.radius = 2.2; l.shadow.camera.near = 1; l.shadow.camera.far = 160; return l; }, []);
   useLayoutEffect(() => { // a small painted studio for the gloss: blue sky, bright cloud panels, warm street
     const s = new THREE.Scene(), add = (m: THREE.Mesh) => s.add(m), M = (c: string, i: number) => new THREE.MeshBasicMaterial({color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide});
@@ -136,8 +137,8 @@ const Lights: React.FC<{t: number}> = ({t}) => {
     const pm = new THREE.PMREMGenerator(gl), rt = pm.fromScene(s, 0.015); scene.environment = rt.texture; scene.environmentIntensity = 0.42; scene.fog = new THREE.Fog('#b9dcee', 46, 230); return () => { rt.dispose(); pm.dispose(); };
   }, [scene, gl]);
   // the shadow box follows what the lens looks at; its size follows the distance; snapped so the edges do not swim
-  const near = Math.hypot(k.x - k.tx, k.z - k.tz) < 6, half = near ? 7 : 31, cz = near ? 10.2 : cl((k.z + k.tz) / 2 + 1, 12, 46), c = new THREE.Vector3(0, near ? 2 : 4, Math.round(cz * 2) / 2);
-  useLayoutEffect(() => { sun.position.copy(c).addScaledVector(SUN, 70); sun.target.position.copy(c); sun.target.updateMatrixWorld(); const q = sun.shadow.camera; q.left = q.bottom = -half; q.right = q.top = half; q.updateProjectionMatrix(); });
+  const near = Math.hypot(k.x - k.tx, k.z - k.tz) < 6, half = box ? box.half : near ? 7 : 31, cz = near ? 10.2 : cl((k.z + k.tz) / 2 + 1, 12, 46), c = box ? new THREE.Vector3(...box.c) : new THREE.Vector3(0, near ? 2 : 4, Math.round(cz * 2) / 2);
+  useLayoutEffect(() => { sun.position.copy(c).addScaledVector(box?.sun ? new THREE.Vector3(...box.sun).normalize() : SUN, 70); sun.target.position.copy(c); sun.target.updateMatrixWorld(); const q = sun.shadow.camera; q.left = q.bottom = -half; q.right = q.top = half; q.updateProjectionMatrix(); });
   return <><primitive object={sun} /><primitive object={sun.target} /><hemisphereLight args={['#a9c4ff', '#d59a86', 1.8]} /><ambientLight color="#8f86ff" intensity={0.32} /></>;
 };
 

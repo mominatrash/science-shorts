@@ -10,3 +10,8 @@ Renders a 4K studio photograph of a car with three.js 0.170, three-gpu-pathtrace
 6. `node run.cjs final.json out/final 6500`, then `python develop.py out/final .45 --aces 1.12` (needs `pip install oidn==0.2.1 scipy pillow`).
 
 Car model: Ferrari 458 by vicent091036, as shipped with the three.js car example. The model file is not kept here. Everything else (materials, tyres, drilled discs, calipers, hall, lights) is built in `scene.js`.
+
+## In parts, and in an episode
+
+- The sampler works in rounds of 64: stop at 64 samples (or a multiple), otherwise light differs between parts. To use every core, render four quarters (`crop: [cx, cy, 0.5]`, 1920x1080 each) into `out/q0`..`out/q3`, then `python stitch.py` joins them into `out/full`.
+- `bake.js` + `bake.cjs` write the finished car as `car.bin` / `car.json`. Put both in `../out/car_public/` with `fonts/Cairo-Google.ttf`, then `npx remotion still src/CarShot.tsx CarShot out/car/car_in_episode.png --public-dir=out/car_public --scale=2 --gl=swangle` renders it in the episode world with the cast.
