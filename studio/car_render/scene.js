@@ -79,6 +79,7 @@ export async function build(o){
   ceil:M({color:lin(.03,.03,.032),roughness:.8}),
   frame:M({color:lin(.02,.02,.02),roughness:.4,metalness:.5}),
  };for(const k in m)m[k].name=k;
+ if(o.glassOnly)Object.assign(m.glass,{transmission:0,color:lin(0,0,0)}); // only what the glass mirrors
  if(o.nomap){m.paint.normalMap=null;m.paint.clearcoatNormalMap=null}
  const map={trim:'leatherB',lights_red:'tail',plastic_gray:'black',metal:'metal',lights:'proj',leds:'led',leather:'leather',interior_light:'under',grills:'grill',glass:'glass',chrome:'chrome',carpet:'carpet',carbon_fibre_trim:'carbon',carbon_fibre:'carbon',brakes:'tail',interior_dark:'black',body:'paint',blue:'blue',wipers:'black',yellow_trim:'yellow',steering_carbon:'carbon',steering_centre:'yellow',steering_column:'black',steering_leather:'leatherB',steering_metal:'metal',steering_red_lights:'tail',steering_trim:'leather'};
  const g=(await new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('draco/')).loadAsync('ferrari.glb')).scene;

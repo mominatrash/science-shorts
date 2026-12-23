@@ -14,4 +14,9 @@ Car model: Ferrari 458 by vicent091036, as shipped with the three.js car example
 ## In parts, and in an episode
 
 - The sampler works in rounds of 64: stop at 64 samples (or a multiple), otherwise light differs between parts. To use every core, render four quarters (`crop: [cx, cy, 0.5]`, 1920x1080 each) into `out/q0`..`out/q3`, then `python stitch.py` joins them into `out/full` and `python develop.py out/full .45 --aces 1.12 --paint .9` finishes it (`--paint` evens out the lacquer, whose flakes are finer than 64 samples can resolve).
-- `bake.js` + `bake.cjs` write the finished car as `car.bin` / `car.json`. Put both in `../out/car_public/` with `fonts/Cairo-Google.ttf`, then `npx remotion still src/CarShot.tsx CarShot out/car/car_in_episode.png --public-dir=out/car_public --scale=2 --gl=swangle` renders it in the episode world with the cast.
+- `bake.js` + `bake.cjs` write the finished car as `car.bin` / `car.json`. Put both in `../out/car_public/` with `fonts/Cairo-Google.ttf`. Bake with the same settings as the photo.
+- The photo itself goes into the episode world, unretouched (`src/CarShot.tsx`, `compose.py`). The world is filmed from where the photo's camera stood, so the angle fits exactly; the baked car only gives the shadow and says who is in front, inside or behind.
+  1. Reflection of the windscreen alone: `final.json` with `glassOnly: 1, w: 1344, h: 756, crop: [0.45, 0.31, 0.35], spp: 64` into `out/gl`, then `python develop.py out/gl .45 --aces 1.12 --raw`.
+  2. Passes: `npx remotion still src/CarShot.tsx CarShot out/car/p_world.png --public-dir=out/car_public --props='{"pass":"world"}' --scale=2 --gl=swangle`, the same for `bare`, `car` and `glass`, and composition `Title` into `p_title.png`.
+  3. `python compose.py out/car/ferrari_4k.png out/gl/out.png out/car out/car/car_real_in_episode.png`. It prints the largest difference between the car's pixels and the photo: 0.
+- A photo fits one angle. In a moving shot every frame of the car has to be path-traced along the same camera move.
