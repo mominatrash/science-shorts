@@ -12,9 +12,19 @@ window.about = () => ({
   frames,
   actors: CAST.map((a) => ({ p: a.p, k: scaleOf(a), flip: !!a.flip, dim: a.dim ?? 1, y0: frame(a).y0 })),
   lift: Array.from({ length: frames }, (_, f) => CAST.map((_, i) => act(i, f / FPS).lift)),
+  // who walks says where he is in every frame: act() returns `at` [x, y, z], and `flip` when he turns round
+  place: Array.from({ length: frames }, (_, f) =>
+    CAST.map((a, i) => {
+      const n = act(i, f / FPS);
+      return n.at || n.flip !== undefined ? [n.at ?? a.p, n.flip ?? !!a.flip] : null;
+    }),
+  ),
 });
 const png = (cv) => cv.toDataURL('image/png').slice(22);
-window.drawing = (i, f, size) => png(paint(CAST[i], act(i, f / FPS), size));
+window.drawing = (i, f, size) => {
+  const n = act(i, f / FPS);
+  return png(paint({ ...CAST[i], flip: n.flip ?? CAST[i].flip }, n, size));
+};
 /** everybody at the times ts, one row per person: the acting at a glance */
 window.sheet = (ts, n = 220) => {
   const o = document.createElement('canvas');
@@ -26,11 +36,12 @@ window.sheet = (ts, n = 220) => {
   ts.forEach((t, x) =>
     CAST.forEach((a, i) => {
       const now = act(i, t),
+        flip = now.flip ?? !!a.flip,
         h = (n * (4.2 - frame(a).y0)) / 4.5;
       c.save();
-      c.translate((x + (a.flip ? 1 : 0)) * n, (i * 1.15 + 0.15) * n - (now.lift * n) / 4.5);
-      if (a.flip) c.scale(-1, 1);
-      c.drawImage(paint(a, now, 640), 0, 0, n * 0.8, h);
+      c.translate((x + (flip ? 1 : 0)) * n, (i * 1.15 + 0.15) * n - (now.lift * n) / 4.5);
+      if (flip) c.scale(-1, 1);
+      c.drawImage(paint({ ...a, flip }, now, 640), 0, 0, n * 0.8, h);
       c.restore();
     }),
   );

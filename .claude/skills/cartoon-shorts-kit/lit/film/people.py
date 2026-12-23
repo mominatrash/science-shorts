@@ -24,6 +24,24 @@ def stand(actor, eye, jump=0):
     return p, right * (-1 if actor['flip'] else 1), front
 
 
+def now(cast, frame, i):
+    """an actor as he is in this frame: who walks has another place, who turns another side"""
+    place = (cast.get('place') or [[None] * 99] * (frame + 1))[frame][i]
+    return cast['actors'][i] if place is None else {**cast['actors'][i], 'p': place[0], 'flip': place[1]}
+
+
+def light_at(cast, lights, sun_colour, i, at):
+    """The light on somebody who has left his place in the still: the smooth part between those measured near by, the
+    full sun; how much of the sun reaches him is asked for every point of his figure."""
+    q = np.array([[a['p'][0], a['p'][2]] for a in cast['actors']], float)
+    near = 1 / (((q - [at[0], at[2]]) ** 2).sum(1) + 0.05)
+    near[i] *= 2
+    x = np.array(lights, float)
+    x = (x * (near / near.sum())[:, None, None]).sum(0)
+    x[-1] = sun_colour
+    return x
+
+
 def relief(alpha):
     """a card is flat, its light is not: a relief blown up from the drawing's own outline"""
     n = 512
@@ -44,7 +62,7 @@ def relief(alpha):
 class Person:
     """one actor in one frame: the lit drawing and where it stands"""
 
-    def __init__(self, image, actor, light, sun, eye, jump):
+    def __init__(self, image, actor, light, sun, eye, jump, reach=None):
         n = image.shape[0]
         self.k, self.low = actor['k'], actor['y0']
         self.alpha = cv2.multiply(image[..., 3], 1 / 255.0, dtype=cv2.CV_32F)
@@ -53,6 +71,12 @@ class Person:
         r = relief(self.alpha)
         normal = r[..., :1] * self.right + r[..., 1:2] * np.array([0, 1, 0], np.float32) + r[..., 2:] * self.front
         basis = np.concatenate([harmonics(normal), np.maximum(normal @ sun, 0)[..., None]], -1).astype(np.float32)
+        if reach is not None:  # shade of posts, bars and roof runs over whoever walks through it
+            m = 128
+            v, u = (np.mgrid[0:m, 0:m] + 0.5) / m
+            x, y = (LEFT + u * (RIGHT - LEFT)) * self.k, (TOP - v * (TOP - self.low)) * self.k
+            spots = self.at + x[..., None] * self.right + y[..., None] * np.array([0, 1, 0]) + 0.03 * self.front
+            basis[..., -1] *= cv2.resize(reach(spots.astype(np.float32)), basis.shape[1::-1], interpolation=cv2.INTER_LINEAR)
         lit = np.maximum(basis @ np.array(light, np.float32), 0) * 0.97 * actor['dim']
         self.rgb = cv2.LUT(image[..., 2::-1], LINEAR) * cv2.resize(lit, (n, n), interpolation=cv2.INTER_LINEAR)
         s = max(96, n // 4)
@@ -96,11 +120,15 @@ class Person:
         return picture * (1 - r[..., 3:] * front) + r[..., :3] * gain * front
 
 
-def people_of(frame, cam, folder, cast, lights, sun):
+def people_of(frame, cam, folder, cast, lights, sun, reach=None):
     out = []
-    for i, actor in enumerate(cast['actors']):
+    walks = reach is not None and any(p for row in cast.get('place') or [] for p in row)
+    strongest = np.max([x[-1] for x in lights], 0)
+    for i in range(len(cast['actors'])):
+        actor = now(cast, frame, i)
         image = cv2.imread(f'{folder}cast/{i}_{frame}.png', cv2.IMREAD_UNCHANGED)
-        out.append(Person(image, actor, lights[i], sun, eye_of(cam), cast['lift'][frame][i]))
+        light = light_at(cast, lights, strongest, i, actor['p']) if walks else lights[i]
+        out.append(Person(image, actor, light, sun, eye_of(cam), cast['lift'][frame][i], reach if walks else None))
     return out
 
 
@@ -149,7 +177,8 @@ def sizes(folder, cams, w, h, cast):
         up = np.cross(right, forward)
         zoom = h / 2 / np.tan(np.radians(q['fov'] / 2))
         row = []
-        for i, a in enumerate(cast['actors']):
+        for i in range(len(cast['actors'])):
+            a = now(cast, f, i)
             p, x, _ = stand(a, eye, cast['lift'][f][i])
             spots = [p + np.array([0, b * a['k'], 0]) + c * a['k'] * x for c in (-1.2, 0, 1.2) for b in (max(0, a['y0']), 2, 2.9, 4)]
             c = np.array(spots) - eye

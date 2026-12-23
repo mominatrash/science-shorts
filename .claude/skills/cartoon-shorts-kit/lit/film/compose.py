@@ -46,7 +46,8 @@ class Film:
         d, eye, fov, t = rays(cam, self.w, self.h), eye_of(cam), self.cams[f]['fov'], f / self.conf['film']['fps']
         points = (eye + d * dist[..., None]).astype(np.float32)
         light, unseen = self.world.light(cam, fov, points, dist, cover)
-        crowd = people_.people_of(f, cam, self.folder, self.cast, self.lights, self.sun)
+        reach = lambda q: light_.sunlit(q, self.folder)
+        crowd = people_.people_of(f, cam, self.folder, self.cast, self.lights, self.sun, reach)
         n = unit(normal)
         x = light * (colour + 0.05) * self.cast_shadows(points, n, cover, crowd)
         x = self.lacquer(x, light, points, normal, n, d, cover, lacquer, dist, crowd)
