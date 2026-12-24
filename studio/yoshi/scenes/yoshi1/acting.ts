@@ -27,18 +27,14 @@ const YO: Way = [
   [4.15, -0.45, 0, 25.42],
   [4.62, SX, 0, SZ],
 ];
-/** beside Yoshi, a moment later than he */
-const beside = (dx: number, z: number, late: number, share = 1): Way =>
-  YO.slice(1).map(([t, x]) => [t + late, x * share + dx, 0, z]);
-const THIN: Way = [[-0.5, -2.15, 0, 25.1], [0.75, -0.9, 0, 25.5], ...beside(-0.9, 25.5, 0.1)];
+const THIN: Way = [[-0.5, -2.15, 0, 25.1], [0.75, -0.9, 0, 25.5], [1.4, -0.9, 0, 25.5], [2.35, -0.35, 0, 25.5], [3.3, -0.35, 0, 25.5], [4.15, -1.35, 0, 25.5], [4.35, -1.35, 0, 25.5], [4.8, -0.9, 0, 25.5]];
 const YOUNG: Way = [
-  [-0.4, 2.1, 0, 24.7],
-  [0.8, 1.0, 0, 24.95],
-  ...beside(1.0, 24.95, 0.14, 0.8),
-  [5.25, 1.0, 0, 24.95],
+  [-0.4, 2.3, 0, 24.7],
+  [0.8, 1.42, 0, 24.95],
+  [5.25, 1.42, 0, 24.95],
   [6.2, 0.62, 0, 26.5],
 ];
-const CAREFUL: Way = [[-0.5, 0.66, 0, 21.9], [0.95, 0.47, 0, 24.05], ...beside(0.47, 24.05, 0.2, 0.62)];
+const CAREFUL: Way = [[-0.5, 0.7, 0, 21.9], [0.95, 0.74, 0, 24.05]];
 const CHIEF: Way = [
   [-0.4, -1.0, 0, 21.9],
   [0.62, -0.42, 0, 23.5],
@@ -121,7 +117,8 @@ function cell(i: number, t: number): Now {
     P.bendR = 1;
     P.handL = [0.5, 1.78];
     P.bendL = -1;
-    stride(P, s, k, { arms: 0, flip: n.flip, eye: eyeAt(t) });
+    stride(P, s, k, { arms: [1, 0], flip: n.flip, eye: eyeAt(t) });
+    if (t > 9.4 && t < 12) P.yaw = Math.max(P.yaw ?? 0, 0.62); // he faces the door
     P.hip = [P.hip[0] - 0.1 * down, P.hip[1] - 0.5 * down];
     P.lean += 0.42 * down;
     P.footR = mix2(P.footR, [-0.6, 0], down);

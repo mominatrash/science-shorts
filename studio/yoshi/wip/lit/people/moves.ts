@@ -44,6 +44,7 @@ export const blend = (a: Pose, b: Pose, k: number): Pose => {
     turnR: n(a.turnR, b.turnR, -0.8),
     turnL: n(a.turnL, b.turnL, 0.8),
     head: { dx: mix(A.dx, B.dx, k), dy: mix(A.dy, B.dy, k), tilt: mix(A.tilt, B.tilt, k) },
+    yaw: mix(a.yaw ?? 0, b.yaw ?? 0, k),
     sits: mix(a.sits ?? 0, b.sits ?? 0, k),
     thigh: (k > 0.5 ? b : a).thigh ?? (b.thigh ?? a.thigh),
     shin: (k > 0.5 ? b : a).shin,
@@ -103,9 +104,9 @@ export const GAITS = {
 /**
  * Puts a walking pose over P. The phase comes from the distance walked, so a standing foot stays where it stands. Seen from
  * `eye` (the camera): who crosses the picture swings his legs from side to side, who comes towards us lifts one foot after
- * the other. arms: 0 when the hands are busy, 1 when they swing. flip: the card is mirrored.
+ * the other. arms: 0 when the hands are busy, 1 when they swing, [right, left] for one of them. flip: the card is mirrored.
  */
-export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typeof GAITS, arms = 1, flip = false, eye = undefined as V3 | undefined } = {}) {
+export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typeof GAITS, arms = 1 as number | [number, number], flip = false, eye = undefined as V3 | undefined } = {}) {
   const on = ramp(s.speed, 0.1, 0.55);
   if (on <= 0) return P;
   const g = GAITS[gait],
@@ -142,6 +143,7 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
   const turn = go * (toward < 0 ? Math.max(0.6, sd) : Math.min(0.97, 1.15 * sd)); // feet point where he goes
   P.turnR = mix(P.turnR ?? -0.8, turn - 0.2 * (1 - sd), on);
   P.turnL = mix(P.turnL ?? 0.8, turn + 0.2 * (1 - sd), on);
+  P.yaw = mix(P.yaw ?? 0, go * ramp(sd, 0.15, 0.75), on); // he looks where he goes: only crabs walk sideways
   const knee = -go * (0.14 + 0.86 * sd);
   P.kneeR = mix(P.kneeR ?? -1, knee, on);
   P.kneeL = mix(P.kneeL ?? -1, knee, on);
@@ -150,19 +152,22 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
     bob = gait === 'run' ? 0.09 * Math.cos(beat * (phase - 0.44)) - 0.06 : -((A * A) / 4.4) * (1 + Math.cos(beat * (phase - 0.03)));
   P.hip = [x, P.hip[1] + on * (bob + g.tall)];
   P.lean += on * go * g.lean * (0.3 + 0.7 * sd);
-  if (arms > 0 && g.arm > 0) {
+  const [armR, armL] = typeof arms === 'number' ? [arms, arms] : arms; // one hand may be busy: [right, left]
+  if (armR + armL > 0 && g.arm > 0) {
     // each arm goes with the leg of the other side; a runner carries his bent
-    const w = on * arms,
-      run = gait === 'run',
+    const run = gait === 'run',
       top = P.hip[1] + 0.88,
       long = run ? 0.74 : 1.0,
       swing = (own: number, ph: number): P2 => {
         const a = (run ? 0.95 : 0.5) * Math.cos(2 * Math.PI * (ph + 0.02)) + (run ? 0.35 : 0.06);
-        return [x + own * (0.3 + 0.16 * (1 - sd)) + go * sd * long * Math.sin(a) + P.lean * 0.8, top - long * Math.cos(a)];
+        return [x + own * (0.3 + 0.16 * (1 - sd)) * (1 - 0.6 * sd) + go * sd * long * Math.sin(a) + P.lean * 0.8, top - long * Math.cos(a)];
       };
-    P.handR = mix2(P.handR, swing(-1, phase + 0.5), w);
-    P.handL = mix2(P.handL, swing(1, phase), w);
-    if (w > 0.5 && sd > 0.45) [P.bendR, P.bendL] = [go, go]; // elbows point back
+    P.handR = mix2(P.handR, swing(-1, phase + 0.5), on * armR);
+    P.handL = mix2(P.handL, swing(1, phase), on * armL);
+    if (on > 0.5 && sd > 0.45) {
+      if (armR > 0.5) P.bendR = go; // elbows point back
+      if (armL > 0.5) P.bendL = go;
+    }
   }
   P.head = { ...P.head, dy: (P.head?.dy ?? 0) - on * 0.03 * Math.cos(beat * phase - 0.9), dx: (P.head?.dx ?? 0) + on * go * sd * 0.03, tilt: (P.head?.tilt ?? 0) - on * go * g.lean * 0.5 * sd };
   return P;

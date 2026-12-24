@@ -9,7 +9,7 @@ import { lin } from '../../engine/kit.js';
 export const CELL = { x0: 2.46, x1: 6.3, z0: 22.3, z1: 25.7, h: 3.2 },
   DOOR = 24,
   WINDOW = { z0: 23.35, z1: 24.75, y0: 1.4, y1: 2.5 },
-  SLOT = { y: 0.6, w: 0.52, h: 0.24, torn: 0.36 },
+  SLOT = { y: 0.6, w: 0.52, h: 0.24, torn: 0.43 },
   IRONS = [4.42, 0, 24.42],
   BOWL = [3.5, 23.45],
   BED = { x: 5.72, z: 23.75, h: 0.42 };

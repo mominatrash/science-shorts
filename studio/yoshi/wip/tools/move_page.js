@@ -5,7 +5,7 @@ const lev=(w,t)=>{if(t<=w[0][0])return w[0][1];for(let i=1;i<w.length;i++)if(t<w
 const lit=(tint)=>new THREE.ShaderMaterial({side:2,uniforms:{map:{value:null},nm:{value:null},tint:{value:new THREE.Color(tint)},n:{value:0},gp:{value:Array.from({length:8},()=>new THREE.Vector3())},gc:{value:Array.from({length:8},()=>new THREE.Vector3())}},
  vertexShader:'varying vec2 q;varying vec3 w,X,Z;void main(){q=uv;mat3 m=mat3(modelMatrix);X=normalize(m*vec3(1,0,0));Z=normalize(m*vec3(0,0,1));vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
  fragmentShader:'uniform sampler2D map,nm;uniform vec3 tint,gp[8],gc[8];uniform int n;varying vec2 q;varying vec3 w,X,Z;void main(){vec4 a=texture2D(map,q);if(a.a<.5)discard;vec3 e=texture2D(nm,q).xyz*2.-1.;vec3 N=normalize(X*e.x+vec3(0,1,0)*e.y+Z*e.z);vec3 l=tint;for(int i=0;i<8;i++){if(i>=n)break;vec3 d=gp[i]-w;float r=dot(d,d);l+=gc[i]*2.2/(r+.25)*max(0.,dot(N,d)/sqrt(r)*.8+.2);}vec3 c=a.rgb*l;c=c/(1.+max(vec3(0.),c-.75)*.8);gl_FragColor=vec4(pow(min(c,1.),vec3(1./2.2)),1.);}'});
-const camp=A.T0===45;
+const camp=A.T0===44.15;
 window.prep=async(o)=>{conf=o;({s,c}=await build({...o,nocast:1,bare:1,fine:3}));
  r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(o.W,o.H);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;r.toneMapping=THREE.NeutralToneMapping;r.toneMappingExposure=o.night?1.5:2;
  const a=o.sun.azimuth*Math.PI/180,e=o.sun.elevation*Math.PI/180,D=new THREE.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));

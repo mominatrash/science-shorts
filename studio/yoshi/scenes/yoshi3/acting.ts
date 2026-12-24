@@ -7,7 +7,7 @@ import { CAST } from './actors';
 
 export const FPS = 30,
   T0 = 28.2,
-  LEN = 13.65;
+  LEN = 13.55;
 const DRIPS = [28.5, 28.92, 29.36, 29.78, 30.12, 39.12, 39.5, 39.88];
 
 export function act(i: number, s: number): Now {
