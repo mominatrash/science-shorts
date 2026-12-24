@@ -24,6 +24,10 @@ REAL = {
     'latch': ('door_open', 0, 0.5), 'slide': ('door_open', 0.35, 0.7), 'bowl': ('plate', 5.15, 0.5), 'bowl_b': ('plate', 12.35, 0.5),
     'iron': ('iron_thud', 0, 0.78), 'snap': ('metal_fold', 0, 0.5), 'crack': ('can_crunch', 0, 0.16), 'knock': ('knock', 0, 0.3), 'tick': ('pencil_tap', 0, 0.2),
     'buckle': ('buckle', 5.0, 0.5), 'whoosh': ('whoosh', 0, 0.74),
+    'drop_0': ('drop_1', 0.07, 0.4), 'drop_1': ('drop_2', 0.11, 0.4), 'drop_2': ('drop_3', 0.29, 0.1), 'sip': ('sip', 2.4, 1.5), 'salt': ('salt', 4.5, 1.0),
+    'fizz': ('fizz', 0.9, 1.75), 'snow_0': ('snow_steps', 2.03, 0.3), 'snow_1': ('snow_steps', 2.86, 0.3), 'snow_2': ('snow_steps', 3.76, 0.3), 'snow_3': ('snow_steps', 4.64, 0.3),
+    'snow_pat': ('snow_pat', 0, 0.45), 'fall': ('body_fall', 0.24, 0.5), 'twig': ('twig', 0.165, 0.2), 'cloth': ('cloth', 0, 0.55), 'joint': ('knuckles', 0.17, 0.25),
+    'bolt': ('bolt', 0.57, 0.6), 'hatch': ('hatch', 0.59, 1.0),
 }
 
 
@@ -89,7 +93,7 @@ for n, s in enumerate(json.load(open(sys.argv[2]))):
     vary = 1 + 0.12 * (rng.random() - 0.5)
     hard = -21 + 4 * min(1, s['speed'] / 4) - 3 * rng.random()
     if snow:
-        x = made.full(made.band(0.17, 700, 5200, -0.2) * np.exp(-made.time_(0.17) * 24) + 0.6 * made.crunch(0.17)[: int(0.17 * RATE)])
+        x = shape(R[f'snow_{n % 4}'], 90, 5500, vary)
         outside.put(x, s['t'], hard + (1 if s['speed'] > 3 else -4), side)
     elif barefoot:
         (hall if s['t'] < 8.4 else cell).put(shape(R['bare'], 60, 2500, vary), s['t'], hard - 1, side)
@@ -107,18 +111,19 @@ hall.put(R['chain_c'], 7.7, -16, 0.05)
 hall.put(shape(R['chain_d'], 300, 9000), 8.3, -23, 0)
 # ------------------------------------------------ 8.4-20.9 the door, the bowl, the laugh, the soup
 cell.put(shape(R['whoosh'], 100, 2500, 0.8), 8.5, -27, 0.1, 0.05, 0.1)
-cell.put(R['latch'], 10.24, -15, 0.1)  # the slot
+cell.put(shape(R['hatch'], 80, 5000, 1.15), 10.22, -17, 0.1)  # the slot
 cell.put(shape(R['bowl'], 200, 6000), 10.9, -20, 0.1)
 cell.put(shape(made.band(0.42, 500, 3000, -0.3) * made.slow(0.42, 22, 0.6), 300, 3500), 10.87, -27, 0.1, 0.05, 0.1)  # the bowl slides through
 cell.put(shape(R['latch'], 100, 5000, 0.85), 11.72, -19, 0.1)
 cell.put(shape(R['bowl_b'], 200, 5000), 14.62, -21, 0)  # he takes it
+cell.put(shape(R['sip'], 250, 6500), 16.95, -25, 0, 0.15, 0.3)  # and drinks
 cell.put(shape(R['chain_b'], 400, 8000), 14.7, -25, 0)
 cell.put(shape(R['bowl'], 300, 5000, 1.1), 18.42, -23, 0.1)
 cell.put(shape(R['chain_d'], 400, 8000), 18.62, -24, 0)
 # ------------------------------------------------ 20.9-28.2 the lamps go out, the empty cell
 for i in range(4):
-    hall.put(shape(R['latch'][: int(0.09 * RATE)], 300, 5000, 0.9), 21.95 - 0.14 * i, -17 - 1.5 * i, 0, 0.001, 0.05)
-hall.put(shape(made.band(0.5, 60, 240, -0.5) * np.exp(-made.time_(0.5) * 7), 40, 400), 21.94, -17, 0)  # and it is dark
+    hall.put(shape(R['bolt'][: int(0.16 * RATE)], 200, 4500, 0.85), 21.95 - 0.14 * i, -17 - 1.5 * i, 0, 0.001, 0.05)
+hall.put(shape(R['hatch'], 50, 700, 0.7), 21.94, -15, 0)  # and it is dark
 hall.put(shape(R['buckle'], 500, 9000), 22.3, -25, -0.1)
 cell.put(shape(R['iron'], 60, 3500), 24.62, -13, 0.1)  # the broken irons, the torn slot
 cell.put(R['chain_c'], 24.8, -18, 0.1)
@@ -126,49 +131,39 @@ cell.put(shape(R['iron'], 60, 5000, 1.25), 25.62, -17, -0.1)
 
 
 # ------------------------------------------------ 28.2-41.5 the secret
-def drop(k):
-    """a drop on wet iron: a tiny ring that slides up"""
-    t = made.time_(0.11)
-    f = 900 + 260 * k + 5200 * t
-    return made.full(np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.exp(-t * 55) + 0.25 * made.band(0.11, 1500, 6000) * np.exp(-t * 160))
-
-
 for k, t in enumerate((28.5, 28.92, 29.36, 29.78, 30.12, 39.12, 39.5, 39.88)):
-    cell.put(drop(k % 3), t + 0.3, -17, 0.15)
+    cell.put(shape(R[f'drop_{k % 3}'], 150, 7000, 1 + 0.06 * (k % 4)), t + 0.3, -17, 0.15)
 cell.put(shape(R['bowl'], 300, 5000, 1.05), 30.45, -24, -0.1)
-hiss = made.band(0.9, 3500, 11000) * made.slow(0.9, 60, 0.9) ** 2
-cell.put(hiss, 34.2, -30, 0.1, 0.1, 0.4)  # salt
-fizz = made.band(1.7, 1800, 8000) * made.slow(1.7, 38, 1.0) ** 3
-cell.put(fizz, 34.65, -29, 0.1, 0.3, 0.6)  # rust eats the iron
+cell.put(shape(R['sip'], 250, 6500, 1.05), 30.42, -26, 0, 0.1, 0.3)  # half of it he drinks
+cell.put(shape(R['salt'], 500, 8000), 34.15, -28, 0.1, 0.15, 0.4)
+cell.put(shape(R['fizz'], 300, 6500, 0.9), 34.65, -26, 0.1, 0.3, 0.6)  # rust eats the iron
 cell.put(shape(R['bowl_b'], 200, 5000), 40.44, -19, -0.2)  # down with the bowl
-cell.put(R['chain_b'], 40.66, -17, 0.05)
+cell.put(R['chain_b'], 40.66, -19, 0.05)
 cell.put(shape(R['chain_d'], 200, 9000, 1.1), 40.86, -18, 0.05)
-cell.put(shape(R['iron'], 60, 7000, 1.15), 41.06, -8, 0)  # it gives way
-cell.put(shape(R['snap'], 300, 9000), 41.06, -12, 0)
+cell.put(shape(R['iron'], 60, 7000, 1.15), 41.06, -12.5, 0)  # it gives way
+cell.put(shape(R['snap'], 300, 9000), 41.06, -15.5, 0)
 for t, db, side in ((41.3, -21, -0.3), (41.38, -23, 0.35), (41.47, -26, 0.1)):
     cell.put(shape(R['tick'], 800, 12000, 1.4), t, db, side)  # bits of iron on the floor
 # ------------------------------------------------ 41.55-44.15 the shoulders, the hole
 for t, side in ((41.81, -0.15), (42.05, 0.15)):
-    cell.put(shape(R['crack'], 150, 3500, 0.8), t, -15, side)
+    cell.put(shape(R['joint'], 150, 4000, 0.8), t, -17, side)
     cell.put(shape(R['knock'], 80, 1200, 1.2), t, -17, side)
-cell.put(shape(made.band(0.7, 300, 2600, -0.4) * made.slow(0.7, 14, 0.7), 200, 3000), 42.3, -26, 0, 0.1, 0.2)  # cloth on wood
+cell.put(shape(R['cloth'], 150, 4500, 0.8), 42.3, -23, 0, 0.1, 0.2)  # cloth on wood
 for t in (42.66, 42.8):
     cell.put(shape(R['bare'], 60, 2500, 1.1), t, -18, 0.1)
-cell.put(shape(R['boot_b'], 30, 900, 0.7), 43.14, -10, 0)  # on his belly
+cell.put(shape(R['fall'], 40, 2500), 43.0, -11, 0)  # on his belly
 cell.put(shape(R['knock'], 60, 1500, 0.8), 43.14, -15, 0)
 cell.put(shape(R['bare'], 60, 2000, 0.9), 43.27, -20, 0)
 for t in (43.68, 43.98):
     cell.put(shape(R['bare'], 60, 2500), t, -18, 0)
 # ------------------------------------------------ 44.15-49 the fire in the snow
-twig = made.full(made.crunch(0.05) + np.pad(shape(R['tick'], 700, 9000, 1.2), (0, RATE))[: int(0.05 * RATE)])
-outside.put(twig, 45.2, -11, -0.25)
+outside.put(shape(R['twig'], 200, 7000), 45.17, -14, -0.25)
 outside.put(shape(R['whoosh'], 120, 5000, 1.1), 45.95, -19, -0.1, 0.05, 0.1)  # the leap
-snowfall = made.full(made.band(0.5, 200, 3200, -0.5) * np.exp(-made.time_(0.5) * 9))
-outside.put(shape(R['boot_b'], 30, 700, 0.6), 46.4, -8, 0)  # into the snow
-outside.put(snowfall, 46.4, -13, 0)
-outside.put(shape(snowfall, 300, 4000, 1.2), 46.7, -23, 0.2)  # what flew up comes down
+outside.put(shape(R['fall'], 35, 1200, 0.9), 46.24, -10, 0)  # into the snow
+outside.put(shape(R['snow_pat'], 60, 4500, 0.75), 46.39, -13, 0)
+outside.put(shape(R['snow_pat'], 300, 4500, 1.1), 46.7, -25, 0.2, 0.05, 0.2)  # what flew up comes down
 for t in (47.16, 47.42, 47.68):
-    outside.put(shape(snowfall[: int(0.12 * RATE)], 200, 2500, 1.2), t, -24, -0.2)  # he pats the snow
+    outside.put(shape(R['snow_pat'][: int(0.2 * RATE)], 150, 3000, 1.2), t, -24, -0.2)  # he pats the snow
 outside.put(shape(R['iron'], 60, 1500, 0.75), 46.62, -30, 0.3)
 
 # ------------------------------------------------ rooms, then together with the voice
