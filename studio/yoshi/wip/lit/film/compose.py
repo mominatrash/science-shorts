@@ -54,7 +54,7 @@ class Film:
         points = (eye + d * dist[..., None]).astype(np.float32)
         keys = self.conf.get('expose')  # like an eye getting used to a dark room: [[frame, stops], ...] on top of the scene's exposure
         self.ev = self.conf['exposure'] + (float(np.interp(f, *zip(*keys))) if keys else 0)
-        light, unseen = self.world.light(cam, fov, points, dist, cover)
+        light, unseen = self.world.light(cam, fov, points, dist, cover, normal=unit(normal))
         light = self.later(self.seams(light, points, dist, cover, fov), points, dist, cover, fov)
         reach = lambda q: light_.sunlit(q, self.folder)
         lamps = lamps_.lamps_of(f, self.folder, self.conf, self.cast)

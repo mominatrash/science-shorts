@@ -239,11 +239,16 @@ export const wind: Who = {
         u = (t * (0.42 + 0.3 * q) + p) % 1,
         x = 1.3 - 2.6 * u,
         y = -1.7 + 1.5 * p + 0.55 * u * (0.5 + q) + 0.05 * Math.sin(u * 9 + i),
-        r = 0.004 + 0.006 * q;
+        r = 0.005 + 0.006 * q;
       if (y > -0.06) continue; // it has come down
+      const g = c.createRadialGradient(x, y, 0, x, y, r), // seen from close by a flake is a soft speck, not a disc
+        a = amount * Math.sin(Math.PI * u);
+      g.addColorStop(0, `rgba(255,255,255,${0.75 * a})`);
+      g.addColorStop(0.35, `rgba(250,253,255,${0.42 * a})`);
+      g.addColorStop(1, 'rgba(245,250,255,0)');
       c.beginPath();
-      c.ellipse(x, y, r * 1.6, r, 0.35, 0, 7);
-      c.fillStyle = `rgba(255,255,255,${0.9 * amount * Math.sin(Math.PI * u)})`;
+      c.arc(x, y, r, 0, 7);
+      c.fillStyle = g;
       c.fill();
     }
     for (let i = 0; i < 4; i++) {

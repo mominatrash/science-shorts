@@ -94,6 +94,48 @@ def prepare(folder, w, h, only=None):
         print('light plate', i, 'ready', flush=True)
 
 
+def relit(light, hole, seen, normal):
+    """light that was only spread into a gap is flat: there it gets the grain of a seen place of the same shape beside the gap"""
+    core = cv2.erode(hole.astype(np.uint8), np.ones((9, 9), np.uint8))
+    out = light
+    for x, y, w, h, count in cv2.connectedComponentsWithStats(cv2.dilate(core, np.ones((13, 13), np.uint8)))[2][1:]:
+        if count < 400:
+            continue
+        m = max(60, w, h) + 40
+        top, left = max(0, y - m), max(0, x - m)
+        area = np.s_[top : y + h + m, left : x + w + m]
+        q, n, known = np.maximum(light[area], 1e-4), normal[area].astype(np.float32), seen[area]
+        gap = np.zeros_like(known)
+        gap[y - top : y - top + h, x - left : x - left + w] = hole[y : y + h, x : x + w]
+        k = known.astype(np.float32)
+        rough = np.linalg.norm(n - cv2.blur(n, (31, 31)), axis=-1)
+        if k.sum() < 2000 or np.median(rough[gap]) < 0.03:  # smooth boards and walls look right as they are
+            continue
+        level = lambda a, k: cv2.GaussianBlur(a * k[..., None], (0, 0), 30) / np.maximum(cv2.GaussianBlur(k, (0, 0), 30), 1e-3)[..., None]
+        even = level(np.log(q), k)
+        ys, xs = np.nonzero(gap)
+        best, use = 0, None
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, -1), (-1, 1), (1, 1)):
+            v, u = ys + dy * (h + 6), xs + dx * (w + 6)
+            ok = (v >= 0) & (u >= 0) & (v < k.shape[0]) & (u < k.shape[1])
+            v, u = np.where(ok, v, 0), np.where(ok, u, 0)
+            ok &= known[v, u] & ((n[v, u] * n[ys, xs]).sum(-1) > 0.8)
+            if ok.mean() > best:
+                best, use = ok.mean(), (v, u, ok)
+        if best < 0.5:
+            continue
+        v, u, ok = use
+        grain, there = np.zeros_like(q), np.zeros_like(k)
+        grain[ys, xs], there[ys, xs] = np.clip(np.log(q[v, u]) - even[v, u], -1.2, 1.2) * ok[:, None], ok
+        edge = cv2.blur((gap & (there > 0)).astype(np.float32), (13, 13))  # half at its border, whole from 6 pixels on
+        inside = np.clip(2 * edge - 1, 0, 1)[..., None]
+        calm = cv2.GaussianBlur(np.log(q), (0, 0), 12)
+        new = np.exp(calm + grain)
+        out = out.copy() if out is light else out
+        out[area] = np.where(gap[..., None], out[area] * (1 - inside) + new * inside, out[area])
+    return out
+
+
 class World:
     """everything the plates know, asked point by point"""
 
@@ -115,7 +157,7 @@ class World:
                 entry = cam, z['picture'].astype(np.float32), z['distance'], z['cover'].astype(np.float32) / 255
                 self.probes.setdefault(q['probe'], []).append(entry)
 
-    def light(self, cam, fov, points, dist, cover, near=5):
+    def light(self, cam, fov, points, dist, cover, near=5, normal=None):
         """the light on every point of a frame, from the plates closest to its camera; plus the share nobody saw"""
         h, w = dist.shape
         eye, forward, tan = eye_of(cam), -cam[1][:3, 2], np.tan(np.radians(fov / 2))
@@ -174,14 +216,20 @@ class World:
         k = (weight / np.maximum(whole, 1e-15))[:, None]
         first = total / np.maximum(weight, 1e-15)[:, None] * k + even / np.maximum(level_, 1e-15)[:, None] * (1 - k)
         had, known = weight > 0, sure.copy()
-        total[:], weight[:] = 0, 0
+        total[:], weight[:], sure[:] = 0, 0, 0
+        good = trust > 0.5
         for i in order[near:]:
             missing = np.flatnonzero((known < 0.999) & (weight < 1e-4))
             if len(missing) < 300:
                 break
             add(i, 0.02, missing)
-        k = np.where(weight > np.where(had, 1e-5, 1e-12), np.where(had, known, 0), had).astype(np.float32)
-        total = first * k[:, None] + total / np.maximum(weight, 1e-15)[:, None] * (1 - k)[:, None]
+        # step by step, too, from the border of those farther plates inwards; and seen from far off, at a low angle, snow and boards
+        # look brighter or darker than they are: what a near plate saw well keeps its measure
+        k = np.where(weight > np.where(had, 1e-5, 1e-12), np.where(had, 1 - (1 - known) * sure, 0), had).astype(np.float32)
+        far = total / np.maximum(weight, 1e-15)[:, None]
+        g = far.sum(1) / np.maximum(first.sum(1), 1e-6)
+        far = np.where((had & good)[:, None], far * (np.clip(g, 0.75, 1.33) / np.maximum(g, 1e-6))[:, None], far)
+        total = first * k[:, None] + far * (1 - k)[:, None]
         weight = np.where(had | (weight > 1e-12), 1, 0).astype(np.float32)
         s, g = np.zeros((h, w, 3), np.float32), np.zeros((h, w), np.float32)
         s[solid], g[solid] = total, weight
@@ -203,6 +251,9 @@ class World:
                 fill = back(blur(mean) / np.maximum(known, 1e-6)[..., None])
                 m = (g < 1e-4) & (back(known) > 0.02)
                 s[m], g[m] = fill[m], 1
+            if normal is not None:
+                s = relit(s / np.maximum(g, 1e-6)[..., None], hole & solid, solid & ~hole, normal)
+                g = np.ones_like(g)
         return s / np.maximum(g, 1e-6)[..., None], float((hole & solid).mean())
 
     def sky_around(self, d):
