@@ -49,9 +49,9 @@
   "seconds": 2.15
  },
  "light": {
-  "w": 648,
-  "h": 1152,
-  "samples": 4,
+  "w": 864,
+  "h": 1536,
+  "samples": 14,
   "textures": 1280,
   "points": true,
   "plates": 8,

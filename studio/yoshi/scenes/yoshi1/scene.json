@@ -50,9 +50,9 @@
   "seconds": 20.9
  },
  "light": {
-  "w": 648,
-  "h": 1152,
-  "samples": 4,
+  "w": 864,
+  "h": 1536,
+  "samples": 14,
   "textures": 1280,
   "points": true,
   "plates": 30,
@@ -334,7 +334,7 @@
    ],
    "fov": 100,
    "roll": 0,
-   "spp": 5,
+   "spp": 12,
    "probe": "water"
   },
   {
@@ -350,7 +350,7 @@
    ],
    "fov": 100,
    "roll": 0,
-   "spp": 5,
+   "spp": 12,
    "probe": "water"
   }
  ],
