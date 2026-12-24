@@ -89,7 +89,7 @@ const steps = {
     await draw(work, numbers);
     say('people drawn');
     const crew = [0, 1].map(() => {
-      const p = spawn(PYTHON, [path.join(KIT, 'film/compose.py'), work, 'frames', numbers.join(','), '--wait'], env(2));
+      const p = spawn(PYTHON, [path.join(KIT, 'film/compose.py'), work, 'frames', numbers.join(','), '--wait', '--tidy'], env(2));
       return { p, done: new Promise((ok, no) => p.on('exit', (c) => (c === 0 ? ok() : no(new Error('a worker stopped: see above'))))) };
     });
     try {

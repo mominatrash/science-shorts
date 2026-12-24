@@ -114,7 +114,7 @@ window.fast = async (ids) => {
               glslVersion: THREE.GLSL3,
               side: 2,
               vertexColors: !!a.vertexColors,
-              defines: { ...(nm ? { NM: 1 } : {}), ...(a.map ? { MP: 1 } : {}), ...(a.userData.rust ? { RU: 1 } : {}) },
+              defines: { ...(nm ? { NM: 1 } : {}), ...(a.map ? { MP: 1 } : {}), ...(a.userData.rust ? { RU: 1 } : {}), ...(a.userData.fresh ? { FR: 1 } : {}) },
               uniforms: {
                 mp: { value: a.map },
                 ru: { value: a.userData.rust?.map ?? null },
@@ -131,7 +131,7 @@ window.fast = async (ids) => {
               vertexShader:
                 'out vec3 n,wp,vc;out vec2 q,q0,qm;out vec3 T,B;uniform mat3 mu;\n#ifdef NM\nin vec4 tangent;uniform mat3 u;\n#endif\nvoid main(){mat3 m=mat3(modelMatrix);n=m*normal;q0=uv;qm=(mu*vec3(uv,1.)).xy;vc=vec3(1.);\n#ifdef USE_COLOR_ALPHA\nvc=color.rgb;\n#elif defined(USE_COLOR)\nvc=color;\n#endif\nwp=(modelMatrix*vec4(position,1.)).xyz;\n#ifdef NM\nT=m*tangent.xyz;B=cross(n,T)*tangent.w;q=(u*vec3(uv,1.)).xy;\n#endif\ngl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
               fragmentShader:
-                'layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;uniform sampler2D mp;uniform vec3 cl;uniform float ca,k,pt;\n#ifdef RU\nuniform sampler2D ru;uniform float rk,rs;\n#endif\nin vec3 n,wp,vc;in vec2 q,q0,qm;in vec3 T,B;uniform sampler2D t;void main(){vec3 c=cl*vc;\n#ifdef MP\nvec4 z=texture(mp,qm);if(ca>.5&&z.a<.5)discard;c*=z.rgb;\n#endif\nvec3 N=normalize(n);\n#ifdef RU\nvec3 g=abs(N);vec2 rq=g.x>g.y&&g.x>g.z?wp.zy:g.y>g.z?wp.xz:wp.xy;vec4 rz=texture(ru,rq*rs);float rm=smoothstep(rz.a-.09,rz.a+.03,rk*1.18-.04);c=mix(c,rz.rgb*rz.rgb*.9,rm);\n#endif\n#ifdef NM\nvec3 e=texture(t,q).xyz*2.-1.;e.xy*=k;N=normalize(T*e.x+B*e.y+N*e.z);\n#endif\nif(dot(N,cameraPosition-wp)<0.&&pt>.5)N=-N;float la=pt>.5?1.:.5;\n#ifdef RU\nif(pt>.5)la=1.-.5*rm;\n#endif\no0=vec4(sqrt(clamp(c,0.,1.)),la);o1=vec4(N,distance(wp,cameraPosition));}',
+                'layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;uniform sampler2D mp;uniform vec3 cl;uniform float ca,k,pt;\n#ifdef RU\nuniform sampler2D ru;uniform float rk,rs;\n#endif\nin vec3 n,wp,vc;in vec2 q,q0,qm;in vec3 T,B;uniform sampler2D t;void main(){vec3 c=cl*vc;\n#ifdef MP\nvec4 z=texture(mp,qm);if(ca>.5&&z.a<.5)discard;c*=z.rgb;\n#endif\nvec3 N=normalize(n);\n#ifdef RU\nvec3 g=abs(N);vec2 rq=g.x>g.y&&g.x>g.z?wp.zy:g.y>g.z?wp.xz:wp.xy;vec4 rz=texture(ru,rq*rs);float rm=smoothstep(rz.a-.09,rz.a+.03,rk*1.18-.04);c=mix(c,rz.rgb*rz.rgb*.9,rm);\n#endif\n#ifdef NM\nvec3 e=texture(t,q).xyz*2.-1.;e.xy*=k;N=normalize(T*e.x+B*e.y+N*e.z);\n#endif\nif(dot(N,cameraPosition-wp)<0.&&pt>.5)N=-N;\n#ifdef FR\nc*=1.3*(.3+.5*max(dot(N,vec3(.47,.83,.3)),0.)+.35*max(dot(N,vec3(-.55,.73,.4)),0.));\n#endif\nfloat la=pt>.5?1.:.5;\n#ifdef RU\nif(pt>.5)la=1.-.5*rm;\n#endif\no0=vec4(sqrt(clamp(c,0.,1.)),la);o1=vec4(N,distance(wp,cameraPosition));}',
             }),
           );
         return mm.get(k);

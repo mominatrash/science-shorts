@@ -49,12 +49,12 @@
   "seconds": 13.55
  },
  "light": {
-  "w": 864,
-  "h": 1536,
-  "samples": 8,
+  "w": 648,
+  "h": 1152,
+  "samples": 4,
   "textures": 1280,
   "points": true,
-  "plates": 22,
+  "plates": 14,
   "steady": false
  },
  "set": {
@@ -392,7 +392,7 @@
    ],
    "fov": 122,
    "roll": 0,
-   "spp": 6,
+   "spp": 5,
    "probe": "car"
   },
   {
@@ -408,7 +408,7 @@
    ],
    "fov": 122,
    "roll": 0,
-   "spp": 6,
+   "spp": 5,
    "probe": "car"
   },
   {
@@ -424,7 +424,7 @@
    ],
    "fov": 122,
    "roll": 0,
-   "spp": 6,
+   "spp": 5,
    "probe": "car"
   },
   {
@@ -440,7 +440,7 @@
    ],
    "fov": 122,
    "roll": 0,
-   "spp": 6,
+   "spp": 5,
    "probe": "car"
   },
   {
@@ -456,7 +456,7 @@
    ],
    "fov": 122,
    "roll": 0,
-   "spp": 6,
+   "spp": 5,
    "probe": "car"
   }
  ],
@@ -474,5 +474,6 @@
    24.8
   ]
  ],
- "warm": 1
+ "warm": 1,
+ "late": 1
 }

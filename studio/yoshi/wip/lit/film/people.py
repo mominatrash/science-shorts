@@ -140,8 +140,11 @@ class Person:
         a = self.small[..., 3]
         s = a.shape[0]
         u, v = self.pixel(points + (lamp - points) * t[..., None].astype(np.float32), s)
-        soft = cv2.GaussianBlur(a, (0, 0), max(1.0, s / 90, s * size / 12))
-        return remap(soft, u, v, cv2.INTER_LINEAR, borderValue=0) * ((t > 0.02) & (t < 0.98))
+        room = s // 3  # beside the card: a soft shadow is wider than the figure
+        a = cv2.copyMakeBorder(a, room, room, room, room, cv2.BORDER_CONSTANT, value=0)
+        look = lambda width: remap(cv2.GaussianBlur(a, (0, 0), max(1.0, s / 90, min(width, s / 9))), u + room, v + room, cv2.INTER_LINEAR, borderValue=0)
+        far = np.clip(np.abs(other / side), 0, 1)  # a large lamp: soft on what stands well behind him
+        return (look(s * size / 12) * (1 - far) + look(s * size / 24 / self.k) * far) * ((t > 0.02) & (t < 0.98))
 
     def covers(self, points, normal):
         """how much of the light from all round this person keeps from the points: the soft dark patch under feet, beside a leg"""

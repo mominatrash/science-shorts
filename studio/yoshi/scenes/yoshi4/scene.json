@@ -49,12 +49,12 @@
   "seconds": 0.95
  },
  "light": {
-  "w": 864,
-  "h": 1536,
-  "samples": 8,
+  "w": 648,
+  "h": 1152,
+  "samples": 4,
   "textures": 1280,
   "points": true,
-  "plates": 6,
+  "plates": 4,
   "steady": true
  },
  "set": {

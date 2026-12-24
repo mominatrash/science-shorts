@@ -74,6 +74,7 @@ export async function raster(work, ids, note = () => {}, { folder = 'film', part
     lamps = part === 1 ? lampsOf(work) : null, // a small picture is for choosing the light plates only
     size = w * h * 8,
     good = (i) =>
+      (part === 1 && fs.existsSync(path.join(work, 'frames', String(i).padStart(4, '0') + '.png'))) || // done and tidied away
       ['a8', 'json'].every((e) => fs.existsSync(`${out}/${i}.${e}`)) &&
       fs.existsSync(`${out}/${i}.n16`) &&
       fs.statSync(`${out}/${i}.n16`).size === size;

@@ -268,6 +268,7 @@ export async function cell(add, T, B, W, m, o) {
         clear = M({ vertexColors: true, roughness: 0.12, clearcoat: 0.6, clearcoatRoughness: 0.05 }),
         q = rnd(23),
         TOP_ = 0.049;
+      salt.userData.fresh = clear.userData.fresh = 1; // no light plate knows them: they shade themselves
       wet.name = clear.name = 'paint'; // what is wet, and the faces of crystals, have a mirror
       const grow = (g, m, at, from, to, gone) => {
         const e = add(prep(g), m);
@@ -370,7 +371,7 @@ export async function cell(add, T, B, W, m, o) {
           const u = Math.hypot(X, Z) / r,
             c = ss(-0.2, 0.9, (X * 0.6 + Z * 0.5) / r);
           const rim = 1 - 0.6 * ss(0.8, 1, u); // thin at the edge: the dark iron shows through
-          return [(0.05 + 0.24 * c) * rim, (0.018 + 0.1 * c) * rim, (0.005 + 0.018 * c) * rim];
+          return [(0.1 + 0.34 * c) * rim, (0.036 + 0.155 * c) * rim, (0.008 + 0.028 * c) * rim];
         });
         const came = o.wet[0] + ((k * 0.618) % 1) * (o.wet[1] - o.wet[0]),
           dry = o.salt[0] + 0.1 + 0.45 * span * ((k * 0.38) % 1);
@@ -438,7 +439,9 @@ export async function cell(add, T, B, W, m, o) {
           crystal(e, L, [s.x * Math.cos(c) * R + v.x * Math.sin(c) * R - up.x * sink, s.y * Math.cos(c) * R + v.y * Math.sin(c) * R - up.y * sink, s.z * Math.cos(c) * R + v.z * Math.sin(c) * R - up.z * sink], [q() * 3, q() * 3, q() * 3]);
         }
         const from = o.salt[0] + 0.15 + 0.5 * span * q();
-        grow(many(L), clear, [ix + p.x, 0.165 + p.y, iz + p.z], from, from + 0.4 * span);
+        const turned = (a + 12.5664) % 6.2832,
+          lost = o.snap && (turned < 1.2 || turned > 5.7); // on the piece of the ring that breaks out
+        grow(many(L), clear, [ix + p.x, 0.165 + p.y, iz + p.z], from, from + 0.4 * span, lost ? [o.snap, o.snap + 0.02] : undefined);
       }
     }
   }

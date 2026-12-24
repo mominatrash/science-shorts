@@ -60,7 +60,8 @@ class Film:
         if self.points:
             light = self.under_people(light, points, n, cover, dist, lamps, crowd)
         light = lamps_.shine(light.astype(np.float32), points, n, cover > 0.3, lamps, crowd)
-        x = light * (colour + 0.05)
+        # the plates' light is meant for colour + 0.05; a lacquered thing that no plate has seen is as black as it is
+        x = light * (colour + (0.05 * (1 - 0.8 * lacquer[..., None]) if self.conf.get('late') else 0.05))
         if not self.points:
             x = x * self.cast_shadows(points, n, cover, crowd)
         x = self.lacquer(x, light, points, normal, n, d, cover, lacquer, dist, crowd)
@@ -101,7 +102,8 @@ class Film:
                 continue
             near = (z > 0) & (np.linalg.norm(p - q.at - np.array([0, 1.2 * q.k, 0], np.float32), axis=-1) < 5 * q.k)
             if near.any():
-                open_[near] *= 1 - q.covers(p[near][None], m[near][None])[0]
+                fade = np.clip(2.5 - 0.5 * np.linalg.norm(p[near] - q.at - np.array([0, 1.2 * q.k, 0], np.float32), axis=-1) / q.k, 0, 1)
+                open_[near] *= 1 - fade * q.covers(p[near][None], m[near][None])[0]
         # from the small picture to the large one without crossing an edge
         total, weight = np.zeros(dist.shape, np.float32), np.full(dist.shape, 1e-4, np.float32)
         yy, xx = np.mgrid[0 : self.h, 0 : self.w].astype(np.float32)
@@ -341,6 +343,9 @@ class Film:
                 t = time.time()
                 unseen = self.frame(f, name + '.part.png')
                 os.replace(name + '.part.png', name + '.png')
+                if '--tidy' in options:  # this picture's own raster files, 25 MB
+                    for e in ('.a8', '.n16'):
+                        os.remove(f'{self.folder}{f}{e}')
                 todo.remove(f)
                 print(f'frame {f}: {time.time() - t:.1f} s, without light of its own {100 * unseen:.2f}%', flush=True)
             if todo:

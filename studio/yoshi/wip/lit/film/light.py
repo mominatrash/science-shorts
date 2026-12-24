@@ -90,7 +90,7 @@ class World:
 
     def __init__(self, folder):
         self.folder = folder
-        self.plates, self.probes = [], {}
+        self.plates, self.outlines, self.probes = [], [], {}
         self.sky = sky.Window(folder + 'sky.npz')
         self.around = np.load(folder + '../pub/sky.npy').astype(np.float32)
         for i, q in enumerate(json.load(open(folder + 'plates.json'))):
@@ -98,6 +98,10 @@ class World:
                 continue
             z, cam = np.load(f'{folder}L{i}.npz'), camera(f'{folder}L{i}.json')
             self.plates.append((cam, z['light'].astype(np.float32), z['distance'], q))
+            # beside an outline a plate's pixels hold some of both sides: 1 over the distance is straight on every plane
+            near = np.where(z['distance'] > 0, 1 / np.maximum(z['distance'], 1e-3), 0).astype(np.float32)
+            bend = np.maximum(np.abs(cv2.filter2D(near, -1, np.float32([[1, -2, 1]]))), np.abs(cv2.filter2D(near, -1, np.float32([[1], [-2], [1]]))))
+            self.outlines.append(cv2.dilate((bend > 0.03 * near + 1e-5).astype(np.uint8), np.ones((3, 3), np.uint8)))
             if q.get('probe'):
                 entry = cam, z['picture'].astype(np.float32), z['distance'], z['cover'].astype(np.float32) / 255
                 self.probes.setdefault(q['probe'], []).append(entry)
@@ -116,6 +120,7 @@ class World:
         solid = cover > 0.3
         pts, zs = points[solid].astype(np.float32), dist[solid]
         total, weight = np.zeros((len(pts), 3), np.float32), np.zeros(len(pts), np.float32)
+        sure = np.zeros(len(pts), np.float32)  # how far inside a plate's picture a point lies: 0 at the border
 
         def add(i, gain, k):
             """plate i answers for the points k that it sees"""
@@ -136,27 +141,38 @@ class World:
             if not len(k):
                 return
             coarser = far * half_height(q) / np.maximum(zs[k] * tan, 1e-3)
-            g = np.minimum(1, 1 / np.maximum(coarser, 0.3)) ** 3 * gain * np.minimum(edge / 40, 1)
+            inside = np.minimum(edge / (0.08 * cols), 1)
+            clean = 1 - 0.98 * remap(self.outlines[i], x[:, None], y[:, None], cv2.INTER_NEAREST)[:, 0].astype(np.float32)
+            g = np.minimum(1, 1 / np.maximum(coarser, 0.3)) ** 3 * gain * inside * clean
+            sure[k] = np.maximum(sure[k], inside * clean)
             source = cv2.blur(light, (2, 2)) if np.median(coarser) < 0.6 else light
             total[k] += remap(source, x[:, None], y[:, None], cv2.INTER_LINEAR)[:, 0] * g[:, None]
             weight[k] += g
 
         for i in order[:near]:
             add(i, (1 - away[i] / limit) ** 2 / away[i] ** 2, np.arange(len(pts)))
+        # near a border, and where they see nothing, the plates farther away take over step by step
+        first, had, known = total / np.maximum(weight, 1e-9)[:, None], weight > 0, sure.copy()
+        total[:], weight[:] = 0, 0
         for i in order[near:]:
-            missing = np.flatnonzero(weight < 1e-4)
+            missing = np.flatnonzero((known < 0.999) & (weight < 1e-4))
             if len(missing) < 300:
                 break
             add(i, 0.02, missing)
+        k = np.where(weight > 1e-7, np.where(had, known, 0), had).astype(np.float32)
+        total = first * k[:, None] + total / np.maximum(weight, 1e-9)[:, None] * (1 - k)[:, None]
+        weight = np.where(had | (weight > 1e-7), 1, 0).astype(np.float32)
         s, g = np.zeros((h, w, 3), np.float32), np.zeros((h, w), np.float32)
         s[solid], g[solid] = total, weight
         hole = g < 1e-4
         if hole.any():  # what nobody saw takes the light next to it
-            for width in (3, 12, 60):
-                known = cv2.GaussianBlur((g > 1e-4).astype(np.float32), (0, 0), width)
+            for width, part in ((3, 1), (12, 4), (60, 12)):  # the wide ones on a small picture: the same, many times faster
+                blur = lambda q: cv2.GaussianBlur(cv2.resize(q, (w // part, h // part), interpolation=cv2.INTER_AREA) if part > 1 else q, (0, 0), width / part)
+                back = lambda q: cv2.resize(q, (w, h), interpolation=cv2.INTER_LINEAR) if part > 1 else q
+                known = blur((g > 1e-4).astype(np.float32))
                 mean = np.where((g > 1e-4)[..., None], s / np.maximum(g, 1e-6)[..., None], 0)
-                fill = cv2.GaussianBlur(mean, (0, 0), width) / np.maximum(known, 1e-6)[..., None]
-                m = (g < 1e-4) & (known > 0.02)
+                fill = back(blur(mean) / np.maximum(known, 1e-6)[..., None])
+                m = (g < 1e-4) & (back(known) > 0.02)
                 s[m], g[m] = fill[m], 1
         return s / np.maximum(g, 1e-6)[..., None], float((hole & solid).mean())
 
