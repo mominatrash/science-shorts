@@ -7,7 +7,14 @@ mkdir -p "$F/kit" "$F/base"
 cp -r "$R/.claude/skills/cartoon-shorts-kit/lit" "$R/.claude/skills/cartoon-shorts-kit/checkers" "$R/.claude/skills/cartoon-shorts-kit/references" "$F/kit/"
 cp -r "$R/studio/yoshi/wip/lit/." "$F/kit/lit/"
 cp -r "$R/studio/yoshi/scenes/." "$F/kit/lit/scenes/"
-command -v ffmpeg > /dev/null || (sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null)
+# a package mirror can hang: two minutes, then again
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1
+for try in 1 2 3 4; do
+  command -v ffmpeg > /dev/null && break
+  sudo -E timeout -k 5 60 apt-get -qq -o Acquire::http::Timeout=15 -o DPkg::Lock::Timeout=40 update || true
+  sudo -E timeout -k 5 120 apt-get -qq -o Acquire::http::Timeout=15 -o DPkg::Lock::Timeout=40 install -y --no-install-recommends ffmpeg > /dev/null || sudo dpkg --configure -a || true
+done
+command -v ffmpeg
 cd "$F/kit/lit" && node setup.mjs "$F/base"
 for t in yoshi1 yoshi2 yoshi3 yoshi4 yoshi7 yoshi6; do
   mkdir -p "$F/$t/pub"

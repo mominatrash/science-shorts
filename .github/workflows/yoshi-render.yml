@@ -52,6 +52,7 @@ jobs:
             ~/.cache/ms-playwright
           key: yoshi-base-v1-${{ hashFiles('.claude/skills/cartoon-shorts-kit/lit/package-lock.json', '.claude/skills/cartoon-shorts-kit/lit/requirements.txt', 'studio/yoshi/wip/lit/textures/**', 'studio/yoshi/wip/lit/setup.mjs') }}
       - &machine
+        timeout-minutes: 14
         run: bash studio/yoshi/render/machine.sh $F
   plan:
     needs: base
@@ -68,7 +69,8 @@ jobs:
       - *node
       - *cache
       - *machine
-      - run: cd $F/kit/lit && node farm.mjs plan ${{ matrix.take }} $F/${{ matrix.take }}
+      - timeout-minutes: 15
+        run: cd $F/kit/lit && node farm.mjs plan ${{ matrix.take }} $F/${{ matrix.take }}
       - run: mkdir -p out/${{ matrix.take }}/film && cp $F/${{ matrix.take }}/scene.json out/${{ matrix.take }}/ && cp $F/${{ matrix.take }}/film/* out/${{ matrix.take }}/film/
       - uses: actions/upload-artifact@v4
         with:
