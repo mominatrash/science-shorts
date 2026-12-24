@@ -55,7 +55,7 @@ class Film:
         keys = self.conf.get('expose')  # like an eye getting used to a dark room: [[frame, stops], ...] on top of the scene's exposure
         self.ev = self.conf['exposure'] + (float(np.interp(f, *zip(*keys))) if keys else 0)
         light, unseen = self.world.light(cam, fov, points, dist, cover)
-        light = self.seams(light, points, dist, cover, fov)
+        light = self.later(self.seams(light, points, dist, cover, fov), points, dist, cover, fov)
         reach = lambda q: light_.sunlit(q, self.folder)
         lamps = lamps_.lamps_of(f, self.folder, self.conf, self.cast)
         crowd = people_.people_of(f, cam, self.folder, self.cast, self.lights, self.sun, reach, lamps)
@@ -103,6 +103,26 @@ class Film:
             low = cv2.erode(np.where(on, power, 1e6).astype(np.float32), np.ones((1, size), np.uint8))
             calm = cv2.dilate(np.where(on, low, 0).astype(np.float32), np.ones((1, size), np.uint8))
             light = np.where(on[..., None], light * np.minimum(1, 1.12 * calm / np.maximum(power, 1e-6))[..., None], light)
+        return light
+
+    def later(self, light, points, dist, cover, fov):
+        """conf 'later': places where marks appear one after another. The plates saw them all at once, and what they leave in the
+        light would show marks not made yet: there the light is evened out over 6 cm, edges of sun and shade stay."""
+        for w in self.conf.get('later', []):
+            k = (cover > 0.3).astype(np.float32)
+            for a, e in enumerate('xyz'):
+                k *= np.clip(np.minimum(points[..., a] - w[e][0], w[e][1] - points[..., a]) / (0.03 if e != w['flat'] else 1e-4), 0, 1)
+            if (k > 0).sum() < 50:
+                continue
+            size = 0.06 / float(np.median(dist[k > 0])) * self.h / (2 * np.tan(np.radians(fov) / 2))
+            size = int(np.clip(size, 7, 151)) | 1
+            x = np.log2(np.maximum(light, 1e-4)).astype(np.float32)
+            lo, hi = np.percentile(x[k > 0], [0.2, 99.8])
+            x = np.clip((x - lo) / (hi - lo + 1e-6) * 255, 0, 255).astype(np.uint8)
+            x = cv2.morphologyEx(cv2.medianBlur(x, 5), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size // 2 | 1,) * 2))
+            even = np.dstack([cv2.medianBlur(x[..., c], size) for c in range(3)])
+            even = cv2.GaussianBlur(even.astype(np.float32), (0, 0), 2.5) / 255 * (hi - lo) + lo
+            light = light * (1 - k[..., None]) + 2**even * k[..., None]
         return light
 
     def under_people(self, light, points, n, cover, dist, lamps, crowd):
