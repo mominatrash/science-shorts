@@ -30,7 +30,7 @@ All in `lit/`. Setup once per work folder, then the rest in this order:
 The order is fixed: `acting`, `clash`, `draft`, a few `--frames`, then the film. Every fault found in the last step costs an hour, in the first a minute.
 
 - Stopped half way? Give the same command again: finished parts are kept.
-- After a change in the set, the light or the camera: `node film.mjs clean`, then `film`. After a change of faces only: delete `work/film/cast` and `work/frames`.
+- After a change in the set, the light or the camera: `node film.mjs clean`, then `film`. After a change of acting or faces only: nothing, the program sees it and draws the people again.
 - Run nothing else heavy beside it. 16 GB of memory is enough; with less, use `--workers 1`.
 - `LIT_GPU=1` in front of the command uses the computer's graphics card and is much faster where the browser supports it. It has not been tested on every card: compare one still with and without it first.
 - `LIT_ASSETS=folder` lets `setup.mjs` take downloads from a folder, for a machine without internet.

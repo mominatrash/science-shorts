@@ -75,6 +75,7 @@ Purpose: every row came from a real failure; read it when setting up a project a
 | Fire, steam or drops throw a shadow | treated like bodies | they shade nothing (built into `effects.ts`) |
 | Warm grade makes faces yellow and flat | a colour filter over the finished picture | change sun, skylight and lamps, then render |
 | Faces violet at night | moon or lamp too strong and too blue | weaker moon, warmer fill |
+| The film shows an older acting or older clothes than the draft | drawings of an earlier run were used again | cured in 2.1: the program notices and draws again. After a change of set, light or camera still `film.mjs clean` |
 | Pictures repeat, or a cut nobody planned | pieces joined with an overlap | `film_flaws.py --cuts ...` |
 | Fixed pictures jump against the old ones | only the faulty pictures were rendered again | render the whole stretch the fix touches |
 | Machine waits for ever while installing ffmpeg | the system's package mirror hangs | `farm/machine.sh` takes it from PyPI |

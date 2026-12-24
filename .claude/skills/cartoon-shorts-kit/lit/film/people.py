@@ -1,4 +1,5 @@
 """The drawn people in the scene's own light: which light they stand in, their shadows, their place in the picture."""
+import glob
 import json
 import os
 
@@ -246,7 +247,11 @@ def places(folder, cast):
             p = np.array(a['p'], float) + [0, 1.9 * a['k'], 0]
             if p[1] > -10 and all(np.linalg.norm((p - q) * [1, 0.7, 1]) > 0.7 for q in out):
                 out.append(p)
-    json.dump([np.round(p, 3).tolist() for p in out], open(folder + 'points.json', 'w'))
+    out = [np.round(p, 3).tolist() for p in out]
+    if os.path.exists(folder + 'points.json') and json.load(open(folder + 'points.json')) != out:
+        for old in glob.glob(folder + 'Q*'):  # light measured where nobody stands any more
+            os.remove(old)
+    json.dump(out, open(folder + 'points.json', 'w'))
     print(len(out), 'places where people stand')
 
 

@@ -20,6 +20,7 @@
  * An interrupted film goes on where it stopped when the same command is given again.
  */
 import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -84,7 +85,24 @@ async function plan() {
   );
   compose('sizes');
   if (!has('film/sky.npz')) compose('sky', [], 4);
+  redraw();
   return cams;
+}
+
+/** drawings and finished frames of an earlier acting, cast or camera must not be used again */
+function redraw() {
+  const hash = createHash('sha256');
+  for (const f of ['pub/actors.bundle.js', 'film/sizes.json']) hash.update(fs.readFileSync(at(f)));
+  const now = hash.digest('hex'),
+    file = at('film/cast/made_from');
+  if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === now) return;
+  const old = has('film/cast') && fs.readdirSync(at('film/cast')).length > 0;
+  for (const d of ['film/cast', 'frames']) {
+    fs.rmSync(at(d), { recursive: true, force: true });
+    fs.mkdirSync(at(d), { recursive: true });
+  }
+  fs.writeFileSync(file, now);
+  if (old) say('acting, people or camera have changed: they are drawn again');
 }
 
 const steps = {
