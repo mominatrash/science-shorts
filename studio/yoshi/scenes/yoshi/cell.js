@@ -87,7 +87,9 @@ export async function cell(add, T, B, W, m, o) {
         if (b - a > 0.02) place(u, (a + b) / 2, w - 0.005, b - a, mat, v);
     }
   };
-  const along = (axis, fixed, from, to, y0, y1) =>
+  const along = (axis, fixed, from, to, y0, y1) => {
+    // a sheet inside the wall: no daylight between the boards
+    B.box(axis === 'x' ? to - from : 0.01, y1 - y0, axis === 'x' ? 0.01 : to - from, ink, axis === 'x' ? (from + to) / 2 : fixed, (y0 + y1) / 2, axis === 'x' ? fixed : (from + to) / 2, 0);
     skin(
       to - from,
       y0,
@@ -99,6 +101,7 @@ export async function cell(add, T, B, W, m, o) {
       W.low,
       W.lime,
     );
+  };
   along('x', z0, x0, x1, 0, h);
   along('x', z1, x0, x1, 0, h);
   along('z', x0, z0, DOOR - 0.66, 0, h);

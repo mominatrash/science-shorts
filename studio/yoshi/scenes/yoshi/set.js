@@ -526,6 +526,7 @@ function cell(T, B, W, m, i, side, r, o) {
       T.box(W.low, w - 0.004, 1.0, 0.03, x, 0.6, back, { r: 0.006, vary: 0.06 });
       T.box(W.high, w - 0.004, EAVE - 1.2, 0.03, x, 1.2 + (EAVE - 1.2) / 2, back, { r: 0.006, vary: 0.05 });
     }
+    B.box(to - from, EAVE - 0.1, 0.008, ink, (q * (from + to)) / 2, 0.1 + (EAVE - 0.1) / 2, back, 0); // no daylight between them
     T.box(W.rail, to - from, 0.09, 0.06, (q * (from + to)) / 2, 1.14, back + 0.02, { r: 0.012 });
     T.box(W.frame, to - from, 0.03, 0.085, (q * (from + to)) / 2, 1.2, back + 0.025, { r: 0.008 });
     T.box(W.rail, to - from, 0.16, 0.05, (q * (from + to)) / 2, 0.08, back + 0.02, { r: 0.01 });
