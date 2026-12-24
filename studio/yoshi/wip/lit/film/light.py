@@ -51,13 +51,16 @@ def choose(folder, cams, w, h, probes, most=13, part=1):
         picked.append(best)
         seen = [s | m for m, s in zip(table[best], seen)]
     share = lambda: [s.sum() / max(1, a.sum()) for s, a in zip(seen, solid)]
-    for _ in range(9):  # no view may be left that no plate saw: a plate goes where the gap is
-        c = share()
+    done = set()
+    for _ in range(60):  # no view may be left that no plate saw: a plate goes where the gap is
+        c = [2 if k in done else q for k, q in enumerate(share())]
         i = int(np.argmin(c))
-        if c[i] > 0.95 or frames[i] in picked:
+        if c[i] > 0.985:
             break
-        picked.append(frames[i])
-        seen = [s | m for m, s in zip(table[frames[i]], seen)]
+        done.add(i)
+        if frames[i] not in picked:
+            picked.append(frames[i])
+            seen = [s | m for m, s in zip(table[frames[i]], seen)]
     c = share()
     print(f'light plates at frames {sorted(picked)}; seen: mean {np.mean(c):.3f}, worst {min(c):.3f} at frame {frames[int(np.argmin(c))]}')
     json.dump([{**cams[g], 'f': g} for g in sorted(picked)] + probes, open(folder + 'plates.json', 'w'))

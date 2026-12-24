@@ -286,10 +286,14 @@ export const shards: Who = {
       for (let i = 0; i < 7; i++) {
         const a = i * 0.9,
           R = 0.12 + 0.5 * (1 - Math.exp(-4 * s));
-        c.beginPath();
-        c.arc(Math.cos(a) * R * 0.8, -from - 0.1 - Math.abs(Math.sin(a)) * R * 0.5, 0.1 + 0.16 * s, 0, 7);
-        c.fillStyle = `rgba(190,116,62,${0.2 * (1 - s / 0.8)})`;
-        c.fill();
+        const x = Math.cos(a) * R * 0.8,
+          y = -from - 0.1 - Math.abs(Math.sin(a)) * R * 0.5,
+          r = 0.17 + 0.3 * s,
+          g = c.createRadialGradient(x, y, 0, x, y, r), // soft to its edge, as dust is
+          k = 0.2 * (1 - s / 0.8);
+        for (const [u, v] of [[0, 1], [0.35, 0.72], [0.7, 0.2], [1, 0]]) g.addColorStop(u, `rgba(190,116,62,${k * v})`);
+        c.fillStyle = g;
+        c.fillRect(x - r, y - r, 2 * r, 2 * r);
       }
   },
 };
