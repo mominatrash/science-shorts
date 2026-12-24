@@ -13,6 +13,7 @@ import cv2
 import numpy as np
 
 import air
+import lamps as lamps_
 import light as light_
 import people as people_
 import sky
@@ -40,8 +41,12 @@ class Film:
     # ------------------------------------------------------------ one frame
     def open_world(self):
         self.world = light_.World(self.folder)
-        self.shade, self.lit = light_.shade_and_sun(self.world, self.conf['ground'])
-        self.lights = self.read('around.json' if self.conf['light'].get('points') else 'people.json')
+        s = self.conf['sun']
+        self.sunlight = np.array(s.get('colour', [1.36, 0.98, 0.56]), np.float32) * s['strength'] / np.pi
+        self.points = bool(self.conf['light'].get('points'))
+        if not self.points:
+            self.shade, self.lit = light_.shade_and_sun(self.world, self.conf['ground'])
+        self.lights = self.read('around.json' if self.points else 'people.json')
 
     def frame(self, f, out):
         cam, colour, normal, cover, lacquer, dist = read_raster(self.folder, f, self.w, self.h)
@@ -49,11 +54,15 @@ class Film:
         points = (eye + d * dist[..., None]).astype(np.float32)
         light, unseen = self.world.light(cam, fov, points, dist, cover)
         reach = lambda q: light_.sunlit(q, self.folder)
-        lamps = self.lamps_of(f)
+        lamps = lamps_.lamps_of(f, self.folder, self.conf, self.cast)
         crowd = people_.people_of(f, cam, self.folder, self.cast, self.lights, self.sun, reach, lamps)
         n = unit(normal)
-        light = self.glow(light, points, n, cover, lamps, crowd)
-        x = light * (colour + 0.05) * self.cast_shadows(points, n, cover, crowd)
+        if self.points:
+            light = self.under_people(light, points, n, cover, dist, lamps, crowd)
+        light = lamps_.shine(light.astype(np.float32), points, n, cover > 0.3, lamps, crowd)
+        x = light * (colour + 0.05)
+        if not self.points:
+            x = x * self.cast_shadows(points, n, cover, crowd)
         x = self.lacquer(x, light, points, normal, n, d, cover, lacquer, dist, crowd)
         for p in self.conf.get('puddles', []) if 'water' in self.world.probes else []:
             x = self.puddle(x, p, eye, d, dist, t, crowd)
@@ -71,36 +80,38 @@ class Film:
             x = q.draw(x, cam, d, solid, 2**self.ev)
         x = self.lamps(x, t, cam, fov, dist)
         drawn = (np.abs(x - before).max(-1) > 1e-4).astype(np.float32)
-        y = grade(x.astype(np.float32), drawn)
+        y = grade(x.astype(np.float32), drawn, warm=self.conf.get('warm', 0))
         cv2.imwrite(out, cv2.cvtColor((y * 255 + 0.5).astype(np.uint8), cv2.COLOR_RGB2BGR))
         return unseen
 
-    def lamps_of(self, f):
-        """the lights that move or flicker, in this frame: place, light on people, light on the scene that the plates lack"""
-        rows = self.cast.get('glows')
-        if not rows:
-            return []
-        out = []
-        for i, q in enumerate(rows[f]):
-            q = np.array(q, np.float32)
-            power = q[3:] * 5 / np.pi  # as scene.js sets its lamps
-            known = np.array(rows[0][i][3:], np.float32) * 5 / np.pi if self.conf['light'].get('steady') else 0
-            out.append((q[:3], power, power - known))
-        return out
-
-    def glow(self, light, points, n, cover, lamps, crowd):
-        for at, power, more in lamps:
-            if np.abs(more).max() < 1e-4 and not power.max() > 0:
+    def under_people(self, light, points, n, cover, dist, lamps, crowd):
+        """what people keep from the scene: the sun, sharp, and the light from all round, soft and only close to them"""
+        solid = cover > 0.3
+        left = np.ones(dist.shape, np.float32)
+        for q in crowd:
+            left = left * (1 - q.shadow(points, self.sun))
+        direct = (light_.sunlit(points, self.folder) * solid * np.maximum(n @ self.sun, 0))[..., None] * self.sunlight
+        direct = np.minimum(direct, light * 0.94)
+        size = (self.w // 4, self.h // 4)
+        small = lambda q: cv2.resize(q, size, interpolation=cv2.INTER_NEAREST)
+        p, m, z = small(points), small(n.astype(np.float32)), small(np.where(solid, dist, 0).astype(np.float32))
+        open_ = np.ones(z.shape, np.float32)
+        for q in crowd:
+            if q.airy:
                 continue
-            v = at - points
-            far = np.maximum((v * v).sum(-1), 0.02)
-            k = np.maximum((v * n).sum(-1), 0) / (far * np.sqrt(far)) * (cover > 0.3)
-            shade = np.ones(k.shape, np.float32)
-            for q in crowd:
-                shade *= 1 - q.shade_of(points, at)
-            left = light - (k * (1 - shade))[..., None] * (power - more)
-            light = np.maximum(left, light * 0.2) + (k * shade)[..., None] * more
-        return np.maximum(light, 0).astype(np.float32)
+            near = (z > 0) & (np.linalg.norm(p - q.at - np.array([0, 1.2 * q.k, 0], np.float32), axis=-1) < 5 * q.k)
+            if near.any():
+                open_[near] *= 1 - q.covers(p[near][None], m[near][None])[0]
+        # from the small picture to the large one without crossing an edge
+        total, weight = np.zeros(dist.shape, np.float32), np.full(dist.shape, 1e-4, np.float32)
+        yy, xx = np.mgrid[0 : self.h, 0 : self.w].astype(np.float32)
+        for dx, dy in ((-1.5, -1.5), (1.5, -1.5), (-1.5, 1.5), (1.5, 1.5), (0, 0)):
+            u, v = (xx + dx) / 4 - 0.375, (yy + dy) / 4 - 0.375
+            zz = cv2.remap(z, u, v, cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
+            g = np.exp(-np.abs(zz - dist) / (0.012 * dist + 1e-3)) + 1e-4
+            total += g * cv2.remap(open_, u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            weight += g
+        return ((light - direct) * np.minimum(1, total / weight)[..., None] + direct * left[..., None]).astype(np.float32)
 
     def cast_shadows(self, points, n, cover, crowd):
         """the people take the sun from stones, walls and car, as deep as the light itself says"""
@@ -269,7 +280,8 @@ class Film:
         people_.fit(self.folder, os.path.join(self.work, 'still') + os.sep, c['w'], c['h'], self.cast, self.sun)
 
     def do_choose(self):
-        light_.choose(self.folder, self.cams, self.w, self.h, self.conf.get('probes', []), self.conf['light'].get('plates', 13))
+        part = 4 if os.path.isdir(self.work + '/low') else 1
+        light_.choose(self.folder, self.cams, self.w // part, self.h // part, self.conf.get('probes', []), self.conf['light'].get('plates', 13), part)
 
     def do_places(self):
         people_.places(self.folder, self.cast)

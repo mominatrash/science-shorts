@@ -17,13 +17,14 @@ def half_height(q):
     return np.tan(np.radians(q['fov'] / 2))
 
 
-def choose(folder, cams, w, h, probes, most=13):
+def choose(folder, cams, w, h, probes, most=13, part=1):
     """As few plates as will do: every point of every frame must be seen, sharply enough, by at least one of them."""
-    step, n = 16, len(cams)
+    step, n = 16 // part, len(cams)
+    source = os.path.join(os.path.dirname(folder.rstrip(os.sep)), 'low') + os.sep if part > 1 else folder
     frames = list(range(0, n, 3))
     seen_from = {}
     for f in frames:
-        cam, _, _, cover, _, dist = read_raster(folder, f, w, h, step)
+        cam, _, _, cover, _, dist = read_raster(source, f, w, h, step)
         seen_from[f] = cam, dist, rays(cam, dist.shape[1], dist.shape[0]), cover > 0.5
 
     def sees(g, f):

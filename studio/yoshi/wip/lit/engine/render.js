@@ -5,6 +5,7 @@
  *   cam(i)       puts the path tracer at camera i
  *   fast(ids)    the quick raster pass of the frames `ids`: colour, direction, distance
  *   sunmap()     where the sun reaches
+ *   depths(L)    what each lamp sees round itself, so that walls and things throw shadows in its light
  * Material names with a meaning: 'paint' (lacquer: its mirror is added per frame), 'water' (a puddle: likewise),
  * 'glass' (left out of the raster pass), 'card' (a drawn person); an object named 'off' only throws shade.
  * Things that change while the film runs: mesh.userData.show = [from, to] (seconds) lets it be seen only then;
@@ -193,6 +194,7 @@ window.fast = async (ids) => {
     C.updateProjectionMatrix();
     C.updateMatrixWorld();
     changes(i / (O.fps ?? 30), L);
+    if (O.lamps) await depths(O.lamps[i] ?? [], L);
     R.setRenderTarget(T);
     R.clear();
     R.render(S, C);
@@ -219,6 +221,57 @@ window.fast = async (ids) => {
   }
   S.background = bg;
   R.setRenderTarget(null);
+};
+/** six square pictures of distances round every lamp [file name, [x, y, z]]; right, up and forward of each as in film/light.py */
+const SIDES = [
+  [[1, 0, 0], [0, 1, 0]],
+  [[-1, 0, 0], [0, 1, 0]],
+  [[0, 1, 0], [0, 0, 1]],
+  [[0, -1, 0], [0, 0, 1]],
+  [[0, 0, 1], [0, 1, 0]],
+  [[0, 0, -1], [0, 1, 0]],
+];
+const depths = async (lamps, L, N = 512) => {
+  if (!lamps.length) return;
+  const K = (window.K ??= {
+    T: new THREE.WebGLRenderTarget(N, N, { type: THREE.HalfFloatType }),
+    c: new THREE.PerspectiveCamera(90, 1, 0.03, 200),
+    m: new THREE.ShaderMaterial({
+      side: 2,
+      uniforms: { o: { value: new THREE.Vector3() } },
+      vertexShader: 'varying vec3 p;void main(){vec4 q=modelMatrix*vec4(position,1.);p=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
+      fragmentShader: 'uniform vec3 o;varying vec3 p;void main(){gl_FragColor=vec4(distance(p,o),0.,0.,1.);}',
+    }),
+    b: new Uint16Array(N * N * 4),
+  });
+  const bg = S.background,
+    was = S.overrideMaterial;
+  S.background = null;
+  S.overrideMaterial = K.m;
+  R.setClearColor(0, 0);
+  R.setRenderTarget(K.T);
+  for (const [name, at] of lamps) {
+    const o = new Uint16Array(N * N * 6);
+    K.m.uniforms.o.value.set(...at);
+    for (const [e, [f, up]] of SIDES.entries()) {
+      K.c.up.set(...up);
+      K.c.position.set(...at);
+      K.c.lookAt(at[0] + f[0], at[1] + f[1], at[2] + f[2]);
+      K.c.updateMatrixWorld();
+      R.clear();
+      R.render(S, K.c);
+      R.readRenderTargetPixels(K.T, 0, 0, N, N, K.b);
+      for (let i = 0; i < N * N; i++) o[e * N * N + i] = K.b[i * 4];
+    }
+    await post(name, o);
+  }
+  S.overrideMaterial = was;
+  S.background = bg;
+};
+/** the same for lamps that never move, once for the whole film */
+window.depths = async (lamps) => {
+  await fast([]);
+  await depths(lamps);
 };
 window.cam = (i) => {
   const c = O.cams[i];

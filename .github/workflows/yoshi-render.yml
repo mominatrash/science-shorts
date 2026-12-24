@@ -1,0 +1,188 @@
+# The film on twenty machines at once: plan, light, pictures, join. studio/yoshi/render/go.txt starts it; its lines:
+#   machines 20        how many at once
+#   frames 0-1469      which pictures of the film (all: leave it out)
+#   sfx yes            also looks for the sounds in studio/yoshi/sfx.txt
+name: yoshi render
+on:
+  push:
+    branches: [claude/funny-wright-wioeoc]
+    paths: [studio/yoshi/render/go.txt]
+permissions:
+  contents: write
+env:
+  F: /home/runner/film
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      machines: ${{ steps.g.outputs.machines }}
+      frames: ${{ steps.g.outputs.frames }}
+      sfx: ${{ steps.g.outputs.sfx }}
+      sha: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: &sparse
+          sparse-checkout: |
+            .claude/skills/cartoon-shorts-kit
+            studio/yoshi
+      - id: g
+        run: |
+          for k in machines frames sfx; do echo "$k=$(awk -v k=$k '$1==k{print $2}' studio/yoshi/render/go.txt)" >> $GITHUB_OUTPUT; done
+          nproc; free -g | sed -n 2p
+      - &python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - &node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - &cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            /home/runner/film/base
+            /home/runner/film/kit/lit/.venv
+            /home/runner/film/kit/lit/node_modules
+            ~/.cache/ms-playwright
+          key: yoshi-base-v1-${{ hashFiles('.claude/skills/cartoon-shorts-kit/lit/package-lock.json', '.claude/skills/cartoon-shorts-kit/lit/requirements.txt', 'studio/yoshi/wip/lit/textures/**', 'studio/yoshi/wip/lit/setup.mjs') }}
+      - &machine
+        run: bash studio/yoshi/render/machine.sh $F
+  plan:
+    needs: base
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      matrix:
+        take: [yoshi1, yoshi2, yoshi3, yoshi4, yoshi7, yoshi6]
+    steps:
+      - uses: actions/checkout@v4
+        with: *sparse
+      - *python
+      - *node
+      - *cache
+      - *machine
+      - run: cd $F/kit/lit && node farm.mjs plan ${{ matrix.take }} $F/${{ matrix.take }}
+      - run: mkdir -p out/${{ matrix.take }}/film && cp $F/${{ matrix.take }}/scene.json out/${{ matrix.take }}/ && cp $F/${{ matrix.take }}/film/* out/${{ matrix.take }}/film/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plan-${{ matrix.take }}
+          path: out
+          retention-days: 2
+  share:
+    needs: [base, plan]
+    runs-on: ubuntu-latest
+    outputs:
+      light: ${{ steps.s.outputs.light }}
+      frames: ${{ steps.s.outputs.frames }}
+    steps:
+      - uses: actions/checkout@v4
+        with: *sparse
+      - uses: actions/download-artifact@v4
+        with: { pattern: plan-*, merge-multiple: true, path: plans }
+      - id: s
+        run: |
+          N=${{ needs.base.outputs.machines }}
+          python3 studio/yoshi/render/share.py light plans ${N:-20} | sed 's/^list=/light=/' | tee -a $GITHUB_OUTPUT
+          python3 studio/yoshi/render/share.py frames ${N:-20} ${{ needs.base.outputs.frames }} | sed 's/^list=/frames=/' | tee -a $GITHUB_OUTPUT
+  light:
+    name: light ${{ matrix.job.i }}
+    needs: share
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJson(needs.share.outputs.light) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: *sparse
+      - *python
+      - *node
+      - *cache
+      - *machine
+      - uses: actions/download-artifact@v4
+        with: { pattern: plan-*, merge-multiple: true, path: /home/runner/film }
+      - run: |
+          cd $F/kit/lit
+          for q in ${{ matrix.job.do }}; do IFS=: read -r take kind list <<< "$q"; node farm.mjs $kind $take $F/$take $list; done
+          for t in yoshi1 yoshi2 yoshi3 yoshi4 yoshi7 yoshi6; do
+            mkdir -p $F/up/$t/$t/film
+            for f in $F/$t/film/L*.npz $F/$t/film/L*.json $F/$t/film/L*.ok $F/$t/film/Q*; do [ -e "$f" ] && mv "$f" $F/up/$t/$t/film/ || true; done
+          done
+      - { uses: actions/upload-artifact@v4, with: { name: 'light-yoshi1-${{ matrix.job.i }}', path: /home/runner/film/up/yoshi1, if-no-files-found: ignore, retention-days: 2, compression-level: 1 } }
+      - { uses: actions/upload-artifact@v4, with: { name: 'light-yoshi2-${{ matrix.job.i }}', path: /home/runner/film/up/yoshi2, if-no-files-found: ignore, retention-days: 2, compression-level: 1 } }
+      - { uses: actions/upload-artifact@v4, with: { name: 'light-yoshi3-${{ matrix.job.i }}', path: /home/runner/film/up/yoshi3, if-no-files-found: ignore, retention-days: 2, compression-level: 1 } }
+      - { uses: actions/upload-artifact@v4, with: { name: 'light-yoshi4-${{ matrix.job.i }}', path: /home/runner/film/up/yoshi4, if-no-files-found: ignore, retention-days: 2, compression-level: 1 } }
+      - { uses: actions/upload-artifact@v4, with: { name: 'light-yoshi7-${{ matrix.job.i }}', path: /home/runner/film/up/yoshi7, if-no-files-found: ignore, retention-days: 2, compression-level: 1 } }
+      - { uses: actions/upload-artifact@v4, with: { name: 'light-yoshi6-${{ matrix.job.i }}', path: /home/runner/film/up/yoshi6, if-no-files-found: ignore, retention-days: 2, compression-level: 1 } }
+  frames:
+    name: frames ${{ matrix.job.i }}
+    needs: [share, light]
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJson(needs.share.outputs.frames) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: *sparse
+      - *python
+      - *node
+      - *cache
+      - *machine
+      - uses: actions/download-artifact@v4
+        with: { pattern: plan-*, merge-multiple: true, path: /home/runner/film }
+      - { uses: actions/download-artifact@v4, if: "contains(matrix.job.do, 'yoshi1:')", with: { pattern: 'light-yoshi1-*', merge-multiple: true, path: /home/runner/film } }
+      - { uses: actions/download-artifact@v4, if: "contains(matrix.job.do, 'yoshi2:')", with: { pattern: 'light-yoshi2-*', merge-multiple: true, path: /home/runner/film } }
+      - { uses: actions/download-artifact@v4, if: "contains(matrix.job.do, 'yoshi3:')", with: { pattern: 'light-yoshi3-*', merge-multiple: true, path: /home/runner/film } }
+      - { uses: actions/download-artifact@v4, if: "contains(matrix.job.do, 'yoshi4:')", with: { pattern: 'light-yoshi4-*', merge-multiple: true, path: /home/runner/film } }
+      - { uses: actions/download-artifact@v4, if: "contains(matrix.job.do, 'yoshi7:')", with: { pattern: 'light-yoshi7-*', merge-multiple: true, path: /home/runner/film } }
+      - { uses: actions/download-artifact@v4, if: "contains(matrix.job.do, 'yoshi6:')", with: { pattern: 'light-yoshi6-*', merge-multiple: true, path: /home/runner/film } }
+      - run: |
+          cd $F/kit/lit
+          for q in ${{ matrix.job.do }}; do
+            IFS=: read -r take kind list <<< "$q"
+            node farm.mjs ready $take $F/$take
+            node farm.mjs frames $take $F/$take $list
+            mkdir -p $F/up/$take && mv $F/$take/frames $F/up/$take/
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: 'frames-${{ matrix.job.i }}', path: /home/runner/film/up, retention-days: 3, compression-level: 0 }
+  join:
+    needs: [base, frames]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: *sparse
+      - *python
+      - *node
+      - *cache
+      - *machine
+      - uses: actions/download-artifact@v4
+        with: { pattern: frames-*, merge-multiple: true, path: /home/runner/film }
+      - if: needs.base.outputs.frames == ''
+        run: $F/kit/lit/.venv/bin/python studio/yoshi/render/join.py $F $F/kit/lit $F/out
+      - if: needs.base.outputs.frames == ''
+        uses: actions/upload-artifact@v4
+        with: { name: film, path: /home/runner/film/out, retention-days: 5, compression-level: 0 }
+  sfx:
+    needs: base
+    if: needs.base.outputs.sfx == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools
+            studio/yoshi
+      - run: python3 tools/ep34_fetch_sfx.py
+        env: { SFX_LIST: studio/yoshi/sfx.txt, SFX_OUT: sfx_found }
+      - uses: actions/upload-artifact@v4
+        with: { name: sfx, path: sfx_found, retention-days: 3 }

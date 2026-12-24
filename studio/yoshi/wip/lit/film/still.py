@@ -39,7 +39,7 @@ def develop(work):
     x = x + (1 - cover)[..., None] * (sky.radiance(d, ev, 2) - coarse) * 2**ev
     lit = air.shafts(x, c, folder, eye_of(cam), d, np.where(cover > 0.3, dist, 1e4), sun_direction(c['sun']['azimuth'], c['sun']['elevation']))
     x = np.where(people[..., None], x, lit)
-    y = grade(x.astype(np.float32), people.astype(np.float32))
+    y = grade(x.astype(np.float32), people.astype(np.float32), warm=c.get('warm', 0))
     grain = nd.gaussian_filter(np.random.default_rng(1).standard_normal((h, w, 1)), (0.5, 0.5, 0))
     y = np.clip(y + grain * 0.0025 * (1 - 0.6 * y), 0, 1)
     cv2.imwrite(folder + 'still.png', cv2.cvtColor((y * 255 + 0.5).astype(np.uint8), cv2.COLOR_RGB2BGR))

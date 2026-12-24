@@ -46,7 +46,8 @@ async function programs() {
       ),
     );
   }
-  // two small repairs in the path tracer: calmer lacquer, and the first samples shuffled too
+  // small repairs in the path tracer: calmer lacquer, the first samples shuffled too, and every random number of a pixel
+  // on its own (they all shared one offset, so a whole picture could get too much of one light and too little of another)
   const src = path.join(KIT, 'node_modules/three-gpu-pathtracer/src');
   for (const [file, before, after] of [
     [
@@ -55,6 +56,15 @@ async function programs() {
       'surf.clearcoat * max( 0.6, schlickFresnel( clearcoatWo.z, 0.04 ) )',
     ],
     ['uniforms/stratified/StratifiedSampler.js', 'index = 0;', 'index = l;'],
+    ['shader/rand/stratified.glsl.js', 'return fract( stratifiedSample + pixelSeed.r );', 'return fract( stratifiedSample + ownOffset( v ) );'],
+    [
+      'shader/rand/stratified.glsl.js',
+      'vec4 pixelSeed = vec4( 0 );',
+      `vec4 pixelSeed = vec4( 0 );
+	vec4 ownOffset( int v ) {
+		ivec4 k = ( ivec4( 0, 61, 127, 211 ) + v * 167 + int( sobolBounceIndex ) * 397 ) % 1021;
+		return fract( pixelSeed.r * vec4( 2 * k + 1 ) );
+	}`,    ],
   ]) {
     const f = path.join(src, file),
       s = fs.readFileSync(f, 'utf8');

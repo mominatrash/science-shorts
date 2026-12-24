@@ -11,7 +11,7 @@ const { act, FPS, LEN } = acting,
 window.about = () => ({
   fps: FPS,
   frames,
-  actors: CAST.map((a) => ({ p: a.p, k: scaleOf(a), flip: !!a.flip, dim: a.dim ?? 1, glow: a.glow ?? 0, y0: frame(a).y0 })),
+  actors: CAST.map((a) => ({ p: a.p, k: scaleOf(a), flip: !!a.flip, dim: a.dim ?? 1, glow: a.glow ?? 0, thing: !!a.w.thing, y0: frame(a).y0 })),
   // light that moves or flickers, frame by frame: [x, y, z, red, green, blue]
   glows: acting.glows ? Array.from({ length: frames }, (_, f) => acting.glows(f / FPS)) : null,
   lift: Array.from({ length: frames }, (_, f) => CAST.map((_, i) => act(i, f / FPS).lift)),

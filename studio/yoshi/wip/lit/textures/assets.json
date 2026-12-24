@@ -1,0 +1,40 @@
+{
+  "about": "Everything setup.mjs downloads, with licence. sha256 makes sure that you get the very file the kit was made with.",
+  "files": [
+    {
+      "to": "pub/car.glb",
+      "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CarConcept/glTF-Binary/CarConcept.glb",
+      "sha256": "c272098089d78c5cd9fd9f24ff50ee8acf8d932c55f2d55fc10adb6c8998966b",
+      "licence": "CC BY 4.0: Car Concept by Eric Chadwick / Darmstadt Graphics Group GmbH"
+    },
+    {
+      "to": "pub/Cairo.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/cairo/Cairo%5Bslnt,wght%5D.ttf",
+      "sha256": "667c987182391c91f4e57a2f455b1794fb5e3ee6ca4ef3383e86bb690fa9c964",
+      "licence": "SIL OFL 1.1"
+    },
+    {
+      "to": "fonts/Lalezar.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/lalezar/Lalezar-Regular.ttf",
+      "sha256": "7b80807bc831f141de0f7dcf6816412bf0c548968d548c5156ca388733390ea9",
+      "licence": "SIL OFL 1.1"
+    },
+    {
+      "to": "fonts/ArefRuqaa.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/arefruqaa/ArefRuqaa-Bold.ttf",
+      "sha256": "247071015b7eefd63f94d6e47949c5d10294ed31bd432f809ba9a219d93f91bb",
+      "licence": "SIL OFL 1.1"
+    },
+    {
+      "to": "fonts/Rakkas.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/rakkas/Rakkas-Regular.ttf",
+      "sha256": "54278882e4774c14d50c3b555f127d0fe586366d5b787316ebbcbd8108829e60",
+      "licence": "SIL OFL 1.1"
+    }
+  ],
+  "polyhaven": {
+    "licence": "CC0, https://polyhaven.com/license",
+    "textures": ["cobblestone_floor_01", "river_small_rocks", "weathered_brown_planks"],
+    "maps": ["diff", "nor_gl"]
+  }
+}

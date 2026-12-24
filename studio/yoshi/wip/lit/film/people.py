@@ -5,12 +5,14 @@ import os
 import cv2
 import numpy as np
 
+import lamps as lamps_
 from optics import camera, denoise, eye_of, harmonics, project, rays, read_light, remap, to_linear
 
 LINEAR = to_linear(np.arange(256, dtype=np.float32) / 255).astype(np.float32)
 # the part of a figure that its card shows, in figure units (film/actors.js writes the lower edge, y0, per actor)
 LEFT, RIGHT, TOP = -1.8, 1.8, 4.2
 LIFT = 0.004
+OWN = np.array([0.1, 0.092, 0.08], np.float32)  # the little light a drawing has of its own, as in card.js
 
 
 def stand(actor, eye, jump=0):
@@ -61,16 +63,26 @@ def relief(alpha):
     return np.dstack([nx / length, ny / length, 1 / length]).astype(np.float32)
 
 
+def _round(n=40):
+    z = 1 - (np.arange(n) + 0.5) / n * 2
+    a = np.arange(n) * 2.39996
+    return np.stack([np.sqrt(1 - z * z) * np.cos(a), z, np.sqrt(1 - z * z) * np.sin(a)], 1).astype(np.float32)
+
+
+ROUND = _round()  # directions all over the sphere
+
+
 class Person:
     """one actor in one frame: the lit drawing and where it stands"""
 
-    def __init__(self, image, actor, light, sun, eye, jump, reach=None, lamps=()):
+    def __init__(self, image, actor, light, sun, eye, jump, reach=None, lamps=(), own=False):
         n = image.shape[0]
         self.k, self.low = actor['k'], actor['y0']
         self.alpha = cv2.multiply(image[..., 3], 1 / 255.0, dtype=cv2.CV_32F)
         at, right, front = stand(actor, eye, jump)
         self.at, self.right, self.front = (q.astype(np.float32) for q in (at, right, front))
         self.glow = actor.get('glow', 0)
+        self.airy = self.glow or actor.get('thing')  # drops, snow, steam, fire: they throw no shade
         if self.glow:  # fire: its own light, whatever stands round it
             self.rgb = cv2.LUT(image[..., 2::-1], LINEAR) * self.glow
             self.small = None
@@ -85,16 +97,15 @@ class Person:
             spots = self.at + x[..., None] * self.right + y[..., None] * np.array([0, 1, 0]) + 0.03 * self.front
             basis[..., -1] *= cv2.resize(reach(spots.astype(np.float32)), basis.shape[1::-1], interpolation=cv2.INTER_LINEAR)
         lit = np.maximum(basis @ np.array(light, np.float32), 0)
-        if lamps:  # fire, a lantern: each point of the figure by its own distance and side
-            m = basis.shape[0]
+        if lamps:  # fire, a lantern
+            m = 128
             v, u = (np.mgrid[0:m, 0:m].astype(np.float32) + 0.5) / m
             x, y = (LEFT + u * (RIGHT - LEFT)) * self.k, (TOP - v * (TOP - self.low)) * self.k
             spots = self.at + x[..., None] * self.right + y[..., None] * np.array([0, 1, 0], np.float32) + 0.05 * self.front
-            for at, power, _ in lamps:
-                away = at - spots
-                far = (away * away).sum(-1) + 0.05
-                k = np.maximum((away * normal).sum(-1) / np.sqrt(far) * 0.85 + 0.15, 0) / far
-                lit += k[..., None] * power
+            lit = cv2.resize(lit, (m, m), interpolation=cv2.INTER_AREA)
+            lit = lamps_.on_figure(lit, spots, cv2.resize(normal.astype(np.float32), (m, m), interpolation=cv2.INTER_AREA), lamps)
+        if own:
+            lit = lit + OWN
         lit = lit * 0.97 * actor['dim']
         self.rgb = cv2.LUT(image[..., 2::-1], LINEAR) * cv2.resize(lit, (n, n), interpolation=cv2.INTER_LINEAR)
         s = max(96, n // 4)
@@ -109,7 +120,7 @@ class Person:
 
     def shadow(self, points, sun):
         """how much of the sun this person takes from the points: crisp near the feet, softer further off"""
-        if self.glow:
+        if self.airy:
             return 0
         t = ((self.at - points) @ self.front) / (sun @ self.front)
         a = self.small[..., 3]
@@ -120,17 +131,38 @@ class Person:
         cast = look(max(0.4, s / 550)) * (1 - soft) + look(max(1.0, s / 120)) * soft
         return cast * np.clip((t - 0.015) / 0.02, 0, 1)
 
-    def shade_of(self, points, lamp):
-        """how much of a lamp's light this person keeps from the points"""
-        if self.glow:
+    def shade_of(self, points, lamp, size=0.04):
+        """how much of a lamp's light this person keeps from the points; a lamp in his own hand throws no shadow of him"""
+        if self.airy or abs((lamp - self.at) @ self.front) < 0.02:
             return 0
         side, other = (lamp - self.at) @ self.front, (points - self.at) @ self.front
         t = other / np.where(np.abs(other - side) < 1e-4, 1e-4, other - side)  # where the way to the lamp crosses the card
         a = self.small[..., 3]
         s = a.shape[0]
         u, v = self.pixel(points + (lamp - points) * t[..., None].astype(np.float32), s)
-        soft = cv2.GaussianBlur(a, (0, 0), max(1.0, s / 90))
+        soft = cv2.GaussianBlur(a, (0, 0), max(1.0, s / 90, s * size / 12))
         return remap(soft, u, v, cv2.INTER_LINEAR, borderValue=0) * ((t > 0.02) & (t < 0.98))
+
+    def covers(self, points, normal):
+        """how much of the light from all round this person keeps from the points: the soft dark patch under feet, beside a leg"""
+        if self.airy:
+            return 0
+        a = self.small[..., 3]
+        s = a.shape[0]
+        soft = [cv2.GaussianBlur(a, (0, 0), w) for w in (s / 260, s / 60)]
+        total, all_ = np.zeros(points.shape[:-1], np.float32), np.full(points.shape[:-1], 1e-3, np.float32)
+        for d in ROUND:
+            facing = np.maximum(normal @ d, 0)
+            across = d @ self.front
+            all_ += facing
+            if abs(across) < 1e-3:
+                continue
+            t = ((self.at - points) @ self.front) / across
+            u, v = self.pixel(points + d * t[..., None], s)
+            near = np.clip(t / 0.5, 0, 1)
+            hit = sum(remap(q, u, v, cv2.INTER_LINEAR, borderValue=0) * g for q, g in zip(soft, (1 - near, near)))
+            total += facing * hit * (t > 0.004)
+        return total / all_
 
     def draw(self, picture, cam, d, distance, gain):
         """puts the card into the picture, behind whatever is nearer"""
@@ -171,7 +203,7 @@ def places(folder, cast):
     out = []
     for f in range(len(cast['place'])):
         for i, a in enumerate(cast['actors']):
-            if a.get('glow'):
+            if a.get('glow') or a.get('thing'):
                 continue
             a = now(cast, f, i)
             p = np.array(a['p'], float) + [0, 1.9 * a['k'], 0]
@@ -202,7 +234,10 @@ def around(folder, sun):
             total += np.maximum(n @ d.T, 0) @ (light.reshape(-1, 3) * wide.reshape(-1, 1)) / np.pi
         x = np.linalg.lstsq(harmonics(n), total, rcond=None)[0]
         rows.append(np.vstack([x, sun]).tolist())
-    json.dump({'at': spots, 'light': rows}, open(folder + 'around.json', 'w'))
+    level = np.array([np.max(r[0]) for r in rows])
+    good = level > 0.06 * np.median(level)  # a place inside a wall or a door sees nothing
+    json.dump({'at': [q for q, g in zip(spots, good) if g], 'light': [q for q, g in zip(rows, good) if g]}, open(folder + 'around.json', 'w'))
+    print(f'{good.sum()} of {len(spots)} places have light; from {level.min():.3f} to {level.max():.3f}')
 
 
 def people_around(frame, cam, folder, cast, lights, sun, reach, lamps):
@@ -215,7 +250,7 @@ def people_around(frame, cam, folder, cast, lights, sun, reach, lamps):
         image = cv2.imread(f'{folder}cast/{i}_{frame}.png', cv2.IMREAD_UNCHANGED)
         d = np.linalg.norm(at - (np.array(actor['p']) + [0, 1.9 * actor['k'], 0]), axis=1)
         w = 1 / (d + 0.08) ** 3 * (d < d.min() + 0.75)
-        out.append(Person(image, actor, (rows * (w / w.sum())[:, None, None]).sum(0), sun, eye_of(cam), cast['lift'][frame][i], reach, lamps))
+        out.append(Person(image, actor, (rows * (w / w.sum())[:, None, None]).sum(0), sun, eye_of(cam), cast['lift'][frame][i], reach, lamps, True))
     return out
 
 

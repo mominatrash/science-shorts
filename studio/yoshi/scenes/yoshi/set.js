@@ -58,7 +58,7 @@ export async function prison(s, add, o) {
     r = rnd(19);
 
   // ---------- floor ----------
-  const cams = o.cams?.length ? o.cams : [o.cam];
+  const cams = o.lead ? [o.lead] : o.cams?.length ? o.cams : [o.cam]; // lead: the same floor for frames, light plates and probes
   const eye = cams.reduce((a, c) => (c.eye[2] < a[2] ? c.eye : a), cams[0].eye);
   boards(add, W.floor, W.wet, iron, { x0: -HX, x1: HX, z0: END, z1: 31.2, eye, puds: o.pud, water: -0.006 });
   T.box(W.dark, HX * 2 + 0.6, 0.1, 31.2 - END, 0, -0.13, (31.2 + END) / 2, { r: 0 });
