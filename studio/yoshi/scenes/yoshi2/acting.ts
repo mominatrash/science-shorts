@@ -15,7 +15,9 @@ const PATH = flight(KEYS, LEN, FPS),
 /** the lamps of the hall go out one after another, the farthest first */
 const LAMPS = [22.8, 18, 13.2, 8.4].map((z, i) => ({ z, off: 21.95 - i * 0.14 }));
 /** he runs up the middle of the hall, past the stove, then across to the door */
-const WAY: any = [[20, 0.3, 0, 17.0], [21.5, 0.3, 0, 17.0], [22.85, 0.4, 0, 21.7], [23.4, 1.62, 0, 23.72], [30, 1.62, 0, 23.72]];
+const LIGHTWAY: any = [[20, 0.3, 0, 17.0], [21.5, 0.3, 0, 17.0], [22.85, 0.4, 0, 21.7], [23.4, 1.62, 0, 23.72], [30, 1.62, 0, 23.72]];
+/** he himself stops short of the door, beside the camera's way: it must never fly through his face */
+const WAY: any = [[20, 0.3, 0, 17.0], [21.5, 0.3, 0, 17.0], [22.85, 0.4, 0, 21.7], [23.4, 1.7, 0, 23.22], [30, 1.7, 0, 23.22]];
 /** light that moves or goes out: [x, y, z, red, green, blue], for every frame */
 export const glows = (s: number) => {
   const t = s + T0,
@@ -23,7 +25,7 @@ export const glows = (s: number) => {
       const k = t < off ? 1 : t < off + 0.16 ? 0.35 * (sin(t, 14) > 0 ? 1 : 0) : 0;
       return [0, 2.86, z, 2.3 * k, 1.6 * k, 0.8 * k];
     });
-  const c = along(WAY, t).at,
+  const c = along(LIGHTWAY, t).at,
     k = ramp(t, 22.05, 22.3) * (1 + 0.06 * sin(t, 3.1) + 0.04 * sin(t, 7.3));
   const low = ramp(t, 25.2, 25.5);
   const by = ramp(t, 22.9, 23.35); // at the door he holds it away from the planks
