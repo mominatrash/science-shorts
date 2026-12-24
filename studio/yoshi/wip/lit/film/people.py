@@ -173,9 +173,22 @@ class Person:
         corners = [(LEFT, TOP), (RIGHT, TOP), (RIGHT, self.low), (LEFT, self.low)]
         world = [self.at + self.right * x * self.k + np.array([0, y * self.k, 0]) for x, y in corners]
         u, z = project(cam, np.array(world), w, h)
-        if z.min() < 0.1:
+        if z.max() < 0.1:
             return picture
         s = self.alpha.shape[0]
+        if z.min() < 0.1:
+            # a corner of the card is behind the camera: every pixel looks up its own place on the card, so that who is
+            # passed by leaves over the picture's edge and does not vanish
+            with np.errstate(divide='ignore', invalid='ignore'):
+                t = ((self.at - eye_of(cam)) @ self.front) / (d @ self.front)
+            ahead = np.isfinite(t) & (t > 0.05)
+            h_ = d * np.where(ahead, t, 0)[..., None] + eye_of(cam) - self.at
+            x = ((h_ @ self.right) / self.k - LEFT) / (RIGHT - LEFT) * s - 0.5
+            y = (TOP - h_[..., 1] / self.k) / (TOP - self.low) * s - 0.5
+            card = np.dstack([self.rgb * self.alpha[..., None], self.alpha]).astype(np.float32)
+            r = remap(card, np.where(ahead, x, -99).astype(np.float32), y.astype(np.float32), cv2.INTER_LINEAR, borderValue=0)
+            front = cv2.GaussianBlur((ahead & (t < distance + 0.012)).astype(np.float32), (0, 0), 0.55)[..., None]
+            return picture * (1 - r[..., 3:] * front) + r[..., :3] * gain * front
         m = int(np.clip(max(np.linalg.norm(u[0] - u[1]), np.linalg.norm(u[1] - u[2])) * 1.15, 64, s))
         card = np.dstack([self.rgb * self.alpha[..., None], self.alpha])
         if m < s:
