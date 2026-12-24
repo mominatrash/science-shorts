@@ -91,8 +91,9 @@ class Film:
         left = np.ones(dist.shape, np.float32)
         for q in crowd:
             left = left * (1 - q.shadow(points, self.sun))
-        direct = (light_.sunlit(points, self.folder) * solid * np.maximum(n @ self.sun, 0))[..., None] * self.sunlight
-        direct = np.minimum(direct, light * 0.94)
+        direct = (light_.sunlit(points, self.folder) * solid * np.maximum(n @ self.sun, 0))[..., None] * self.sunlight * self.conf['sun'].get('through', 1)  # panes keep some
+        # the grain of a board turns single pixels from the sun: the plates, coarser, did not see that
+        direct = np.minimum(np.maximum(direct, cv2.blur(direct.astype(np.float32), (9, 9))), light * 0.94)
         size = (self.w // 4, self.h // 4)
         small = lambda q: cv2.resize(q, size, interpolation=cv2.INTER_NEAREST)
         p, m, z = small(points), small(n.astype(np.float32)), small(np.where(solid, dist, 0).astype(np.float32))

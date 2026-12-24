@@ -561,6 +561,16 @@ function cell(T, B, W, m, i, side, r, o) {
     }
     piece(x - w / 2, x + w / 2, y, H - 0.005);
   }
+  // tongues: no daylight between the boards
+  for (let k = 1; k < 5; k++) {
+    const x = -D + 0.01 + (k * (D * 2 - 0.02)) / 5;
+    let y = 0.045;
+    for (const [c, ww, hh] of [slot, peep, [H - 0.005, 9, 0]]) {
+      if (Math.abs(x) > ww / 2) continue;
+      B.box(0.016, c - hh / 2 - y, 0.02, ink, x, (y + c - hh / 2) / 2, z - 0.005, 0);
+      y = c + hh / 2;
+    }
+  }
   for (const y of [0.24, 1.2, 2.22]) {
     B.box(D * 2 - 0.05, 0.075, 0.014, iron, 0, y, z + 0.037, 0.004);
     for (let k = 0; k < 7; k++) B.ball(0.013, bright, -D + 0.09 + (k * (D * 2 - 0.18)) / 6, y, z + 0.044, [1, 1, 0.6]);

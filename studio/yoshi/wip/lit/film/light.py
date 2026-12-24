@@ -101,7 +101,7 @@ class World:
             # beside an outline a plate's pixels hold some of both sides: 1 over the distance is straight on every plane
             near = np.where(z['distance'] > 0, 1 / np.maximum(z['distance'], 1e-3), 0).astype(np.float32)
             bend = np.maximum(np.abs(cv2.filter2D(near, -1, np.float32([[1, -2, 1]]))), np.abs(cv2.filter2D(near, -1, np.float32([[1], [-2], [1]]))))
-            self.outlines.append(cv2.dilate((bend > 0.03 * near + 1e-5).astype(np.uint8), np.ones((3, 3), np.uint8)))
+            self.outlines.append(cv2.dilate((bend > 0.012 * near + 1e-5).astype(np.uint8), np.ones((5, 5), np.uint8)))
             if q.get('probe'):
                 entry = cam, z['picture'].astype(np.float32), z['distance'], z['cover'].astype(np.float32) / 255
                 self.probes.setdefault(q['probe'], []).append(entry)
@@ -121,6 +121,7 @@ class World:
         pts, zs = points[solid].astype(np.float32), dist[solid]
         total, weight = np.zeros((len(pts), 3), np.float32), np.zeros(len(pts), np.float32)
         sure = np.zeros(len(pts), np.float32)  # how far inside a plate's picture a point lies: 0 at the border
+        trust = np.zeros(len(pts), np.float32)  # 1: some plate saw it away from every outline
 
         def add(i, gain, k):
             """plate i answers for the points k that it sees"""
@@ -137,14 +138,16 @@ class World:
             far = np.sqrt(np.einsum('ij,ij->i', v, v))
             there = remap(zmap, x[:, None], y[:, None], cv2.INTER_NEAREST)[:, 0]
             t = np.abs(there - far) < 0.014 * far + 0.012
-            k, x, y, edge, far = k[t], x[t], y[t], edge[t], far[t]
+            k, x, y, edge, far, off = k[t], x[t], y[t], edge[t], far[t], (there - far)[t]
             if not len(k):
                 return
             coarser = far * half_height(q) / np.maximum(zs[k] * tan, 1e-3)
             inside = np.minimum(edge / (0.08 * cols), 1)
-            clean = 1 - 0.98 * remap(self.outlines[i], x[:, None], y[:, None], cv2.INTER_NEAREST)[:, 0].astype(np.float32)
-            g = np.minimum(1, 1 / np.maximum(coarser, 0.3)) ** 3 * gain * inside * clean
+            clean = 1 - 0.9995 * remap(self.outlines[i], x[:, None], y[:, None], cv2.INTER_NEAREST)[:, 0].astype(np.float32)
+            fits = np.exp(-((off / (0.004 * far + 0.003)) ** 2)) + 0.01  # the wall of a groove is not the board beside it
+            g = np.minimum(1, 1 / np.maximum(coarser, 0.3)) ** 3 * gain * inside * clean * fits
             sure[k] = np.maximum(sure[k], inside * clean)
+            trust[k] = np.maximum(trust[k], clean)
             source = cv2.blur(light, (2, 2)) if np.median(coarser) < 0.6 else light
             total[k] += remap(source, x[:, None], y[:, None], cv2.INTER_LINEAR)[:, 0] * g[:, None]
             weight[k] += g
@@ -152,18 +155,26 @@ class World:
         for i in order[:near]:
             add(i, (1 - away[i] / limit) ** 2 / away[i] ** 2, np.arange(len(pts)))
         # near a border, and where they see nothing, the plates farther away take over step by step
-        first, had, known = total / np.maximum(weight, 1e-9)[:, None], weight > 0, sure.copy()
+        first, had, known = total / np.maximum(weight, 1e-15)[:, None], weight > 0, sure.copy()
         total[:], weight[:] = 0, 0
         for i in order[near:]:
             missing = np.flatnonzero((known < 0.999) & (weight < 1e-4))
             if len(missing) < 300:
                 break
             add(i, 0.02, missing)
-        k = np.where(weight > 1e-7, np.where(had, known, 0), had).astype(np.float32)
-        total = first * k[:, None] + total / np.maximum(weight, 1e-9)[:, None] * (1 - k)[:, None]
-        weight = np.where(had | (weight > 1e-7), 1, 0).astype(np.float32)
+        k = np.where(weight > np.where(had, 1e-5, 1e-12), np.where(had, known, 0), had).astype(np.float32)
+        total = first * k[:, None] + total / np.maximum(weight, 1e-15)[:, None] * (1 - k)[:, None]
+        weight = np.where(had | (weight > 1e-12), 1, 0).astype(np.float32)
         s, g = np.zeros((h, w, 3), np.float32), np.zeros((h, w), np.float32)
         s[solid], g[solid] = total, weight
+        # a point seen only beside outlines (the gap between two boards) may not be brighter than what lies next to it
+        doubt, open_ = np.zeros((h, w), bool), solid.copy()
+        doubt[solid] = trust < 0.5
+        open_ &= ~doubt & (g > 1e-4)
+        beside = cv2.GaussianBlur(open_.astype(np.float32), (0, 0), 4)
+        most = 1.2 * cv2.GaussianBlur(np.where(open_[..., None], s, 0).astype(np.float32), (0, 0), 4) / np.maximum(beside, 1e-6)[..., None]
+        m = doubt & (g > 1e-4) & (beside > 0.03)
+        s[m] = np.minimum(s[m], most[m])
         hole = g < 1e-4
         if hole.any():  # what nobody saw takes the light next to it
             for width, part in ((3, 1), (12, 4), (60, 12)):  # the wide ones on a small picture: the same, many times faster
