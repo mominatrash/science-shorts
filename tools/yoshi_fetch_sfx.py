@@ -5,7 +5,7 @@ sys.argv = [sys.argv[0]]
 src = open(os.path.join(os.path.dirname(__file__), 'ep34_fetch_sfx.py'), encoding='utf-8').read().split('\nres = ')[0]
 exec(src)  # get(), page(), OUT
 import re
-res, lock, t0 = {}, threading.Lock(), time.time()
+res, lock, t0 = json.load(open(f'{OUT}/cand.json')) if os.path.exists(f'{OUT}/cand.json') else {}, threading.Lock(), time.time()
 
 def one(line):
     w = line.split()

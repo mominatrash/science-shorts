@@ -1,30 +1,8 @@
 # yoshi sound effects to look for on Freesound (CC0 only): key, seconds at most, search words; or key, id, numbers
-drip id 166325
-dripb 6 water drop drip
-sip id 447388 153528 830101
-bowl id 218335 264757
-bowlb 6 wooden bowl put down
-chain id 191511 799421
-chainb 15 chain rattle
-twig id 164472 367826
-snowstep id 559459
-snowb 30 footsteps in snow
-barefoot id 148802
-barefootb 20 barefoot footsteps
-snap 6 metal snap break
-clang 6 metal bar drop floor
-doorslot 8 metal hatch
-bolt 6 metal bolt slide lock
-switch 5 heavy switch breaker
-bodyfall 6 body fall
-snowfall 6 snow impact thud
-salt 10 pouring salt
-crack 5 knuckles crack
-wind 30 wind howling window
-scratch 8 scratching wood nail
-lantern 8 lantern handle squeak
-paper 5 paper pin wall
-sizzle 10 sizzle acid
-cloth 6 cloth rustle movement
-swoosh 4 soft whoosh
-campfire 30 campfire crackling
+salt 12 sugar pouring
+saltb 12 rice pouring bowl
+fizz 12 fizzing tablet water
+fizzb 12 soda fizz
+snowfallb 8 snow falling thud
+patsnow 8 pat snow
+slide 6 bowl sliding wood
