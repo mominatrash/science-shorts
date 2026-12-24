@@ -117,8 +117,8 @@ hall.put(shape(R['chain_d'], 300, 9000), 8.3, -23, 0)
 # ------------------------------------------------ 8.4-20.9 the door, the bowl, the laugh, the soup
 cell.put(shape(R['whoosh'], 100, 2500, 0.8), 8.5, -27, 0.1, 0.05, 0.1)
 cell.put(shape(R['hatch'], 80, 5000, 1.15), 10.22, -17, 0.1)  # the slot
-cell.put(shape(R['bowl'], 200, 6000), 10.9, -20, 0.1)
-cell.put(shape(made.band(0.42, 500, 3000, -0.3) * made.slow(0.42, 22, 0.6), 300, 3500), 10.87, -27, 0.1, 0.05, 0.1)  # the bowl slides through
+cell.put(shape(R['bowl'], 200, 6000), 11.2, -20, 0.1)
+cell.put(shape(made.band(0.42, 500, 3000, -0.3) * made.slow(0.42, 22, 0.6), 300, 3500), 11.16, -27, 0.1, 0.05, 0.1)  # the bowl slides through
 cell.put(shape(R['latch'], 100, 5000, 0.85), 11.72, -19, 0.1)
 cell.put(shape(R['bowl_b'], 200, 5000), 14.62, -21, 0)  # he takes it
 cell.put(shape(R['sip'], 250, 6500), 17.16, -24, 0, 0.08, 0.2)  # and drinks
