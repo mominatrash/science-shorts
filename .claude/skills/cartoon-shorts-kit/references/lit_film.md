@@ -113,6 +113,7 @@ Tracing every frame takes about 40 s a frame. But street, car and sun do not mov
 `python ../checkers/quality_floor.py VIDEO --sheet sheet.jpg` (the film command does it by itself).
 - It ends in `RESULT: PASS` or `FAIL`. A FAIL is not delivered: find the cause and render again. Never lower a limit to pass.
 - It measures sharpness, detail, compression, brightness, movement and loudness. It cannot see drawing or taste, so look at the sheet too: approved crops above, the new video below.
+- **Night scenes:** the limits come from a film by day. A dark, plain sky has little detail and less light, so night shots fail `share of the frame with real detail`, `compression blocks` or `brightness` although nothing is wrong (`scenes/camp` does). Do not touch the limits: say which line fails and why, compare the picture with the camp, and let the owner decide.
 - `python ../checkers/film_flaws.py VIDEO --cuts 627,846 --sheet flaws.jpg`: repeated pictures, cuts nobody planned (both fail), and a list of sudden changes with a sheet. Fast camera turns are in that list; so is everyone who vanishes for a moment. Look at every row.
 - The limits were tried out: the approved film and its phone version pass; the same film upscaled from 720p, softened by 0.8 px or squeezed at crf 33 fails.
 - Put a frame beside the still, same crop, pixels one to one. The film must look like the still.
