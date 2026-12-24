@@ -1,21 +1,29 @@
 # yoshi sound effects to look for on Freesound (CC0 only): key, then search words
-drip single water drop
-sip soup slurp
-bowl wooden bowl put down
-chain shackles chain rattle
-snapmetal metal snap break
-twig twig snap branch
-snowstep footsteps snow run
-barefoot barefoot wood floor footsteps
-doorslot metal hatch slide open
-bolt prison door bolt
-switch power down breaker switch
-bodyfall body fall wood floor
+drip water drop single
+dripmetal water drip metal
+sip slurp soup
+bowl wooden bowl table
+chain shackles chain
+chainrattle chain rattle short
+snapmetal metal snap
+metalclang metal drop concrete
+twig branch snap
+snowstep footsteps snow
+barefoot barefoot footsteps wood
+bootswood boots footsteps wood floor
+doorslot metal hatch open
+bolt sliding bolt door
+switch breaker switch
+bodyfall body fall wood
 snowfall body fall snow
-crunchsalt salt pour grains
-bonecrack knuckle crack joint
-windhowl wind howling interior
-hallroom empty hall room tone
-scratch scratching wood nail
-rope rope pull tense
-lantern lantern metal squeak handle
+salt salt pour
+crackjoint knuckles crack
+windhowl wind howling window
+campfire campfire crackling
+scratch scratching wood
+lantern lantern handle
+swoosh soft whoosh
+pin push pin board
+paper paper rustle short
+sizzle sizzle fizz
+cloth cloth rustle

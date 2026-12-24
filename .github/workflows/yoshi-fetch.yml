@@ -1,0 +1,31 @@
+# Brings the joined film of a render run back to the branch, in pieces under 95 MB. studio/yoshi/render/fetch.txt: the run's number.
+name: yoshi fetch
+on:
+  push:
+    branches: [claude/funny-wright-wioeoc]
+    paths: [studio/yoshi/render/fetch.txt]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: studio/yoshi/render
+      - id: r
+        run: echo "run=$(head -1 studio/yoshi/render/fetch.txt)" >> $GITHUB_OUTPUT
+      - uses: actions/download-artifact@v4
+        with: { name: film, path: /tmp/film, github-token: '${{ github.token }}', run-id: '${{ steps.r.outputs.run }}' }
+      - run: |
+          ls -la /tmp/film
+          mkdir -p studio/yoshi/render/film && rm -f studio/yoshi/render/film/*
+          split -b 90m -d /tmp/film/picture.mp4 studio/yoshi/render/film/picture.mp4.
+          cp /tmp/film/sheet*.jpg studio/yoshi/render/film/ || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git add -f --sparse studio/yoshi/render/film
+          git commit -qm "yoshi film of run ${{ steps.r.outputs.run }} [skip ci]"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin claude/funny-wright-wioeoc && git push -q origin HEAD:claude/funny-wright-wioeoc && exit 0; sleep $((i*4)); done; exit 1

@@ -1,0 +1,27 @@
+# Finds CC0 sound effects on Freesound (studio/yoshi/sfx.txt) and commits the candidates to the branch.
+name: yoshi sfx
+on:
+  push:
+    branches: [claude/funny-wright-wioeoc]
+    paths: [studio/yoshi/sfx.txt]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools
+            studio/yoshi/sfx_cand
+          sparse-checkout-cone-mode: true
+      - run: git show HEAD:studio/yoshi/sfx.txt > /tmp/sfx.txt && python3 tools/ep34_fetch_sfx.py
+        env: { SFX_LIST: /tmp/sfx.txt, SFX_OUT: studio/yoshi/sfx_cand }
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git add -f --sparse studio/yoshi/sfx_cand
+          git commit -qm "yoshi sfx candidates [skip ci]" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin claude/funny-wright-wioeoc && git push -q origin HEAD:claude/funny-wright-wioeoc && exit 0; sleep $((i*4)); done; exit 1
