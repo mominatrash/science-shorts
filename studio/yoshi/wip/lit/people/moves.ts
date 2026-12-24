@@ -135,7 +135,7 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
   const x = P.hip[0],
     R = foot(phase),
     L = foot(phase + 0.5),
-    put = (q: [number, number, number], own: number): P2 => [x + go * q[0] * sd + own * (1 - sd), q[1] + 0.12 * Math.max(0, (A - q[0]) * toward) * (1 - sd)];
+    put = (q: [number, number, number], own: number): P2 => [x + go * q[0] * sd + own * (1 - sd), q[1] + 0.045 * Math.max(0, (A - q[0]) * toward) * (1 - sd)];
   P.footR = mix2(P.footR, put(R, -0.17), on);
   P.footL = mix2(P.footL, put(L, 0.17), on);
   P.toeR = mix(P.toeR ?? 0, R[2], on);

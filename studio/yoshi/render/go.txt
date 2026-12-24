@@ -1,1 +1,2 @@
 machines 20
+frames-note guards stand on the snow
