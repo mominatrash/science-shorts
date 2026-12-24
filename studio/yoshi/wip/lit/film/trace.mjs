@@ -83,7 +83,7 @@ export async function raster(work, ids, note = () => {}, { folder = 'film', part
     if (!need.length) return;
     const b = await open(work, 'scene.html', out);
     try {
-      await b.page.evaluate((o) => window.init(o), filmSettings(c, cams, { noPT: 1, w, h, lamps, lead: lead(work) }));
+      await b.page.evaluate((o) => window.init(o), filmSettings(c, cams, { noPT: 1, w, h, lamps, level: c.planar && part === 1 ? c.water : undefined, lead: lead(work) }));
       if (part === 1 && !fs.existsSync(path.join(out, 'sun.json'))) await sunmap(b.page, c, out);
       const keys = (c.set.keys ?? []).map(([at], i) => [`key${i}`, at]).filter(([n]) => part === 1 && !fs.existsSync(path.join(out, n)));
       if (keys.length) await b.page.evaluate((k) => window.depths(k), keys);

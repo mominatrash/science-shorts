@@ -354,5 +354,6 @@
    "probe": "water"
   }
  ],
- "warm": 1
+ "warm": 1,
+ "planar": 1
 }

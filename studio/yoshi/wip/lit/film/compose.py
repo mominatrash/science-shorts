@@ -18,7 +18,7 @@ import light as light_
 import people as people_
 import sky
 from grade import grade
-from optics import eye_of, project, rays, read_raster, sun_direction, to_linear, unit
+from optics import eye_of, project, rays, read_raster, remap, sun_direction, to_linear, unit
 
 
 class Film:
@@ -65,8 +65,9 @@ class Film:
         if not self.points:
             x = x * self.cast_shadows(points, n, cover, crowd)
         x = self.lacquer(x, light, points, normal, n, d, cover, lacquer, dist, crowd)
-        for p in self.conf.get('puddles', []) if 'water' in self.world.probes else []:
-            x = self.puddle(x, p, eye, d, dist, t, crowd)
+        water = self.below(f, crowd, lamps) if self.conf.get('planar') else None
+        for p in self.conf.get('puddles', []) if water or (not self.conf.get('planar') and 'water' in self.world.probes) else []:
+            x = self.puddle(x, p, eye, d, dist, t, crowd, water)
         x = x * 2**self.ev
         haze = self.conf['haze']
         far = np.where(cover > 0.5, dist, 0)
@@ -93,7 +94,8 @@ class Film:
             left = left * (1 - q.shadow(points, self.sun))
         direct = (light_.sunlit(points, self.folder) * solid * np.maximum(n @ self.sun, 0))[..., None] * self.sunlight * self.conf['sun'].get('through', 1)  # panes keep some
         # the grain of a board turns single pixels from the sun: the plates, coarser, did not see that
-        direct = np.minimum(np.maximum(direct, cv2.blur(direct.astype(np.float32), (9, 9))), light * 0.94)
+        direct = np.maximum(direct, cv2.blur(direct.astype(np.float32), (9, 9)))
+        direct = direct * np.minimum(1, 0.88 * (light / np.maximum(direct, 1e-4)).min(-1, keepdims=True))  # all colours alike, or shade turns violet
         size = (self.w // 4, self.h // 4)
         small = lambda q: cv2.resize(q, size, interpolation=cv2.INTER_NEAREST)
         p, m, z = small(points), small(n.astype(np.float32)), small(np.where(solid, dist, 0).astype(np.float32))
@@ -167,7 +169,25 @@ class Film:
         x[beside] = np.maximum(x[beside], calm[beside] * 0.7)
         return x
 
-    def puddle(self, x, p, eye, d, dist, t, crowd):
+    def below(self, f, crowd, lamps):
+        """the world as still water shows it: the same picture, from a camera that stands as far below the water as the real one above"""
+        name = f'{self.folder}{f}m'
+        if not os.path.exists(name + '.n16'):
+            return None
+        cam, colour, normal, cover, _, dist = read_raster(self.folder, f'{f}m', self.w, self.h)
+        d, eye = rays(cam, self.w, self.h), eye_of(cam)
+        points, n = (eye + d * dist[..., None]).astype(np.float32), unit(normal)
+        light, _ = self.world.light(cam, self.cams[f]['fov'], points, dist, cover)
+        if self.points:
+            light = self.under_people(light, points, n, cover, dist, lamps, crowd)
+        light = lamps_.shine(light.astype(np.float32), points, n, cover > 0.3, lamps, crowd)
+        x = light * (colour + 0.05) * cover[..., None] + self.world.sky(d) * (1 - cover)[..., None]
+        solid = np.where(cover > 0.3, dist, 1e4).astype(np.float32)
+        for q in sorted(crowd, key=lambda q: -np.linalg.norm(q.at - eye)):
+            x = q.draw(x, cam, d, solid, 1)
+        return cam, x.astype(np.float32), np.where(cover > 0.3, dist, 30).astype(np.float32)
+
+    def puddle(self, x, p, eye, d, dist, t, crowd, water=None):
         """water lies where the view meets its level before it meets the ground; small waves run over it"""
         cx, cz, rx, rz = p[:4]
         down = np.where(d[..., 1] < -1e-3, d[..., 1], -1e-3)
@@ -187,7 +207,14 @@ class Film:
         n /= np.linalg.norm(n, axis=1, keepdims=True)
         c = -(v * n).sum(1)
         fresnel = (0.053 + 0.947 * (1 - np.clip(c, 0, 1)) ** 5)[:, None]
-        image = np.minimum(self.world.mirror(s, v + 2 * c[:, None] * n, 'water', crowd), 2.6)
+        if water:
+            cam, picture, far = water
+            h, w = far.shape
+            at = lambda q, a, how: remap(a, *project(cam, q, w, h)[0].astype(np.float32).T[:, :, None], how)
+            beyond = np.clip(at(s, far, cv2.INTER_NEAREST)[:, 0] - np.linalg.norm(s - eye_of(cam), axis=1), 0.05, 8)
+            image = np.minimum(at((s + (v + 2 * c[:, None] * n) * beyond[:, None]).astype(np.float32), picture, cv2.INTER_LINEAR)[:, 0], 2.6)
+        else:
+            image = np.minimum(self.world.mirror(s, v + 2 * c[:, None] * n, 'water', crowd), 2.6)
         tint = np.array([0.80, 0.76, 0.68], np.float32)
         k = wet[m][:, None]
         x[m] = x[m] * (1 - k) + (x[m] * tint * (1 - fresnel) + image * fresnel) * k
@@ -347,6 +374,8 @@ class Film:
                 if '--tidy' in options:  # this picture's own raster files, 25 MB
                     for e in ('.a8', '.n16'):
                         os.remove(f'{self.folder}{f}{e}')
+                        if os.path.exists(f'{self.folder}{f}m{e}'):
+                            os.remove(f'{self.folder}{f}m{e}')
                 todo.remove(f)
                 print(f'frame {f}: {time.time() - t:.1f} s, without light of its own {100 * unseen:.2f}%', flush=True)
             if todo:

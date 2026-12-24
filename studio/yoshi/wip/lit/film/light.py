@@ -120,6 +120,8 @@ class World:
         solid = cover > 0.3
         pts, zs = points[solid].astype(np.float32), dist[solid]
         total, weight = np.zeros((len(pts), 3), np.float32), np.zeros(len(pts), np.float32)
+        # beside the best plate's border the others take over: a second, more even mean of the same plates
+        even, level_, whole = np.zeros((len(pts), 3), np.float32), np.zeros(len(pts), np.float32), np.zeros(len(pts), np.float32)
         sure = np.zeros(len(pts), np.float32)  # how far inside a plate's picture a point lies: 0 at the border
         trust = np.zeros(len(pts), np.float32)  # 1: some plate saw it away from every outline
 
@@ -142,20 +144,27 @@ class World:
             if not len(k):
                 return
             coarser = far * half_height(q) / np.maximum(zs[k] * tan, 1e-3)
-            inside = np.minimum(edge / (0.08 * cols), 1)
+            inside = np.minimum(edge / (0.15 * cols), 1)
             clean = 1 - 0.9995 * remap(self.outlines[i], x[:, None], y[:, None], cv2.INTER_NEAREST)[:, 0].astype(np.float32)
             fits = np.exp(-((off / (0.004 * far + 0.003)) ** 2)) + 0.01  # the wall of a groove is not the board beside it
-            g = np.minimum(1, 1 / np.maximum(coarser, 0.3)) ** 3 * gain * inside * clean * fits
+            g = np.minimum(1, 1 / np.maximum(coarser, 0.3)) ** 3 * gain * clean * fits
+            whole[k] += g
+            level_[k] += g ** 0.33 * inside**2
+            g = g * inside
             sure[k] = np.maximum(sure[k], inside * clean)
             trust[k] = np.maximum(trust[k], clean)
             source = cv2.blur(light, (2, 2)) if np.median(coarser) < 0.6 else light
-            total[k] += remap(source, x[:, None], y[:, None], cv2.INTER_LINEAR)[:, 0] * g[:, None]
+            seen = remap(source, x[:, None], y[:, None], cv2.INTER_LINEAR)[:, 0]
+            even[k] += seen * ((g / np.maximum(inside, 1e-6)) ** 0.33 * inside**2)[:, None]
+            total[k] += seen * g[:, None]
             weight[k] += g
 
         for i in order[:near]:
             add(i, (1 - away[i] / limit) ** 2 / away[i] ** 2, np.arange(len(pts)))
         # near a border, and where they see nothing, the plates farther away take over step by step
-        first, had, known = total / np.maximum(weight, 1e-15)[:, None], weight > 0, sure.copy()
+        k = (weight / np.maximum(whole, 1e-15))[:, None]
+        first = total / np.maximum(weight, 1e-15)[:, None] * k + even / np.maximum(level_, 1e-15)[:, None] * (1 - k)
+        had, known = weight > 0, sure.copy()
         total[:], weight[:] = 0, 0
         for i in order[near:]:
             missing = np.flatnonzero((known < 0.999) & (weight < 1e-4))
