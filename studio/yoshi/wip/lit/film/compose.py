@@ -130,11 +130,12 @@ class Film:
         solid = cover > 0.3
         left = np.ones(dist.shape, np.float32)
         for q in crowd:
-            left = left * (1 - q.shadow(points, self.sun))
+            left = left * (1 - q.shadow(points, self.sun, self.conf['sun'].get('round', 0)))
         direct = (light_.sunlit(points, self.folder) * solid * np.maximum(n @ self.sun, 0))[..., None] * self.sunlight * self.conf['sun'].get('through', 1)  # panes keep some
         # the grain of a board turns single pixels from the sun: the plates, coarser, did not see that
         direct = np.maximum(direct, cv2.blur(direct.astype(np.float32), (9, 9)))
         direct = direct * np.minimum(1, 0.88 * (light / np.maximum(direct, 1e-4)).min(-1, keepdims=True))  # all colours alike, or shade turns violet
+        direct = direct * self.conf['sun'].get('shade', 1)  # beside a fire full shade of the moon would be a brown line on the snow
         size = (self.w // 4, self.h // 4)
         small = lambda q: cv2.resize(q, size, interpolation=cv2.INTER_NEAREST)
         p, m, z = small(points), small(n.astype(np.float32)), small(np.where(solid, dist, 0).astype(np.float32))

@@ -51,11 +51,17 @@ def choose(folder, cams, w, h, probes, most=13, part=1):
         picked.append(best)
         seen = [s | m for m, s in zip(table[best], seen)]
     share = lambda: [s.sum() / max(1, a.sum()) for s, a in zip(seen, solid)]
+
+    def patch(k):
+        """the largest unseen patch of one view, in cells: thin edges behind things do not show, a whole patch does"""
+        gap = cv2.morphologyEx((solid[k] & ~seen[k]).astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8), borderType=cv2.BORDER_REPLICATE)
+        return max(cv2.connectedComponentsWithStats(gap)[2][1:, 4], default=0)
+
     done = set()
-    for _ in range(60):  # no view may be left that no plate saw: a plate goes where the gap is
-        c = [2 if k in done else q for k, q in enumerate(share())]
-        i = int(np.argmin(c))
-        if c[i] > 0.985:
+    for _ in range(90):  # no view may be left with a part that no plate saw: a plate goes where the gap is
+        worst = [0 if k in done else max((1 - q) / 0.015, patch(k) / 10) for k, q in enumerate(share())]
+        i = int(np.argmax(worst))
+        if worst[i] <= 1:
             break
         done.add(i)
         if frames[i] not in picked:

@@ -1,5 +1,7 @@
 {
  "sun": {
+  "round": 0.62,
+  "shade": 0.35,
   "azimuth": 76,
   "elevation": 42,
   "strength": 0.62,

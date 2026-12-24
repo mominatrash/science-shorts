@@ -118,14 +118,30 @@ class Person:
         v = (TOP - h[..., 1] / self.k) / (TOP - self.low) * size - 0.5
         return u.astype(np.float32), v.astype(np.float32)
 
-    def shadow(self, points, sun):
+    def shadow(self, points, sun, round_=0):
         """how much of the sun this person takes from the points: crisp near the feet, softer further off"""
         if self.airy:
             return 0
-        t = ((self.at - points) @ self.front) / (sun @ self.front)
+        front, right = self.front, self.right
+        if round_:
+            # light from the side would meet a card on its edge and draw a mere line: the card that throws the shadow turns
+            # until the light meets it at `round_` (a sine) at least, as wide as somebody with a body would be
+            flat = np.array([sun[0], 0, sun[2]]) / max(1e-6, np.hypot(sun[0], sun[2]))
+            c = float(flat @ front)
+            if abs(c) < round_:
+                side = flat - c * front
+                side /= max(1e-6, np.linalg.norm(side))
+                turn = np.arcsin(round_) - np.arcsin(abs(c))
+                front = front * np.cos(turn) + side * np.sin(turn) * (1 if c >= 0 else -1)
+                right = np.cross([0, 1, 0], front)
+                right = (right if right @ self.right > 0 else -right).astype(np.float32)
+                front = front.astype(np.float32)
+        t = ((self.at - points) @ front) / (sun @ front)
         a = self.small[..., 3]
         s = a.shape[0]
-        u, v = self.pixel(points + sun * t[..., None], s)
+        h = points + sun * t[..., None] - self.at
+        u = (((h @ right) / self.k - LEFT) / (RIGHT - LEFT) * s - 0.5).astype(np.float32)
+        v = ((TOP - h[..., 1] / self.k) / (TOP - self.low) * s - 0.5).astype(np.float32)
         look = lambda width: remap(cv2.GaussianBlur(a, (0, 0), width), u, v, cv2.INTER_LINEAR, borderValue=0)
         soft = np.clip(t / 2.2, 0, 1)
         cast = look(max(0.4, s / 550)) * (1 - soft) + look(max(1.0, s / 120)) * soft
