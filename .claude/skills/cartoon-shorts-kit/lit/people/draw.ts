@@ -46,8 +46,15 @@ export type Pose = {
   toeL?: number; // knees: sign of the bend; toes: > 0 pressed down, the heel is up
   turnR?: number;
   turnL?: number; // where a foot points: 1 right, -1 left, 0 at the viewer; standing, both point outwards
+  /** who sits: his legs come before the body; `sits` = 0..1, `thigh` and `shin` = their lengths as seen (a thigh that points at the viewer is short) */
+  sits?: number;
+  thigh?: number;
+  hips?: number; // the legs begin this far to one side: who sits sideways
+  shin?: number;
   hat?: { up?: number; tilt?: number; gone?: boolean };
   armsBack?: boolean; // the left arm goes behind the body
+  /** which way he is turned: 0 to the viewer, 1 to the right, -1 to the left. Face, cap and buttons move over, shoulders and hips draw together */
+  yaw?: number;
 };
 export type Who = {
   look: Look;
@@ -57,6 +64,9 @@ export type Who = {
   skirt?: (c: C2) => void;
   /** leather boots, see feet.ts; without them the plain foot */
   boots?: Boots;
+  /** not a person at all but a thing that moves: drawn round its foot point, y down; `now` is what act() returns */
+  thing?: (c: C2, now: any) => void;
+  plain?: boolean; // without the bright rim
   /** one long garment from the shoulders to the feet: `body` paints it, down to y = 1.16 */
   robe?: boolean;
 };
@@ -266,12 +276,19 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
   const leg = (hipJoint: P2, at: P2, knee: number, turn: number, pitch: number) => {
     const up = ankle(turn, pitch, w.boots, LW);
     const bent: { knee?: P2 } = {};
-    const tip = limb(c, hipJoint, [at[0], -at[1] - up], 0.72, 0.72, knee, LW, 0.7, bent);
+    const k = p.sits ?? 0,
+      to: P2 = [at[0], -at[1] - up],
+      thigh = 0.72 + ((p.thigh ?? 0.3) - 0.72) * k,
+      shin = 0.72 + ((p.shin ?? Math.max(0.3, Math.hypot(to[0] - hipJoint[0], to[1] - hipJoint[1]) - thigh + 0.05)) - 0.72) * k;
+    const tip = limb(c, hipJoint, to, thigh, shin, knee, LW, 0.7, bent);
     if (w.boots) boot(c, tip, bent.knee!, turn, pitch, w.boots);
     else foot(c, tip, turn, pitch, LW);
   };
+  const yaw = p.yaw ?? 0,
+    thin = 1 - 0.45 * Math.abs(yaw),
+    far = Math.abs(yaw) > 0.3 ? (yaw > 0 ? 'L' : 'R') : p.armsBack ? 'L' : ''; // the arm on the far side goes behind the body
   const arm = (side: 'R' | 'L') => {
-    const sh = rot(side === 'R' ? -W * 0.36 : W * 0.36, -H * 0.79),
+    const sh = rot((side === 'R' ? -W * 0.36 : W * 0.36) * thin, -H * 0.79),
       h = y(side === 'R' ? p.handR : p.handL);
     const it = held.filter((e) => e.side === side);
     const tip = limb(c, sh, h, 0.6, 0.58, side === 'R' ? (p.bendR ?? 1) : (p.bendL ?? -1), AW, 0.8);
@@ -294,18 +311,23 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
     it.filter((e) => e.front).forEach(put);
   };
   c.save();
-  if (p.armsBack) arm('L');
+  if (far) arm(far);
   // legs
-  const hl = rot(0.15, -0.06),
-    hr = rot(-0.15, -0.06);
-  if (!w.skirt && !w.robe) {
-    leg(hl, p.footL, p.kneeL ?? -1, p.turnL ?? 0.8, p.toeL ?? 0);
+  const legs = () => {
+    if (w.skirt || w.robe) return;
+    const hl = rot(0.15 * thin + (p.hips ?? 0), -0.06 - 0.09 * (p.sits ?? 0)),
+      hr = rot(-0.15 * thin + (p.hips ?? 0), -0.06 - 0.09 * (p.sits ?? 0));
+    const left = () => leg(hl, p.footL, p.kneeL ?? -1, p.turnL ?? 0.8, p.toeL ?? 0);
+    if (yaw >= -0.3) left();
     leg(hr, p.footR, p.kneeR ?? -1, p.turnR ?? -0.8, p.toeR ?? 0);
-  }
+    if (yaw < -0.3) left();
+  };
+  if ((p.sits ?? 0) < 0.5) legs();
   // body
   c.save();
   c.translate(...hip);
   c.rotate(p.lean);
+  c.scale(1 - 0.07 * Math.abs(yaw), 1); // a body is a little narrower from the side
   if (w.skirt) w.skirt(c);
   if (w.robe) for (const x of [-0.17, 0.12]) foot(c, [x, HEM + 0.1], x < 0 ? -0.8 : 0.8, 0, LW);
   const outline = w.robe ? robePath : bodyPath;
@@ -322,13 +344,17 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
   outline(c, W, H);
   c.closePath();
   c.clip();
+  c.save();
+  c.transform(1 - 0.22 * Math.abs(yaw), 0, 0, 1, 0.2 * W * yaw, 0); // the front of his clothes turns with him
   w.body(c);
+  c.restore();
   if (w.robe) bodyLight(c, W * 1.18, H, HEM + 0.05);
   else bodyLight(c, W, H);
   c.restore();
   c.restore();
-  if (!p.armsBack) arm('L');
-  arm('R');
+  if ((p.sits ?? 0) >= 0.5) legs();
+  if (far !== 'L') arm('L');
+  if (far !== 'R') arm('R');
   // head
   const nk = rot(0, -H * 0.9),
     h = p.head ?? {},
@@ -337,7 +363,7 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
   c.translate(nk[0] + (h.dx ?? 0), nk[1] - (h.dy ?? 0));
   c.rotate(ta);
   c.translate(0, -0.43);
-  drawHead(c, w.look, f, p.hat);
+  drawHead(c, w.look, yaw ? { ...f, dx: (f.dx ?? 0.06) * (1 - Math.abs(yaw)) + 0.17 * yaw } : f, p.hat);
   c.restore();
   c.restore();
 }

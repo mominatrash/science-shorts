@@ -1,0 +1,20 @@
+{
+  "sun": { "azimuth": 70, "elevation": 42, "strength": 0.62, "colour": [0.62, 0.86, 1.3], "size": 0.7, "round": 0.62, "shade": 0.35 },
+  "sky": "night",
+  "skylight": 1.5,
+  "exposure": 1.0,
+  "warm": 1,
+  "haze": { "from": 60, "depth": 1500, "colour": [0.9, 0.92, 0.95] },
+  "still": {
+    "w": 2160, "h": 3840, "samples": 8, "textures": 2048, "fine": 1, "at": 3.2,
+    "camera": { "eye": [0.6, 1.0, 2.7], "look": [0.45, 0.62, -0.9], "fov": 47, "roll": -0.5 }
+  },
+  "film": { "w": 1080, "h": 1920, "fps": 30, "seconds": 4 },
+  "light": { "w": 864, "h": 1536, "samples": 8, "textures": 1280, "points": true, "plates": 13, "steady": true },
+  "set": { "log": [-0.25, 0, -1.1], "fire": [0.5, 0, 0], "keys": [] },
+  "shadows": { "half": 14, "centre": [0, 1, -2] },
+  "ground": [[-4, 4], [-4, 4]],
+  "water": -9,
+  "puddles": [],
+  "probes": []
+}

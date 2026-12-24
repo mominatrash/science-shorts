@@ -17,6 +17,8 @@ Purpose: the numbers for the voice, the word clock, the mix, the word-by-word su
 - No voice yet (tests only): uniform words at 3.75 words/s (3.95 for languages with longer words) with `"u": 1` on the first one. Never render the final like that.
 
 ## 3. Sound
+- **Seconds come from the acting, not from the ear:** `node film/steps.mjs steps.json <scene>:<start>:<seconds>` in `lit/` lists footsteps; blows, doors and falls have their second in `acting.ts`. Real recordings (CC0) sound better than made ones for steps, metal, wood and fire.
+- Every effect stays at least 6 dB under the voice, the hardest blow included. No buzzing or humming tones: they read as a telephone.
 - Final mix: −14 LUFS integrated, true peak ≤ −1 dBTP, loudness range ≤ 3 LU, almost mono.
 - Music VERY low: 18-22 LU under the voice, ducked −8 dB while someone speaks; it changes per scene, hits on the impacts and goes quiet in the pauses. No loud percussion.
 - **One effect per movement** (≥ 1.1 per second; no gap longer than 4 s), on its frame (attack −1..0 f from the contact). A sound hit on f0.
@@ -44,7 +46,7 @@ Purpose: the numbers for the voice, the word clock, the mix, the word-by-word su
 ## 5. Subtitles (always on, from f0)
 - Drawn from `words_<lang>.json`: one white word with a black outline, centred at y = 1344 (70 % of the height), a hard change on every word, no colour, no animation.
 - Target: a single word on ≥ 60 % of the cards (2-3 for set phrases), ≤ 18 characters, 2.75-3.1 cards/s; lower case with a capital at the start of a sentence.
-- Font: Montserrat ExtraBold (OFL licence, Google Fonts). If it is missing the render falls back to a system font: tell the user.
+- Font: Montserrat ExtraBold, for Arabic and in the lit world Cairo (both OFL licence, Google Fonts). If it is missing the render falls back to a system font: tell the user.
 - No eyes or mouths inside the 67-75 % band of the height.
 
 ## 6. Languages

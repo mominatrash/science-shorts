@@ -121,3 +121,32 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 - `boots: BLACK_BOOTS` or `BROWN_BOOTS` in a `Who` dresses him in leather boots; the shaft follows the shin, the sole follows the foot. A prisoner, a child on a beach: leave it out.
 - Walking, sitting down and getting up come from `people/moves.ts` (`along`, `stride`, `sit`, `seated`). The phase of a step comes from the distance walked, so feet do not slide; the heel leaves the floor before the toes.
 - `act()` returns `at` for whoever leaves his place and `flip` when he turns round; light and shade then follow him.
+
+## 13. What the first full story taught (49 s, six scenes, 1470 pictures)
+
+### Movement
+- **Every step covers ground.** Speed divided by step length gives the rhythm, never the other way round. A run at 4.2 m/s has a step every 0.35 s; a calm walk is 1.1-1.4 m/s. Speed stays even; only the first and last step differ.
+- The foot that carries stands still on the floor, also in perspective when somebody comes toward the camera. The heel leaves first, the toes last.
+- Boots are small, smooth and clearly drawn; bare feet are the leg's stroke with a round toe. Who would have shoes wears them; a prisoner does not.
+- Nobody only stands. In every scene somebody walks, sits down, gets up, turns or hands something over, and the others answer.
+- Things obey weight: falling takes `fallTime(height)`; what is thrown flies in an arc; what is hit moves after the blow, not before.
+- People and rooms have one scale: a door is 1.15-1.25 times as tall as a person, a cell 2 to 3 m wide.
+
+### Story in pictures
+- Nearly every sentence gets its own picture, and most of the pictures come from one running shot: the camera travels to the next thing. Cut only when place or time changes.
+- Leave out a scene whose only purpose is a word. Give the last scenes the same time as the first; two short ones at the end feel rushed.
+- The arrest, the escape, the discovery: there camera and people move most.
+
+### Light and matter
+- Faces are lit by the place: warm by the fire, blue under the moon, dim in the cell. Never glaring.
+- A warm look indoors is fine. It comes from sun, skylight and lamps, never from a filter over the picture. For a warm picture these worked: sun 1.3, skylight 5, exposure 1.15, soft lamps (.25, .3, .42), strong flames.
+- Eyes get used to it: going from a dark cell into daylight, let `expose` follow over 10 to 20 pictures.
+- A flame needs two lights at different heights, flickering apart, and light on faces, clothes and ground.
+- Soup has a surface that moves, pieces in it, a rim that shines, and steam. Drops stretch while falling and leave a wet spot. Salt is small cubes, not dots.
+- Rust grows: a map for where, and a size over time. It comes a little further each time the story returns to it.
+- Snow close to the lens is soft and rare; hard white dots read as noise.
+
+### Letters
+- Signs and numbers in the script of the place where the story happens; digits Latin (1, 2, 3).
+- Subtitles in Cairo, one word at a time, in the middle, size 118 at 1080 wide.
+- The cover shows a strong picture of the film and a title that makes curious. **It never gives the idea away**, and neither does the first sentence.

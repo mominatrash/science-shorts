@@ -7,9 +7,10 @@ import cv2
 import numpy as np
 from scipy import ndimage as nd
 
+import air
 import sky
 from grade import grade
-from optics import camera, denoise, rays, read_light, remap, to_linear
+from optics import camera, denoise, eye_of, rays, read_light, remap, sun_direction, to_linear
 
 
 def develop(work):
@@ -27,14 +28,18 @@ def develop(work):
     k = np.where(cover > 0.05, (1 - np.exp(-np.maximum(dist - z['from'], 0) / z['depth'])) * cover, 0)[..., None]
     x = x * (1 - k) + k * to_linear(np.array(z['colour']))
     # the sky, painted again at the picture's own sharpness instead of the coarse one that gave the light
-    d = rays(camera(folder + 'cam.json'), w, h)
+    cam = camera(folder + 'cam.json')
+    d = rays(cam, w, h)
+    sky.mood(c)
     around = np.load(os.path.join(work, 'pub/sky.npy')).astype(np.float32)
     rows, cols = around.shape[:2]
     u = ((np.arctan2(d[..., 2], d[..., 0]) / (2 * np.pi) + 0.5) * cols - 0.5) % cols
     v = (0.5 - np.arcsin(np.clip(d[..., 1], -1, 1)) / np.pi) * rows - 0.5
     coarse = remap(around, u.astype(np.float32), v.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     x = x + (1 - cover)[..., None] * (sky.radiance(d, ev, 2) - coarse) * 2**ev
-    y = grade(x.astype(np.float32), people.astype(np.float32))
+    lit = air.shafts(x, c, folder, eye_of(cam), d, np.where(cover > 0.3, dist, 1e4), sun_direction(c['sun']['azimuth'], c['sun']['elevation']))
+    x = np.where(people[..., None], x, lit)
+    y = grade(x.astype(np.float32), people.astype(np.float32), warm=c.get('warm', 0))
     grain = nd.gaussian_filter(np.random.default_rng(1).standard_normal((h, w, 1)), (0.5, 0.5, 0))
     y = np.clip(y + grain * 0.0025 * (1 - 0.6 * y), 0, 1)
     cv2.imwrite(folder + 'still.png', cv2.cvtColor((y * 255 + 0.5).astype(np.uint8), cv2.COLOR_RGB2BGR))

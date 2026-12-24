@@ -44,7 +44,41 @@ def step(a, b, x):
     return t * t * (3 - 2 * t)
 
 
+NIGHT = False
+
+
+def mood(conf):
+    """scene.json says `"sky": "night"` for stars and a deep blue"""
+    global NIGHT
+    NIGHT = conf.get('sky') == 'night'
+
+
+def night(d, detail=0):
+    height = np.degrees(np.arcsin(np.clip(d[..., 1], -1, 1)))
+    up = np.maximum(height, 0)
+    stops = [0, 6, 16, 32, 60, 90]
+    colours = np.array([[70, 104, 158], [50, 82, 142], [30, 56, 114], [18, 36, 84], [12, 25, 62], [9, 18, 48]], float) / 255
+    c = np.stack([np.interp(up, stops, colours[:, k]) for k in range(3)], -1).astype(np.float32)
+    az = np.arctan2(d[..., 0], -d[..., 2])
+    near = 1 / np.maximum(np.sin(np.radians(up)) + 0.10, 0.03)
+    x, y = np.sin(az) * np.cos(np.radians(up)) * near * 4, np.cos(az) * np.cos(np.radians(up)) * near * 2
+    cloud = step(0.35, 1.9, layers(x * 0.6, y * 1.5, 5 + detail, SEED, 0.55)) * step(0.5, 6, height)
+    # stars: one in a cell now and then, small and round
+    u, v = np.degrees(az) * np.cos(np.radians(height)) * 1.1, height * 1.1
+    i, j = np.floor(u).astype(np.int32), np.floor(v).astype(np.int32)
+    pick = lambda q: np.abs(_noise[(j * 7 + q) & 511, (i * 13 + q * 3) & 511])
+    dx, dy = u - i - 0.2 - 0.6 * (pick(1) % 1), v - j - 0.2 - 0.6 * (pick(2) % 1)
+    size = 0.035 + 0.05 * (pick(3) % 1) ** 3
+    star = np.exp(-(dx * dx + dy * dy) / (size * size)) * (pick(4) > 1.15) * step(3, 14, height)
+    c = c * (1 - 0.55 * cloud[..., None]) + np.array([0.30, 0.38, 0.56]) * 0.55 * cloud[..., None]
+    c = c + (star * (1 - cloud))[..., None] * np.array([1.0, 0.97, 0.86])
+    ground = np.clip(-height / 6, 0, 1)[..., None]
+    return np.clip(c * (1 - ground) + np.array([0.18, 0.25, 0.40]) * ground, 0, 1)
+
+
 def look(d, detail=0):
+    if NIGHT:
+        return night(d, detail)
     height = np.degrees(np.arcsin(np.clip(d[..., 1], -1, 1)))
     az = np.arctan2(d[..., 0], -d[..., 2])
     up = np.maximum(height, 0)
@@ -113,18 +147,21 @@ class Window:
         print(f'sky seen by the cameras: {left:.0f}..{right:.0f} degrees across, {bottom:.0f}..{top:.0f} up')
 
 
-def sphere(ev, azimuth, elevation, strength, glow=1.25):
-    """the whole sky with the sun in it, as light; `glow`: how much more light it gives than it shows"""
+def sphere(ev, azimuth, elevation, strength, glow=1.25, colour=(1.36, 0.98, 0.56), size=0.42):
+    """the whole sky with the sun in it, as light; `glow`: how much more light it gives than it shows;
+    `size`: half the sun's width in degrees, a larger one makes softer shadows"""
     h, w = 2048, 4096
     yy, xx = np.mgrid[0:h, 0:w]
     a, p = (xx + 0.5) / w * 2 * np.pi - np.pi, np.pi / 2 - (yy + 0.5) / h * np.pi
     d = np.stack([np.cos(p) * np.cos(a), np.sin(p), np.cos(p) * np.sin(a)], -1)
     light = glow * radiance(d, ev).astype(np.float32)
     off = np.degrees(np.arccos(np.clip(d @ sun_direction(azimuth, elevation).astype(float), -1, 1)))
-    disc = np.clip((0.42 - off) / 0.08, 0, 1)
+    disc = np.clip((size - off) / 0.08, 0, 1)
     area = np.cos(p) * (np.pi / h) * (2 * np.pi / w)
-    light += (disc * strength / (disc * area).sum())[..., None] * np.array([1.36, 0.98, 0.56], np.float32)
+    light += (disc * strength / (disc * area).sum())[..., None] * np.array(colour, np.float32)
     halo = 0.9 * np.exp(-off / 2.2) + 0.3 * np.exp(-off / 9)
+    if NIGHT:
+        return light + 0.25 * halo[..., None] * np.array([0.7, 0.85, 1.1], np.float32)
     return light + halo[..., None] * np.array([1.15, 0.95, 0.65], np.float32)
 
 
@@ -146,6 +183,7 @@ if __name__ == '__main__':
     work = sys.argv[1]
     conf = json.load(open(os.path.join(work, 'scene.json')))
     s = conf['sun']
-    light = sphere(conf['exposure'], s['azimuth'], s['elevation'], s['strength'], conf.get('skylight', 1.25))
+    mood(conf)
+    light = sphere(conf['exposure'], s['azimuth'], s['elevation'], s['strength'], conf.get('skylight', 1.25), s.get('colour', (1.36, 0.98, 0.56)), s.get('size', 0.42))
     np.save(os.path.join(work, 'pub/sky.npy'), np.minimum(light, 60))
     write_hdr(os.path.join(work, 'pub/sky.hdr'), light)

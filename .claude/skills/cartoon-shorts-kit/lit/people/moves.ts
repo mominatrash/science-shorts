@@ -44,13 +44,41 @@ export const blend = (a: Pose, b: Pose, k: number): Pose => {
     turnR: n(a.turnR, b.turnR, -0.8),
     turnL: n(a.turnL, b.turnL, 0.8),
     head: { dx: mix(A.dx, B.dx, k), dy: mix(A.dy, B.dy, k), tilt: mix(A.tilt, B.tilt, k) },
+    yaw: mix(a.yaw ?? 0, b.yaw ?? 0, k),
+    sits: mix(a.sits ?? 0, b.sits ?? 0, k),
+    thigh: (k > 0.5 ? b : a).thigh ?? (b.thigh ?? a.thigh),
+    shin: (k > 0.5 ? b : a).shin,
     hat: k < 0.5 ? a.hat : b.hat,
   };
 };
 
 /** a way through the scene: [seconds, x, y, z] ...; between two points he walks, over the same point he stands */
 export type Way = [number, number, number, number][];
-const point = (w: Way, t: number): V3 => {
+/** a run: along a curve (four points of a Bézier over the ground), from `a` to `b` seconds; he gets going, keeps his speed, slows down */
+export type Run = { a: number; b: number; via: [V3, V3, V3, V3]; go?: number; halt?: number };
+const bezier = ([p, q, r, s]: V3[], u: number): V3 => [0, 1, 2].map((i) => (1 - u) ** 3 * p[i] + 3 * u * (1 - u) ** 2 * q[i] + 3 * u * u * (1 - u) * r[i] + u ** 3 * s[i]) as V3;
+const onrun = (w: Run, t: number): V3 => {
+  const T = w.b - w.a,
+    g = w.go ?? 0.35,
+    h = w.halt ?? 0.25,
+    s = Math.min(T, Math.max(0, t - w.a)),
+    // the way made good when the speed rises evenly for g seconds, holds, and falls evenly for h
+    made = ((s < g ? (s * s) / (2 * g) : s - g / 2) - (s > T - h ? (s - T + h) ** 2 / (2 * h) : 0)) / (T - g / 2 - h / 2);
+  // even steps along the curve, not even steps of its parameter
+  const n = 60;
+  let long = 0;
+  const l = [0];
+  for (let i = 1; i <= n; i++) {
+    const a = bezier(w.via, (i - 1) / n),
+      b = bezier(w.via, i / n);
+    l.push((long += Math.hypot(b[0] - a[0], b[2] - a[2])));
+  }
+  let i = 1;
+  while (i < n && l[i] < made * long) i++;
+  return bezier(w.via, (i - 1 + cl((made * long - l[i - 1]) / (l[i] - l[i - 1]))) / n);
+};
+const point = (w: Way | Run, t: number): V3 => {
+  if (!Array.isArray(w)) return onrun(w, t);
   let i = 0;
   while (i < w.length - 2 && t >= w[i + 1][0]) i++;
   const a = w[i],
@@ -59,74 +87,155 @@ const point = (w: Way, t: number): V3 => {
     k = mix(q, q * q * (3 - 2 * q), 0.6);
   return [mix(a[1], b[1], k), mix(a[2], b[2], k), mix(a[3], b[3], k)];
 };
-export type Stride = { at: V3; run: number; deep: number; speed: number };
+/** where he is, how far he has walked, how fast, and in which direction over the ground */
+export type Stride = { at: V3; way: number; dir: [number, number]; speed: number };
 /** where he is at t; how far he has walked to the right (left counts back) and up or down the scene; how fast (m/s) */
-export const along = (w: Way, t: number): Stride => {
+export const along = (w: Way | Run, t: number): Stride => {
   const at = point(w, t),
     step = 1 / 120;
-  let run = 0,
-    deep = 0,
-    p = point(w, w[0][0]);
-  for (let s = w[0][0] + step; s <= t; s += step) {
+  let way = 0,
+    from = Array.isArray(w) ? w[0][0] : w.a,
+    p = point(w, from);
+  for (let s = from + step; s <= t; s += step) {
     const q = point(w, s);
-    const dx = q[0] - p[0],
-      d = Math.hypot(dx, q[2] - p[2]);
-    if (Math.abs(dx) > 0.35 * d) run += Math.sign(dx) * d;
-    else deep += d;
+    way += Math.hypot(q[0] - p[0], q[2] - p[2]);
     p = q;
   }
-  // the speed as the mean of a quarter of a second: legs start and stop softly
-  let far = 0;
+  // speed and direction over a quarter of a second: legs start and stop softly, nobody turns on the spot in one frame
+  let far = 0,
+    dx = 0,
+    dz = 0;
   for (let j = -4; j < 4; j++) {
     const a = point(w, t + j * 0.03),
       b = point(w, t + (j + 1) * 0.03);
     far += Math.hypot(b[0] - a[0], b[2] - a[2]);
+    dx += b[0] - a[0];
+    dz += b[2] - a[2];
   }
-  return { at, run, deep, speed: far / 0.24 };
+  const l = Math.hypot(dx, dz) || 1;
+  return { at, way, dir: [dx / l, dz / l], speed: far / 0.24 };
 };
 /**
- * Legs, hips and arms of a walk, laid over the pose P as strongly as he moves. The feet do not slide: their phase comes
- * from the distance, so who goes the way he does not face walks backwards. k = metres per figure unit (0.5 x size),
- * step = half a stride in figure units, flip = he faces left.
+ * How people move their legs, in figure units. reach: how far a foot gets in front of the hip and behind it; duty: the part
+ * of a step cycle a foot stands on the ground (walking > 0.5: there is always one foot down; running < 0.5: he flies between
+ * the steps); high: how far the free foot is lifted; lean: into the direction
+ * he goes; tall: legs stretched more than at rest.
  */
-export function stride(P: Pose, s: Stride, k = 0.5, { step = 0.42, high = 0.2, arms = 1, flip = false } = {}) {
-  const on = ramp(s.speed, 0, 0.45);
+export const GAITS = {
+  walk: { reach: 0.56, duty: 0.6, high: 0.2, lean: 0.07, arm: 0.5, tall: 0.1 },
+  sneak: { reach: 0.44, duty: 0.64, high: 0.42, lean: 0.17, arm: 0, tall: 0 },
+  run: { reach: 0.74, duty: 0.38, high: 0.5, lean: 0.26, arm: 1, tall: 0.05 },
+  /** flat out: few long steps, high knees; needs `eye`, and its feet stay on their spot of the floor when he comes towards us */
+  sprint: { reach: 0.8, duty: 0.3, high: 0.6, lean: 0.24, arm: 1, tall: 0.06 },
+};
+/**
+ * Puts a walking pose over P. The phase comes from the distance walked, so a standing foot stays where it stands. Seen from
+ * `eye` (the camera): who crosses the picture swings his legs from side to side, who comes towards us lifts one foot after
+ * the other. arms: 0 when the hands are busy, 1 when they swing, [right, left] for one of them. flip: the card is mirrored.
+ */
+export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typeof GAITS, arms = 1 as number | [number, number], flip = false, eye = undefined as V3 | undefined } = {}) {
+  const on = ramp(s.speed, 0.1, 0.55);
   if (on <= 0) return P;
-  const phase = (s.run * (flip ? -1 : 1) + s.deep) / (4 * step * k),
-    foot = (u: number): [number, number, number] => {
-      u = ((u % 1) + 1) % 1;
-      if (u < 0.5) return [step * (1 - 4 * u), 0, 0];
-      const q = (u - 0.5) * 2;
-      return [-step + 2 * step * (q * q * (3 - 2 * q)), high * Math.sin(Math.PI * q), 0.75 * ramp(q, 0, 0.2) * (1 - ramp(q, 0.25, 0.7)) - 0.32 * ramp(q, 0.65, 0.9) * (1 - ramp(q, 0.93, 1))];
-    },
-    x = P.hip[0],
-    a = foot(phase),
-    b = foot(phase + 0.5);
-  P.footR = mix2(P.footR, [x + a[0], a[1]], on);
-  P.footL = mix2(P.footL, [x + b[0], b[1]], on);
-  P.toeR = mix(P.toeR ?? 0, a[2], on);
-  P.toeL = mix(P.toeL ?? 0, b[2], on);
-  P.turnR = mix(P.turnR ?? -0.8, 0.96, on); // who walks points his feet where he goes
-  P.turnL = mix(P.turnL ?? 0.8, 0.96, on);
-  P.kneeR = mix(P.kneeR ?? -1, -1, on);
-  P.kneeL = mix(P.kneeL ?? -1, -1, on);
-  const bob = 0.05 * Math.cos(phase * 4 * Math.PI) - 0.03;
-  P.hip = [x, P.hip[1] + on * bob];
-  P.lean += on * 0.03;
-  const w = 0.24 * arms * on * Math.sin(phase * 2 * Math.PI);
-  P.handR = [P.handR[0] + w, P.handR[1] + Math.abs(w) * 0.25];
-  P.handL = [P.handL[0] - w, P.handL[1] + Math.abs(w) * 0.25];
-  P.head = { ...P.head, dy: (P.head?.dy ?? 0) - on * 0.02 * Math.cos(phase * 4 * Math.PI + 0.8) };
+  const g = GAITS[gait],
+    runs = gait === 'run' || gait === 'sprint',
+    A = g.reach,
+    phase = s.way / ((2 * A * k) / g.duty);
+  // the direction as the card shows it
+  let f = eye ? [eye[0] - s.at[0], eye[2] - s.at[2]] : [0, 1];
+  const l = Math.hypot(f[0], f[1]) || 1,
+    // a sprinter who comes towards us: a spot of the floor behind him lies higher in the picture, by the height of the eye over its distance
+    // (a little over half of it: his shadow lies at the foot of his card, and the foot must not leave it)
+    deep = gait === 'sprint' && eye ? 0.55 * Math.min(0.45, (eye[1] - s.at[1]) / l) : 0;
+  f = [f[0] / l, f[1] / l];
+  const side = (s.dir[0] * f[1] - s.dir[1] * f[0]) * (flip ? -1 : 1),
+    toward = s.dir[0] * f[0] + s.dir[1] * f[1],
+    go = side >= 0 ? 1 : -1,
+    sd = Math.max(Math.abs(side), 0.12),
+    m = -(1 - g.duty) / g.duty;
+  /** forward, up, pitch of a foot at the part u of its cycle */
+  const foot = (u: number): [number, number, number] => {
+    u = ((u % 1) + 1) % 1;
+    if (u < g.duty) {
+      const q = u / g.duty; // it stands: the heel comes down first, at the end it leaves first
+      return [A * (1 - 2 * q), 0, -0.3 * (1 - ramp(q, 0, 0.18)) + 0.6 * ramp(q, 0.66, 1)];
+    }
+    const q = (u - g.duty) / (1 - g.duty),
+      e = q * q * (3 - 2 * q) + m * (q * q * q - 2 * q * q + q) + m * (q * q * q - q * q);
+    return [A * (2 * e - 1), g.high * Math.sin(Math.PI * q) * (1.35 - 0.7 * q), 0.6 + 0.35 * ramp(q, 0, 0.2) - 0.95 * ramp(q, 0.2, 0.6) - 0.3 * ramp(q, 0.7, 1)];
+  };
+  const x = P.hip[0],
+    R = foot(phase),
+    L = foot(phase + 0.5),
+    put = (q: [number, number, number], own: number): P2 => [x + go * q[0] * sd + own * (1 - sd), q[1] + (deep || 0.045) * Math.max(0, (A - q[0]) * toward) * (deep ? 1 : 1 - sd)];
+  P.footR = mix2(P.footR, put(R, -0.17), on);
+  P.footL = mix2(P.footL, put(L, 0.17), on);
+  const pitch = deep ? 0.2 + 0.8 * sd : 1; // from the front a boot does not tip sideways
+  P.toeR = mix(P.toeR ?? 0, R[2] * pitch, on);
+  P.toeL = mix(P.toeL ?? 0, L[2] * pitch, on);
+  const turn = go * (toward < 0 ? Math.max(0.6, sd) : Math.min(0.97, 1.15 * sd)); // feet point where he goes
+  P.turnR = mix(P.turnR ?? -0.8, turn - 0.2 * (1 - sd), on);
+  P.turnL = mix(P.turnL ?? 0.8, turn + 0.2 * (1 - sd), on);
+  P.yaw = mix(P.yaw ?? 0, go * ramp(sd, 0.15, 0.75), on); // he looks where he goes: only crabs walk sideways
+  const knee = -go * (0.14 + 0.86 * sd);
+  P.kneeR = mix(P.kneeR ?? -1, knee, on);
+  P.kneeL = mix(P.kneeL ?? -1, knee, on);
+  // the hip rides on the leg that stands: low when both feet are down, high when the other leg passes; a runner is highest in the air
+  const beat = 4 * Math.PI,
+    bob = runs ? (deep ? 0.075 : 0.09) * Math.cos(beat * (phase - (deep ? 0.4 : 0.44))) - 0.06 + deep * A * Math.max(0, toward) : -((A * A) / 4.4) * (1 + Math.cos(beat * (phase - 0.03)));
+  P.hip = [x, P.hip[1] + on * (bob + g.tall)];
+  P.lean += on * go * g.lean * (0.3 + 0.7 * sd);
+  const [armR, armL] = typeof arms === 'number' ? [arms, arms] : arms; // one hand may be busy: [right, left]
+  if (armR + armL > 0 && g.arm > 0) {
+    // each arm goes with the leg of the other side; a runner carries his bent
+    const run = runs,
+      top = P.hip[1] + 0.88,
+      long = run ? 0.74 : 1.0,
+      swing = (own: number, ph: number): P2 => {
+        const a = (run ? 0.95 : 0.5) * Math.cos(2 * Math.PI * (ph + 0.02)) + (run ? 0.35 : 0.06);
+        return [x + own * (0.3 + 0.16 * (1 - sd)) * (1 - 0.6 * sd) + go * sd * long * Math.sin(a) + P.lean * 0.8, top - long * Math.cos(a)];
+      };
+    P.handR = mix2(P.handR, swing(-1, phase + 0.5), on * armR);
+    P.handL = mix2(P.handL, swing(1, phase), on * armL);
+    if (on > 0.5 && sd > 0.45) {
+      if (armR > 0.5) P.bendR = go; // elbows point back
+      if (armL > 0.5) P.bendL = go;
+    }
+  }
+  P.head = { ...P.head, dy: (P.head?.dy ?? 0) - on * 0.03 * Math.cos(beat * phase - 0.9), dx: (P.head?.dx ?? 0) + on * go * sd * 0.03, tilt: (P.head?.tilt ?? 0) - on * go * g.lean * 0.5 * sd };
   return P;
 }
-/** sitting: hips on a seat of the height `seat` (figure units), feet before it */
-export const seated = (P: Pose, seat: number, wide = 0.4): Pose => ({
+/**
+ * Sitting on the edge of something `seat` high (figure units): the body rests on it, the thighs point at the viewer, the
+ * shins hang down side by side. Put the person's place at the FRONT EDGE of the seat, else the seat hides the legs.
+ * `aside` lets both feet stand a little to one side; `swing` lifts them (a high seat, dangling legs).
+ */
+export const seated = (P: Pose, seat: number, aside = 0.06, swing = 0): Pose => ({
   ...P,
   hip: [P.hip[0], seat],
-  footR: [P.hip[0] - wide, 0],
-  footL: [P.hip[0] + wide * 0.86, 0],
-  kneeR: 1,
-  kneeL: -1,
+  sits: 1,
+  thigh: 0.3,
+  shin: undefined,
+  footR: [P.hip[0] - 0.2 + aside, swing],
+  footL: [P.hip[0] + 0.17 + aside, swing * 0.6],
+  kneeR: 0.7,
+  kneeL: -0.7,
+  turnR: -0.5,
+  turnL: 0.5,
+});
+/** Sitting on the floor, seen from the side: the body rests on it, both knees are drawn up, the feet stand on `side` (1 right, -1 left) */
+export const onfloor = (P: Pose, side = 1, reach = 0.95): Pose => ({
+  ...P,
+  hip: [P.hip[0], 0.03],
+  sits: 1,
+  hips: 0.17 * side,
+  thigh: 0.56,
+  shin: 0.56,
+  footR: [P.hip[0] + side * (reach - 0.12), 0.0],
+  footL: [P.hip[0] + side * reach, 0],
+  kneeR: -side,
+  kneeL: -side,
+  turnR: 0.96 * side,
+  turnL: 0.96 * side,
 });
 /** getting up or sitting down: k = 1 sits. Leans forward half way, as everybody does */
 export const sit = (stand: Pose, down: Pose, k: number): Pose => {

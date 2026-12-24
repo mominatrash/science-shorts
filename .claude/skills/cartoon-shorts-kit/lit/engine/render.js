@@ -5,8 +5,12 @@
  *   cam(i)       puts the path tracer at camera i
  *   fast(ids)    the quick raster pass of the frames `ids`: colour, direction, distance
  *   sunmap()     where the sun reaches
+ *   depths(L)    what each lamp sees round itself, so that walls and things throw shadows in its light
  * Material names with a meaning: 'paint' (lacquer: its mirror is added per frame), 'water' (a puddle: likewise),
  * 'glass' (left out of the raster pass), 'card' (a drawn person); an object named 'off' only throws shade.
+ * Things that change while the film runs: mesh.userData.show = [from, to] (seconds) lets it be seen only then;
+ * .grow = [from, to] lets it grow from nothing, .gone = [from, to] shrink again;
+ * material.userData.rust = { map, when: [[seconds, 0..1], ...], size } lets it rust. The light does not change with them.
  */
 import * as THREE from 'three';
 import { WebGLPathTracer } from 'three-gpu-pathtracer';
@@ -70,6 +74,52 @@ const post = async (name, data) => {
   for (let i = 0; i == 0 || i < all.length; i += size)
     await fetch(`/save?${name}&${i}&${i + size >= all.length ? 'end' : ''}`, { method: 'POST', body: all.subarray(i, i + size) });
 };
+/** what the scene looks like at the time t: who is to be seen, how far the rust has come */
+const changes = (t, L) => {
+  for (const [x, a, m, k] of L) {
+    const w = x.userData.show;
+    if (w && !k) x.visible = t >= w[0] && t < w[1];
+    const g = x.userData.grow;
+    if (g && !k) {
+      const out = x.userData.gone,
+        q = Math.min(1, Math.max(0, (t - g[0]) / (g[1] - g[0]))) * (out ? 1 - Math.min(1, Math.max(0, (t - out[0]) / (out[1] - out[0]))) : 1);
+      x.visible = q > 0.01;
+      x.scale.setScalar(Math.max(q, 0.01));
+      x.updateMatrixWorld();
+    }
+    if (a.userData.rust) m.uniforms.rk.value = level(a.userData.rust.when, t);
+  }
+};
+window.level = (when, t) => {
+  if (t <= when[0][0]) return when[0][1];
+  for (let i = 1; i < when.length; i++)
+    if (t < when[i][0]) return when[i - 1][1] + ((when[i][1] - when[i - 1][1]) * (t - when[i - 1][0])) / (when[i][0] - when[i - 1][0]);
+  return when[when.length - 1][1];
+};
+const LOW = { value: -1e9 };
+const aim = (c) => {
+  C.fov = c.fov;
+  C.position.set(...c.eye);
+  C.lookAt(...c.look);
+  C.rotateZ((c.roll * Math.PI) / 180);
+  C.updateProjectionMatrix();
+  C.updateMatrixWorld();
+};
+/** is a puddle in the picture? */
+const shows = (c) => {
+  aim(c);
+  const v = new THREE.Vector3();
+  return (O.pud ?? []).some(([x, z, rx, rz]) =>
+    [-1.4, -0.7, 0, 0.7, 1.4].some((a) =>
+      [-1.4, -0.7, 0, 0.7, 1.4].some((b) => {
+        v.set(x + a * rx, O.level, z + b * rz).applyMatrix4(C.matrixWorldInverse);
+        if (v.z > -0.1) return false;
+        v.applyMatrix4(C.projectionMatrix);
+        return Math.abs(v.x) < 1.02 && Math.abs(v.y) < 1.02;
+      }),
+    ),
+  );
+};
 /** per frame, one raster pass: colour (square root, 8 bit), direction, and where the point lies */
 window.fast = async (ids) => {
   const w = O.w,
@@ -88,9 +138,13 @@ window.fast = async (ids) => {
               glslVersion: THREE.GLSL3,
               side: 2,
               vertexColors: !!a.vertexColors,
-              defines: { ...(nm ? { NM: 1 } : {}), ...(a.map ? { MP: 1 } : {}) },
+              defines: { ...(nm ? { NM: 1 } : {}), ...(a.map ? { MP: 1 } : {}), ...(a.userData.rust ? { RU: 1 } : {}), ...(a.userData.fresh ? { FR: 1 } : {}) },
               uniforms: {
                 mp: { value: a.map },
+                ru: { value: a.userData.rust?.map ?? null },
+                rk: { value: 0 },
+                low: LOW, // nothing below this height: the water's own picture
+                rs: { value: 1 / (a.userData.rust?.size ?? 1) },
                 mu: { value: a.map ? a.map.matrix : new THREE.Matrix3() },
                 cl: { value: a.color },
                 t: { value: a.normalMap },
@@ -102,7 +156,7 @@ window.fast = async (ids) => {
               vertexShader:
                 'out vec3 n,wp,vc;out vec2 q,q0,qm;out vec3 T,B;uniform mat3 mu;\n#ifdef NM\nin vec4 tangent;uniform mat3 u;\n#endif\nvoid main(){mat3 m=mat3(modelMatrix);n=m*normal;q0=uv;qm=(mu*vec3(uv,1.)).xy;vc=vec3(1.);\n#ifdef USE_COLOR_ALPHA\nvc=color.rgb;\n#elif defined(USE_COLOR)\nvc=color;\n#endif\nwp=(modelMatrix*vec4(position,1.)).xyz;\n#ifdef NM\nT=m*tangent.xyz;B=cross(n,T)*tangent.w;q=(u*vec3(uv,1.)).xy;\n#endif\ngl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
               fragmentShader:
-                'layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;uniform sampler2D mp;uniform vec3 cl;uniform float ca,k,pt;in vec3 n,wp,vc;in vec2 q,q0,qm;in vec3 T,B;uniform sampler2D t;void main(){vec3 c=cl*vc;\n#ifdef MP\nvec4 z=texture(mp,qm);if(ca>.5&&z.a<.5)discard;c*=z.rgb;\n#endif\nvec3 N=normalize(n);\n#ifdef NM\nvec3 e=texture(t,q).xyz*2.-1.;e.xy*=k;N=normalize(T*e.x+B*e.y+N*e.z);\n#endif\nif(dot(N,cameraPosition-wp)<0.&&pt>.5)N=-N;o0=vec4(sqrt(clamp(c,0.,1.)),pt>.5?1.:.5);o1=vec4(N,distance(wp,cameraPosition));}',
+                'layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;uniform sampler2D mp;uniform vec3 cl;uniform float ca,k,pt,low;\n#ifdef RU\nuniform sampler2D ru;uniform float rk,rs;\n#endif\nin vec3 n,wp,vc;in vec2 q,q0,qm;in vec3 T,B;uniform sampler2D t;void main(){if(wp.y<low)discard;vec3 c=cl*vc;\n#ifdef MP\nvec4 z=texture(mp,qm);if(ca>.5&&z.a<.5)discard;c*=z.rgb;\n#endif\nvec3 N=normalize(n);\n#ifdef RU\nvec3 g=abs(N);vec2 rq=g.x>g.y&&g.x>g.z?wp.zy:g.y>g.z?wp.xz:wp.xy;vec4 rz=texture(ru,rq*rs);float rm=smoothstep(rz.a-.09,rz.a+.03,rk*1.18-.04);c=mix(c,rz.rgb*rz.rgb*.9,rm);\n#endif\n#ifdef NM\nvec3 e=texture(t,q).xyz*2.-1.;e.xy*=k;N=normalize(T*e.x+B*e.y+N*e.z);\n#endif\nif(dot(N,cameraPosition-wp)<0.&&pt>.5)N=-N;\n#ifdef FR\nc*=1.3*(.3+.5*max(dot(N,vec3(.47,.83,.3)),0.)+.35*max(dot(N,vec3(-.55,.73,.4)),0.));\n#endif\nfloat la=pt>.5?1.:.5;\n#ifdef RU\nif(pt>.5)la=1.-.5*rm;\n#endif\no0=vec4(sqrt(clamp(c,0.,1.)),la);o1=vec4(N,distance(wp,cameraPosition));}',
             }),
           );
         return mm.get(k);
@@ -156,14 +210,19 @@ window.fast = async (ids) => {
   R.toneMapping = THREE.NoToneMapping;
   R.outputColorSpace = THREE.LinearSRGBColorSpace;
   R.setClearColor(0, 0);
+  const jobs = [];
   for (const i of ids) {
-    const c = O.cams[i];
-    C.fov = c.fov;
-    C.position.set(...c.eye);
-    C.lookAt(...c.look);
-    C.rotateZ((c.roll * Math.PI) / 180);
-    C.updateProjectionMatrix();
-    C.updateMatrixWorld();
+    const c = O.cams[i],
+      up = (p) => [p[0], 2 * O.level - p[1], p[2]];
+    // still water shows what a camera sees that stands as far below its level as the real one stands above it
+    if (O.level !== undefined && shows(c)) jobs.push([i, i + 'm', { ...c, eye: up(c.eye), look: up(c.look), roll: -c.roll }, O.level + 0.004]);
+    jobs.push([i, String(i), c, -1e9]);
+  }
+  for (const [i, name, c, low] of jobs) {
+    LOW.value = low;
+    aim(c);
+    changes(i / (O.fps ?? 30), L);
+    if (O.lamps && low < -1e8) await depths(O.lamps[i] ?? [], L);
     R.setRenderTarget(T);
     R.clear();
     R.render(S, C);
@@ -176,9 +235,9 @@ window.fast = async (ids) => {
       g.readBuffer(g.COLOR_ATTACHMENT0);
     }
     await Promise.all([
-      post(i + '.a8', a),
-      post(i + '.n16', b),
-      post(i + '.json', JSON.stringify({ p: C.projectionMatrixInverse.elements, m: C.matrixWorld.elements })),
+      post(name + '.a8', a),
+      post(name + '.n16', b),
+      post(name + '.json', JSON.stringify({ p: C.projectionMatrixInverse.elements, m: C.matrixWorld.elements })),
     ]);
   }
   for (const [x, m, , k] of L) {
@@ -191,9 +250,61 @@ window.fast = async (ids) => {
   S.background = bg;
   R.setRenderTarget(null);
 };
+/** six square pictures of distances round every lamp [file name, [x, y, z]]; right, up and forward of each as in film/light.py */
+const SIDES = [
+  [[1, 0, 0], [0, 1, 0]],
+  [[-1, 0, 0], [0, 1, 0]],
+  [[0, 1, 0], [0, 0, 1]],
+  [[0, -1, 0], [0, 0, 1]],
+  [[0, 0, 1], [0, 1, 0]],
+  [[0, 0, -1], [0, 1, 0]],
+];
+const depths = async (lamps, L, N = 512) => {
+  if (!lamps.length) return;
+  const K = (window.K ??= {
+    T: new THREE.WebGLRenderTarget(N, N, { type: THREE.HalfFloatType }),
+    c: new THREE.PerspectiveCamera(90, 1, 0.03, 200),
+    m: new THREE.ShaderMaterial({
+      side: 2,
+      uniforms: { o: { value: new THREE.Vector3() } },
+      vertexShader: 'varying vec3 p;void main(){vec4 q=modelMatrix*vec4(position,1.);p=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
+      fragmentShader: 'uniform vec3 o;varying vec3 p;void main(){gl_FragColor=vec4(distance(p,o),0.,0.,1.);}',
+    }),
+    b: new Uint16Array(N * N * 4),
+  });
+  const bg = S.background,
+    was = S.overrideMaterial;
+  S.background = null;
+  S.overrideMaterial = K.m;
+  R.setClearColor(0, 0);
+  R.setRenderTarget(K.T);
+  for (const [name, at] of lamps) {
+    const o = new Uint16Array(N * N * 6);
+    K.m.uniforms.o.value.set(...at);
+    for (const [e, [f, up]] of SIDES.entries()) {
+      K.c.up.set(...up);
+      K.c.position.set(...at);
+      K.c.lookAt(at[0] + f[0], at[1] + f[1], at[2] + f[2]);
+      K.c.updateMatrixWorld();
+      R.clear();
+      R.render(S, K.c);
+      R.readRenderTargetPixels(K.T, 0, 0, N, N, K.b);
+      for (let i = 0; i < N * N; i++) o[e * N * N + i] = K.b[i * 4];
+    }
+    await post(name, o);
+  }
+  S.overrideMaterial = was;
+  S.background = bg;
+};
+/** the same for lamps that never move, once for the whole film */
+window.depths = async (lamps) => {
+  await fast([]);
+  await depths(lamps);
+};
 window.cam = (i) => {
   const c = O.cams[i];
   C.fov = c.fov;
+  if (c.aspect) C.aspect = c.aspect;
   C.position.set(...c.eye);
   C.lookAt(...c.look);
   C.rotateZ((c.roll * Math.PI) / 180);
@@ -217,7 +328,7 @@ window.sunmap = async (n, s, N = 4096, H = 9, c = [0, 0, 23]) => {
   S.background = null;
   S.traverse((x) => {
     if (x.isMesh) {
-      if (/^(glass|water|card)$/.test(x.material.name) || x.name == 'off' || x.material.opacity < 1) {
+      if (/^(glass|water|card|glow)$/.test(x.material.name) || (x.name == 'off' && !O.bars) || x.material.opacity < 1) {
         hid.push(x);
         x.visible = false;
       } else {
@@ -266,7 +377,7 @@ window.aux = async (n) => {
   S.background = null;
   const hid = [];
   S.traverse((x) => {
-    if (x.isLight || (x.isMesh && (x.material.name == 'glass' || x.material.name == 'water'))) {
+    if (x.isLight || (x.isMesh && /^(glass|water|glow)$/.test(x.material.name))) {
       hid.push(x);
       x.visible = false;
     }

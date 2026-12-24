@@ -36,6 +36,8 @@ Rhythm: median shot 2.5-3.4 s (minimum 0.5 s); 10-18 transitions per minute; 17-
 - A sound hit on f0.
 
 ## 4. Transitions
+**First choice in the lit world: one running shot per place.** The camera travels from picture to picture and cuts only when place or time changes: four to six joins in 50 s are enough. The numbers for hard cuts below are for faster, cut films.
+
 Each video picks one family (cuts, cross-fades or trips) and keeps it. Transitions land on the word that opens the clause or names the new image (−2 to +8 f), never pinned to just any word.
 
 | Transition | Number |
@@ -55,6 +57,8 @@ The last shot ends with the same subject, centre, size and camera speed as f0. C
 - `fov` between 74 and 113 (base 87.7).
 - Camera at chest height: `y = ground + 0.6..0.75 × height`. Eye height only for POV shots.
 - The look target is interpolated as a direction when the subject changes and as a point while it holds.
+- Never through a face or a body: `node film.mjs clash` measures it. Whoever the camera passes leaves over the edge of the picture.
+- After a whip pan look at single pictures: every wall it showed needs a light plate.
 - The camera never inside a mesh nor less than 8 cm above the ground; nothing shiny (garlands, branches) within 2 m of the lens: it makes huge blotches at the edge.
 
 ## 7. Check (once, on the plan, before rendering)

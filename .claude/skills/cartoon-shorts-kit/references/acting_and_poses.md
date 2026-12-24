@@ -18,7 +18,7 @@ Purpose: the measured timing rules for poses, faces, emotions and contact with t
 - Hands always busy (object, hip, chest). Head tilt of 3-6° on the stressed word.
 - Front ↔ back turn by substitution in ≤ 2 f, no profile. A 3/4 view is faked by sliding the features 20-25 % of D.
 - Fall: the whole card rotates 17-30° per frame. Lying down = a drawn pose with the card still upright.
-- **They rarely walk:** 2-4 walks per video, ≤ 36 f each, toward the camera or diagonal; 8-10 f cycle when in a hurry; feet planted (0 px of sliding).
+- **Walking belongs to the story, not to filling:** somebody goes somewhere for a reason. In the lit world use `along` + `stride` (`lit/people/moves.ts`): steps from the distance covered, feet planted (0 px of sliding), feet along the way he goes. Numbers in `lit_world_lessons.md` 13. In Remotion drafts: short walks, at most 36 f, toward the camera or diagonal.
 - Every gesture illustrates or reacts to a word of the voice. 0 filler gestures.
 
 ## 3. Face and speech
@@ -50,7 +50,7 @@ Purpose: the measured timing rules for poses, faces, emotions and contact with t
 - The set covers the character in 3-6 shots per video (bars, furniture, glass).
 - **Grip:** the hand on top of the 3D object, 0 px gap, thumb in front; the object casts a shadow. 4-9 hand-held objects per video.
 - What is touched moves within ≤ 2 f. A hit = 1-2 f flash + a mark within ≤ 6 f + debris until the end of the shot.
-- Nothing floats or passes through (hands, props, chairs). Seated: bottom on the seat, back on the backrest, feet on the floor. ≥ 0.3 m clearance from furniture.
+- Nothing floats or passes through (hands, props, chairs). Seated (`seated`, `onfloor`): bottom on the seat, never a squat, back on the backrest, feet on the floor. ≥ 0.3 m clearance from furniture.
 - Extras: 2-6 per group shot, all facing front, changing every 9-18 f, reacting in 4-8 f; one pass per scene, never reappearing; ≤ 1.3 m/s.
 - Dust only for big events, never on every step.
 

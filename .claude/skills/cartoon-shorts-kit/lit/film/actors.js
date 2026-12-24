@@ -1,22 +1,27 @@
 /** Runs in the browser: draws the scene's people, frame by frame, from their acting. */
-import { act, FPS, LEN } from '@scene/acting';
+import * as acting from '@scene/acting';
 import { CAST } from '@scene/actors';
 import { frame, paint, scaleOf } from '../people/card.js';
 import '../people/sheet.js';
 
-const frames = Math.round(FPS * LEN);
+const { act, FPS, LEN } = acting,
+  frames = Math.round(FPS * LEN);
 
 /** what the compositor must know about the people */
 window.about = () => ({
   fps: FPS,
   frames,
-  actors: CAST.map((a) => ({ p: a.p, k: scaleOf(a), flip: !!a.flip, dim: a.dim ?? 1, y0: frame(a).y0 })),
+  actors: CAST.map((a) => ({ p: a.p, k: scaleOf(a), flip: !!a.flip, dim: a.dim ?? 1, glow: a.glow ?? 0, thing: !!a.w.thing, y0: frame(a).y0 })),
+  // light that moves or flickers, frame by frame: [x, y, z, red, green, blue]
+  glows: acting.glows ? Array.from({ length: frames }, (_, f) => acting.glows(f / FPS)) : null,
   lift: Array.from({ length: frames }, (_, f) => CAST.map((_, i) => act(i, f / FPS).lift)),
   // who walks says where he is in every frame: act() returns `at` [x, y, z], and `flip` when he turns round
   place: Array.from({ length: frames }, (_, f) =>
     CAST.map((a, i) => {
       const n = act(i, f / FPS);
-      return n.at || n.flip !== undefined ? [n.at ?? a.p, n.flip ?? !!a.flip] : null;
+      // `before`: drawn as if so many metres nearer: a thing in front of the hand that holds it
+      // `front` [x, z]: a card that keeps its own direction instead of turning to the camera
+      return n.at || n.front || n.flip !== undefined ? [n.at ?? a.p, n.flip ?? !!a.flip, n.front ?? null, n.before ?? 0] : null;
     }),
   ),
 });

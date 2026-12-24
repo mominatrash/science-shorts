@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1 (2026-12-24)
+What the first full story (49 s, six scenes) taught, as code and as text.
+- **People walk, run, sit and hand things over.** Steps come from the distance covered; new boots and bare feet; sitting on a seat or on the floor.
+- **Light of lamps and fire on faces and clothes**, measured wherever somebody walks. Night sky, soft moon shadows, walls no light passes, eyes that get used to the dark, exact mirrors in water.
+- **New example `scenes/camp`**: a fire at night. `film.mjs new --from camp` copies it.
+- **New things to use**: irons that rust and break, bowl and soup, drops, wind, splinters, simulated fire, snow, firs, lantern.
+- **New commands**: `clash` (who runs into what), `film --frames` (a few pictures in the final light), `cover`.
+- **New checker `film_flaws.py`**: repeated pictures, unplanned cuts, sudden changes.
+- **Twenty machines at once**: `lit/farm`, with a GitHub workflow to copy.
+- References: a table of every fault of that film with its cure, and a list to go through before handing over.
+
 ## 2.0 (2026-12-23)
 - **The lit world is part of the kit** (`lit/`): engine, set parts, characters, the harbour scene and the film programs, rewritten to be read and changed. One setup, one command per step, on Windows, macOS and Linux.
 - **Thirteen characters** in one drawing style: driver, fisherman, florist, policeman, merchant, and eight Arab characters.

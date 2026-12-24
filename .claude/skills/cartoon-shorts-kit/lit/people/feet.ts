@@ -10,14 +10,16 @@ export type Boots = { leather: string; light: string; dark: string; sole?: strin
 export const BLACK_BOOTS: Boots = { leather: '#3b3440', light: '#8d8698', dark: '#1d1722', sole: '#b98146' };
 export const BROWN_BOOTS: Boots = { leather: '#7a4426', light: '#c98a55', dark: '#3f2012', sole: '#d8b07a' };
 
+/** boots are light: this much of their drawn size */
+const SMALL = 0.78;
 const front = (turn: number) => Math.sqrt(Math.max(0, 1 - turn * turn));
 
 /** how high the ankle stands over the floor, so that nothing sinks into it */
 export function ankle(turn: number, pitch: number, boots: Boots | undefined, w: number) {
   const f = front(turn),
     c = Math.abs(turn),
-    long = boots ? 0.27 : 0.25;
-  const base = boots ? 0.15 + 0.03 * f : w * 0.56 + 0.075 * f;
+    long = boots ? 0.27 * SMALL : 0.25;
+  const base = boots ? (0.15 + 0.03 * f) * SMALL : w * 0.56 + 0.075 * f;
   return base + (pitch > 0 ? long * c * Math.sin(pitch) * 0.9 : 0.1 * c * Math.sin(-pitch));
 }
 
@@ -46,7 +48,7 @@ export function boot(c: C2, a: P2, knee: P2, turn: number, pitch: number, b: Boo
     l = Math.hypot(knee[0] - a[0], knee[1] - a[1]) || 1;
   c.save();
   c.translate(...a);
-  c.scale(s, 1);
+  c.scale(s * SMALL, SMALL);
   // the foot's own frame is pitched, the shaft follows the shin
   const cp = Math.cos(pitch),
     sp = Math.sin(pitch),

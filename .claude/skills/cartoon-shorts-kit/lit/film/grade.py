@@ -7,8 +7,9 @@ from optics import to_display
 LUMA = np.array([0.2126, 0.7152, 0.0722])
 
 
-def grade(x, people, hold=0.45, contrast=0.24):
-    """x: light after exposure; people: 1 where a drawn person stands (their own white is held back a little less)"""
+def grade(x, people, hold=0.45, contrast=0.24, warm=0.0):
+    """x: light after exposure; people: 1 where a drawn person stands (their own white is held back a little less);
+    warm 0..1: strong reds and oranges glow towards yellow, as by a fire, not towards pink"""
     h, w = x.shape[:2]
     # only what is too strong comes down: the exposure of bright areas, while their own detail stays
     g = np.log2(np.maximum(x @ LUMA, 1e-4)).clip(-8, 3)
@@ -34,5 +35,7 @@ def grade(x, people, hold=0.45, contrast=0.24):
     rolled = 1 - room * room / (peak + room - start)
     y = x * np.where(peak < start, 1, rolled / peak)[..., None]
     white = np.where(peak < start, 0, 1 - 1 / (0.15 * (peak - rolled) + 1))[..., None]
-    y = to_display(np.clip(y * (1 - white) + rolled[..., None] * white, 0, 1))
+    s = warm * np.clip((x[..., 0] - x[..., 2]) / peak, 0, 1)
+    top = rolled[..., None] * np.stack([np.ones_like(s), 1 - 0.36 * s, 1 - 0.88 * s], -1)
+    y = to_display(np.clip(y * (1 - white) + top * white, 0, 1))
     return np.clip(y * (1 - contrast) + (y * y * (3 - 2 * y)) * contrast, 0, 1)

@@ -12,11 +12,13 @@ import time
 import cv2
 import numpy as np
 
+import air
+import lamps as lamps_
 import light as light_
 import people as people_
 import sky
 from grade import grade
-from optics import eye_of, project, rays, read_raster, sun_direction, to_linear, unit
+from optics import eye_of, project, rays, read_raster, remap, sun_direction, to_linear, unit
 
 
 class Film:
@@ -28,6 +30,7 @@ class Film:
         s = self.conf['sun']
         self.sun = sun_direction(s['azimuth'], s['elevation'])
         self.ev = self.conf['exposure']
+        sky.mood(self.conf)
         self.cams = self.read('cams.json')
         self.cast = self.read('actors.json')
 
@@ -38,21 +41,36 @@ class Film:
     # ------------------------------------------------------------ one frame
     def open_world(self):
         self.world = light_.World(self.folder)
-        self.shade, self.lit = light_.shade_and_sun(self.world, self.conf['ground'])
-        self.lights = self.read('people.json')
+        s = self.conf['sun']
+        self.sunlight = np.array(s.get('colour', [1.36, 0.98, 0.56]), np.float32) * s['strength'] / np.pi
+        self.points = bool(self.conf['light'].get('points'))
+        if not self.points:
+            self.shade, self.lit = light_.shade_and_sun(self.world, self.conf['ground'])
+        self.lights = self.read('around.json' if self.points else 'people.json')
 
     def frame(self, f, out):
         cam, colour, normal, cover, lacquer, dist = read_raster(self.folder, f, self.w, self.h)
         d, eye, fov, t = rays(cam, self.w, self.h), eye_of(cam), self.cams[f]['fov'], f / self.conf['film']['fps']
         points = (eye + d * dist[..., None]).astype(np.float32)
-        light, unseen = self.world.light(cam, fov, points, dist, cover)
+        keys = self.conf.get('expose')  # like an eye getting used to a dark room: [[frame, stops], ...] on top of the scene's exposure
+        self.ev = self.conf['exposure'] + (float(np.interp(f, *zip(*keys))) if keys else 0)
+        light, unseen = self.world.light(cam, fov, points, dist, cover, normal=unit(normal))
+        light = self.later(self.seams(light, points, dist, cover, fov), points, dist, cover, fov)
         reach = lambda q: light_.sunlit(q, self.folder)
-        crowd = people_.people_of(f, cam, self.folder, self.cast, self.lights, self.sun, reach)
+        lamps = lamps_.lamps_of(f, self.folder, self.conf, self.cast)
+        crowd = people_.people_of(f, cam, self.folder, self.cast, self.lights, self.sun, reach, lamps)
         n = unit(normal)
-        x = light * (colour + 0.05) * self.cast_shadows(points, n, cover, crowd)
+        if self.points:
+            light = self.under_people(light, points, n, cover, dist, lamps, crowd)
+        light = lamps_.shine(light.astype(np.float32), points, n, cover > 0.3, lamps, crowd)
+        # the plates' light is meant for colour + 0.05; a lacquered thing that no plate has seen is as black as it is
+        x = light * (colour + (0.05 * (1 - 0.8 * lacquer[..., None]) if self.conf.get('late') else 0.05))
+        if not self.points:
+            x = x * self.cast_shadows(points, n, cover, crowd)
         x = self.lacquer(x, light, points, normal, n, d, cover, lacquer, dist, crowd)
-        for p in self.conf.get('puddles', []):
-            x = self.puddle(x, p, eye, d, dist, t, crowd)
+        water = self.below(f, crowd, lamps) if self.conf.get('planar') else None
+        for p in self.conf.get('puddles', []) if water or (not self.conf.get('planar') and 'water' in self.world.probes) else []:
+            x = self.puddle(x, p, eye, d, dist, t, crowd, water)
         x = x * 2**self.ev
         haze = self.conf['haze']
         far = np.where(cover > 0.5, dist, 0)
@@ -62,13 +80,83 @@ class Film:
         x = x * cover[..., None] + above * (1 - cover)[..., None]
         before = x.copy()
         solid = np.where(cover > 0.3, dist, 1e4).astype(np.float32)
-        for q in sorted(crowd, key=lambda q: -np.linalg.norm(q.at - eye)):
+        x = air.shafts(x, self.conf, self.folder, eye, d, solid, self.sun, t)
+        for q in sorted(crowd, key=lambda q: -q.far(eye)):
             x = q.draw(x, cam, d, solid, 2**self.ev)
         x = self.lamps(x, t, cam, fov, dist)
         drawn = (np.abs(x - before).max(-1) > 1e-4).astype(np.float32)
-        y = grade(x.astype(np.float32), drawn)
+        y = grade(x.astype(np.float32), drawn, warm=self.conf.get('warm', 0))
         cv2.imwrite(out, cv2.cvtColor((y * 255 + 0.5).astype(np.uint8), cv2.COLOR_RGB2BGR))
         return unseen
+
+    def seams(self, light, points, dist, cover, fov):
+        """conf 'walls': boarded walls that no daylight may leak through; threads of light thinner than 5 cm are taken off them"""
+        for w in self.conf.get('walls', []):
+            on = cover > 0.3
+            for a, k in enumerate('xyz'):
+                on &= (points[..., a] > w[k][0]) & (points[..., a] < w[k][1])
+            if on.sum() < 50:
+                continue
+            size = 0.05 / float(np.median(dist[on])) * self.h / (2 * np.tan(np.radians(fov) / 2))
+            size = int(np.clip(size, 7, 121)) | 1
+            power = light.max(-1).astype(np.float32)
+            low = cv2.erode(np.where(on, power, 1e6).astype(np.float32), np.ones((1, size), np.uint8))
+            calm = cv2.dilate(np.where(on, low, 0).astype(np.float32), np.ones((1, size), np.uint8))
+            light = np.where(on[..., None], light * np.minimum(1, 1.12 * calm / np.maximum(power, 1e-6))[..., None], light)
+        return light
+
+    def later(self, light, points, dist, cover, fov):
+        """conf 'later': places where marks appear one after another. The plates saw them all at once, and what they leave in the
+        light would show marks not made yet: there the light is evened out over 6 cm, edges of sun and shade stay."""
+        for w in self.conf.get('later', []):
+            k = (cover > 0.3).astype(np.float32)
+            for a, e in enumerate('xyz'):
+                k *= np.clip(np.minimum(points[..., a] - w[e][0], w[e][1] - points[..., a]) / (0.03 if e != w['flat'] else 1e-4), 0, 1)
+            if (k > 0).sum() < 50:
+                continue
+            size = 0.06 / float(np.median(dist[k > 0])) * self.h / (2 * np.tan(np.radians(fov) / 2))
+            size = int(np.clip(size, 7, 151)) | 1
+            x = np.log2(np.maximum(light, 1e-4)).astype(np.float32)
+            lo, hi = np.percentile(x[k > 0], [0.2, 99.8])
+            x = np.clip((x - lo) / (hi - lo + 1e-6) * 255, 0, 255).astype(np.uint8)
+            x = cv2.morphologyEx(cv2.medianBlur(x, 5), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size // 2 | 1,) * 2))
+            even = np.dstack([cv2.medianBlur(x[..., c], size) for c in range(3)])
+            even = cv2.GaussianBlur(even.astype(np.float32), (0, 0), 2.5) / 255 * (hi - lo) + lo
+            light = light * (1 - k[..., None]) + 2**even * k[..., None]
+        return light
+
+    def under_people(self, light, points, n, cover, dist, lamps, crowd):
+        """what people keep from the scene: the sun, sharp, and the light from all round, soft and only close to them"""
+        solid = cover > 0.3
+        left = np.ones(dist.shape, np.float32)
+        for q in crowd:
+            left = left * (1 - q.shadow(points, self.sun, self.conf['sun'].get('round', 0)))
+        direct = (light_.sunlit(points, self.folder) * solid * np.maximum(n @ self.sun, 0))[..., None] * self.sunlight * self.conf['sun'].get('through', 1)  # panes keep some
+        # the grain of a board turns single pixels from the sun: the plates, coarser, did not see that
+        direct = np.maximum(direct, cv2.blur(direct.astype(np.float32), (9, 9)))
+        direct = direct * np.minimum(1, 0.88 * (light / np.maximum(direct, 1e-4)).min(-1, keepdims=True))  # all colours alike, or shade turns violet
+        direct = direct * self.conf['sun'].get('shade', 1)  # beside a fire full shade of the moon would be a brown line on the snow
+        size = (self.w // 4, self.h // 4)
+        small = lambda q: cv2.resize(q, size, interpolation=cv2.INTER_NEAREST)
+        p, m, z = small(points), small(n.astype(np.float32)), small(np.where(solid, dist, 0).astype(np.float32))
+        open_ = np.ones(z.shape, np.float32)
+        for q in crowd:
+            if q.airy:
+                continue
+            near = (z > 0) & (np.linalg.norm(p - q.at - np.array([0, 1.2 * q.k, 0], np.float32), axis=-1) < 5 * q.k)
+            if near.any():
+                fade = np.clip(2.5 - 0.5 * np.linalg.norm(p[near] - q.at - np.array([0, 1.2 * q.k, 0], np.float32), axis=-1) / q.k, 0, 1)
+                open_[near] *= 1 - fade * q.covers(p[near][None], m[near][None])[0]
+        # from the small picture to the large one without crossing an edge
+        total, weight = np.zeros(dist.shape, np.float32), np.full(dist.shape, 1e-4, np.float32)
+        yy, xx = np.mgrid[0 : self.h, 0 : self.w].astype(np.float32)
+        for dx, dy in ((-1.5, -1.5), (1.5, -1.5), (-1.5, 1.5), (1.5, 1.5), (0, 0)):
+            u, v = (xx + dx) / 4 - 0.375, (yy + dy) / 4 - 0.375
+            zz = cv2.remap(z, u, v, cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
+            g = np.exp(-np.abs(zz - dist) / (0.012 * dist + 1e-3)) + 1e-4
+            total += g * cv2.remap(open_, u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            weight += g
+        return ((light - direct) * np.minimum(1, total / weight)[..., None] + direct * left[..., None]).astype(np.float32)
 
     def cast_shadows(self, points, n, cover, crowd):
         """the people take the sun from stones, walls and car, as deep as the light itself says"""
@@ -121,7 +209,26 @@ class Film:
         x[beside] = np.maximum(x[beside], calm[beside] * 0.7)
         return x
 
-    def puddle(self, x, p, eye, d, dist, t, crowd):
+    def below(self, f, crowd, lamps):
+        """the world as still water shows it: the same picture, from a camera that stands as far below the water as the real one above"""
+        name = f'{self.folder}{f}m'
+        if not os.path.exists(name + '.n16'):
+            return None
+        cam, colour, normal, cover, _, dist = read_raster(self.folder, f'{f}m', self.w, self.h)
+        d, eye = rays(cam, self.w, self.h), eye_of(cam)
+        points, n = (eye + d * dist[..., None]).astype(np.float32), unit(normal)
+        light, _ = self.world.light(cam, self.cams[f]['fov'], points, dist, cover)
+        light = self.seams(light, points, dist, cover, self.cams[f]['fov'])
+        if self.points:
+            light = self.under_people(light, points, n, cover, dist, lamps, crowd)
+        light = lamps_.shine(light.astype(np.float32), points, n, cover > 0.3, lamps, crowd)
+        x = light * (colour + 0.05) * cover[..., None] + self.world.sky(d) * (1 - cover)[..., None]
+        solid = np.where(cover > 0.3, dist, 1e4).astype(np.float32)
+        for q in sorted(crowd, key=lambda q: -q.far(eye)):
+            x = q.draw(x, cam, d, solid, 1)
+        return cam, x.astype(np.float32), np.where(cover > 0.3, dist, 30).astype(np.float32)
+
+    def puddle(self, x, p, eye, d, dist, t, crowd, water=None):
         """water lies where the view meets its level before it meets the ground; small waves run over it"""
         cx, cz, rx, rz = p[:4]
         down = np.where(d[..., 1] < -1e-3, d[..., 1], -1e-3)
@@ -141,7 +248,14 @@ class Film:
         n /= np.linalg.norm(n, axis=1, keepdims=True)
         c = -(v * n).sum(1)
         fresnel = (0.053 + 0.947 * (1 - np.clip(c, 0, 1)) ** 5)[:, None]
-        image = np.minimum(self.world.mirror(s, v + 2 * c[:, None] * n, 'water', crowd), 2.6)
+        if water:
+            cam, picture, far = water
+            h, w = far.shape
+            at = lambda q, a, how: remap(a, *project(cam, q, w, h)[0].astype(np.float32).T[:, :, None], how)
+            beyond = np.clip(at(s, far, cv2.INTER_NEAREST)[:, 0] - np.linalg.norm(s - eye_of(cam), axis=1), 0.05, 8)
+            image = np.minimum(at((s + (v + 2 * c[:, None] * n) * beyond[:, None]).astype(np.float32), picture, cv2.INTER_LINEAR)[:, 0], 2.6)
+        else:
+            image = np.minimum(self.world.mirror(s, v + 2 * c[:, None] * n, 'water', crowd), 2.6)
         tint = np.array([0.80, 0.76, 0.68], np.float32)
         k = wet[m][:, None]
         x[m] = x[m] * (1 - k) + (x[m] * tint * (1 - fresnel) + image * fresnel) * k
@@ -237,7 +351,15 @@ class Film:
         people_.fit(self.folder, os.path.join(self.work, 'still') + os.sep, c['w'], c['h'], self.cast, self.sun)
 
     def do_choose(self):
-        light_.choose(self.folder, self.cams, self.w, self.h, self.conf['probes'])
+        part = 4 if os.path.isdir(self.work + '/low') else 1
+        light_.choose(self.folder, self.cams, self.w // part, self.h // part, self.conf.get('probes', []), self.conf['light'].get('plates', 13), part)
+
+    def do_places(self):
+        people_.places(self.folder, self.cast)
+
+    def do_around(self):
+        s = self.conf['sun']
+        people_.around(self.folder, np.array(s.get('colour', [1.36, 0.98, 0.56])) * s['strength'] / np.pi)
 
     def do_light(self):
         light_.prepare(self.folder, self.lw, self.lh)
@@ -255,7 +377,7 @@ class Film:
             x = (x * cover[..., None] + window(d) * 2**self.ev * (1 - cover)[..., None]).astype(np.float32)
             solid = np.where(cover > 0.3, dist, 1e4).astype(np.float32)
             crowd = people_.people_of(f, cam, self.folder, self.cast, flat, self.sun)
-            for q in sorted(crowd, key=lambda q: -np.linalg.norm(q.at - eye_of(cam))):
+            for q in sorted(crowd, key=lambda q: -q.far(eye_of(cam))):
                 x = q.draw(x, cam, d, solid, 1)
             y = np.clip(x, 0, 1) ** (1 / 2.2)
             cv2.imwrite(f'{self.folder}draft/{f:04d}.jpg', cv2.cvtColor((y * 255).astype(np.uint8), cv2.COLOR_RGB2BGR))
@@ -290,6 +412,11 @@ class Film:
                 t = time.time()
                 unseen = self.frame(f, name + '.part.png')
                 os.replace(name + '.part.png', name + '.png')
+                if '--tidy' in options:  # this picture's own raster files, 25 MB
+                    for e in ('.a8', '.n16'):
+                        os.remove(f'{self.folder}{f}{e}')
+                        if os.path.exists(f'{self.folder}{f}m{e}'):
+                            os.remove(f'{self.folder}{f}m{e}')
                 todo.remove(f)
                 print(f'frame {f}: {time.time() - t:.1f} s, without light of its own {100 * unseen:.2f}%', flush=True)
             if todo:

@@ -488,7 +488,7 @@ const clipTo = (c: C2, P: () => void, f: () => void) => {
   c.restore();
 };
 
-function cap(c: C2, k: Look, dir: number, sun: number) {
+function cap(c: C2, k: Look, dir: number, sun: number, dx = 0) {
   const sd = k.seed,
     [hi, col, dk] = k.capCol ?? ['#ff6a56', '#d8332c', '#97201f'],
     A = Math.PI,
@@ -655,7 +655,7 @@ function cap(c: C2, k: Look, dir: number, sun: number) {
     c.lineJoin = 'round';
     c.stroke();
     if (k.badge === 'anchor') anchor(c, dir * 0.05, -0.18);
-    else star(c, dir * 0.05, -0.185, 0.082, '#ffd23a');
+    else star(c, dir * 0.05 + 1.1 * Math.sign(dx) * Math.max(0, Math.abs(dx) - 0.09), -0.185, 0.082, '#ffd23a');
     c.restore();
   } else if (k.cap === 'bowler') {
     c.save();
@@ -1393,7 +1393,7 @@ export function drawHead(c: C2, k: Look, f: Face, hat: Hat) {
     c.save();
     c.translate(0, -(hat?.up ?? 0) * 0.6);
     c.rotate((hat?.tilt ?? 0) * 0.6);
-    cap(c, k, dir, sun);
+    cap(c, k, k.cap === 'police' ? Math.max(-1, Math.min(1, (f.dx ?? 0.05) / 0.04)) : dir, sun, f.dx ?? 0); // the peak goes over with the face, it does not jump
     c.restore();
   }
   c.restore();

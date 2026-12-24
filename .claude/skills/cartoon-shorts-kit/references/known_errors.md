@@ -54,6 +54,31 @@ Purpose: every row came from a real failure; read it when setting up a project a
 | "Meaningless" gestures | a pose added just for variety | every pose comes from a row of the production sheet |
 | Extras reappear or collide | repeated paths | one pass per scene, ≤ 1.3 m/s, ≥ 0.3 m clearance |
 
+## The lit world: faults of a finished film, and what cured them
+| Symptom | Cause | Fix |
+|---|---|---|
+| Somebody vanishes for a few pictures in a close-up | sorted behind a thing, or cut by the near plane | `before` in `act()`; the engine keeps whoever is close. Run `film_flaws.py`, look at every row |
+| A thing vanishes when it leaves the hand | it was part of the hand's drawing | make it an actor of its own from the moment of letting go: it falls, lands, stays |
+| Something goes through a hatch and is gone | nobody drew the other side | show it arriving, or let the person's body cover it |
+| Running looks like a trot, or slides | steps timed by the clock | `Run` + `stride(..., {gait: 'sprint'})`: steps come from metres covered; speed even between `go` and `halt` |
+| Guards seem to walk backwards or sideways | feet point at the camera, not along the way | give `flip`, `front` and `eye`; look at eight neighbouring pictures of one step |
+| Feet in the snow or the floor | ankle at height 0 | `ankle()`, `stride()`; `film.mjs clash` |
+| Two bodies, or a body and a thing, overlap | paths planned from above only | `film.mjs clash` after every change of path. Whoever is passed leaves over the edge of the picture |
+| Sitting looks like squatting | knees out, bottom in the air | `seated` with the height of the seat, or `onfloor`: one leg stretched, back against something |
+| Somebody leaning sinks into the floor | the body was lowered | roll him over the supporting hand |
+| Lines of light on closed walls or a door | light passes joints of boards | `walls` in `scene.json` |
+| Blotches in a fast turn | no light plate saw that wall | add a view to `work/film/plates.json` (copy an entry; eye and look from `cams.json`), delete nothing, render again; look at single pictures of every turn |
+| Light jumps from one picture to the next | two plates meet | one more plate between the two, as above; a lamp that always burns needs `light.steady` |
+| A thing that comes later has a shadow already | the light was worked out with it | `later` |
+| Fire looks like paper | drawn tongues | `fire` in `effects.ts` (simulated), two lights inside it, flicker ±4 %, sparks |
+| Fire does not light faces or clothes | only the set was lit | `glows(t)`: flames light people too, with shadows |
+| Fire, steam or drops throw a shadow | treated like bodies | they shade nothing (built into `effects.ts`) |
+| Warm grade makes faces yellow and flat | a colour filter over the finished picture | change sun, skylight and lamps, then render |
+| Faces violet at night | moon or lamp too strong and too blue | weaker moon, warmer fill |
+| Pictures repeat, or a cut nobody planned | pieces joined with an overlap | `film_flaws.py --cuts ...` |
+| Fixed pictures jump against the old ones | only the faulty pictures were rendered again | render the whole stretch the fix touches |
+| Machine waits for ever while installing ffmpeg | the system's package mirror hangs | `farm/machine.sh` takes it from PyPI |
+
 ## Process
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -62,3 +87,6 @@ Purpose: every row came from a real failure; read it when setting up a project a
 | The end does not close the loop | the last shot was planned without looking at f0 | last row of the sheet = same subject, centre, size and speed as f0 |
 | Fixing what no longer failed | outdated review list | confirm the fault is still there before touching it |
 | Effort spent on reading | whole guides, logs or images | grep sections, `tail` logs, look at ~800 px sheets and full-res crops |
+| An hour of rendering for a fault that was in the draft | steps left out | `acting`, `clash`, `draft`, `--frames`, then the film |
+| The user waits for a text | it was kept for the end of a render | caption, title or cover asked for: send it at once, in the message itself |
+| A scene nobody needs | every word got its own set | ask what the scene is for. Two words need no car, no street |

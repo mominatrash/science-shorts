@@ -1,0 +1,155 @@
+# A film on twenty machines at once: plan, light, pictures, join. Copy this file to .github/workflows/ and change the four
+# places marked HERE. farm/README.md in the kit says how it is started.
+name: film
+on:
+  push:
+    branches: [main] # HERE: your branch
+    paths: [films/mine/go.txt] # HERE: the file that starts it
+permissions:
+  contents: read
+  actions: read
+env:
+  F: /home/runner/film
+  FILM: films/mine # HERE: the folder with takes.json, words.json and go.txt
+  LIT: my-shorts/lit # HERE: the kit's lit folder in your repository
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      machines: ${{ steps.g.outputs.machines }}
+      frames: ${{ steps.g.outputs.frames }}
+      do: ${{ steps.g.outputs.do }}
+      from: ${{ steps.g.outputs.from }}
+      takes: ${{ steps.g.outputs.takes }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: g
+        run: |
+          for k in machines frames do from; do echo "$k=$(awk -v k=$k '$1==k{print $2}' $FILM/go.txt)" >> $GITHUB_OUTPUT; done
+          echo "takes=$(python3 $LIT/farm/share.py takes $FILM/takes.json)" >> $GITHUB_OUTPUT
+      - &python
+        uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - &node
+        uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - &cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            /home/runner/film/base
+            ${{ env.LIT }}/.venv
+            ${{ env.LIT }}/node_modules
+            ~/.cache/ms-playwright
+          key: film-base-${{ hashFiles('**/lit/package-lock.json', '**/lit/requirements.txt', '**/lit/textures/**', '**/lit/setup.mjs') }}
+      - timeout-minutes: 14
+        run: bash $LIT/farm/machine.sh $F
+  plan:
+    needs: base
+    if: needs.base.outputs.do != 'frames'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      matrix:
+        take: ${{ fromJson(needs.base.outputs.takes) }}
+    steps:
+      - uses: actions/checkout@v4
+      - *python
+      - *node
+      - *cache
+      - run: bash $LIT/farm/machine.sh $F ${{ matrix.take }}
+      - run: cd $LIT && node farm.mjs plan ${{ matrix.take }} $F/${{ matrix.take }}
+      - run: mkdir -p out/${{ matrix.take }}/film && cp $F/${{ matrix.take }}/scene.json out/${{ matrix.take }}/ && cp $F/${{ matrix.take }}/film/* out/${{ matrix.take }}/film/
+      - uses: actions/upload-artifact@v4
+        with: { name: 'plan-${{ matrix.take }}', path: out, retention-days: 2 }
+  share:
+    needs: [base, plan]
+    if: "!cancelled() && needs.base.result == 'success' && (needs.plan.result == 'success' || needs.plan.result == 'skipped')"
+    runs-on: ubuntu-latest
+    outputs:
+      light: ${{ steps.s.outputs.light }}
+      frames: ${{ steps.s.outputs.frames }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: needs.plan.result == 'success'
+        uses: actions/download-artifact@v4
+        with: { pattern: plan-*, merge-multiple: true, path: plans }
+      - id: s
+        env: { N: "${{ needs.base.outputs.machines || 20 }}" }
+        run: |
+          if [ -d plans ]; then echo "light=$(python3 $LIT/farm/share.py light $FILM/takes.json plans $N)" >> $GITHUB_OUTPUT; fi
+          echo "frames=$(python3 $LIT/farm/share.py frames $FILM/takes.json $N ${{ needs.base.outputs.frames }})" >> $GITHUB_OUTPUT
+  light:
+    name: light ${{ matrix.job.take }} ${{ matrix.job.i }}
+    needs: [base, share]
+    if: "!cancelled() && needs.base.outputs.do != 'frames' && needs.share.result == 'success'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJson(needs.share.outputs.light) }}
+    env: { T: "${{ matrix.job.take }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - *python
+      - *node
+      - *cache
+      - run: bash $LIT/farm/machine.sh $F $T
+      - uses: actions/download-artifact@v4
+        with: { name: 'plan-${{ matrix.job.take }}', path: /home/runner/film }
+      - run: |
+          cd $LIT
+          for q in ${{ matrix.job.work }}; do node farm.mjs ${q%%:*} $T $F/$T ${q#*:}; done
+          mkdir -p $F/up/$T/film
+          for f in $F/$T/film/L*.npz $F/$T/film/L*.json $F/$T/film/L*.ok $F/$T/film/Q*; do if [ -e "$f" ]; then mv "$f" $F/up/$T/film/; fi; done
+      - uses: actions/upload-artifact@v4
+        with: { name: 'light-${{ matrix.job.take }}-${{ matrix.job.i }}', path: /home/runner/film/up, retention-days: 2, compression-level: 1 }
+  frames:
+    name: frames ${{ matrix.job.take }} ${{ matrix.job.i }}
+    needs: [base, share, light]
+    if: "!cancelled() && needs.base.outputs.do != 'light' && needs.share.result == 'success' && (needs.light.result == 'success' || needs.light.result == 'skipped')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJson(needs.share.outputs.frames) }}
+    env: { T: "${{ matrix.job.take }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - *python
+      - *node
+      - *cache
+      - run: bash $LIT/farm/machine.sh $F $T
+      - uses: actions/download-artifact@v4
+        with: { name: 'plan-${{ matrix.job.take }}', path: /home/runner/film, github-token: '${{ github.token }}', run-id: '${{ needs.base.outputs.from || github.run_id }}' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'light-${{ matrix.job.take }}-*', merge-multiple: true, path: /home/runner/film, github-token: '${{ github.token }}', run-id: '${{ needs.base.outputs.from || github.run_id }}' }
+      - run: |
+          cd $LIT
+          node farm.mjs people $T $F/$T
+          node farm.mjs ready $T $F/$T
+          for q in ${{ matrix.job.work }}; do node farm.mjs ${q%%:*} $T $F/$T ${q#*:}; done
+          mkdir -p $F/up/$T && mv $F/$T/frames $F/up/$T/
+      - uses: actions/upload-artifact@v4
+        with: { name: 'frames-${{ matrix.job.i }}', path: /home/runner/film/up, retention-days: 3, compression-level: 0 }
+  join:
+    needs: [base, frames]
+    if: "!cancelled() && needs.frames.result == 'success' && needs.base.outputs.frames == ''"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - *python
+      - *node
+      - *cache
+      - run: bash $LIT/farm/machine.sh $F $(python3 -c "import json,sys; print(*json.loads(sys.argv[1]))" '${{ needs.base.outputs.takes }}')
+      - uses: actions/download-artifact@v4
+        with: { pattern: frames-*, merge-multiple: true, path: /home/runner/film }
+      - run: $LIT/.venv/bin/python $LIT/farm/join.py $FILM/takes.json $F $F/out
+      - uses: actions/upload-artifact@v4
+        with: { name: film, path: /home/runner/film/out, retention-days: 5, compression-level: 0 }

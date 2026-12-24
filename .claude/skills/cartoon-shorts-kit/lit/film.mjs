@@ -3,15 +3,20 @@
  *
  *   node film.mjs still            the 4K picture, path traced: look at it and approve it first
  *   node film.mjs people           a picture of every character in the kit
- *   node film.mjs new --scene mine  a scene of your own: a copy of the harbour in scenes/mine, to change
+ *   node film.mjs new --scene mine  a scene of your own: a copy of the harbour in scenes/mine, to change;
+ *                                  with --from camp a copy of the night camp: for rooms, nights and people who walk
  *   node film.mjs acting           a sheet of everybody's acting, in seconds
  *   node film.mjs draft            the camera and the staging in plain light: every 15th frame, a few minutes
+ *   node film.mjs clash            what runs through what: people, things, camera (look at it before any final light)
  *   node film.mjs film             the film: camera, people, light, frames, sound, video, check
+ *                                  with --frames 0,40-45,200 only these pictures, in the final light, to try something
  *   node film.mjs short out.mp4 a.mp4 b.mp4 --voice voice.wav --words words.json
  *                                  joins scenes to one short with voice and subtitles (more: film/short.py)
+ *   node film.mjs cover out.png --picture frame.png --title "first line|second line" --by "@name"
  *   node film.mjs clean            forgets the finished frames and the light (after a change in the scene)
  *
  * Options: --scene harbour   --work folder (default ./work)   --out film.mp4   --workers 2 (frames put together at once)
+ *          --step 6 (clash: every 6th frame)
  * An interrupted film goes on where it stopped when the same command is given again.
  */
 import { execFileSync, spawn } from 'node:child_process';
@@ -21,7 +26,9 @@ import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { about, draw, people, sheet } from './film/actors.mjs';
 import { flight, pace } from './film/camera.mjs';
-import { plates, raster, still } from './film/trace.mjs';
+import { plates, points, raster, still } from './film/trace.mjs';
+import { clash } from './film/clash.mjs';
+import { cover } from './film/cover.mjs';
 import { dress, KIT, PYTHON } from './setup.mjs';
 
 const [command, ...rest] = process.argv.slice(2);
@@ -101,7 +108,9 @@ const steps = {
     const to = path.join(KIT, 'scenes', scene);
     if (!/^[a-z0-9_]+$/.test(scene)) throw new Error('a scene name has small letters, digits and _ only');
     if (fs.existsSync(to)) throw new Error(`scenes/${scene} is there already`);
-    fs.cpSync(path.join(KIT, 'scenes/harbour'), to, { recursive: true });
+    const from = path.join(KIT, 'scenes', option('from', 'harbour'));
+    if (!fs.existsSync(from)) throw new Error('there is no such scene to copy: ' + from);
+    fs.cpSync(from, to, { recursive: true });
     say(`scenes/${scene} is ready. Give it a work folder of its own:  node setup.mjs work_${scene}`);
     say(`then:  node film.mjs still --scene ${scene} --work work_${scene}`);
   },
@@ -123,26 +132,56 @@ const steps = {
     say('done: ' + at('film/draft'));
   },
 
-  async film() {
-    if (!has('film/people.json')) throw new Error('make and approve the still first:  node film.mjs still');
+  async clash() {
     await bundle();
-    const ids = (await plan()).map((_, i) => i);
+    await plan();
+    const found = await clash(work, scene, +option('step', 6));
+    if (found) throw new Error(`${found} places to look at (see above)`);
+    say('nothing runs into anything');
+  },
+
+  async cover() {
+    const picture = option('picture'),
+      title = option('title');
+    if (!picture || !title || !rest[0] || rest[0].startsWith('--')) throw new Error('node film.mjs cover out.png --picture frame.png --title "first line|second line"');
+    await cover({ out: path.resolve(rest[0]), picture: path.resolve(picture), title, by: option('by', ''), colour: option('colour', '#ff8a3d'), down: +option('down', 230), font: option('font', at('pub/Cairo.ttf')) });
+    say('done: ' + rest[0]);
+  },
+
+  async film() {
+    if (!read('scene.json').light.points && !has('film/people.json')) throw new Error('make and approve the still first:  node film.mjs still');
+    await bundle();
+    const ids = (await plan()).map((_, i) => i),
+      wish = option('frames'),
+      wanted = wish
+        ? wish.split(',').flatMap((q) => {
+            const [a, b = a] = q.split('-').map(Number);
+            return ids.filter((i) => i >= a && i <= b);
+          })
+        : ids;
     say('drawing the people');
-    await draw(work);
-    say('raster pass, every third frame');
-    await raster(
-      work,
-      ids.filter((i) => i % 3 === 0),
-    );
-    if (!has('film/plates.json')) compose('choose');
+    await draw(work, wish ? wanted : null);
+    if (!has('film/plates.json')) {
+      say('raster pass, every third frame');
+      await raster(
+        work,
+        ids.filter((i) => i % 3 === 0),
+      );
+      compose('choose');
+    }
     say('the light, path traced');
     await plates(work);
+    if (read('scene.json').light.points) {
+      compose('places');
+      await points(work);
+      compose('around');
+    }
     compose('light', [], 4);
-    say('all frames');
+    say(wish ? 'the wished frames' : 'all frames');
     for (const f of fs.readdirSync(at('frames'))) if (!/^\d+\.png$/.test(f)) fs.rmSync(at('frames', f));
     const crew = Array.from({ length: workers }, () => {
       const p = spawn(
-        ...python('film/compose.py', [work, 'frames', 'all', '--wait'], 1).map((a, i) =>
+        ...python('film/compose.py', [work, 'frames', wish ? wanted.join(',') : 'all', '--wait'], 1).map((a, i) =>
           i === 2 ? { ...a, stdio: ['ignore', 'ignore', 'inherit'] } : a,
         ),
       );
@@ -152,19 +191,20 @@ const steps = {
       };
     });
     const watch = setInterval(
-      () => say(`${fs.readdirSync(at('frames')).filter((f) => /^\d+\.png$/.test(f)).length} of ${ids.length} frames`),
+      () => say(`${fs.readdirSync(at('frames')).filter((f) => /^\d+\.png$/.test(f)).length} of ${wanted.length} frames`),
       60000,
     );
     try {
-      await Promise.all([raster(work, ids), ...crew.map((c) => c.done)]);
+      await Promise.all([raster(work, wanted), ...crew.map((c) => c.done)]);
     } catch (e) {
       crew.forEach((c) => c.p.kill());
       throw e;
     } finally {
       clearInterval(watch);
     }
-    const missing = ids.filter((i) => !has('frames', String(i).padStart(4, '0') + '.png'));
+    const missing = wanted.filter((i) => !has('frames', String(i).padStart(4, '0') + '.png'));
     if (missing.length) throw new Error(`frames missing: ${missing.slice(0, 10)}; give the command again`);
+    if (wish) return say('done: ' + at('frames'));
     encode();
   },
 

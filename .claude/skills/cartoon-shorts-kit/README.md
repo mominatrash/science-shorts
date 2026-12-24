@@ -9,7 +9,7 @@ What is in it:
 - **a skill** (`SKILL.md`, `references/`) that leads Claude through a whole short: idea, script, set, characters, acting, camera, sound, render, check;
 - **the lit world** (`lit/`): path-traced sun and sky, mirrors in lacquer and water, houses, ship, signs in any script, and one command for each step from the still to the finished video;
 - **thirteen characters** in one drawing style, eight of them Arab; a new one is a few lines of colours and clothes;
-- **a reference scene** (the harbour, 8.4 seconds) that every new scene starts from, and **a quality check** that says PASS or FAIL against it;
+- **two scenes to start from**: the harbour by day (8.4 seconds, the yardstick) and a camp fire at night, where somebody walks in to the one who sits there, and **a quality check** that says PASS or FAIL against it;
 - tools for voice timing, word-by-word subtitles, sound, and quick motion drafts in Remotion.
 
 ![The characters](docs/characters.jpg)
@@ -89,6 +89,8 @@ Measured on four processor cores without a graphics card, for the 8.4 second har
 | Still in 4K | 10-15 minutes |
 | Draft of camera and movement | about 3 minutes |
 | Film, 1080x1920, 30 pictures a second | about 1 hour |
+
+A whole short of 50 seconds takes one such computer a day and a half. `lit/farm/README.md` shows how twenty GitHub machines do it in four to five hours.
 
 More cores make it faster. `LIT_GPU=1` uses your graphics card instead; that has not been tested on every card, so compare one still first.
 On Windows PowerShell: `$env:LIT_GPU=1` before the command.

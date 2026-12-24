@@ -69,9 +69,12 @@ Between stops, decide with the references and keep going.
 | `kit/` | set toolkit: `light.ts`, `sea.ts`, `ink.ts`, `painted_wood.ts`, `materials.ts`, `builder.ts`, `rope.ts`, `cloth.ts` |
 | `lit/` | **the lit world**: engine, set parts, characters, scenes, film programs (`references/lit_film.md` 5) |
 | `lit/people/` | thirteen characters, eight of them Arab, all in one drawing style |
-| `lit/scenes/harbour/` | the reference scene: copy it, never change it |
+| `lit/scenes/harbour/` | the reference scene by day, people about in their places: copy it, never change it |
+| `lit/scenes/camp/` | night, a fire, one sits, one walks in: copy it when people walk or lamps light the scene |
+| `lit/farm/` | one film on twenty machines at once |
 | `examples/pirate_ship/` | a complete 10 s shot to copy: set, lights, cast, acting, camera, checks |
 | `checkers/quality_floor.py` | the last gate: PASS or FAIL against the approved film |
+| `checkers/film_flaws.py` | repeated pictures, unplanned cuts, sudden changes (somebody vanishes, light jumps) |
 | `checkers/` | `camera_check.ts`, `contacts.ts` (no render needed); `flaw_scan.py`, `hit_scan.py`, `cam_dump.cjs` (on renders) |
 | `audio/` | `voice_prep.py`, `sound.py`, `sfxlib.py`, `loudness.py` |
 
@@ -137,6 +140,7 @@ Between stops, decide with the references and keep going.
   sheet; intended events (a blink, a step) go in the meta file as `planned`, like `examples/pirate_ship/flaw_meta.json`. If your scene logs collisions, `checkers/hit_scan.py` with `cam_dump.cjs` lists the ones the lens sees.
 
 ### Step 8. Render, sound and delivery → `references/lit_film.md`, `references/sound_and_subtitles.md`
+- Before any long render: `acting`, `clash`, `draft`, then a few `film --frames` in the final light, each looked at.
 - `node film.mjs film` for each scene, then `node film.mjs short` joins them with voice and subtitles. The Remotion commands below are for drafts.
 - **Gate:** `checkers/quality_floor.py` on the finished file, subtitles and sound included. Only a PASS is delivered.
 - First measure the cost: render 10 frames at 540x960, multiply, and tell the user the total before the full render.
@@ -147,6 +151,15 @@ Between stops, decide with the references and keep going.
 - Sound: cue times come from the animation code (frame / 30), never typed by hand. `audio/sound.py` mixes the voice untouched, effects on their frames, music about 20 LU under the voice. Effects come from the user's own CC0 library (`audio/sfxlib.py`); no effect that sounds like a voice.
 - One review pass: a contact sheet of the whole video, `flaw_scan.py`, the loop strip (last 12 frames + first 6), the loudness. Fix what is serious, once.
 - **Stop 4:** hand over the files with a three-line summary: what passes and what does not, with numbers. Never publish or upload anything.
+
+## Before you hand over: all of it, every time
+1. `quality_floor.py`: PASS. `film_flaws.py`: PASS, and every sudden change looked at.
+2. `film.mjs clash` for every scene: nothing runs into anything, no foot in the floor.
+3. Eight neighbouring pictures of every walk, run, hand-over, blow and fall: feet go forward, nothing vanishes, things fall like things.
+4. A contact sheet of the whole film: no scene rushed, faces in the light of their place, no line of light on a closed wall.
+5. Text: spelling, digits, one word at a time, the cover does not tell the idea.
+6. Sound: −14 LUFS, peak at most −1.5 dBTP, every effect on its picture.
+7. If anything was rendered again: compare with the version before, and check the file you hand over is the new one (size and hash).
 
 ## Rules that are never broken
 - **Nothing below the quality floor leaves the house** (`references/lit_film.md`).

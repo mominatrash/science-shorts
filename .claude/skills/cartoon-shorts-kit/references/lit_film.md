@@ -21,8 +21,13 @@ All in `lit/`. Setup once per work folder, then the rest in this order:
 | `node film.mjs people` | `work/people.png`: every character in the kit | seconds |
 | `node film.mjs still` | `work/still/still.png`, 2160x3840: **the user approves this picture before anything moves** | 10-15 min |
 | `node film.mjs acting` | `work/acting.png`: every person at 16 moments | seconds |
+| `node film.mjs clash` | **who runs into what**: feet under the floor, a person inside a thing or another person, the camera through somebody | 1 min |
 | `node film.mjs draft` | `work/film/draft/`: every 15th frame in plain light, to judge camera and staging | 3 min |
+| `node film.mjs film --frames 0,45,100-110` | only these pictures in the final light: **look at three to ten before the whole film** | 10 min |
 | `node film.mjs film --out name.mp4` | the film with sound, a small copy for a phone, the quality check | about 1 hour for 8 s |
+| `node film.mjs cover cover.png --picture still.png --title "one line\|two lines"` | the cover: a picture of the film and its title (`--by`, `--colour`, `--down`, `--font`) | seconds |
+
+The order is fixed: `acting`, `clash`, `draft`, a few `--frames`, then the film. Every fault found in the last step costs an hour, in the first a minute.
 
 - Stopped half way? Give the same command again: finished parts are kept.
 - After a change in the set, the light or the camera: `node film.mjs clean`, then `film`. After a change of faces only: delete `work/film/cast` and `work/frames`.
@@ -31,7 +36,7 @@ All in `lit/`. Setup once per work folder, then the rest in this order:
 - `LIT_ASSETS=folder` lets `setup.mjs` take downloads from a folder, for a machine without internet.
 
 ## 3. A new scene
-`node film.mjs new --scene market` copies the harbour to `lit/scenes/market/`. Never change the harbour itself: it is the yardstick. Then work in this order, and add `--scene market --work work_market` to every command:
+`node film.mjs new --scene market` copies the harbour to `lit/scenes/market/`. Never change the harbour itself: it is the yardstick. `--from camp` copies the night camp instead: **take that one whenever people walk, or lamps and fire give the light** (section 3b). Then work in this order, and add `--scene market --work work_market` to every command:
 
 | What | File in the scene folder |
 |---|---|
@@ -51,6 +56,31 @@ Things in `scene.json` that belong to the place and must move with it:
 - `probes`: five views from a point just above that object and one low over the puddle; they hold what is mirrored;
 - `lamps`: when they flash and where they are; `shadows`: half the width and the centre of the area with sharp sun shadows; `ground`: the walkable part;
 - `film.seconds` must equal `LEN` in `acting.ts`; the program says so if it does not.
+
+### 3b. Two ways to light people
+- **From the still (harbour):** people stay about where they stand; their light is read from the approved still. The still comes first.
+- **Measured at places (camp, `light.points: true`):** the light is measured at every place where somebody stands on his way, so people can walk from the dark to the fire. No still is needed first; `still.at` says which second of the film the still shows. Every scene in which somebody walks, and every scene with a lamp or a fire, uses this way.
+
+More things `scene.json` knows, all optional:
+
+| Setting | What it does |
+|---|---|
+| `sun.colour`, `size` | colour and size of sun or moon |
+| `sun.round` | how soft its shadows get with distance (moon: more) |
+| `sun.shade`, `through` | how much people's shadows take away beside a fire (below 1: softer); how much sun window panes let through (0.82) |
+| `sky: "night"` | stars and moon in place of the day sky |
+| `skylight`, `warm`, `expose: [[picture, stops], ...]` | light from the sky; tint of the whole; the eye getting used to dark or bright |
+| `walls: [{x: [a, b], y: [a, b], z: [a, b]}]` | round every boarded wall, a few cm thick: threads of light in its joints are taken off. **Give every closed room its walls** |
+| `later: [{x, y, z, flat: "z"}]` | round marks that come one after another (scratches, tally marks on a wall): the light does not show those not made yet; `flat` is the axis the wall faces |
+| `set.keys: [[at], [aim], radius, angle, [r, g, b]]` | soft lamps nobody sees, for faces |
+| `planar`, `water` | a level water surface mirrored exactly |
+| `shafts: {amount, box}` | visible beams of light, only inside the box |
+| `light.plates`, `samples` | at most so many light plates at first (more are added where a gap is left); how finely |
+| `light.steady: true` | a lamp or fire that always burns: its light is in the plates, only its flicker is added |
+
+Things of the set say by themselves when they are there: `userData.show = [from, to]`, `grow`, `gone`, `rust`, `fresh` (seconds; examples in `parts/lights.js` and `parts/camp.js`). Flames and lamps that flicker are `glows(t)` in `acting.ts`.
+
+`act()` may return for a person: `at` (place), `flip` (turned round), `front` ([x, z], where the body faces), `before` (so many metres nearer to the camera when drawn), `lift`, `squeeze`, `pose`, `face`, `held`.
 
 A short of 60 s is several such scenes; shots in the same place share one. Join them with the voice and word-by-word subtitles (Latin or Arabic):
 `node film.mjs short out.mp4 a.mp4 b.mp4 --voice voice.wav --words words.json --font Lalezar --fonts work/fonts --dissolve 6`
@@ -72,12 +102,18 @@ Tracing every frame takes about 40 s a frame. But street, car and sun do not mov
 | `film/camera.mjs`, `film/actors.*` | the camera's path; drawing the people |
 | `film/compose.py` with `light.py`, `sky.py`, `people.py`, `optics.py`, `grade.py` | puts the frames together |
 | `film/still.py`, `film/sound.py` | develops the still; makes sounds from scratch |
+| `film/lamps.py`, `film/air.py` | light of flames and lamps on people; beams, haze, snow in the air |
+| `film/clash.mjs`, `film/steps.mjs` | who runs into what; the second of every footstep, for the sound (`node film/steps.mjs steps.json camp:0:4` = scene, its start in the film, its length) |
+| `people/moves.ts`, `play.ts`, `effects.ts` | walking, running, sitting; small acting helpers; irons, bowl, soup, drops, wind, splinters, fire, snow |
+| `parts/lights.js`, `camp.js`, `winter.js` | lamps, rust over time; log, fire place, snow heaps; firs, snow |
+| `farm.mjs`, `farm/` | the same work cut in pieces for many machines |
 | `textures/` | paints the textures, letters the signs, lists the downloads with their licences |
 
 ## 6. The check, always, on the finished file
 `python ../checkers/quality_floor.py VIDEO --sheet sheet.jpg` (the film command does it by itself).
 - It ends in `RESULT: PASS` or `FAIL`. A FAIL is not delivered: find the cause and render again. Never lower a limit to pass.
 - It measures sharpness, detail, compression, brightness, movement and loudness. It cannot see drawing or taste, so look at the sheet too: approved crops above, the new video below.
+- `python ../checkers/film_flaws.py VIDEO --cuts 627,846 --sheet flaws.jpg`: repeated pictures, cuts nobody planned (both fail), and a list of sudden changes with a sheet. Fast camera turns are in that list; so is everyone who vanishes for a moment. Look at every row.
 - The limits were tried out: the approved film and its phone version pass; the same film upscaled from 720p, softened by 0.8 px or squeezed at crf 33 fails.
 - Put a frame beside the still, same crop, pixels one to one. The film must look like the still.
 
@@ -90,6 +126,12 @@ Tracing every frame takes about 40 s a frame. But street, car and sun do not mov
 | `unseen` above 0.03 beside a frame | the camera shows a place no light plate saw: delete `work/film/plates.json` and render again |
 | Water or lacquer shows no reflection | the object is outside the `mirror` box, or a probe stands inside something |
 | A face glares while the others are fine | give that person `dim: 0.86` in `actors.ts`; leave the light alone |
+
+## 7b. Many machines at once
+A minute of film takes a computer with four cores a day and a half. `farm/README.md` shows how twenty GitHub machines do it in four to five hours, and in about twenty minutes when the light is finished and only acting or things in hands changed. Starting it can cost money or need a public repository: **the owner decides, not you.**
+- After a fix in the drawing or in the engine, render **every** picture it touches again, not only the ones where the fault was seen. Old and new pictures side by side jump.
+- Check one picture of each scene in the final light before starting all machines.
+- Files over 100 MB are refused by GitHub, and phones like less: 13 Mbit/s gives about 80 MB for 49 s. Make a copy under 10 MB for the preview.
 
 ## 8. Real things in a video
 A real maker's car, badge or logo needs the maker's permission; a 3D model needs a licence that allows your use. The kit's car is a free concept model without a maker (CC BY 4.0: credit its authors, see `NOTICE.md`).

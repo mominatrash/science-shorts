@@ -33,7 +33,7 @@ export const rimLight = (cv, side) => {
   return b;
 };
 /** a card is flat, its light is not: a relief blown up from the drawing's own outline, so sun, sky and the ground's bounce each reach their side of a face */
-const relief = (cv) => {
+export const relief = (cv) => {
   const N = 512,
     c = document.createElement('canvas');
   c.width = c.height = N;
@@ -95,6 +95,37 @@ const relief = (cv) => {
 /** size of a drawing: the part of the figure a card shows, in figure units */
 export const frame = (a) => ({ x0: -1.8, x1: 1.8, y0: a.y0 ?? -0.3, y1: 4.2 });
 
+/** squeezes a drawing where it passes an opening: at x (figure units) it is no higher than h around y, and swells again `soft` away from it */
+const squeezed = (cv, b, { x, y, h, flat = 0.14, soft = 0.55 }) => {
+  const n = cv.width,
+    from = cv.getContext('2d').getImageData(0, 0, n, n).data,
+    out = document.createElement('canvas'),
+    c = out.getContext('2d'),
+    X = (b.x1 - b.x0) / n,
+    Y = (b.y1 - b.y0) / n;
+  out.width = out.height = n;
+  c.imageSmoothingQuality = 'high';
+  for (let i = 0; i < n; i++) {
+    const far = Math.abs(b.x0 + (i + 0.5) * X - x),
+      q = Math.min(1, Math.max(0, (far - flat) / soft)),
+      g = 1 - q * q * (3 - 2 * q);
+    let top = 0,
+      end = n - 1;
+    while (top < n && from[(top * n + i) * 4 + 3] < 40) top++;
+    if (top == n) continue;
+    while (from[(end * n + i) * 4 + 3] < 40) end--;
+    const tall = end - top + 1,
+      want = h / Y,
+      mid = (b.y1 - y) / Y,
+      k = 1 + (Math.min(1, want / tall) - 1) * g, // how much of its height is left
+      size = tall * k,
+      low = Math.max(mid - want / 2, Math.min(mid + want / 2 - size, top + (tall - size) / 2)), // and it lies inside the opening
+      at = top + (tall - size) / 2 + (low - top - (tall - size) / 2) * g;
+    c.drawImage(cv, i, top, 1, tall, i, at, 1, size);
+  }
+  return out;
+};
+
 /** draws an actor in a pose onto a canvas of n x n pixels */
 export function paint(a, now, n) {
   const b = frame(a),
@@ -103,29 +134,75 @@ export function paint(a, now, n) {
   cv.width = cv.height = n;
   LIGHT.sun = a.flip ? -1 : 1;
   c.setTransform(n / (b.x1 - b.x0), 0, 0, n / (b.y1 - b.y0), (-b.x0 * n) / (b.x1 - b.x0), (b.y1 * n) / (b.y1 - b.y0));
+  if (a.w.thing) {
+    a.w.thing(c, now);
+    return a.w.plain ? cv : rimLight(cv, a.flip ? -1 : 1);
+  }
   drawToon(c, a.w, now.pose, now.face, now.held ?? []);
   for (const side of now.over ?? '') drawArmOver(c, a.w, now.pose, side, now.held);
-  return rimLight(cv, a.flip ? -1 : 1);
+  return rimLight(now.squeeze ? squeezed(cv, b, now.squeeze) : cv, a.flip ? -1 : 1);
 }
 
 /** metres per figure unit */
 export const scaleOf = (a) => S * (a.s ?? 1) * (a.order == 4 ? 0.92 : 1);
 
+/** cuts a card down to what is drawn on it, so that its empty part stands in nobody's way; false: nothing is drawn */
+function trimmed(g, cv) {
+  const n = cv.width,
+    d = cv.getContext('2d').getImageData(0, 0, n, n).data;
+  let [l, r, t, b] = [n, -1, n, -1];
+  for (let i = 3, k = 0; i < d.length; i += 4, k++)
+    if (d[i] > 2) {
+      const x = k % n,
+        y = (k / n) | 0;
+      if (x < l) l = x;
+      if (x > r) r = x;
+      if (y < t) t = y;
+      if (y > b) b = y;
+    }
+  if (r < 0) return false;
+  const { position: p, uv } = g.attributes,
+    [x0, x1, y1, y0] = [p.getX(0), p.getX(1), p.getY(0), p.getY(2)];
+  for (let i = 0; i < 4; i++) {
+    const u = (i % 2 ? r + 1 : l) / n,
+      v = (i > 1 ? b + 1 : t) / n;
+    p.setXY(i, x0 + (x1 - x0) * u, y1 + (y0 - y1) * v);
+    uv.setXY(i, u, 1 - v);
+  }
+  return true;
+}
+
 /** an actor as a card in the scene, facing the camera at eye */
-export function card(add, a, eye, glow = 0.1) {
+export function card(add, a, eye, glow = 0.1, now = a) {
   const b = frame(a),
-    cv = paint(a, a, 2048),
+    cv = paint(a, now, 2048),
     g = new THREE.PlaneGeometry(b.x1 - b.x0, b.y1 - b.y0),
     q = new THREE.Object3D(),
     k = scaleOf(a),
     map = canvasTex(cv);
   g.translate((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, 0);
+  if (a.w.thing && !trimmed(g, cv)) return null;
   q.position.set(a.p[0], a.p[1] + 0.004, a.p[2]);
-  q.lookAt(eye[0], q.position.y, eye[2]);
+  if (a.front) q.lookAt(a.p[0] + a.front[0], q.position.y, a.p[2] + a.front[1]);
+  else q.lookAt(eye[0], q.position.y, eye[2]);
   q.scale.set(a.flip ? -k : k, k, k);
   q.updateMatrix();
   g.applyMatrix4(q.matrix);
   if (a.flip) g.index.array.reverse();
+  if (a.glow) {
+    // fire, steam: soft edges, and light of its own
+    const f = M({ map, color: lin(0, 0, 0), transparent: true, depthWrite: false, roughness: 1, specularIntensity: 0, emissive: lin(1, 1, 1), emissiveMap: map, emissiveIntensity: a.glow });
+    f.name = 'glow';
+    f.castShadow = false; // its empty part would throw the shade of a pane
+    return add(prep(g), f);
+  }
+  if (a.w.thing) {
+    // drops, snow, breath: soft edges, lit by the scene
+    const f = M({ map, color: lin(0.97, 0.97, 0.97).multiplyScalar(a.dim ?? 1), transparent: true, depthWrite: false, roughness: 0.8 });
+    f.name = 'glow';
+    f.castShadow = false; // its empty part would throw the shade of a pane
+    return add(prep(g), f);
+  }
   const m = M({
     map,
     alphaTest: 0.5,
