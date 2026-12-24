@@ -4,6 +4,7 @@
  *   node farm.mjs plan   scene work        the camera, the people, which light plates are needed: small files in work/film
  *   node farm.mjs light  scene work 0,3,7  traces these light plates           (work/film/L*.npz, .json)
  *   node farm.mjs points scene work 0,1,2  the light at these places where people stand   (work/film/Q*)
+ *   node farm.mjs people scene work        only the acting has changed since the plan: before `frames`
  *   node farm.mjs ready  scene work        after all light: the light people stand in      (work/film/around.json)
  *   node farm.mjs frames scene work 0-41   these pictures                      (work/frames)
  *
@@ -79,6 +80,13 @@ const steps = {
   async points() {
     await points(work, numbers);
     say('places ready');
+  },
+  /** the acting has changed, the camera and the light have not: where people are now, how large they are drawn */
+  async people() {
+    const n = (await about(work)).frames;
+    if (n !== read('film/cams.json').length) throw new Error(`acting.ts makes ${n} frames, the plan has ${read('film/cams.json').length}`);
+    compose(['sizes']);
+    say('people as they act now');
   },
   async ready() {
     compose(['around']);

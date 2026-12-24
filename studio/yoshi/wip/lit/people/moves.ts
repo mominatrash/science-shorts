@@ -54,7 +54,31 @@ export const blend = (a: Pose, b: Pose, k: number): Pose => {
 
 /** a way through the scene: [seconds, x, y, z] ...; between two points he walks, over the same point he stands */
 export type Way = [number, number, number, number][];
-const point = (w: Way, t: number): V3 => {
+/** a run: along a curve (four points of a Bézier over the ground), from `a` to `b` seconds; he gets going, keeps his speed, slows down */
+export type Run = { a: number; b: number; via: [V3, V3, V3, V3]; go?: number; halt?: number };
+const bezier = ([p, q, r, s]: V3[], u: number): V3 => [0, 1, 2].map((i) => (1 - u) ** 3 * p[i] + 3 * u * (1 - u) ** 2 * q[i] + 3 * u * u * (1 - u) * r[i] + u ** 3 * s[i]) as V3;
+const onrun = (w: Run, t: number): V3 => {
+  const T = w.b - w.a,
+    g = w.go ?? 0.35,
+    h = w.halt ?? 0.25,
+    s = Math.min(T, Math.max(0, t - w.a)),
+    // the way made good when the speed rises evenly for g seconds, holds, and falls evenly for h
+    made = ((s < g ? (s * s) / (2 * g) : s - g / 2) - (s > T - h ? (s - T + h) ** 2 / (2 * h) : 0)) / (T - g / 2 - h / 2);
+  // even steps along the curve, not even steps of its parameter
+  const n = 60;
+  let long = 0;
+  const l = [0];
+  for (let i = 1; i <= n; i++) {
+    const a = bezier(w.via, (i - 1) / n),
+      b = bezier(w.via, i / n);
+    l.push((long += Math.hypot(b[0] - a[0], b[2] - a[2])));
+  }
+  let i = 1;
+  while (i < n && l[i] < made * long) i++;
+  return bezier(w.via, (i - 1 + cl((made * long - l[i - 1]) / (l[i] - l[i - 1]))) / n);
+};
+const point = (w: Way | Run, t: number): V3 => {
+  if (!Array.isArray(w)) return onrun(w, t);
   let i = 0;
   while (i < w.length - 2 && t >= w[i + 1][0]) i++;
   const a = w[i],
@@ -66,12 +90,13 @@ const point = (w: Way, t: number): V3 => {
 /** where he is, how far he has walked, how fast, and in which direction over the ground */
 export type Stride = { at: V3; way: number; dir: [number, number]; speed: number };
 /** where he is at t; how far he has walked to the right (left counts back) and up or down the scene; how fast (m/s) */
-export const along = (w: Way, t: number): Stride => {
+export const along = (w: Way | Run, t: number): Stride => {
   const at = point(w, t),
     step = 1 / 120;
   let way = 0,
-    p = point(w, w[0][0]);
-  for (let s = w[0][0] + step; s <= t; s += step) {
+    from = Array.isArray(w) ? w[0][0] : w.a,
+    p = point(w, from);
+  for (let s = from + step; s <= t; s += step) {
     const q = point(w, s);
     way += Math.hypot(q[0] - p[0], q[2] - p[2]);
     p = q;
@@ -100,6 +125,8 @@ export const GAITS = {
   walk: { reach: 0.56, duty: 0.6, high: 0.2, lean: 0.07, arm: 0.5, tall: 0.1 },
   sneak: { reach: 0.44, duty: 0.64, high: 0.42, lean: 0.17, arm: 0, tall: 0 },
   run: { reach: 0.74, duty: 0.38, high: 0.5, lean: 0.26, arm: 1, tall: 0.05 },
+  /** flat out: few long steps, high knees; needs `eye`, and its feet stay on their spot of the floor when he comes towards us */
+  sprint: { reach: 0.8, duty: 0.3, high: 0.6, lean: 0.24, arm: 1, tall: 0.06 },
 };
 /**
  * Puts a walking pose over P. The phase comes from the distance walked, so a standing foot stays where it stands. Seen from
@@ -110,11 +137,15 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
   const on = ramp(s.speed, 0.1, 0.55);
   if (on <= 0) return P;
   const g = GAITS[gait],
+    runs = gait === 'run' || gait === 'sprint',
     A = g.reach,
     phase = s.way / ((2 * A * k) / g.duty);
   // the direction as the card shows it
   let f = eye ? [eye[0] - s.at[0], eye[2] - s.at[2]] : [0, 1];
-  const l = Math.hypot(f[0], f[1]) || 1;
+  const l = Math.hypot(f[0], f[1]) || 1,
+    // a sprinter who comes towards us: a spot of the floor behind him lies higher in the picture, by the height of the eye over its distance
+    // (a little over half of it: his shadow lies at the foot of his card, and the foot must not leave it)
+    deep = gait === 'sprint' && eye ? 0.55 * Math.min(0.45, (eye[1] - s.at[1]) / l) : 0;
   f = [f[0] / l, f[1] / l];
   const side = (s.dir[0] * f[1] - s.dir[1] * f[0]) * (flip ? -1 : 1),
     toward = s.dir[0] * f[0] + s.dir[1] * f[1],
@@ -135,11 +166,12 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
   const x = P.hip[0],
     R = foot(phase),
     L = foot(phase + 0.5),
-    put = (q: [number, number, number], own: number): P2 => [x + go * q[0] * sd + own * (1 - sd), q[1] + 0.045 * Math.max(0, (A - q[0]) * toward) * (1 - sd)];
+    put = (q: [number, number, number], own: number): P2 => [x + go * q[0] * sd + own * (1 - sd), q[1] + (deep || 0.045) * Math.max(0, (A - q[0]) * toward) * (deep ? 1 : 1 - sd)];
   P.footR = mix2(P.footR, put(R, -0.17), on);
   P.footL = mix2(P.footL, put(L, 0.17), on);
-  P.toeR = mix(P.toeR ?? 0, R[2], on);
-  P.toeL = mix(P.toeL ?? 0, L[2], on);
+  const pitch = deep ? 0.2 + 0.8 * sd : 1; // from the front a boot does not tip sideways
+  P.toeR = mix(P.toeR ?? 0, R[2] * pitch, on);
+  P.toeL = mix(P.toeL ?? 0, L[2] * pitch, on);
   const turn = go * (toward < 0 ? Math.max(0.6, sd) : Math.min(0.97, 1.15 * sd)); // feet point where he goes
   P.turnR = mix(P.turnR ?? -0.8, turn - 0.2 * (1 - sd), on);
   P.turnL = mix(P.turnL ?? 0.8, turn + 0.2 * (1 - sd), on);
@@ -149,13 +181,13 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
   P.kneeL = mix(P.kneeL ?? -1, knee, on);
   // the hip rides on the leg that stands: low when both feet are down, high when the other leg passes; a runner is highest in the air
   const beat = 4 * Math.PI,
-    bob = gait === 'run' ? 0.09 * Math.cos(beat * (phase - 0.44)) - 0.06 : -((A * A) / 4.4) * (1 + Math.cos(beat * (phase - 0.03)));
+    bob = runs ? (deep ? 0.075 : 0.09) * Math.cos(beat * (phase - (deep ? 0.4 : 0.44))) - 0.06 + deep * A * Math.max(0, toward) : -((A * A) / 4.4) * (1 + Math.cos(beat * (phase - 0.03)));
   P.hip = [x, P.hip[1] + on * (bob + g.tall)];
   P.lean += on * go * g.lean * (0.3 + 0.7 * sd);
   const [armR, armL] = typeof arms === 'number' ? [arms, arms] : arms; // one hand may be busy: [right, left]
   if (armR + armL > 0 && g.arm > 0) {
     // each arm goes with the leg of the other side; a runner carries his bent
-    const run = gait === 'run',
+    const run = runs,
       top = P.hip[1] + 0.88,
       long = run ? 0.74 : 1.0,
       swing = (own: number, ph: number): P2 => {

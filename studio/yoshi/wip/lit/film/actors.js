@@ -19,8 +19,9 @@ window.about = () => ({
   place: Array.from({ length: frames }, (_, f) =>
     CAST.map((a, i) => {
       const n = act(i, f / FPS);
+      // `before`: drawn as if so many metres nearer: a thing in front of the hand that holds it
       // `front` [x, z]: a card that keeps its own direction instead of turning to the camera
-      return n.at || n.front || n.flip !== undefined ? [n.at ?? a.p, n.flip ?? !!a.flip, n.front ?? null] : null;
+      return n.at || n.front || n.flip !== undefined ? [n.at ?? a.p, n.flip ?? !!a.flip, n.front ?? null, n.before ?? 0] : null;
     }),
   ),
 });

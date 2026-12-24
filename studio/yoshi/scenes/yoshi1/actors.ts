@@ -1,6 +1,6 @@
 /** Who sits, who stares: position, size, pose, face and what they hold. */
 import type { Actor, V3 } from '../yoshi/things';
-import { binoculars, cuff, glass, lantern } from '../yoshi/things';
+import { binoculars, cuff, glass, lantern, soup } from '../yoshi/things';
 import { CAREFUL, CHIEF, THIN, YOSHI, YOUNG } from '../yoshi/cast';
 
 export const SEAT: V3 = [0, 0, 25.2];
@@ -118,4 +118,6 @@ export const CAST: Actor[] = [
     face: { eyes: 'ring', mouth: 'line', brow: -0.6, browUp: 0.6, dx: 0.05, look: [0.7, 0.6] },
     held: [{ side: 'L', ang: 0, draw: lantern }],
   },
+  // the bowl of soup when it has left the guard's hand
+  { w: soup, p: [0, -30, 40], y0: -1, pose: { hip: [0, 0], lean: 0, handR: [0, 0], handL: [0, 0], footR: [0, 0], footL: [0, 0] }, face: {} },
 ];

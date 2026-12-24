@@ -158,6 +158,7 @@ jobs:
           cd $F/kit/lit
           for q in ${{ matrix.job.do }}; do
             IFS=: read -r take kind list <<< "$q"
+            node farm.mjs people $take $F/$take
             node farm.mjs ready $take $F/$take
             node farm.mjs frames $take $F/$take $list
             mkdir -p $F/up/$take && mv $F/$take/frames $F/up/$take/

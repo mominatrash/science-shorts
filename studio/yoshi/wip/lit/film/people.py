@@ -31,7 +31,8 @@ def now(cast, frame, i):
     """an actor as he is in this frame: who walks has another place, who turns another side"""
     place = (cast.get('place') or [[None] * 99] * (frame + 1))[frame][i]
     return cast['actors'][i] if place is None else {**cast['actors'][i], 'p': place[0], 'flip': place[1],
-                                                          'front': place[2] if len(place) > 2 else None}
+                                                          'front': place[2] if len(place) > 2 else None,
+                                                          'before': place[3] if len(place) > 3 else 0}
 
 
 def light_at(cast, lights, sun_colour, i, at):
@@ -77,7 +78,7 @@ class Person:
 
     def __init__(self, image, actor, light, sun, eye, jump, reach=None, lamps=(), own=False):
         n = image.shape[0]
-        self.k, self.low = actor['k'], actor['y0']
+        self.k, self.low, self.before = actor['k'], actor['y0'], actor.get('before', 0)
         self.alpha = cv2.multiply(image[..., 3], 1 / 255.0, dtype=cv2.CV_32F)
         at, right, front = stand(actor, eye, jump)
         self.at, self.right, self.front = (q.astype(np.float32) for q in (at, right, front))
@@ -110,6 +111,10 @@ class Person:
         self.rgb = cv2.LUT(image[..., 2::-1], LINEAR) * cv2.resize(lit, (n, n), interpolation=cv2.INTER_LINEAR)
         s = max(96, n // 4)
         self.small = cv2.resize(np.dstack([self.rgb * self.alpha[..., None], self.alpha]), (s, s), interpolation=cv2.INTER_AREA)
+
+    def far(self, eye):
+        """who is drawn first: the farthest"""
+        return np.linalg.norm(self.at - eye) - self.before
 
     def pixel(self, points, size):
         """points in the card's plane -> pixels of its drawing"""

@@ -49,7 +49,33 @@ const HALL = 8.72,
   BEDSIDE: [number, number, number] = [5.23, 0, 23.98]; // the front edge of his bed
 export function act(i: number, t: number): Now {
   // the young one has stepped out of the way before the camera turns to the door
+  if (i === CAST.length - 1) return bowlOnItsWay(i, t);
   return t < HALL ? (i === 2 && t > 8.28 ? { ...hall(i, t), at: AWAY } : hall(i, t)) : cell(i, t);
+}
+
+/** the guard's bowl leaves his hand and goes through the slot, over its shelf, down into the cell: a thing in the scene, so the door hides it */
+const LETGO = 10.95;
+function bowlOnItsWay(i: number, t: number): Now {
+  const n = start(CAST[i]);
+  if (t < LETGO || t > 12) return { ...n, at: AWAY };
+  const { at, front } = cell(3, t),
+    { handL } = cell(3, t).pose,
+    k = 0.5 * (CAST[3].s ?? 1),
+    l = Math.hypot(front[0], front[1]),
+    [fx, fz] = [front[0] / l, front[1] / l],
+    low = ramp(t, 10.97, 11.17), // down to the height of the slot
+    away = ramp(t, 11.12, 11.55), // he gives it a push: it slides on over the shelf
+    fall = ramp(t, 11.42, 11.72);
+  return {
+    ...n,
+    at: [
+      at![0] + fz * handL[0] * k + 0.62 * away,
+      (handL[1] + 0.12 - 0.4 * low) * k - 0.36 * fall,
+      mix(at![2] - fx * handL[0] * k, 24.02, ramp(t, 11.0, 11.25)),
+    ],
+    before: 1.5, // the hand is under it, then behind it
+    t,
+  };
 }
 
 function cell(i: number, t: number): Now {
@@ -88,7 +114,7 @@ function cell(i: number, t: number): Now {
     Q.lean += -0.06 * drink + 0.2 * hide;
     n.held = [
       ...irons(Q),
-      ...(hide < 0.75 ? [{ side: 'R' as const, ang: 0, front: true, draw: (c: any) => (c.save(), c.translate(show > 0.2 ? 0 : 0.2 + 0.08 * drink, -0.02), bowl(full, t, 0, show > 0.2 ? 0.35 : drink)(c), c.restore()) }] : []),
+      { side: 'R' as const, ang: 0, front: true, draw: (c: any) => (c.save(), c.translate(show > 0.2 ? 0 : 0.2 + 0.08 * drink - 0.1 * hide, -0.02), bowl(full, t, 0.6 * hide, show > 0.2 ? 0.35 : drink)(c), c.restore()) },
     ];
     beats(t, F, [
       [HALL, { eyes: 'lid', mouth: 'line', browUp: 0.2, look: [-0.6, 0] }],
@@ -107,7 +133,7 @@ function cell(i: number, t: number): Now {
   }
   if (i === 3) {
     // the careful one brings the bowl to the slot, kneels, pushes it through, dusts his hands and goes
-    const s = along([[8.7, 1.42, 0, 21.8], [9.75, 1.72, 0, 23.25], [12.0, 1.72, 0, 23.25], [13.1, 1.3, 0, 21.8]], t);
+    const s = along([[8.7, 1.42, 0, 21.8], [9.75, 1.8, 0, 23.34], [12.0, 1.8, 0, 23.34], [13.1, 1.3, 0, 21.8]], t);
     n.at = t > 13.1 ? AWAY : s.at;
     n.flip = t > 12;
     const down = there(t, 10.35, 10.7, 11.55, 11.85),
@@ -118,6 +144,11 @@ function cell(i: number, t: number): Now {
     P.handL = [0.5, 1.78];
     P.bendL = -1;
     stride(P, s, k, { arms: [1, 0], flip: n.flip, eye: eyeAt(t) });
+    // at the door his card turns along his arm, so the hand reaches the slot itself
+    const e = eyeAt(t),
+      q = Math.hypot(e[0] - s.at[0], e[2] - s.at[2]),
+      turned = ramp(t, 10.2, 10.75) * (1 - ramp(t, 11.75, 12));
+    n.front = [mix((e[0] - s.at[0]) / q, -0.77, turned), mix((e[2] - s.at[2]) / q, 0.64, turned)];
     if (t > 9.4 && t < 12) P.yaw = Math.max(P.yaw ?? 0, 0.62); // he faces the door
     P.hip = [P.hip[0] - 0.1 * down, P.hip[1] - 0.5 * down];
     P.lean += 0.42 * down;
@@ -125,7 +156,7 @@ function cell(i: number, t: number): Now {
     P.footL = mix2(P.footL, [0.34, 0], down);
     P.handL = mix2(P.handL, [0.98 + 0.6 * push, 1.12], down);
     swing(P, t, 0.7, 0.014, 0.4);
-    n.held = t < 11.34 ? [{ side: 'L', ang: 0, front: true, draw: (c: any) => (c.save(), c.translate(0, -0.12), bowl(1, t)(c), c.restore()) }] : [];
+    n.held = t < LETGO ? [{ side: 'L', ang: 0, front: true, draw: (c: any) => (c.save(), c.translate(0, -0.12), bowl(1, t)(c), c.restore()) }] : [];
     beats(t, F, [
       [HALL, { eyes: 'open', mouth: 'line', look: [0.8, 0.4], browUp: 0.6 }],
       [9.3, { mouth: 'smile' }],

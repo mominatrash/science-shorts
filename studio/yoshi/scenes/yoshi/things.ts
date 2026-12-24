@@ -200,6 +200,8 @@ export const bowl =
     c.drawImage(bowlPicture(n, { full, tip, drink, t }), -VIEW, -VIEW - 0.02, 2 * VIEW, 2 * VIEW);
     if (full > 0.3 && Math.abs(tip) < 0.25 && drink < 0.2) steam(c, t);
   };
+/** the same bowl on its own, not in a hand: act() says where it is */
+export const soup: Who = { look: { seed: 1 }, body: () => {}, thing: (c, { t = 0 }) => bowl(1, t)(c) };
 /** how long a fall of `h` figure units lasts */
 export const fallTime = (h: number) => Math.sqrt((2 * h) / G);
 /** soup drips from the height `from` on the iron at the height `to`; `times` = when each drop lets go of the lip */

@@ -81,7 +81,7 @@ class Film:
         before = x.copy()
         solid = np.where(cover > 0.3, dist, 1e4).astype(np.float32)
         x = air.shafts(x, self.conf, self.folder, eye, d, solid, self.sun, t)
-        for q in sorted(crowd, key=lambda q: -np.linalg.norm(q.at - eye)):
+        for q in sorted(crowd, key=lambda q: -q.far(eye)):
             x = q.draw(x, cam, d, solid, 2**self.ev)
         x = self.lamps(x, t, cam, fov, dist)
         drawn = (np.abs(x - before).max(-1) > 1e-4).astype(np.float32)
@@ -224,7 +224,7 @@ class Film:
         light = lamps_.shine(light.astype(np.float32), points, n, cover > 0.3, lamps, crowd)
         x = light * (colour + 0.05) * cover[..., None] + self.world.sky(d) * (1 - cover)[..., None]
         solid = np.where(cover > 0.3, dist, 1e4).astype(np.float32)
-        for q in sorted(crowd, key=lambda q: -np.linalg.norm(q.at - eye)):
+        for q in sorted(crowd, key=lambda q: -q.far(eye)):
             x = q.draw(x, cam, d, solid, 1)
         return cam, x.astype(np.float32), np.where(cover > 0.3, dist, 30).astype(np.float32)
 
@@ -377,7 +377,7 @@ class Film:
             x = (x * cover[..., None] + window(d) * 2**self.ev * (1 - cover)[..., None]).astype(np.float32)
             solid = np.where(cover > 0.3, dist, 1e4).astype(np.float32)
             crowd = people_.people_of(f, cam, self.folder, self.cast, flat, self.sun)
-            for q in sorted(crowd, key=lambda q: -np.linalg.norm(q.at - eye_of(cam))):
+            for q in sorted(crowd, key=lambda q: -q.far(eye_of(cam))):
                 x = q.draw(x, cam, d, solid, 1)
             y = np.clip(x, 0, 1) ** (1 / 2.2)
             cv2.imwrite(f'{self.folder}draft/{f:04d}.jpg', cv2.cvtColor((y * 255).astype(np.uint8), cv2.COLOR_RGB2BGR))

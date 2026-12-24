@@ -14,10 +14,10 @@ const PATH = flight(KEYS, LEN, FPS),
   eyeAt = (t: number) => PATH[Math.min(PATH.length - 1, Math.max(0, Math.round((t - T0) * FPS)))].eye as [number, number, number];
 /** the lamps of the hall go out one after another, the farthest first */
 const LAMPS = [22.8, 18, 13.2, 8.4].map((z, i) => ({ z, off: 21.95 - i * 0.14 }));
-/** he runs up the middle of the hall, past the stove, then across to the door */
-const LIGHTWAY: any = [[20, 0.3, 0, 17.0], [21.5, 0.3, 0, 17.0], [22.85, 0.4, 0, 21.7], [23.4, 1.62, 0, 23.72], [30, 1.62, 0, 23.72]];
+/** he runs up the middle of the hall in one curve, past the stove, over to the door */
+const LIGHTWAY = { a: 21.42, b: 23.42, via: [[-0.05, 0, 16.6], [-0.05, 0, 20.4], [0.35, 0, 22.7], [1.62, 0, 23.72]] as [V3, V3, V3, V3] };
 /** he himself stops short of the door, beside the camera's way: it must never fly through his face */
-const WAY: any = [[20, 0.3, 0, 17.0], [21.5, 0.3, 0, 17.0], [22.85, 0.4, 0, 21.7], [23.4, 1.7, 0, 23.22], [30, 1.7, 0, 23.22]];
+const WAY = { ...LIGHTWAY, via: [...LIGHTWAY.via.slice(0, 3), [1.7, 0, 23.22]] as [V3, V3, V3, V3] };
 /** light that moves or goes out: [x, y, z, red, green, blue], for every frame */
 export const glows = (s: number) => {
   const t = s + T0,
@@ -49,7 +49,7 @@ export function act(i: number, s: number): Now {
     n.at = w.at;
     P.handL = [0.72, 2.2 + 0.03 * sin(t, 1.4)];
     P.bendL = 1;
-    stride(P, w, k, { gait: 'run', arms: 0, eye: eyeAt(t) });
+    stride(P, w, k, { gait: 'sprint', arms: [1, 0], eye: eyeAt(t) });
     P.lean += 0.16 * peep;
     sway(P, t, 0.8, 0.014, 0.2);
     if (n.held[0]) n.held[0] = { ...n.held[0], ang: 0.2 * sin(t, 1.7) };
