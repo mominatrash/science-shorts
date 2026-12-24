@@ -24,17 +24,22 @@ REAL = {
     'latch': ('door_open', 0, 0.5), 'slide': ('door_open', 0.35, 0.7), 'bowl': ('plate', 5.15, 0.5), 'bowl_b': ('plate', 12.35, 0.5),
     'iron': ('iron_thud', 0, 0.78), 'snap': ('metal_fold', 0, 0.5), 'crack': ('can_crunch', 0, 0.16), 'knock': ('knock', 0, 0.3), 'tick': ('pencil_tap', 0, 0.2),
     'buckle': ('buckle', 5.0, 0.5), 'whoosh': ('whoosh', 0, 0.74),
-    'drop_0': ('drop_1', 0.07, 0.4), 'drop_1': ('drop_2', 0.11, 0.4), 'drop_2': ('drop_3', 0.29, 0.1), 'sip': ('sip', 2.4, 1.5), 'salt': ('salt', 4.5, 1.0),
+    'drop_0': ('drop_1', 0.07, 0.4), 'drop_1': ('drop_2', 0.11, 0.4), 'drop_2': ('drop_3', 0.29, 0.1), 'sip': ('sip', 3.4, 0.8), 'salt': ('salt', 4.5, 1.0),
     'fizz': ('fizz', 0.9, 1.75), 'snow_0': ('snow_steps', 2.03, 0.3), 'snow_1': ('snow_steps', 2.86, 0.3), 'snow_2': ('snow_steps', 3.76, 0.3), 'snow_3': ('snow_steps', 4.64, 0.3),
     'snow_pat': ('snow_pat', 0, 0.45), 'fall': ('body_fall', 0.24, 0.5), 'twig': ('twig', 0.165, 0.2), 'cloth': ('cloth', 0, 0.55), 'joint': ('knuckles', 0.17, 0.25),
     'bolt': ('bolt', 0.57, 0.6), 'hatch': ('hatch', 0.59, 1.0),
 }
+HITS = {'boot_a', 'boot_b', 'bare', 'chain_a', 'chain_b', 'chain_c', 'chain_d', 'latch', 'slide', 'bowl', 'bowl_b', 'iron', 'snap', 'crack', 'knock', 'tick', 'buckle'}
+HITS |= {'drop_0', 'drop_1', 'drop_2', 'snow_0', 'snow_1', 'snow_2', 'snow_3', 'snow_pat', 'twig', 'joint', 'bolt', 'hatch'}
 
 
 def recording(name):
     f, start, seconds = REAL[name]
     c = ['ffmpeg', '-v', 'error', '-ss', str(start), '-i', f'{HERE}/sound/{f}.mp3', '-t', str(seconds), '-f', 'f32le', '-ac', '1', '-ar', str(RATE), '-']
-    return made.full(np.frombuffer(subprocess.run(c, capture_output=True, check=True).stdout, np.float32))
+    x = made.full(np.frombuffer(subprocess.run(c, capture_output=True, check=True).stdout, np.float32))
+    if name in HITS:  # a blow is heard when it is seen: no silence before it
+        x = x[max(0, int(np.argmax(np.abs(x) > 0.25 * np.abs(x).max())) - int(0.004 * RATE)) :]
+    return x
 
 
 def shape(x, low=20, high=20000, rate=1.0):
@@ -116,7 +121,7 @@ cell.put(shape(R['bowl'], 200, 6000), 10.9, -20, 0.1)
 cell.put(shape(made.band(0.42, 500, 3000, -0.3) * made.slow(0.42, 22, 0.6), 300, 3500), 10.87, -27, 0.1, 0.05, 0.1)  # the bowl slides through
 cell.put(shape(R['latch'], 100, 5000, 0.85), 11.72, -19, 0.1)
 cell.put(shape(R['bowl_b'], 200, 5000), 14.62, -21, 0)  # he takes it
-cell.put(shape(R['sip'], 250, 6500), 16.95, -25, 0, 0.15, 0.3)  # and drinks
+cell.put(shape(R['sip'], 250, 6500), 17.16, -24, 0, 0.08, 0.2)  # and drinks
 cell.put(shape(R['chain_b'], 400, 8000), 14.7, -25, 0)
 cell.put(shape(R['bowl'], 300, 5000, 1.1), 18.42, -23, 0.1)
 cell.put(shape(R['chain_d'], 400, 8000), 18.62, -24, 0)
@@ -134,7 +139,7 @@ cell.put(shape(R['iron'], 60, 5000, 1.25), 25.62, -17, -0.1)
 for k, t in enumerate((28.5, 28.92, 29.36, 29.78, 30.12, 39.12, 39.5, 39.88)):
     cell.put(shape(R[f'drop_{k % 3}'], 150, 7000, 1 + 0.06 * (k % 4)), t + 0.3, -17, 0.15)
 cell.put(shape(R['bowl'], 300, 5000, 1.05), 30.45, -24, -0.1)
-cell.put(shape(R['sip'], 250, 6500, 1.05), 30.42, -26, 0, 0.1, 0.3)  # half of it he drinks
+cell.put(shape(R['sip'][: int(0.5 * RATE)], 250, 6500, 1.05), 30.6, -25, 0, 0.05, 0.15)  # half of it he drinks
 cell.put(shape(R['salt'], 500, 8000), 34.15, -28, 0.1, 0.15, 0.4)
 cell.put(shape(R['fizz'], 300, 6500, 0.9), 34.65, -26, 0.1, 0.3, 0.6)  # rust eats the iron
 cell.put(shape(R['bowl_b'], 200, 5000), 40.44, -19, -0.2)  # down with the bowl
