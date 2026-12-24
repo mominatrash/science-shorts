@@ -51,7 +51,7 @@
  "light": {
   "w": 864,
   "h": 1536,
-  "samples": 4,
+  "samples": 8,
   "textures": 1280,
   "points": true,
   "plates": 16,

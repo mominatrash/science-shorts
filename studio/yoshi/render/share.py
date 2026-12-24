@@ -42,7 +42,7 @@ if sys.argv[1] == 'light':
         read = lambda f: json.load(open(os.path.join(folder, take, 'film', f)))
         c = read('../scene.json')
         for i, q in enumerate(read('plates.json')):
-            jobs.append([take, 'light', i, q.get('spp', c['light']['samples']) / c['light']['samples']])
+            jobs.append([take, 'light', i, q.get('spp', c['light']['samples']) / c['light']['samples'] * (0.2 if take == 'yoshi6' else 1)])
         for i in range(len(read('points.json'))):
             jobs.append([take, 'points', i, 0.03])
     lists = spread(jobs, machines, 0.35)

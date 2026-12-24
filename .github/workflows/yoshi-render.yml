@@ -1,5 +1,7 @@
 # The film on twenty machines at once: plan, light, pictures, join. studio/yoshi/render/go.txt starts it; its lines:
 #   machines 20        how many at once
+#   do light           only the light; `do frames` only the pictures, with the light of the run named in `from`; else both
+#   from 123456        the run whose plan and light are used
 #   frames 0-1469      which pictures of the film (all: leave it out)
 #   sfx yes            also looks for the sounds in studio/yoshi/sfx.txt
 name: yoshi render
@@ -8,7 +10,8 @@ on:
     branches: [claude/funny-wright-wioeoc]
     paths: [studio/yoshi/render/go.txt]
 permissions:
-  contents: write
+  contents: read
+  actions: read
 env:
   F: /home/runner/film
 jobs:
@@ -19,7 +22,8 @@ jobs:
       machines: ${{ steps.g.outputs.machines }}
       frames: ${{ steps.g.outputs.frames }}
       sfx: ${{ steps.g.outputs.sfx }}
-      sha: ${{ github.sha }}
+      do: ${{ steps.g.outputs.do }}
+      from: ${{ steps.g.outputs.from }}
     steps:
       - uses: actions/checkout@v4
         with: &sparse
@@ -28,7 +32,7 @@ jobs:
             studio/yoshi
       - id: g
         run: |
-          for k in machines frames sfx; do echo "$k=$(awk -v k=$k '$1==k{print $2}' studio/yoshi/render/go.txt)" >> $GITHUB_OUTPUT; done
+          for k in machines frames sfx do from; do echo "$k=$(awk -v k=$k '$1==k{print $2}' studio/yoshi/render/go.txt)" >> $GITHUB_OUTPUT; done
           nproc; free -g | sed -n 2p
       - &python
         uses: actions/setup-python@v5
@@ -51,6 +55,7 @@ jobs:
         run: bash studio/yoshi/render/machine.sh $F
   plan:
     needs: base
+    if: needs.base.outputs.do != 'frames'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -72,6 +77,7 @@ jobs:
           retention-days: 2
   share:
     needs: [base, plan]
+    if: always() && needs.base.result == 'success' && (needs.plan.result == 'success' || needs.plan.result == 'skipped')
     runs-on: ubuntu-latest
     outputs:
       light: ${{ steps.s.outputs.light }}
@@ -79,16 +85,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: *sparse
-      - uses: actions/download-artifact@v4
+      - if: needs.plan.result == 'success'
+        uses: actions/download-artifact@v4
         with: { pattern: plan-*, merge-multiple: true, path: plans }
       - id: s
         run: |
           N=${{ needs.base.outputs.machines }}
-          python3 studio/yoshi/render/share.py light plans ${N:-20} | sed 's/^list=/light=/' | tee -a $GITHUB_OUTPUT
+          [ -d plans ] && python3 studio/yoshi/render/share.py light plans ${N:-20} | sed 's/^list=/light=/' | tee -a $GITHUB_OUTPUT
           python3 studio/yoshi/render/share.py frames ${N:-20} ${{ needs.base.outputs.frames }} | sed 's/^list=/frames=/' | tee -a $GITHUB_OUTPUT
   light:
     name: light ${{ matrix.job.i }}
-    needs: share
+    needs: [base, share]
+    if: needs.base.outputs.do != 'frames' && !cancelled() && needs.share.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
@@ -120,7 +128,8 @@ jobs:
       - { uses: actions/upload-artifact@v4, with: { name: 'light-yoshi6-${{ matrix.job.i }}', path: /home/runner/film/up/yoshi6, if-no-files-found: ignore, retention-days: 2, compression-level: 1 } }
   frames:
     name: frames ${{ matrix.job.i }}
-    needs: [share, light]
+    needs: [base, share, light]
+    if: needs.base.outputs.do != 'light' && !cancelled() && needs.share.result == 'success' && (needs.light.result == 'success' || needs.light.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
@@ -136,13 +145,13 @@ jobs:
       - *cache
       - *machine
       - uses: actions/download-artifact@v4
-        with: { pattern: plan-*, merge-multiple: true, path: /home/runner/film }
-      - { uses: actions/download-artifact@v4, if: "contains(matrix.job.do, 'yoshi1:')", with: { pattern: 'light-yoshi1-*', merge-multiple: true, path: /home/runner/film } }
-      - { uses: actions/download-artifact@v4, if: "contains(matrix.job.do, 'yoshi2:')", with: { pattern: 'light-yoshi2-*', merge-multiple: true, path: /home/runner/film } }
-      - { uses: actions/download-artifact@v4, if: "contains(matrix.job.do, 'yoshi3:')", with: { pattern: 'light-yoshi3-*', merge-multiple: true, path: /home/runner/film } }
-      - { uses: actions/download-artifact@v4, if: "contains(matrix.job.do, 'yoshi4:')", with: { pattern: 'light-yoshi4-*', merge-multiple: true, path: /home/runner/film } }
-      - { uses: actions/download-artifact@v4, if: "contains(matrix.job.do, 'yoshi7:')", with: { pattern: 'light-yoshi7-*', merge-multiple: true, path: /home/runner/film } }
-      - { uses: actions/download-artifact@v4, if: "contains(matrix.job.do, 'yoshi6:')", with: { pattern: 'light-yoshi6-*', merge-multiple: true, path: /home/runner/film } }
+        with: { pattern: plan-*, merge-multiple: true, path: /home/runner/film, github-token: '${{ github.token }}', run-id: '${{ needs.base.outputs.from || github.run_id }}' }
+      - { uses: actions/download-artifact@v4, if: "contains(matrix.job.do, 'yoshi1:')", with: { pattern: 'light-yoshi1-*', merge-multiple: true, path: /home/runner/film, github-token: '${{ github.token }}', run-id: '${{ needs.base.outputs.from || github.run_id }}' } }
+      - { uses: actions/download-artifact@v4, if: "contains(matrix.job.do, 'yoshi2:')", with: { pattern: 'light-yoshi2-*', merge-multiple: true, path: /home/runner/film, github-token: '${{ github.token }}', run-id: '${{ needs.base.outputs.from || github.run_id }}' } }
+      - { uses: actions/download-artifact@v4, if: "contains(matrix.job.do, 'yoshi3:')", with: { pattern: 'light-yoshi3-*', merge-multiple: true, path: /home/runner/film, github-token: '${{ github.token }}', run-id: '${{ needs.base.outputs.from || github.run_id }}' } }
+      - { uses: actions/download-artifact@v4, if: "contains(matrix.job.do, 'yoshi4:')", with: { pattern: 'light-yoshi4-*', merge-multiple: true, path: /home/runner/film, github-token: '${{ github.token }}', run-id: '${{ needs.base.outputs.from || github.run_id }}' } }
+      - { uses: actions/download-artifact@v4, if: "contains(matrix.job.do, 'yoshi7:')", with: { pattern: 'light-yoshi7-*', merge-multiple: true, path: /home/runner/film, github-token: '${{ github.token }}', run-id: '${{ needs.base.outputs.from || github.run_id }}' } }
+      - { uses: actions/download-artifact@v4, if: "contains(matrix.job.do, 'yoshi6:')", with: { pattern: 'light-yoshi6-*', merge-multiple: true, path: /home/runner/film, github-token: '${{ github.token }}', run-id: '${{ needs.base.outputs.from || github.run_id }}' } }
       - run: |
           cd $F/kit/lit
           for q in ${{ matrix.job.do }}; do
@@ -155,6 +164,7 @@ jobs:
         with: { name: 'frames-${{ matrix.job.i }}', path: /home/runner/film/up, retention-days: 3, compression-level: 0 }
   join:
     needs: [base, frames]
+    if: "!cancelled() && needs.frames.result == 'success'"
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
