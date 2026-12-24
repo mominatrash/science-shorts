@@ -52,7 +52,10 @@ class Film:
         cam, colour, normal, cover, lacquer, dist = read_raster(self.folder, f, self.w, self.h)
         d, eye, fov, t = rays(cam, self.w, self.h), eye_of(cam), self.cams[f]['fov'], f / self.conf['film']['fps']
         points = (eye + d * dist[..., None]).astype(np.float32)
+        keys = self.conf.get('expose')  # like an eye getting used to a dark room: [[frame, stops], ...] on top of the scene's exposure
+        self.ev = self.conf['exposure'] + (float(np.interp(f, *zip(*keys))) if keys else 0)
         light, unseen = self.world.light(cam, fov, points, dist, cover)
+        light = self.seams(light, points, dist, cover, fov)
         reach = lambda q: light_.sunlit(q, self.folder)
         lamps = lamps_.lamps_of(f, self.folder, self.conf, self.cast)
         crowd = people_.people_of(f, cam, self.folder, self.cast, self.lights, self.sun, reach, lamps)
@@ -85,6 +88,22 @@ class Film:
         y = grade(x.astype(np.float32), drawn, warm=self.conf.get('warm', 0))
         cv2.imwrite(out, cv2.cvtColor((y * 255 + 0.5).astype(np.uint8), cv2.COLOR_RGB2BGR))
         return unseen
+
+    def seams(self, light, points, dist, cover, fov):
+        """conf 'walls': boarded walls that no daylight may leak through; threads of light thinner than 5 cm are taken off them"""
+        for w in self.conf.get('walls', []):
+            on = cover > 0.3
+            for a, k in enumerate('xyz'):
+                on &= (points[..., a] > w[k][0]) & (points[..., a] < w[k][1])
+            if on.sum() < 50:
+                continue
+            size = 0.05 / float(np.median(dist[on])) * self.h / (2 * np.tan(np.radians(fov) / 2))
+            size = int(np.clip(size, 7, 121)) | 1
+            power = light.max(-1).astype(np.float32)
+            low = cv2.erode(np.where(on, power, 1e6).astype(np.float32), np.ones((1, size), np.uint8))
+            calm = cv2.dilate(np.where(on, low, 0).astype(np.float32), np.ones((1, size), np.uint8))
+            light = np.where(on[..., None], light * np.minimum(1, 1.12 * calm / np.maximum(power, 1e-6))[..., None], light)
+        return light
 
     def under_people(self, light, points, n, cover, dist, lamps, crowd):
         """what people keep from the scene: the sun, sharp, and the light from all round, soft and only close to them"""
@@ -178,6 +197,7 @@ class Film:
         d, eye = rays(cam, self.w, self.h), eye_of(cam)
         points, n = (eye + d * dist[..., None]).astype(np.float32), unit(normal)
         light, _ = self.world.light(cam, self.cams[f]['fov'], points, dist, cover)
+        light = self.seams(light, points, dist, cover, self.cams[f]['fov'])
         if self.points:
             light = self.under_people(light, points, n, cover, dist, lamps, crowd)
         light = lamps_.shine(light.astype(np.float32), points, n, cover > 0.3, lamps, crowd)
