@@ -59,3 +59,13 @@ export const shiver = (P: Pose, t: number, q = 0.014, ph = 0) => {
   P.lean += q * sin(t, 11, ph);
   head(P).dx += q * 0.8 * sin(t, 13, ph);
 };
+/**
+ * Who looks a certain way in the room while the camera comes from the side. His card still turns to the camera, so the head
+ * stays a full round (a card seen from the side is a sheet of paper); what tells the side are his features, hair and clothes,
+ * which slide round. way: the direction he looks in, [x, z]; eye: the camera; at: where he is.
+ */
+export const faces = (P: Pose, way: [number, number], eye: V3, at: V3) => {
+  const [x, z] = [eye[0] - at[0], eye[2] - at[2]],
+    l = Math.hypot(x, z) || 1;
+  P.yaw = Math.max(-0.9, Math.min(0.9, (way[0] * z - way[1] * x) / l + (P.yaw ?? 0)));
+};

@@ -209,9 +209,9 @@ export async function room(add, B, m) {
     B.box(0.05, 0.05, Z, m.trim, e * (X - 0.02), y + 0.64, zw + Z / 2, 0.01);
     const run = X - 0.35,
       L = Math.hypot(run, TOP - KNEE);
-    B.box(L + 0.04, 0.06, Z, panel, e * (0.35 + run / 2 + 0.02), y + (KNEE + TOP) / 2 + 0.03, zw + Z / 2, 0, [0, 0, -e * Math.atan2(TOP - KNEE, run)]);
+    B.box(L + 0.04, 0.06, Z + 0.16, panel, e * (0.35 + run / 2 + 0.02), y + (KNEE + TOP) / 2 + 0.03, zw + Z / 2 - 0.08, 0, [0, 0, -e * Math.atan2(TOP - KNEE, run)]);
   }
-  B.box(0.8, 0.06, Z, panel, 0, y + TOP + 0.03, zw + Z / 2, 0);
+  B.box(0.8, 0.06, Z + 0.16, panel, 0, y + TOP + 0.03, zw + Z / 2 - 0.08, 0); // over the gable's edge: no light through the seam
   B.box(2 * X, 0.62, 0.03, panel, 0, y + 0.31, zw + 0.012, 0.004);
   B.box(2 * X, 0.05, 0.05, m.trim, 0, y + 0.64, zw + 0.02, 0.01);
   B.box(2 * X, 0.1, Z, floor, 0, y - 0.05, zw + Z / 2, 0);

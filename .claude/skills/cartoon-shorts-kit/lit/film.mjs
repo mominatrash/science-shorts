@@ -26,6 +26,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { about, draw, people, sheet } from './film/actors.mjs';
+import { pace as stepPace, report } from './film/pace.mjs';
 import { flight, pace } from './film/camera.mjs';
 import { plates, points, raster, still } from './film/trace.mjs';
 import { clash } from './film/clash.mjs';
@@ -138,6 +139,8 @@ const steps = {
     const { seconds } = read('scene.json').film,
       times = Array.from({ length: 16 }, (_, i) => +(((i + 0.5) * seconds) / 16).toFixed(2));
     await sheet(work, times, at('acting.png'));
+    const feet = await stepPace(scene);
+    if (feet.length) say('steps:\n' + report(feet));
     say('done: ' + at('acting.png'));
   },
 

@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { build } from 'esbuild';
 
+globalThis.Image ??= class {}; // drawings that load a picture are not drawn here
+
 const [out, ...takes] = process.argv.slice(2),
   here = path.resolve(import.meta.dirname, '..'),
   list = [];

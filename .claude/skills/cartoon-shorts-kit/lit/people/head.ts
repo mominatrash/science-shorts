@@ -492,7 +492,7 @@ const clipTo = (c: C2, P: () => void, f: () => void) => {
   c.restore();
 };
 
-function cap(c: C2, k: Look, dir: number, sun: number, dx = 0, flop: P2 = FLOP) {
+function cap(c: C2, k: Look, dir: number, sun: number, dx = 0, flop: P2 = FLOP, turn = 0) {
   const sd = k.seed,
     [hi, col, dk] = k.capCol ?? ['#ff6a56', '#d8332c', '#97201f'],
     A = Math.PI,
@@ -1194,14 +1194,26 @@ function cap(c: C2, k: Look, dir: number, sun: number, dx = 0, flop: P2 = FLOP) 
         r = rad(a, sd) + 0.036 + 0.046 * Math.sin((i / n) * A) + 0.007 * (h1(i + sd) - 0.5) * 2;
       pts.push([Math.cos(a) * r, Math.sin(a) * r]);
     }
+    // from the side the round of the head stays; the hairline slides round it: more hair where the back of the head comes into view
+    const S = (x: number, y: number): P2 => {
+        const back = x * turn < 0 ? Math.abs(turn) : 0;
+        return [Math.max(-0.47, Math.min(0.47, x + turn * (back ? 0.34 : 0.1))), y + back * (0.16 * Math.max(0, y + 0.1) + 0.03)];
+      },
+      Q = (...v: number[]) => [...S(v[0], v[1]), ...S(v[2], v[3])] as [number, number, number, number],
+      low = (x: number) => (x * turn < 0 ? 0.2 * Math.abs(turn) : 0);
     const P = () => {
       c.moveTo(...pts[0]);
       pts.forEach((p) => c.lineTo(...p));
-      c.lineTo(0.462, 0.112);
-      c.bezierCurveTo(0.47, -0.02, 0.43, -0.115, 0.33, -0.165);
-      c.quadraticCurveTo(0.12, -0.245, -0.1, -0.228);
-      c.bezierCurveTo(-0.27, -0.215, -0.4, -0.15, -0.438, -0.055);
-      c.quadraticCurveTo(-0.462, 0.02, -0.458, 0.104);
+      if (low(1)) c.quadraticCurveTo(0.47, 0.13 + low(1) * 0.6, 0.4, 0.14 + low(1));
+      c.lineTo(S(0.462, 0.112)[0], 0.112 + low(1));
+      c.bezierCurveTo(...Q(0.47, -0.02, 0.43, -0.115), ...S(0.33, -0.165));
+      c.quadraticCurveTo(...S(0.12, -0.245), ...S(-0.1, -0.228));
+      c.bezierCurveTo(...Q(-0.27, -0.215, -0.4, -0.15), ...S(-0.438, -0.055));
+      c.quadraticCurveTo(...S(-0.462, 0.02), S(-0.458, 0.104)[0], 0.104 + low(-1));
+      if (low(-1)) {
+        c.lineTo(-0.4, 0.14 + low(-1));
+        c.quadraticCurveTo(-0.47, 0.13 + low(-1) * 0.6, ...pts[0]);
+      }
     };
     c.beginPath();
     P();
@@ -1415,7 +1427,7 @@ export function drawHead(c: C2, k: Look, f: Face, hat: Hat) {
     c.save();
     c.translate(0, -(hat?.up ?? 0) * 0.6);
     c.rotate((hat?.tilt ?? 0) * 0.6);
-    cap(c, k, k.cap === 'police' ? Math.max(-1, Math.min(1, (f.dx ?? 0.05) / 0.04)) : dir, sun, f.dx ?? 0, hat?.flop); // the peak goes over with the face, it does not jump
+    cap(c, k, k.cap === 'police' ? Math.max(-1, Math.min(1, (f.dx ?? 0.05) / 0.04)) : dir, sun, f.dx ?? 0, hat?.flop, f.turn); // the peak goes over with the face, it does not jump
     c.restore();
   }
   c.restore();

@@ -3,7 +3,7 @@
  * behind him a mother whose boy flies after her like a kite / 1.9 an old man who walks, with his coffee
  */
 import { flight } from '../../film/camera.mjs';
-import { along, sin, stride, V3, Way } from '../../people/moves';
+import { along, cycle, Run, sin, stride, V3, Way } from '../../people/moves';
 import { acts, beats, blink, Now, start } from '../../people/play';
 import { firelight } from '../volcano/eruption';
 import { alarm } from '../volcano/props';
@@ -23,14 +23,15 @@ export const glows = (t: number) => firelight(t + BURNS, true, 0.55);
 
 const ground = (x: number) => (Math.abs(x) > 2.45 ? 0.1 : -0.045 * (x / 2.4) ** 2);
 /** [seconds, x, y, z]: they are running before the take begins and after it ends */
-const WAYS: (Way | null)[] = [
-  [[-1, -0.95, 0, -14.0], [0.6, -0.36, 0, -7.4], [1.12, -0.02, 0, -4.9], [1.62, -1.2, 0, -1.5], [2.6, -2.3, 0, 5]],
-  [[-1, -1.3, 0, -16.4], [0.75, -0.55, 0, -8.8], [1.45, 0.12, 0, -5.0], [1.95, 0.75, 0, -2.4], [2.7, 2.3, 0, 1.6]],
+const run = (via: Run['via'], a = -1, b = 2.6): Run => ({ a, b, via, go: 0.05, halt: 0.05 }); // some 3.6 m in a second: a step takes eight frames
+const WAYS: (Way | Run | null)[] = [
+  run([[-1.0, 0, -13.1], [0.9, 0, -8.7], [0.3, 0, -4.2], [-1.9, 0, 0.2]]),
+  run([[-1.0, 0, -14.8], [0.0, 0, -10.4], [1.0, 0, -5.9], [1.3, 0, -1.6]]),
   null,
-  [[-1, -1.0, 0, -3.7], [3, -0.35, 0, -0.9]],
+  [[-1, -1.62, 0, -6.8], [3, -0.85, 0, -4.2]],
   null,
-  [[-1, -1.25, 0, -20], [1.7, -1.15, 0, -10.2], [3, -0.3, 0, -5.4]],
-  [[-1, -2.05, 0, -21.2], [3, -1.55, 0, -7.4]],
+  run([[-1.25, 0, -20], [-1.2, 0, -15], [-1.0, 0, -11], [-0.8, 0, -7]]),
+  run([[-2.05, 0, -21.4], [-1.95, 0, -17], [-1.8, 0, -13], [-1.6, 0, -8.6]]),
 ];
 
 /** where a point of somebody's card stands in the world: the cards look at the eye */
@@ -52,30 +53,32 @@ export function act(i: number, t: number): Now {
   if (w) {
     const s = along(w, t);
     n.at = [s.at[0], ground(s.at[0]), s.at[2]];
-    stride(P, { ...s, way: s.way + 0.67 * i }, k, { gait: i === 3 ? 'walk' : 'flee', eye, arms: i === 1 || i === 3 ? [1, 0] : 0 }); // nobody runs in step with the other
+    (n as any).way = s.way;
+    stride(P, { ...s, way: s.way + 0.67 * i }, k, { gait: i === 3 ? 'walk' : 'flee', eye, arms: [[0, 0], [0, 1], 0, [1, 0], 0, [0, 1], 1][i] as any }); // nobody runs in step with the other
   }
-  const q = sin(t, 3.6, i * 0.31);
+  // what shakes on a runner shakes with his steps: q once in two steps, up at every step
+  const turn = w ? cycle(along(w, t).way + 0.67 * i, k, i === 3 ? 'walk' : 'flee') : 0,
+    q = Math.sin(2 * Math.PI * turn),
+    up = Math.cos(4 * Math.PI * turn);
   if (i === 0) {
     // one hand holds the quilt at his neck, the other the clock that rings
     P.handL = [0.16, 1.98 + 0.03 * q];
-    P.handR = [-1.02, 2.62 + 0.07 * q];
-    P.wind = [0.22 + 0.22 * q, 0.5 + 0.1 * q, t * 2.1];
-    P.hat = { flop: [-0.12 + 0.12 * q, -0.86 + 0.08 * sin(t, 7.2)] };
+    P.handR = [-1.02, 2.6 + 0.1 * up];
+    P.wind = [0.22 + 0.2 * q, 0.5 + 0.12 * up, turn];
+    P.hat = { flop: [-0.12 + 0.12 * q, -0.86 + 0.1 * up] };
     n.held = [{ side: 'R', ang: 0, draw: alarm(t + 0.01) }];
-    P.head = { tilt: 0.05 * q, dy: 0.02 };
+    P.head = { ...P.head, tilt: 0.06 * q };
     beats(t, F, [[0, { eyes: 'ring', mouth: 'O', browUp: 2, look: [0, 0] }], [1.0, { eyes: 'ring', mouth: 'teeth', browUp: 1.8, look: [0.6, 0], sweat: 0.5 }], [1.6, { eyes: 'squeeze', mouth: 'O', brow: 0.4 }]]);
   }
   if (i === 1) {
-    P.handL = [0.9, 1.7];
     P.handR = [-1.08, 1.92 + 0.05 * q];
-    P.lean += 0.1;
     beats(t, F, [[0, { eyes: 'open', mouth: 'teeth', brow: 0.7, browUp: 0.6, look: [0.5, 0] }], [1.45, { eyes: 'side', mouth: 'O', browUp: 1.4, look: [-0.8, 0] }]]);
   }
   if (i === 2) {
     // he flies after her at the end of her arm
-    const her = act(1, t),
+    const her = act(1, t) as Now & { way?: number },
       hand = world(her.at!, eye, her.pose.handR[0], her.pose.handR[1] + her.lift, 0.5),
-      flap = sin(t, 3.6, 0.1),
+      flap = Math.sin(2 * Math.PI * cycle(her.way ?? 0, 0.5, 'flee') + 0.8),
       own: [number, number] = [1.3, 1.62];
     n.at = world([hand[0], hand[1], hand[2] - 0.12], eye, -own[0], -own[1], k);
     Object.assign(P, {
@@ -111,10 +114,8 @@ export function act(i: number, t: number): Now {
     beats(t, F, [[0, { eyes: 'open', mouth: 'O', brow: 0.7, look: [-0.5, 0] }], [1.28, { eyes: 'open', mouth: 'teeth', brow: 0.8, look: [-0.6, 0] }], [1.56, { eyes: 'open', mouth: 'O', brow: 0.7, look: [-0.6, 0] }]]);
   }
   if (i > 4) {
-    P.handR = [-0.9 - 0.12 * q, 2.85 + 0.2 * q];
-    P.handL = [0.9 - 0.12 * q, 2.85 - 0.2 * q];
-    P.wind = [-0.7, 0.8, t * 2.2];
-    P.head = { tilt: 0.1 * q };
+    if (i === 5) P.handR = [-0.86, 2.2 + 0.09 * up];
+    P.wind = [-0.7, 0.7 + 0.16 * up, turn];
     Object.assign(F, { eyes: 'ring', mouth: 'O', browUp: 2, look: [0, 0] });
   }
   if (i === 1 && blink(t, [0.9])) F.blink = true;

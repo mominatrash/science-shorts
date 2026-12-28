@@ -1,10 +1,18 @@
 /** 0.0 two o'clock at night, he snores / 0.9 his face, the bubble grows / 1.6 the sleeping town in the window, and out over the roofs */
-import { along, mix, ramp, sin, stride, Way } from '../../people/moves';
-import { head, Now, start } from '../../people/play';
+import { along, mix, ramp, sin, stride, V3, Way } from '../../people/moves';
+import { faces, head, Now, start } from '../../people/play';
+import { flight } from '../../film/camera.mjs';
 import { CAST } from './actors';
+import { FEEL, KEYS, KICKS } from './camera.mjs';
 
 export const FPS = 30,
   LEN = 2.95;
+const PATH = flight(KEYS as any, LEN + 0.1, FPS, { kicks: KICKS, ...FEEL }),
+  eyeAt = (t: number) => {
+    const f = Math.max(0, Math.min(PATH.length - 1.001, t * FPS)),
+      i = Math.floor(f);
+    return PATH[i].eye.map((x: number, k: number) => x + (PATH[i + 1].eye[k] - x) * (f - i)) as V3;
+  };
 const LONG = 1.5; // one breath
 /** 0 empty, 1 full: in quickly with a snore, a short halt, out slowly through the lips */
 export const lungs = (t: number) => {
@@ -14,8 +22,8 @@ export const lungs = (t: number) => {
 
 /** the two with the lantern: up the street, towards the hill */
 const WAYS: Way[] = [
-  [[-1, 2.2, 0, -21.5], [4, -1.6, 0, -25.5]],
-  [[-1, 3.1, 0, -21.1], [4, -0.7, 0, -25.1]],
+  [[-1, 1.7, 0, -8.6], [4, -1.7, 0, -12.8]],
+  [[-1, 2.6, 0, -8.2], [4, -0.8, 0, -12.4]],
 ];
 export const glows = (t: number) => {
   const [x, , z] = along(WAYS[0], t).at;
@@ -27,8 +35,7 @@ export function act(i: number, t: number): Now {
     P = n.pose,
     air = lungs(t),
     late = lungs(t - 0.07);
-  n.front = [0, 1];
-  if (i === 1) return { ...n, at: [-0.2, 3.72 + 0.03 * late, 3.95], big: 0.1 + 0.9 * (1 - air) ** 1.4, zzz: t + 3, faint: ramp(t, 1.4, 1.6) };
+  if (i === 1) return { ...n, at: [-0.26, 3.76 + 0.03 * late, 4.1], big: 0.1 + 0.9 * (1 - air) ** 1.4, zzz: t + 3, faint: ramp(t, 1.4, 1.6) };
   if (i > 7) {
     const s = along(WAYS[i - 8], t);
     n.at = [s.at[0], -0.045 * (s.at[0] / 2.4) ** 2, s.at[2]];
@@ -39,6 +46,7 @@ export function act(i: number, t: number): Now {
     return n;
   }
   if (i > 1) return { ...n, front: undefined, zzz: t + 3 + i * 0.7 }; // the whole island sleeps
+  faces(P, [0, 1], eyeAt(t), CAST[0].p); // he lies looking down the bed; the camera goes round him
   P.lean = 0.02 + 0.05 * air;
   P.hip = [0, 1.28 + 0.1 * air];
   const h = head(P);

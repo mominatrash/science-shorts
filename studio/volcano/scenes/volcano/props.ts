@@ -8,7 +8,7 @@ export const alarm = (ring = 0, size = 1) => (c: C2) => {
     brass = rg(c, -0.1, -0.1, 0, 0.5, [[0, '#ffe59a'], [0.5, '#e0a63a'], [1, '#9a6416']]);
   c.save();
   c.scale(size, size);
-  c.translate(0.02 * sh, -0.16);
+  c.translate(0.02 * sh, -0.4); // he holds it by its feet: the hand must not cover the mark
   c.rotate(0.09 * sh);
   for (const e of [-1, 1]) line(c, [[e * 0.15, 0.2], [e * 0.23, 0.33]], 0.06);
   for (const e of [-1, 1]) {
@@ -35,7 +35,7 @@ export const alarm = (ring = 0, size = 1) => (c: C2) => {
     for (const e of [-1, 1])
       for (const [r, a] of [[0.62, 0.2], [0.78, 0.24]] as const) {
         c.beginPath();
-        c.arc(0, -0.3 * size, r * size, e > 0 ? -a - 0.35 : Math.PI + 0.35 - a, e > 0 ? a - 0.35 : Math.PI + 0.35 + a);
+        c.arc(0, -0.52 * size, r * size, e > 0 ? -a - 0.35 : Math.PI + 0.35 - a, e > 0 ? a - 0.35 : Math.PI + 0.35 + a);
         c.lineWidth = 0.035;
         c.strokeStyle = `rgba(255,240,200,${0.55 + 0.4 * sh})`;
         c.lineCap = 'round';

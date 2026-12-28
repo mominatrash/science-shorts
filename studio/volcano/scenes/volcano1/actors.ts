@@ -12,6 +12,6 @@ export const CAST: Actor[] = [
   { w: SLEEPER, p: BED, ...on },
   { w: bubble, p: BED, ...on },
   ...([[-4.6, 4.6, -10, 4.4], [4.4, 4.9, -13, 4.6], [-4.8, 5.0, -21, 5.5], [4.6, 5.0, -24, 5.5], [-4.8, 5.8, -34, 6.5], [4.8, 5.6, -36, 6.5]] as const).map(([x, y, z, s]) => ({ w: bubble, p: [x, y, z] as [number, number, number], s, shadow: false, ...on })),
-  { w: WALKER, p: [0.6, 0, -23], ...on, held: [{ side: 'L', ang: 0, draw: lantern }] },
-  { w: FRIEND, p: [1.5, 0, -23], ...on },
+  { w: WALKER, p: [0.6, 0, -11], ...on, held: [{ side: 'L', ang: 0, draw: lantern }] },
+  { w: FRIEND, p: [1.5, 0, -11], ...on },
 ];

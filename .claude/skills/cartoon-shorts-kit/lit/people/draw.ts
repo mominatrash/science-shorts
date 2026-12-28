@@ -18,6 +18,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export type Eyes = 'lid' | 'open' | 'ring' | 'happy' | 'squeeze' | 'side';
 export type Mouth = 'line' | 'smirk' | 'smile' | 'grin' | 'laugh' | 'o' | 'O' | 'wobble' | 'chew' | 'teeth' | 'yum';
 export type Face = {
+  turn?: number; // set by the figure's yaw: the hairline slides round the head
   eyes: Eyes;
   mouth: Mouth;
   brow?: number;
@@ -391,7 +392,7 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
   c.translate(nk[0] + (h.dx ?? 0), nk[1] - (h.dy ?? 0));
   c.rotate(ta);
   c.translate(0, -0.43);
-  drawHead(c, w.look, yaw ? { ...f, dx: (f.dx ?? 0.06) * (1 - Math.abs(yaw)) + 0.17 * yaw } : f, p.hat);
+  drawHead(c, w.look, yaw ? { ...f, dx: (f.dx ?? 0.06) * (1 - Math.abs(yaw)) + (w.firm ? 0.2 : 0.17) * yaw, turn: w.firm ? yaw : 0 } : f, p.hat);
   c.restore();
   c.restore();
 }

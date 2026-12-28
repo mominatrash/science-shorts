@@ -10,9 +10,9 @@ const pose: Pose = { hip: [0, 1.28], lean: 0.02, handR: [-0.46, 1.14], handL: [0
 export const CAST: Actor[] = [
   { w: WALKER, p: [-2.6, 5.9, -56.5], ...on, held: [{ side: 'R', ang: 0, draw: lantern }] },
   { w: FRIEND, p: [-1.1, 5.9, -56.5], ...on },
-  { w: cloud, p: [0, 7.2, -78], s: 48, glow: 1.0, ...on },
-  { w: curtain, p: [0, 7.35, -71], s: 42, glow: 2.4, ...on },
+  { w: cloud, p: [0, 7.2, -78], s: 48, glow: 0.7, ...on },
+  { w: curtain, p: [0, 7.35, -71], s: 42, glow: 1.6, ...on },
   { w: crumbs, p: [0, 7, -58], s: 5, glow: 1.6, ...on },
-  { w: rift, p: [0, 2.6, -57.4], s: 7, glow: 2.2, flat: true, ...on },
-  { w: rift, p: [0, 2.6, -46], s: 0.6, glow: 2.2, flat: true, ...on },
+  { w: rift, p: [0, 2.6, -57.4], s: 7, glow: 1.1, flat: true, ...on },
+  { w: rift, p: [0, 2.6, -46], s: 0.6, glow: 1.0, flat: true, ...on },
 ];

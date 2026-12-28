@@ -120,7 +120,8 @@ export const along = (w: Way | Run, t: number): Stride => {
   return { at, way, dir: [dx / l, dz / l], speed: far / 0.24 };
 };
 /**
- * How people move their legs, in figure units. reach: how far a foot gets in front of the hip and behind it; duty: the part
+ * How people move their legs, in figure units. reach: how far a foot gets in front of the hip and behind it (a step is reach * k / duty metres:
+ * at 3.5 steps in a second somebody of k = 0.5 flees at 3.5 m/s, faster only looks like a sewing machine); duty: the part
  * of a step cycle a foot stands on the ground (walking > 0.5: there is always one foot down; running < 0.5: he flies between
  * the steps); high: how far the free foot is lifted; lean: into the direction
  * he goes; tall: legs stretched more than at rest.
@@ -130,8 +131,8 @@ export const GAITS = {
   sneak: { reach: 0.44, duty: 0.64, high: 0.42, lean: 0.17, arm: 0, tall: 0 },
   /** drawn in three quarters even when he comes towards us; the free foot kicks up behind, passes under him folded, reaches out */
   run: { reach: 0.7, duty: 0.34, high: 0.5, lean: 0.24, arm: 1, tall: 0.03 },
-  /** he runs for his life: upright, the legs open and close like scissors; the clearest run to read, also when he comes towards us */
-  flee: { reach: 0.62, duty: 0.44, high: 0.44, lean: 0.06, arm: 1, tall: 0.06 },
+  /** he runs for his life: long steps with a moment in the air between them, the heel folds up behind, the knee swings through; also when he comes towards us */
+  flee: { reach: 0.64, duty: 0.32, high: 0.44, lean: 0.13, arm: 1, tall: 0.04 },
   /** flat out: few long steps, high knees; needs `eye`, and its feet stay on their spot of the floor when he comes towards us */
   sprint: { reach: 0.8, duty: 0.3, high: 0.6, lean: 0.24, arm: 1, tall: 0.06 },
 };
@@ -145,12 +146,13 @@ const KICK = [
   [0.92, 1.16, 0.15, -0.35],
   [1, 1, 0, -0.3],
 ];
-/** the same for one who flees: the knee is quickly in front, so the legs hardly ever cross */
+/** the same for one who flees: he pushes off, the heel folds up behind, the knee comes through under him, the shin reaches out */
 const OPEN = [
-  [0, -1, 0, 0.75],
-  [0.18, -0.72, 0.3, 0.9],
-  [0.36, 0.3, 0.56, 0.4],
-  [0.66, 1.02, 0.4, 0],
+  [0, -1, 0, 0.8],
+  [0.2, -1.06, 0.3, 1.2],
+  [0.42, -0.5, 0.56, 1.0],
+  [0.62, 0.36, 0.5, 0.4],
+  [0.82, 1.0, 0.3, -0.1],
   [1, 1, 0, -0.3],
 ];
 const curve = (K: number[][], q: number, j: number) => {
@@ -164,6 +166,8 @@ const curve = (K: number[][], q: number, j: number) => {
     u = cl((q - K[i][0]) / h);
   return (2 * u ** 3 - 3 * u * u + 1) * K[i][j] + (u ** 3 - 2 * u * u + u) * h * m(i) + (3 * u * u - 2 * u ** 3) * K[i + 1][j] + (u ** 3 - u * u) * h * m(i + 1);
 };
+/** which part of his step cycle (two steps) somebody is in after `way` metres: for what shakes with the steps, an arm, a cape */
+export const cycle = (way: number, k = 0.5, gait: keyof typeof GAITS = 'walk') => way / ((2 * GAITS[gait].reach * k) / GAITS[gait].duty);
 /**
  * Puts a walking pose over P. The phase comes from the distance walked, so a standing foot stays where it stands. Seen from
  * `eye` (the camera): who crosses the picture swings his legs from side to side, who comes towards us lifts one foot after
@@ -175,7 +179,7 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
   const g = GAITS[gait],
     runs = gait === 'run' || gait === 'sprint' || gait === 'flee',
     A = g.reach,
-    phase = s.way / ((2 * A * k) / g.duty);
+    phase = cycle(s.way, k, gait);
   // the direction as the card shows it
   let f = eye ? [eye[0] - s.at[0], eye[2] - s.at[2]] : [0, 1];
   const l = Math.hypot(f[0], f[1]) || 1,
@@ -186,7 +190,7 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
   const side = (s.dir[0] * f[1] - s.dir[1] * f[0]) * (flip ? -1 : 1),
     toward = s.dir[0] * f[0] + s.dir[1] * f[1],
     go = side >= 0 ? 1 : -1,
-    sd = Math.max(Math.abs(side), gait === 'flee' && toward > -0.2 ? 0.8 : gait === 'run' && toward > -0.2 ? 0.62 : 0.12),
+    sd = Math.max(Math.abs(side), gait === 'flee' && toward > -0.2 ? 0.7 : gait === 'run' && toward > -0.2 ? 0.62 : 0.12),
     m = -(1 - g.duty) / g.duty;
   /** forward, up, pitch of a foot at the part u of its cycle */
   const foot = (u: number): [number, number, number] => {

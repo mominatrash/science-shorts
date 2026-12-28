@@ -31,7 +31,7 @@ export const curtain: Who = {
   look: { seed: 1 },
   body: () => {},
   plain: true,
-  thing: (c: C2, { s = -1 }) => {
+  thing: (c: C2, { s = -1, air = 1 }: any) => {
     if (s <= 0) return;
     const open = soft(0, 0.55, s);
     c.save();
@@ -48,6 +48,7 @@ export const curtain: Who = {
       g.addColorStop(0.5, 'rgba(230,64,10,.06)');
       g.addColorStop(1, 'rgba(160,30,4,0)');
       c.save();
+      c.globalAlpha = air; // seen from near by, the whole picture lies in this glow: 0.15 there, or the night turns red
       c.translate(x, -h * 0.45);
       c.scale(0.5, 0.35 + h * 0.9);
       c.fillStyle = g;
@@ -202,7 +203,6 @@ export const rift: Who = {
       return [(eye[0] + (p[0] - eye[0]) * k - at[0]) / unit, -(eye[1] + (p[1] - eye[1]) * k - at[1]) / unit, k / unit];
     };
     c.save();
-    c.globalCompositeOperation = 'lighter';
     c.lineJoin = 'round';
     for (const { from, to, p } of lines) {
       const n = Math.min(1, (s - from) / (to - from)) * (p.length - 1);
@@ -215,32 +215,87 @@ export const rift: Who = {
         q.push(a.map((v: number, i: number) => v + (b[i] - v) * u));
       }
       const wide = (i: number) => q[i][3] * Math.min(1, (q.length - 1 - i) / 3) * Math.min(1, 0.35 + (s - from) * 1.6);
-      // scorched edges, then the glow, then the glowing gap itself: darker at its rims, white in the middle
-      for (const [grow, k, al, blur] of [[1.8, -1, 0.85, 0.008], [5, 0.35, 0.22, 0.05], [1.15, 0.35, 0.9, 0], [0.78, 0.6, 0.8, 0], [0.36, 1, 0.9, 0.004]] as const) {
-        c.globalCompositeOperation = k < 0 ? 'source-over' : 'lighter';
+      // both banks, seen from the eye: [place on the middle line, across, half the width of the gap]; between two points of the line
+      // the edge breaks three times more, each bank in its own way
+      const M: { x: number; y: number; ax: number; ay: number; w: number; l: number; r: number }[] = [];
+      for (let i = 0; i < q.length; i++) {
+        if (q[i][2] < span[0] || q[i][2] > span[1]) continue; // the part behind the people and the part before them are two cards
+        const a = put(q[Math.max(0, i - 1)]),
+          b = put(q[Math.min(q.length - 1, i + 1)]),
+          [x, y, m] = put(q[i]),
+          l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        // the ground lies flat: across the picture a crack keeps its width, in depth it shrinks
+        M.push({ x, y, ax: -(b[1] - a[1]) / l, ay: ((b[0] - a[0]) / l) * 0.45, w: Math.max(0.0015, wide(i) * m * (0.75 + 0.5 * h1(i * 3.3 + p.length))), l: 0, r: i });
+      }
+      if (M.length < 2) continue;
+      const D: typeof M = [];
+      for (let i = 0; i < M.length - 1; i++)
+        for (let j = 0; j < 4; j++) {
+          const u = j / 4,
+            e = (v: number, o: number) => v + (o - v) * u,
+            [A, Z] = [M[i], M[i + 1]],
+            id = A.r * 4 + j;
+          D.push({ x: e(A.x, Z.x), y: e(A.y, Z.y), ax: e(A.ax, Z.ax), ay: e(A.ay, Z.ay), w: e(A.w, Z.w), l: 0.34 * (h1(id * 1.7) - 0.5), r: 0.34 * (h1(id * 2.9 + 5) - 0.5) });
+        }
+      const strip = (grow: number, rough: number) => {
         c.beginPath();
-        const L: [number, number][] = [],
-          R: [number, number][] = [];
-        q.forEach((v, i) => {
-          if (v[2] < span[0] || v[2] > span[1]) return; // the part behind the people and the part before them are two cards
-          const [x, y, m] = put(v),
-            a = put(q[Math.max(0, i - 1)]),
-            b = put(q[Math.min(q.length - 1, i + 1)]),
-            dx = b[0] - a[0],
-            dy = b[1] - a[1],
-            l = Math.hypot(dx, dy) || 1,
-            // the ground lies flat: across the picture a crack keeps its width, in depth it shrinks
-            w = Math.max(0.0015, wide(i) * grow * m * (0.75 + 0.5 * h1(i * 3.3 + p.length)));
-          L.push([x - (dy / l) * w, y + (dx / l) * w * 0.45]);
-          R.push([x + (dy / l) * w, y - (dx / l) * w * 0.45]);
+        D.forEach((d, i) => {
+          const w = d.w * (grow + rough * d.l);
+          i ? c.lineTo(d.x + d.ax * w, d.y + d.ay * w) : c.moveTo(d.x + d.ax * w, d.y + d.ay * w);
         });
-        if (L.length < 2) continue;
-        [...L, ...R.reverse()].forEach((v, i) => (i ? c.lineTo(...v) : c.moveTo(...v)));
+        for (let i = D.length - 1; i >= 0; i--) {
+          const d = D[i],
+            w = d.w * (grow + rough * d.r);
+          c.lineTo(d.x - d.ax * w, d.y - d.ay * w);
+        }
         c.closePath();
-        c.fillStyle = k < 0 ? `rgba(26,10,8,${al})` : heat(k, al * (0.9 + 0.1 * Math.sin(s * 23)));
-        if (blur) c.filter = `blur(${(blur * c.getTransform().a).toFixed(1)}px)`;
+      };
+      const px = c.getTransform().a,
+        flick = 0.93 + 0.07 * Math.sin(s * 23);
+      // its light on the ground, the broken black rim, then the melt: from dark red at the bank to yellow in the middle
+      c.globalCompositeOperation = 'source-over';
+      c.filter = `blur(${(0.05 * px).toFixed(1)}px)`;
+      strip(4.2, 0);
+      c.fillStyle = heat(0.3, 0.16);
+      c.fill();
+      c.filter = 'none';
+      strip(1.75, 1.6);
+      c.fillStyle = 'rgba(22,10,9,.92)';
+      c.fill();
+      strip(1.32, 1.3);
+      c.fillStyle = 'rgba(70,16,8,.95)';
+      c.fill();
+      for (let k = 0; k <= 9; k++) {
+        const u = k / 9;
+        strip(1.05 - 0.82 * u, 1 - 0.8 * u);
+        c.fillStyle = heat((0.12 + 0.78 * u ** 0.8) * flick, 1);
         c.fill();
-        c.filter = 'none';
+      }
+      // crusts that swim on it: dark plates with a glowing edge, drifting along
+      for (let i = 0; i < D.length - 1; i++) {
+        if (h1(i * 5.1 + p.length) > 0.42) continue;
+        const d = D[i],
+          o = (h1(i * 2.3) > 0.5 ? 1 : -1) * (0.3 + 0.5 * h1(i * 4.9)), // most of them hang near the banks
+          r = d.w * (0.2 + 0.42 * h1(i * 7.7) ** 2),
+          x = d.x + d.ax * d.w * o + 0.1 * d.w * Math.sin(s * 2.1 + i),
+          y = d.y + d.ay * d.w * o;
+        if (r * px < 1) continue;
+        c.beginPath();
+        for (let j = 0; j < 5; j++) {
+          // long and jagged, along the stream
+          const a = j * 1.257 + h1(i * 1.3 + j * 2.1) * 0.9,
+            R = r * (0.6 + 0.8 * h1(i * 3 + j * 7)),
+            [u, v] = [Math.cos(a) * R * 1.7, Math.sin(a) * R * 0.75],
+            X = x + d.ay * 2.2 * u + d.ax * v,
+            Y = y - d.ax * u * 0.8 + d.ay * v;
+          j ? c.lineTo(X, Y) : c.moveTo(X, Y);
+        }
+        c.closePath();
+        c.fillStyle = 'rgba(58,16,10,.9)';
+        c.fill();
+        c.lineWidth = r * 0.22;
+        c.strokeStyle = heat(0.42, 0.9);
+        c.stroke();
       }
     }
     c.restore();
