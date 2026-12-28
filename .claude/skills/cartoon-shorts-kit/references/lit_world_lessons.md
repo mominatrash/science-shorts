@@ -153,7 +153,7 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 - Loose cloth sells speed: `behind` (cape), `wear` (scarf) with `pose.wind`; ruffled hair with `hat.flop`.
 - No cap that belongs to a feast (a red pointed one reads as Santa Claus).
 - What lies on the ground and runs under people needs two cards, one behind them and one before them (`rift` with `span` in the volcano takes).
-- `"shutter": 0.5` in scene.json (`film`) gives real motion blur: the camera's over the world, by depth (`film/blur.py`), and each person's own, in his drawing (`film/actors.js`). The foot on the ground stays sharp. 0 or nothing: all sharp. What lies flat on the ground (a crack) takes `flat: true` in actors.ts.
+- `"shutter": 0.4` in scene.json (`film`) gives real motion blur (0.5 already smears faces that tremble): the camera's over the world, by depth (`film/blur.py`), and each person's own, in his drawing (`film/actors.js`). The foot on the ground stays sharp. 0 or nothing: all sharp. What lies flat on the ground (a crack) takes `flat: true` in actors.ts.
 - In `glows()` and `act()` take the camera's place between two pictures too, not the nearest one, or cards that follow the camera jump inside the blur.
 
 ### Story in pictures

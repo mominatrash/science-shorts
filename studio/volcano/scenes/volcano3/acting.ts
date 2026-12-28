@@ -13,7 +13,7 @@ const BURNS = 2.0,
 export const glows = (t: number) => {
   const b = Math.max(0, sin(t + 0.12, 1.9)) ** 2,
     f = 1 + 0.16 * sin(t, 5.3) + 0.1 * sin(t, 8.7);
-  return [...firelight(t + BURNS, false, 1), [0.55, 4.7, 3.75, 0.02 * b, 0.16 * b, 0.95 * b], [-0.55, 4.75, 3.8, 0.5 * f, 0.15 * f, 0.02 * f]];
+  return [...firelight(t + BURNS, false, 0.5), [0.55, 4.7, 3.75, 0.02 * b, 0.16 * b, 0.95 * b], [-0.55, 4.75, 3.8, 0.5 * f, 0.15 * f, 0.02 * f]];
 };
 
 export function act(i: number, t: number): Now {
@@ -27,7 +27,7 @@ export function act(i: number, t: number): Now {
     [UP + 0.17, { hip: [0, 1.6], lean: 0.02, handR: [-0.6, 2.72], handL: [0.6, 2.72], head: { tilt: 0.04, dy: 0 }, hat: { flop: [0.12, -0.72] } }, 0.12],
     [UP + 0.38, { lean: 0.12, handR: [-0.66, 2.5], handL: [0.6, 2.62], head: { tilt: 0.16, dx: 0.05 }, yaw: 0.7, hat: { flop: [-0.1, -0.76] } }, 0.12],
   ]);
-  if (t > UP + 0.2) shiver(n.pose, t, 0.016);
+  if (t > UP + 0.2) shiver(n.pose, t, 0.009);
   n.lift = 0.1 * hop(t, UP, 0.24);
   beats(t, n.face, [
     [0, { eyes: 'happy', mouth: 'o', browUp: 0.4 }],

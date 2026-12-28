@@ -27,7 +27,7 @@ timber; a red fire engine; no flags, no company names.
 
 - The camera has rhythm: it rushes in, settles, creeps, rushes on. Neither fast nor slow all the time (both were turned down). See "Camera and motion blur" in the kit's lessons.
 - Every picture has somebody who does something, with a point to it; poses, not loops.
-- Motion blur in every take: `"shutter": 0.5`.
+- Motion blur in every take: `"shutter": 0.4`.
 - People really do something: they run, wave, pull a hose. Runs are staged across the picture or before the camera, so that legs and arms read.
 - Nobody stands in or passes through anything: run `node film.mjs clash` after every change of set, camera or acting.
 - Plain feet, both pointing forward and the same way; elbows low when running; `firm: true` legs, never noodles. No red pointed nightcap (Santa Claus).

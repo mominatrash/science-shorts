@@ -97,7 +97,7 @@ export function act(i: number, t: number): Now {
     P.handL = [mix(P.handL[0], 0.9 - 0.14 * w, k), mix(P.handL[1], 2.9 - 0.24 * w, k)];
     P.wind = [-0.7 * side, 0.8 + 0.1 * w, t * 2.2];
     P.head = { tilt: 0.1 * w, dx: 0.02 * w, dy: 0.02 };
-  } else if (t > J + 0.1) shiver(P, t, t > L + 0.4 ? 0.02 : 0.012, i * 0.3);
+  } else if (t > J + 0.1) shiver(P, t, t > L + 0.4 ? 0.012 : 0.007, i * 0.3);
   n.pose = P;
   n.lift = 0.62 * hop(t, L, 0.3) + 0.12 * hop(t, J, 0.12);
   beats(t, F, [

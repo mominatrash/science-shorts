@@ -43,7 +43,7 @@ export function flight(keys, seconds, fps, { kicks = [], hand = 1, tension = 0.5
     v[1] += hand * 0.008 * Math.sin(t * 2 * Math.PI * 0.61 + 1);
     if (human) {
       // slow drifts and a small quick tremor, in the direction he looks and in the horizon
-      const w = (a, b, c) => 0.6 * Math.sin(t * 2 * Math.PI * a + b) + 0.3 * Math.sin(t * 2 * Math.PI * a * 2.3 + c) + 0.1 * Math.sin(t * 2 * Math.PI * a * 5.1 + b + c),
+      const w = (a, b, c) => 0.68 * Math.sin(t * 2 * Math.PI * a + b) + 0.28 * Math.sin(t * 2 * Math.PI * a * 2.3 + c) + 0.04 * Math.sin(t * 2 * Math.PI * a * 5.1 + b + c),
         far = Math.hypot(v[3] - v[0], v[4] - v[1], v[5] - v[2]),
         deg = (human * far * Math.PI) / 180,
         [dx, dz] = [v[3] - v[0], v[5] - v[2]],

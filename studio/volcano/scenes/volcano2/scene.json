@@ -9,7 +9,7 @@
     "w": 2160, "h": 3840, "samples": 8, "textures": 2048, "fine": 1, "at": 1.3,
     "camera": { "eye": [0.6, 10.8, -44.8], "look": [0, 8.8, -70], "fov": 58, "roll": -0.6 }
   },
-  "film": { "w": 1080, "h": 1920, "fps": 30, "seconds": 2.3, "shutter": 0.5 },
+  "film": { "w": 1080, "h": 1920, "fps": 30, "seconds": 2.3, "shutter": 0.4 },
   "light": { "w": 864, "h": 1536, "samples": 8, "textures": 1280, "points": true, "plates": 16, "steady": false },
   "set": { "place": "street", "level": -0.034, "room": false, "engine": false, "keys": [
     [[-1.95, 6.0, -12.6], [-1.95, 0, -12.6], 0.12, 62, [95, 58, 26]],
