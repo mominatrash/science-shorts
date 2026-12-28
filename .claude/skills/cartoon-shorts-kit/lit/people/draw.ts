@@ -38,6 +38,9 @@ export type Pose = {
   handL: P2;
   bendR?: number;
   bendL?: number; // elbows: sign and size of the bend
+  /** where the elbow is, seen from the shoulder [right, up], and 0..1 how much that counts; stride() sets it for who runs */
+  elbowR?: [number, number, number];
+  elbowL?: [number, number, number];
   footR: P2;
   footL: P2;
   kneeR?: number;
@@ -45,7 +48,7 @@ export type Pose = {
   toeR?: number;
   toeL?: number; // knees: sign of the bend; toes: > 0 pressed down, the heel is up
   turnR?: number;
-  turnL?: number; // where a foot points: 1 right, -1 left, 0 at the viewer; standing, both point outwards
+  turnL?: number; // where a foot points: 1 right, -1 left, 0 at the viewer; standing, both point the same way, at the viewer
   /** who sits: his legs come before the body; `sits` = 0..1, `thigh` and `shin` = their lengths as seen (a thigh that points at the viewer is short) */
   sits?: number;
   thigh?: number;
@@ -139,7 +142,7 @@ export const rg = (c: C2, x: number, y: number, r0: number, r1: number, st: [num
 };
 
 // ---------- limbs: one ink stroke through the joint, never a sharp corner ----------
-function limb(c: C2, a: P2, b: P2, l1: number, l2: number, bend: number, w: number, round = 0.5, out?: { knee?: P2 }): P2 {
+function limb(c: C2, a: P2, b: P2, l1: number, l2: number, bend: number, w: number, round = 0.5, out?: { knee?: P2 }, elbow?: [number, number, number]): P2 {
   let dx = b[0] - a[0],
     dy = b[1] - a[1],
     L = Math.hypot(dx, dy) || 1e-4;
@@ -151,6 +154,10 @@ function limb(c: C2, a: P2, b: P2, l1: number, l2: number, bend: number, w: numb
   const m = clamp((l1 * l1 + L * L - l2 * l2) / (2 * L), -l1, l1),
     h = Math.sqrt(Math.max(0, l1 * l1 - m * m)) * Math.sign(bend || 1) * Math.min(1, Math.abs(bend || 1));
   const j: P2 = [a[0] + (dx / L) * m - (dy / L) * h, a[1] + (dy / L) * m + (dx / L) * h];
+  if (elbow) {
+    j[0] = mix(j[0], a[0] + elbow[0], elbow[2]);
+    j[1] = mix(j[1], a[1] - elbow[1], elbow[2]);
+  }
   const p1: P2 = [mix(j[0], a[0], round * 0.55), mix(j[1], a[1], round * 0.55)],
     p2: P2 = [mix(j[0], tip[0], round * 0.55), mix(j[1], tip[1], round * 0.55)];
   if (out) out.knee = j;
@@ -291,7 +298,7 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
     const sh = rot((side === 'R' ? -W * 0.36 : W * 0.36) * thin, -H * 0.79),
       h = y(side === 'R' ? p.handR : p.handL);
     const it = held.filter((e) => e.side === side);
-    const tip = limb(c, sh, h, 0.6, 0.58, side === 'R' ? (p.bendR ?? 1) : (p.bendL ?? -1), AW, 0.8);
+    const tip = limb(c, sh, h, 0.6, 0.58, side === 'R' ? (p.bendR ?? 1) : (p.bendL ?? -1), AW, 0.8, undefined, side === 'R' ? p.elbowR : p.elbowL);
     const put = (e: Held) => {
       c.save();
       c.translate(...tip);
@@ -317,9 +324,9 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
     if (w.skirt || w.robe) return;
     const hl = rot(0.15 * thin + (p.hips ?? 0), -0.06 - 0.09 * (p.sits ?? 0)),
       hr = rot(-0.15 * thin + (p.hips ?? 0), -0.06 - 0.09 * (p.sits ?? 0));
-    const left = () => leg(hl, p.footL, p.kneeL ?? -1, p.turnL ?? 0.8, p.toeL ?? 0);
+    const left = () => leg(hl, p.footL, p.kneeL ?? -1, p.turnL ?? 0.3, p.toeL ?? 0);
     if (yaw >= -0.3) left();
-    leg(hr, p.footR, p.kneeR ?? -1, p.turnR ?? -0.8, p.toeR ?? 0);
+    leg(hr, p.footR, p.kneeR ?? -1, p.turnR ?? 0.3, p.toeR ?? 0);
     if (yaw < -0.3) left();
   };
   if ((p.sits ?? 0) < 0.5) legs();
@@ -378,7 +385,7 @@ export function drawArmOver(c: C2, w: Who, p: Pose, side: 'R' | 'L', held: Held[
   ];
   const sh = rot(side === 'R' ? -W * 0.36 : W * 0.36, -H * 0.79),
     q = side === 'R' ? p.handR : p.handL;
-  const tip = limb(c, sh, [q[0], -q[1]], 0.6, 0.58, side === 'R' ? (p.bendR ?? 1) : (p.bendL ?? -1), 0.074, 0.8);
+  const tip = limb(c, sh, [q[0], -q[1]], 0.6, 0.58, side === 'R' ? (p.bendR ?? 1) : (p.bendL ?? -1), 0.074, 0.8, undefined, side === 'R' ? p.elbowR : p.elbowL);
   for (const e of held.filter((x) => x.side === side)) {
     c.save();
     c.translate(...tip);

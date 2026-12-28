@@ -116,7 +116,7 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 
 ## Feet, boots and walking
 
-- A foot is the leg's own stroke round a clean ankle, about three strokes long, with a round toe. Standing, both feet point outwards; walking, both point where he goes (`turnR`, `turnL` in the pose: 1 right, -1 left, 0 at the viewer).
+- A foot is the leg's own stroke round a clean ankle, about three strokes long, with a round toe. Standing, both feet point forward and the same way (turn 0.3 for both), parallel: towards the viewer the foot comes down the picture; one to the left and one to the right looks like a duck; walking, both point where he goes (`turnR`, `turnL` in the pose: 1 right, -1 left, 0 at the viewer).
 - The ankle stands above the floor (`ankle()` in `people/feet.ts`). A foot drawn at height 0 loses its lower half in the floor and looks like a thin line.
 - `boots: BLACK_BOOTS` or `BROWN_BOOTS` in a `Who` dresses him in leather boots; the shaft follows the shin, the sole follows the foot. A prisoner, a child on a beach: leave it out.
 - Walking, sitting down and getting up come from `people/moves.ts` (`along`, `stride`, `sit`, `seated`). The phase of a step comes from the distance walked, so feet do not slide; the heel leaves the floor before the toes.
@@ -127,7 +127,8 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 ### Movement
 - **Every step covers ground.** Speed divided by step length gives the rhythm, never the other way round. A run at 4.2 m/s has a step every 0.35 s; a calm walk is 1.1-1.4 m/s. Speed stays even; only the first and last step differ.
 - The foot that carries stands still on the floor, also in perspective when somebody comes toward the camera. The heel leaves first, the toes last.
-- Boots are small, smooth and clearly drawn; bare feet are the leg's stroke with a round toe. Who would have shoes wears them; a prisoner does not.
+- A runner's elbows stay below his shoulders: the upper arm hangs and swings, the forearm keeps a right angle. `stride()` does this; whoever poses a running arm by hand sets `elbowR` / `elbowL` as well, or the arm folds outward up to the shoulder.
+- Boots are small, smooth and clearly drawn; bare feet are the leg's stroke with a round toe. Ask before anybody wears shoes: plain feet are the rule; a prisoner does not.
 - Nobody only stands. In every scene somebody walks, sits down, gets up, turns or hands something over, and the others answer.
 - Things obey weight: falling takes `fallTime(height)`; what is thrown flies in an arc; what is hit moves after the blow, not before.
 - People and rooms have one scale: a door is 1.15-1.25 times as tall as a person, a cell 2 to 3 m wide.
@@ -138,6 +139,7 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 - The arrest, the escape, the discovery: there camera and people move most.
 
 ### Light and matter
+- `haze.colour` in scene.json belongs to the hour: a day's pale haze over a night scene leaves a white band on the horizon and greys the hills. At night take a dark blue, about [0.1, 0.14, 0.3].
 - Faces are lit by the place: warm by the fire, blue under the moon, dim in the cell. Never glaring.
 - A warm look indoors is fine. It comes from sun, skylight and lamps, never from a filter over the picture. For a warm picture these worked: sun 1.3, skylight 5, exposure 1.15, soft lamps (.25, .3, .42), strong flames.
 - Eyes get used to it: going from a dark cell into daylight, let `expose` follow over 10 to 20 pictures.

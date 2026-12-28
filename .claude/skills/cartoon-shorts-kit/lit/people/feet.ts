@@ -19,11 +19,14 @@ export function ankle(turn: number, pitch: number, boots: Boots | undefined, w: 
   const f = front(turn),
     c = Math.abs(turn),
     long = boots ? 0.27 * SMALL : 0.25;
-  const base = boots ? (0.15 + 0.03 * f) * SMALL : w * 0.56 + 0.075 * f;
+  const base = boots ? (0.15 + 0.03 * f) * SMALL : w * 0.56 + NEAR * f;
   return base + (pitch > 0 ? long * c * Math.sin(pitch) * 0.9 : 0.1 * c * Math.sin(-pitch));
 }
 
-/** the plain foot. a: the ankle */
+/** how far the toes of a plain foot come down the picture when it points at the viewer: seen from a little above, "forward" is "down" */
+const NEAR = 0.13;
+
+/** the plain foot: the leg's own stroke, bent forward at the ankle. a: the ankle */
 export function foot(c: C2, a: P2, turn: number, pitch: number, w: number) {
   const f = front(turn),
     s = Math.sign(turn) || 1;
@@ -31,11 +34,12 @@ export function foot(c: C2, a: P2, turn: number, pitch: number, w: number) {
   c.translate(...a);
   c.scale(s, 1);
   c.rotate(pitch);
-  const x = 0.25 * Math.abs(turn) + 0.05 * f,
-    y = 0.075 * f;
+  const x = 0.25 * Math.abs(turn),
+    y = NEAR * f;
   line(c, [[0, -0.01], [0.004, 0], [x, y]], w * 1.06, LIMB); // prettier-ignore
-  c.translate(0, -w * 0.18);
-  line(c, [[0.035, 0.004], [x - 0.01, y]], w * 0.12, 'rgba(150,136,146,0.55)'); // prettier-ignore
+  const l = Math.hypot(x, y);
+  c.translate((y / l) * w * 0.18, (-x / l) * w * 0.18);
+  line(c, [[x * 0.16, y * 0.16 + 0.004], [x * 0.94, y * 0.94]], w * 0.12, 'rgba(150,136,146,0.55)'); // prettier-ignore
   c.restore();
 }
 

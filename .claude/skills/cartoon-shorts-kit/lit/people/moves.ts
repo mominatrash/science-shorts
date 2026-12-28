@@ -25,6 +25,8 @@ export const hop = (t: number, a: number, d: number) => {
 export const blend = (a: Pose, b: Pose, k: number): Pose => {
   const h = (p: Pose) => ({ dx: 0, dy: 0, tilt: 0, ...p.head }),
     n = (x: number | undefined, y: number | undefined, d: number) => mix(x ?? d, y ?? d, k),
+    bent = (x?: [number, number, number], y?: [number, number, number]) =>
+      x || y ? ([mix((x ?? y)![0], (y ?? x)![0], k), mix((x ?? y)![1], (y ?? x)![1], k), mix(x?.[2] ?? 0, y?.[2] ?? 0, k)] as [number, number, number]) : undefined,
     A = h(a),
     B = h(b);
   return {
@@ -37,12 +39,14 @@ export const blend = (a: Pose, b: Pose, k: number): Pose => {
     footL: mix2(a.footL, b.footL, k),
     bendR: n(a.bendR, b.bendR, 1),
     bendL: n(a.bendL, b.bendL, -1),
+    elbowR: bent(a.elbowR, b.elbowR),
+    elbowL: bent(a.elbowL, b.elbowL),
     kneeR: n(a.kneeR, b.kneeR, -1),
     kneeL: n(a.kneeL, b.kneeL, -1),
     toeR: n(a.toeR, b.toeR, 0),
     toeL: n(a.toeL, b.toeL, 0),
-    turnR: n(a.turnR, b.turnR, -0.8),
-    turnL: n(a.turnL, b.turnL, 0.8),
+    turnR: n(a.turnR, b.turnR, 0.3),
+    turnL: n(a.turnL, b.turnL, 0.3),
     head: { dx: mix(A.dx, B.dx, k), dy: mix(A.dy, B.dy, k), tilt: mix(A.tilt, B.tilt, k) },
     yaw: mix(a.yaw ?? 0, b.yaw ?? 0, k),
     sits: mix(a.sits ?? 0, b.sits ?? 0, k),
@@ -172,9 +176,9 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
   const pitch = deep ? 0.2 + 0.8 * sd : 1; // from the front a boot does not tip sideways
   P.toeR = mix(P.toeR ?? 0, R[2] * pitch, on);
   P.toeL = mix(P.toeL ?? 0, L[2] * pitch, on);
-  const turn = go * (toward < 0 ? Math.max(0.6, sd) : Math.min(0.97, 1.15 * sd)); // feet point where he goes
-  P.turnR = mix(P.turnR ?? -0.8, turn - 0.2 * (1 - sd), on);
-  P.turnL = mix(P.turnL ?? 0.8, turn + 0.2 * (1 - sd), on);
+  const turn = go * (toward < 0 ? Math.max(0.6, sd) : Math.max(0.25, Math.min(0.97, 1.15 * sd))); // feet point where he goes
+  P.turnR = mix(P.turnR ?? 0.3, turn, on);
+  P.turnL = mix(P.turnL ?? 0.3, turn, on);
   P.yaw = mix(P.yaw ?? 0, go * ramp(sd, 0.15, 0.75), on); // he looks where he goes: only crabs walk sideways
   const knee = -go * (0.14 + 0.86 * sd);
   P.kneeR = mix(P.kneeR ?? -1, knee, on);
@@ -186,19 +190,32 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
   P.lean += on * go * g.lean * (0.3 + 0.7 * sd);
   const [armR, armL] = typeof arms === 'number' ? [arms, arms] : arms; // one hand may be busy: [right, left]
   if (armR + armL > 0 && g.arm > 0) {
-    // each arm goes with the leg of the other side; a runner carries his bent
-    const run = runs,
-      top = P.hip[1] + 0.88,
-      long = run ? 0.74 : 1.0,
-      swing = (own: number, ph: number): P2 => {
-        const a = (run ? 0.95 : 0.5) * Math.cos(2 * Math.PI * (ph + 0.02)) + (run ? 0.35 : 0.06);
-        return [x + own * (0.3 + 0.16 * (1 - sd)) * (1 - 0.6 * sd) + go * sd * long * Math.sin(a) + P.lean * 0.8, top - long * Math.cos(a)];
+    // each arm goes with the leg of the other side
+    const top = P.hip[1] + 0.88,
+      out = (own: number) => own * 0.31 * (1 - 0.45 * sd);
+    if (runs)
+      // a runner carries his arms bent: the upper arm swings from the shoulder and stays below it, the elbow hangs beside the
+      // ribs, the forearm keeps its angle; seen from the front all of this lies one behind the other
+      for (const [side, own, ph, k] of [['R', -1, phase + 0.5, armR], ['L', 1, phase, armL]] as const) {
+        if (k <= 0) continue;
+        const upper = 0.62 * Math.cos(2 * Math.PI * (ph + 0.02)) - 0.12,
+          fore = upper + 1.55 - 0.18 * Math.cos(2 * Math.PI * (ph + 0.02)),
+          e: P2 = [go * sd * 0.56 * Math.sin(upper) + own * (1 - sd) * 0.19, -0.56 * Math.cos(upper)],
+          h: P2 = [e[0] + go * sd * 0.5 * Math.sin(fore) - own * (1 - sd) * 0.13, e[1] - 0.5 * Math.cos(fore) - (1 - sd) * 0.05];
+        P[`hand${side}`] = mix2(P[`hand${side}`], [x + out(own) + P.lean * 0.8 + h[0], top + h[1]], on * k);
+        P[`elbow${side}`] = [e[0], e[1], on * k];
+      }
+    else {
+      const swing = (own: number, ph: number): P2 => {
+        const a = 0.5 * Math.cos(2 * Math.PI * (ph + 0.02)) + 0.06;
+        return [x + own * (0.3 + 0.16 * (1 - sd)) * (1 - 0.6 * sd) + go * sd * Math.sin(a) + P.lean * 0.8, top - Math.cos(a)];
       };
-    P.handR = mix2(P.handR, swing(-1, phase + 0.5), on * armR);
-    P.handL = mix2(P.handL, swing(1, phase), on * armL);
-    if (on > 0.5 && sd > 0.45) {
-      if (armR > 0.5) P.bendR = go; // elbows point back
-      if (armL > 0.5) P.bendL = go;
+      P.handR = mix2(P.handR, swing(-1, phase + 0.5), on * armR);
+      P.handL = mix2(P.handL, swing(1, phase), on * armL);
+      if (on > 0.5 && sd > 0.45) {
+        if (armR > 0.5) P.bendR = go; // elbows point back
+        if (armL > 0.5) P.bendL = go;
+      }
     }
   }
   P.head = { ...P.head, dy: (P.head?.dy ?? 0) - on * 0.03 * Math.cos(beat * phase - 0.9), dx: (P.head?.dx ?? 0) + on * go * sd * 0.03, tilt: (P.head?.tilt ?? 0) - on * go * g.lean * 0.5 * sd };
