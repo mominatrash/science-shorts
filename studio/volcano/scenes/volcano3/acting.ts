@@ -51,7 +51,8 @@ export const rides = (t: number) => {
   const thump = Object.values(JUMPS).reduce((s, j) => s + (t > j.t + j.fly ? Math.exp(-(t - j.t - j.fly) * 4) * Math.sin((t - j.t - j.fly) * 9) : 0), 0),
     swell = (ph: number, k: number) => k * (sin(t, 0.42, ph) - sin(0, 0.42, ph)),
     out: Record<string, number[]> = {};
-  BOATS.forEach(({ ride, at }: any, n: number) => {
+  BOATS.forEach(({ ride, at, size }: any, n: number) => {
+    if (size) return void (out[ride] = [at[0], at[1] + swell(n * 0.31, 0.05), at[2], swell(0.2, 0.012), at[4], swell(0.1 + n * 0.27, 0.018)]);
     const [a, up, v] = LEAVES[ride],
       mine = ride === 'mizwala',
       way = made(t, a, up, v),
@@ -67,7 +68,7 @@ export const rides = (t: number) => {
       [x2, z2] = go(way + 1),
       fast = Math.min(1, Math.max(0, (t - a) / up));
     out[ride] = [x, at[1] + swell(n * 0.31, 0.037) - (mine ? 0.035 * thump : 0), z, swell(0.2 + n * 0.3, 0.012) - 0.035 * fast, mix(at[4], Math.atan2(x2 - x, z2 - z), fast), swell(0.1 + n * 0.27, 0.02) + (mine ? 0.022 * thump : 0)];
-    out['wake_' + ride] = fast > 0.12 && t < 4.3 ? [x, at[1], z, 0, out[ride][4], 0] : [0, -9, 0, 0, 0, 0];
+    out['wake_' + ride] = fast > 0.12 && t < 4.3 ? [x, at[1] + 0.08, z, 0, out[ride][4], 0] : [0, -9, 0, 0, 0, 0];
   });
   // cars that came down to the port: along the cross street or a lane, round the corner, and they stop at the quay
   CARS.forEach(([lane, from, stop, late], n) => {

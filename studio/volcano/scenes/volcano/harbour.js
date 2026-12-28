@@ -83,9 +83,10 @@ export async function harbour(s, add, o) {
       g.userData.ride = b.ride;
       g.position.set(...b.at.slice(0, 3));
       g.rotation.set(...b.at.slice(3));
+      if (b.size) g.scale.setScalar(b.size);
       s.add(g);
     }
-    wake(s, 'wake_' + b.ride);
+    if (!b.size) wake(s, 'wake_' + b.ride);
   }
   if (o.lava) lava(s, add, m, o);
   isle(s, add, m, [[-19, -26], [-20, -41], [19.5, -24], [20, -39], [-31, -36], [32, -33], [-13, -58], [14, -57], [-13.6, 7.4], [11.6, 7.6]], o.lava ? (x, z) => inside(o.lava, x, z) > -8 || (x > 47 && x < 80 && z > -9) : undefined);

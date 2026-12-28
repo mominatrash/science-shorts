@@ -381,16 +381,21 @@ export function isle(s, add, m, taken, gone) {
     if (n2(x * 0.05, z * 0.05) > -0.05) for (let j = 0; j < n; j++) fleck(x + j * 0.6 * Math.cos(w), z + j * 0.6 * Math.sin(w) + 0.3 * (q() - 0.5), 0.1 + 0.22 * q(), 1.2, PI / 2 - w);
   }
   // rocks and small islands far out
-  for (const [x, z, r, h] of [[-330, -260, 34, 30], [-392, -330, 22, 38], [-300, -520, 46, 44], [420, -210, 30, 26], [-210, -640, 26, 30]]) {
-    const g = new THREE.IcosahedronGeometry(1, 4),
-      p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const [a, b, c] = [p.getX(i), p.getY(i), p.getZ(i)],
-        v = 1 + 0.25 * n2(a * 2.3 + x, c * 2.3 + b * 1.4) + 0.1 * n2(a * 7, c * 7 + b * 5);
-      p.setXYZ(i, a * v * r, Math.min(b * v * h, h * 0.62 + 2 * n2(a * 5, c * 5)), c * v * r);
-    }
-    g.computeVertexNormals();
-    B.put(g, stone[2], [x, -3, z]);
+  for (const [x, z, r, h] of [[-330, -260, 44, 34], [-398, -340, 26, 44], [-300, -520, 60, 52], [420, -210, 40, 34], [-190, -640, 40, 38], [-60, -760, 70, 60], [120, -820, 44, 40]]) {
+    // a crag: steep, broken, higher on one side, grass and snow on its back
+    const g = terrain([-r * 1.5, r * 1.5], [-r * 1.3, r * 1.3], r / 26, (a, b) => {
+        const k = Math.hypot(a / (1.35 * r), b / (1.05 * r)) + 0.16 * n2(a * 0.055 + x, b * 0.055) + 0.07 * n2(a * 0.17, b * 0.17 + z);
+        return -4 + (h + 4) * ss(1, 0.62, k) * (0.62 + 0.3 * n2(a * 0.045 + z, b * 0.045) + (0.22 * a) / r + 0.1 * n2(a * 0.2, b * 0.2));
+      });
+    paintOver(g, (a, b, y) => {
+      const k = 0.8 + 0.5 * n2(a * 0.3, b * 0.3),
+        top = ss(h * 0.45, h * 0.62, y),
+        snow = top * ss(0.1, 0.45, n2(a * 0.12, b * 0.12));
+      return [0, 1, 2].map((i) => k * ([0.05, 0.046, 0.05][i] * (1 - top) + top * ((1 - snow) * [0.085, 0.09, 0.05][i] + snow * [0.5, 0.55, 0.64][i])));
+    });
+    const e = new THREE.Mesh(g, m.field);
+    e.position.set(x, 0, z);
+    s.add(e);
   }
   deliver(s, B);
   // cars that hurry to the port with their lamps on

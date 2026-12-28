@@ -9,5 +9,8 @@ export const BOATS = [
   { ride: 'green', at: [-8.3, LEVEL, 20.6, 0, 0.05, 0], hull: '#2f6b55', band: '#f0c64a', house: '#f1ead9', seed: 5 },
   // the rest of the fleet, tied up because of the storm: copies of the two above
   ...[[-17.5, 0.04], [-26, -0.05], [-34, 0.03], [18.4, 0.05], [27, -0.04], [35.5, 0.03]].map(([x, ry], i) => ({ ride: 'fleet' + i, at: [x, LEVEL, 21.3 + (i % 3) * 0.8, 0, ry, 0], like: i % 2 ? 'red' : 'green' })),
+  // two that lie at anchor off the quay, larger, and stay
+  { ride: 'big0', at: [-20, LEVEL, 66, 0, 0.6, 0], like: 'red', size: 1.55 },
+  { ride: 'big1', at: [25, LEVEL, 64, 0, -0.8, 0], like: 'green', size: 1.7 },
   { ride: 'red', at: [9.6, LEVEL, 21.8, 0, -0.06, 0], hull: '#a8382c', band: '#f3ead8', house: '#dfe8ea', seed: 9 },
 ];
