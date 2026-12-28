@@ -148,7 +148,9 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 
 ### Camera moves that put the viewer into the event
 
-One of these per take, two at most, each on a word that carries it. Between them the camera calms down: a zoom counts only after something wider.
+**First the way, then the effect.** A take is one long shot with one way: it goes somewhere, slows down, and stays there while the thing happens. Five such moves in eight seconds were turned down as random, however good each was. What worked instead: 4 to 6 s to a take, two takes in the first 9 s, the camera never turning back, tension 0.95, its speed falling to nearly nothing for the last second and a half, so that the people have the picture. Put the event before the resting camera, not the camera after the event.
+
+Of the moves below at most one in a take, and none in most of them. A zoom counts only after something wider.
 
 - **Run with him** (`FEEL.tread`): the picture drops at every footfall and leans from foot to foot. Take the second of a footfall and the length of a step from `node film/pace.mjs <scene>`, or the shake fights the legs. Size 0.03 is felt, 0.06 shakes.
 - **Feet, then face**: beside the feet for 0.4 s, lens 55 to 60, something under them that answers (`splash` in the volcano takes, on the exact footfall), then up in 0.2 s into his face, lens 50 to 54, and stay with it for 0.3 s. Keep the eye 0.3 m above the ground: with the tread and the hand it dips, and below the ground the picture goes black.

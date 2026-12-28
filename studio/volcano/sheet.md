@@ -5,11 +5,9 @@ Look: approved style of the kit; nobody wears shoes or boots (plain feet); winte
 
 | Take | Seconds | Words | What is seen | Set |
 |---|---|---|---|---|
-| volcano1 | 0-2.95 | الساعة 2 بالليل… نايمة | the clock at two, a man snoring behind it; his face, the bubble at his nose; over him out of the window, the houses snore too | bedroom |
-| volcano2 | 2.7-5.0 | وفجأة تنشق الأرض، وتطلع منها نار | two friends on a walk; a jerk; the crack runs through between them; fire; they run at us | the hill |
-| volcano3 | 4.9-6.0 | صحت الناس | blue light, the bubble bursts, he shoots up; the burning hill in his window | bedroom |
-| volcano4 | 5.83-8.35 | على صفارات الإطفاء، ونزلت للميناء | the beacon; the man with quilt and ringing clock; a mother, her boy flying behind her; the old man with his coffee | street |
-| volcano5 | 8.1-14.0 | قوارب الصيد… عاصفة / فهربوا فيها | the quay full of boats; people climb aboard; boats leave, the island burns behind them; an empty street | harbour, night |
+| volcano1 | 0-5.0 | الساعة 2 بالليل… نايمة… وفجأة تنشق الأرض، وتطلع منها نار | one shot: the clock at two, the sleeper, over him out of the window, down the sleeping street to two friends with a lantern; the camera comes to rest before them, the crack runs down the hill behind them, fire stands up, they turn | bedroom and street |
+| volcano2 | 4.8-8.6 | صحت الناس على صفارات الإطفاء، ونزلت للميناء | one shot: he shoots up out of the pillow; past him out of the window, the hill burns; down to the roadside, where the camera waits: a mother runs by, her boy flying behind her, two neighbours, and an old man who walks towards the fire with his coffee | bedroom and street |
+| volcano5 | 8.4-14.0 | قوارب الصيد… عاصفة / فهربوا فيها | the quay full of boats; people climb aboard; boats leave, the island burns behind them; an empty street | harbour, night |
 | volcano6 | 14.0-20.0 | الحمم كملت… تزحف على الميناء / عايشة على الصيد | the front of blocks creeps and rolls down to the water; fishermen look at their harbour mouth | harbour, day |
 | volcano7 | 20.0-28.9 | فاقترح عالم… يرشونها / الخراطيم ضعيفة… بست أدوار | Thorbjorn shows it on a stone and a bucket; firemen spray; the wall of lava stands over them as high as six floors | lava front |
 | volcano8 | 28.9-36.3 | فجابوا سفينة… بجرافة… مواسير | the ship with its pump; the bulldozer up on the moving lava; steel pipes, one breaks, another goes in | lava, on top |
@@ -25,7 +23,7 @@ timber; a red fire engine; no flags, no company names.
 
 ## Wishes that hold for every take
 
-- The camera has rhythm: it rushes in, settles, creeps, rushes on. Neither fast nor slow all the time (both were turned down). See "Camera and motion blur" in the kit's lessons.
+- Long one-shots with one clear way each: the camera goes somewhere, slows down and stays while the thing happens. Many quick moves one after another were turned down as random. No cut inside a sentence.
 - Every picture has somebody who does something, with a point to it; poses, not loops.
 - Motion blur in every take: `"shutter": 0.4`.
 - People really do something: they run, wave, pull a hose. Runs are staged across the picture or before the camera, so that legs and arms read.
@@ -33,7 +31,7 @@ timber; a red fire engine; no flags, no company names.
 - Plain feet, both pointing forward and the same way; elbows low when running; `firm: true` legs, never noodles. No red pointed nightcap (Santa Claus).
 - Runs: 7.5 to 9 frames to a step, at most 3.8 m/s, `gait: 'flee'` along a `Run`; `node film.mjs acting` prints the numbers. Legs like a sewing machine were turned down.
 - A run is filmed from three quarters, the camera beside and before the runner; legs drawn sideways under somebody who comes at us were turned down.
-- The camera puts us into the event: feet in the puddle, up into the face, a snap into the eyes, the fire that swells behind them, steps felt in the picture. Such a move belongs in the takes to come as well, each time another one.
+- An effect of the camera (feet, face, snap, vertigo) at most once in a while, where the story asks for it.
 - Heads and faces whole in every take and from every angle: `node film.mjs heads` before anything is shown.
 - Heads stay round from every side: no `front` for people, `faces()` turns the face.
-- The page's mark appears in the world, in its own colours (navy #0f2746, cream #f6ebda, orange #ff8a3d), where a thing would carry a name anyway. Two or three places in the whole film, a different idea each time: the dial of the alarm clock (volcano1), the number plate of the fire engine as @mizwala.ar (volcano4), the name on the bow of the first boat (volcano5), the pump ship's flag or funnel (volcano8).
+- The page's mark appears in the world, in its own colours (navy #0f2746, cream #f6ebda, orange #ff8a3d), where a thing would carry a name anyway. Two or three places in the whole film, a different idea each time: the dial of the alarm clock (volcano1), the number plate of the fire engine as @mizwala.ar (volcano2), the name on the bow of the first boat (volcano5), the pump ship's flag or funnel (volcano8).

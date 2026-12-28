@@ -23,6 +23,8 @@ export const SPLITS = [
   crack(34, (u) => [-9 - 3 * u, -69 + 11 * u, 0.26 * (1 - 0.8 * u)], 0.35, 0.8),
   crack(34, (u) => [10 + 2 * u, -69 + 12 * u, 0.26 * (1 - 0.8 * u)], 0.3, 0.8),
 ];
+/** the same hill seen from the street: one arm comes all the way down between the houses and stops before the two friends */
+export const DOWN = [crack(110, (u) => [0.5 - 0.55 * u, -68.5 + 56.6 * u, 0.62 * (1 - 0.62 * u)], 0.0, 0.5)];
 /** the light of the fire curtain, from three places along it; the two beacons of the fire engine */
 export const firelight = (t: number, beacons = false, strong = 1) => {
   const up = strong * (0.04 * ramp(t, 0.05, 0.4) + 0.96 * ramp(t, 0.4, 1.5)),
