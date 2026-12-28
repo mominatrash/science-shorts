@@ -7,9 +7,10 @@
  * hand: how much a hand that holds it is felt. A scene sets both with  export const FEEL = { tension: 0.6, human: 1 };
  * tread: he runs beside somebody: [[from, to, second of a footfall, seconds a step takes, size]]; the picture drops at every
  * footfall and leans to the other side; size 0.03 is felt, 0.06 shakes. Take the numbers from  node film/pace.mjs <scene>.
+ * crane: true for a flight up into the sky and down again: the way never swings past a key, however unequal the distances are.
  * hold: [[from, to]]: between two keys made with vertigo() whoever he looks at keeps his size while the world behind him swells.
  */
-export function flight(keys, seconds, fps, { kicks = [], hand = 1, tension = 0.55, human = 0, tread = [], hold = [] } = {}) {
+export function flight(keys, seconds, fps, { kicks = [], hand = 1, tension = 0.55, human = 0, tread = [], hold = [], crane = false } = {}) {
   const T = keys.map((k) => k[0]),
     V = keys.map(([, eye, look, fov, roll]) => [...eye, ...look, fov, roll]),
     n = T.length;
@@ -19,7 +20,9 @@ export function flight(keys, seconds, fps, { kicks = [], hand = 1, tension = 0.5
       const rate = (a, b) => (V[b][j] - V[a][j]) / (T[b] - T[a]);
       if (i === 0) return 0.9 * rate(0, 1);
       if (i === n - 1) return 0.8 * rate(n - 2, n - 1);
-      return (tension * (rate(i, i + 1) + rate(i - 1, i))) / 2;
+      const [p, q] = [rate(i - 1, i), rate(i, i + 1)];
+      if (crane) return p * q <= 0 ? 0 : Math.sign(p) * Math.min(Math.abs(p + q) / 2, 2.4 * Math.min(Math.abs(p), Math.abs(q))) * tension;
+      return (tension * (p + q)) / 2;
     }),
   );
   const at = (t) => {

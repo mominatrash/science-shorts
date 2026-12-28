@@ -191,6 +191,8 @@ Of the moves below at most one in a take, and none in most of them. A zoom count
 
 ### Light and matter
 - `haze.colour` in scene.json belongs to the hour: a day's pale haze over a night scene leaves a white band on the horizon and greys the hills. At night take a dark blue, about [0.1, 0.14, 0.3].
+- What makes a face look costly: cream skin, a warm light from one side, a cool shade on the other, and a frame that comes close. In the night scenes faces came out flat and grey until `portrait` was set (scene.json). At least once in every take a face fills a third of the picture's height.
+- A draft in plain light looks poor beside a finished film. Show one or two pictures in the final light with it.
 - Faces are lit by the place: warm by the fire, blue under the moon, dim in the cell. Never glaring.
 - A warm look indoors is fine. It comes from sun, skylight and lamps, never from a filter over the picture. For a warm picture these worked: sun 1.3, skylight 5, exposure 1.15, soft lamps (.25, .3, .42), strong flames.
 - Eyes get used to it: going from a dark cell into daylight, let `expose` follow over 10 to 20 pictures.
@@ -201,6 +203,12 @@ Of the moves below at most one in a take, and none in most of them. A zoom count
 
 - Compare every new set with the approved harbour, side by side at full size, before its takes are animated. What a poor set lacks is always the same: a ground with grain (chippings, mended patches, cracks, drifts of snow at the kerb), walls with boards instead of plain paint, corner boards, icicles, a lamp by the door.
 - Water that shows a fire: keep the eye low (1 to 2 m over it). From high up the sea is only dark.
+
+### The flight into the sky and back (one shot)
+- For a sentence that explains or sums up: close to the people, up until the whole place lies below, rest there for half a second, down again to one face. About 1.3 s up, 1.1 s down. `FEEL = { crane: true }` keeps the way from swinging past its keys.
+- It needs a whole place, not a street: shore, rows of plain houses with some lit windows, streets, lamps, other boats (example: `isle.js` of the volcano story). Coarse ground (2.4 m) and houses of boxes are enough from 60 m up.
+- Something must have changed when the camera is down again (all have left, one stayed): that is the point of the flight.
+- What moves below runs many times faster than in life, hours pass up there; give everything its own lane, so that nothing meets.
 
 ### People and boats
 - A jump: run up to one fixed point, 0.4 s in the air, knees give on landing, then a step aside to make room for the next one. The last one jumps over the widening gap.

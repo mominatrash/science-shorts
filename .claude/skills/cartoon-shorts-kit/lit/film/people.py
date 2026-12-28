@@ -77,7 +77,7 @@ ROUND = _round()  # directions all over the sphere
 class Person:
     """one actor in one frame: the lit drawing and where it stands"""
 
-    def __init__(self, image, actor, light, sun, eye, jump, reach=None, lamps=(), own=False):
+    def __init__(self, image, actor, light, sun, eye, jump, reach=None, lamps=(), own=False, portrait=None):
         n = image.shape[0]
         self.k, self.low, self.before = actor['k'], actor['y0'], actor.get('before', 0)
         self.alpha = cv2.multiply(image[..., 3], 1 / 255.0, dtype=cv2.CV_32F)
@@ -111,10 +111,25 @@ class Person:
             lit = lamps_.on_figure(lit, spots, cv2.resize(normal.astype(np.float32), (m, m), interpolation=cv2.INTER_AREA), lamps)
         if own:
             lit = lit + OWN
+        if portrait and not actor.get('thing'):
+            lit = self.portrait(lit.astype(np.float32), r, normal, portrait, right * (-1 if actor['flip'] else 1), front)
         lit = lit * 0.97 * actor['dim']
         self.rgb = cv2.LUT(image[..., 2::-1], LINEAR) * cv2.resize(lit, (n, n), interpolation=cv2.INTER_LINEAR)
         s = max(96, n // 4)
         self.small = cv2.resize(np.dstack([self.rgb * self.alpha[..., None], self.alpha]), (s, s), interpolation=cv2.INTER_AREA)
+
+    def portrait(self, lit, r, normal, o, side, front):
+        """conf 'portrait': as a film crew does it at night, a warm lamp from one side and a cool one from the other, just so
+        strong that the figure reaches `level`; who stands in good light already gets none"""
+        n = cv2.resize(normal.astype(np.float32), lit.shape[1::-1], interpolation=cv2.INTER_AREA)
+        a = cv2.resize(self.alpha, lit.shape[1::-1], interpolation=cv2.INTER_AREA)
+        mean = float((lit.max(-1) * a).sum() / max(a.sum(), 1e-3))
+        need = np.clip(o['level'] - mean, 0, None)
+        for colour, at, wrap in ((o['key'], o.get('from', [0.75, 0.5, 0.75]), 0.45), (o['fill'], o.get('against', [-0.95, 0.1, 0.35]), 0.1)):
+            way = at[0] * side + np.array([0, at[1], 0]) + at[2] * front
+            k = np.maximum((n @ (way / np.linalg.norm(way)).astype(np.float32)) * (1 - wrap) + wrap, 0)
+            lit = lit + k[..., None] * np.array(colour, np.float32) * need
+        return lit
 
     def far(self, eye):
         """who is drawn first: the farthest"""
@@ -230,29 +245,31 @@ class Person:
         return picture * (1 - r[..., 3:] * front) + r[..., :3] * gain * front
 
 
-def people_of(frame, cam, folder, cast, lights, sun, reach=None, lamps=()):
+def people_of(frame, cam, folder, cast, lights, sun, reach=None, lamps=(), portrait=None):
     out = []
     if isinstance(lights, dict):
-        return people_around(frame, cam, folder, cast, lights, sun, reach, lamps)
+        return people_around(frame, cam, folder, cast, lights, sun, reach, lamps, portrait)
     walks = reach is not None and any(p for row in cast.get('place') or [] for p in row)
     strongest = np.max([x[-1] for x in lights], 0)
     for i in range(len(cast['actors'])):
         actor = now(cast, frame, i)
         image = cv2.imread(f'{folder}cast/{i}_{frame}.png', cv2.IMREAD_UNCHANGED)
         light = light_at(cast, lights, strongest, i, actor['p']) if walks else lights[i]
-        out.append(Person(image, actor, light, sun, eye_of(cam), cast['lift'][frame][i], reach if walks else None, lamps))
+        out.append(Person(image, actor, light, sun, eye_of(cam), cast['lift'][frame][i], reach if walks else None, lamps, portrait=portrait))
     return out
 
 
 def places(folder, cast):
     """where people are in the film: a point at chest height for every 0.7 m of their ways"""
-    out = []
+    cams, out = json.load(open(folder + 'cams.json')), []
     for f in range(len(cast['place'])):
         for i, a in enumerate(cast['actors']):
             if a.get('glow') or a.get('thing'):
                 continue
             a = now(cast, f, i)
             p = np.array(a['p'], float) + [0, 1.9 * a['k'], 0]
+            if np.linalg.norm(p - cams[f]['eye']) > 16:  # a speck in the distance takes the light of the nearest place
+                continue
             if p[1] > -10 and all(np.linalg.norm((p - q) * [1, 0.7, 1]) > 0.7 for q in out):
                 out.append(p)
     out = [np.round(p, 3).tolist() for p in out]
@@ -290,7 +307,7 @@ def around(folder, sun):
     print(f'{good.sum()} of {len(spots)} places have light; from {level.min():.3f} to {level.max():.3f}')
 
 
-def people_around(frame, cam, folder, cast, lights, sun, reach, lamps):
+def people_around(frame, cam, folder, cast, lights, sun, reach, lamps, portrait=None):
     at, rows = np.array(lights['at']), np.array(lights['light'])
     out = []
     for i in range(len(cast['actors'])):
@@ -300,7 +317,7 @@ def people_around(frame, cam, folder, cast, lights, sun, reach, lamps):
         image = cv2.imread(f'{folder}cast/{i}_{frame}.png', cv2.IMREAD_UNCHANGED)
         d = np.linalg.norm(at - (np.array(actor['p']) + [0, 1.9 * actor['k'], 0]), axis=1)
         w = 1 / (d + 0.08) ** 3 * (d < d.min() + 0.75)
-        out.append(Person(image, actor, (rows * (w / w.sum())[:, None, None]).sum(0), sun, eye_of(cam), cast['lift'][frame][i], reach, lamps, True))
+        out.append(Person(image, actor, (rows * (w / w.sum())[:, None, None]).sum(0), sun, eye_of(cam), cast['lift'][frame][i], reach, lamps, True, portrait))
     return out
 
 

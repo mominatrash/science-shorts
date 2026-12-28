@@ -7,5 +7,7 @@ export const LEVEL = -1.25,
 export const BOATS = [
   { ride: 'mizwala', at: [1.12, LEVEL, 20.6, 0, 0, 0], name: true, seed: 3 },
   { ride: 'green', at: [-8.3, LEVEL, 20.6, 0, 0.05, 0], hull: '#2f6b55', band: '#f0c64a', house: '#f1ead9', seed: 5 },
+  // the rest of the fleet, tied up because of the storm: copies of the two above
+  ...[[-17.5, 0.04], [-26, -0.05], [-34, 0.03], [18.4, 0.05], [27, -0.04], [35.5, 0.03]].map(([x, ry], i) => ({ ride: 'fleet' + i, at: [x, LEVEL, 21.3 + (i % 3) * 0.8, 0, ry, 0], like: i % 2 ? 'red' : 'green' })),
   { ride: 'red', at: [9.6, LEVEL, 21.8, 0, -0.06, 0], hull: '#a8382c', band: '#f3ead8', house: '#dfe8ea', seed: 9 },
 ];

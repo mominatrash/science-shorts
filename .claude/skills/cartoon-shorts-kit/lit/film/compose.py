@@ -69,7 +69,12 @@ class Film:
         light = self.later(self.seams(light, points, dist, cover, fov), points, dist, cover, fov)
         reach = lambda q: light_.sunlit(q, self.folder)
         lamps = lamps_.lamps_of(f, self.folder, self.conf, self.cast)
-        crowd = people_.people_of(f, cam, self.folder, self.cast, self.lights, self.sun, reach, lamps)
+        portrait = self.conf.get('portrait')
+        if portrait:
+            level = portrait['level']
+            level = level if np.isscalar(level) else float(np.interp(t, *zip(*level)))  # [[second, level], ...]
+            portrait = {**portrait, 'level': level / 2**self.ev}
+        crowd = people_.people_of(f, cam, self.folder, self.cast, self.lights, self.sun, reach, lamps, portrait)
         n = unit(normal)
         if self.points:
             light = self.under_people(light, points, n, cover, dist, lamps, crowd, home)

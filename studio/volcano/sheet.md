@@ -7,7 +7,7 @@ Look: approved style of the kit; nobody wears shoes or boots (plain feet); winte
 |---|---|---|---|---|
 | volcano1 | 0-5.0 | الساعة 2 بالليل… نايمة… وفجأة تنشق الأرض، وتطلع منها نار | one shot: the clock at two, the sleeper, over him out of the window, down the sleeping street to two friends with a lantern; the camera comes to rest before them, the crack runs down the hill behind them, fire stands up, they turn | bedroom and street |
 | volcano2 | 4.8-8.6 | صحت الناس على صفارات الإطفاء، ونزلت للميناء | one shot: he shoots up out of the pillow; past him out of the window, the hill burns; down to the roadside, where the camera waits: a mother runs by, her boy flying behind her, two neighbours, and an old man who walks towards the fire with his coffee | bedroom and street |
-| volcano3 | 8.45-14.1 | ومن حظهم… قوارب الصيد… عاصفة / فهربوا فيها… شبه فاضية | one shot: at the end of the pier; they run up and jump aboard one after another, the last over the gap; the camera goes back before the bow over the water, until the boats sail, the island burns behind them and one old man with his coffee is left on the pier | harbour, night |
+| volcano3 | 8.45-14.15 | ومن حظهم… قوارب الصيد… عاصفة / فهربوا فيها… شبه فاضية | one shot: close to their faces on the pier while they jump aboard; up into the sky, the whole island, the fire across it, the fleet running out; down again to the one old man who stayed, with his coffee | harbour and island, night |
 | volcano4 | 14.0-20.0 | الحمم كملت… تزحف على الميناء / عايشة على الصيد | the front of blocks creeps and rolls down to the water; fishermen look at their harbour mouth | harbour, day |
 | volcano5 | 20.0-28.9 | فاقترح عالم… يرشونها / الخراطيم ضعيفة… بست أدوار | Thorbjorn shows it on a stone and a bucket; firemen spray; the wall of lava stands over them as high as six floors | lava front |
 | volcano6 | 28.9-36.3 | فجابوا سفينة… بجرافة… مواسير | the ship with its pump; the bulldozer up on the moving lava; steel pipes, one breaks, another goes in | lava, on top |
@@ -24,6 +24,8 @@ timber; a red fire engine; no flags, no company names.
 ## Wishes that hold for every take
 
 - Long one-shots with one clear way each: the camera goes somewhere, slows down and stays while the thing happens. Many quick moves one after another were turned down as random. No cut inside a sentence.
+- The great flight: while a sentence explains something, the camera goes far up into the sky, shows all of it from a distance, and comes down to the people in the same shot. First used in volcano3; again where the story needs the whole picture (volcano4 or 5, volcano8), not in every take.
+- In every take a face comes close at least once, in the light of `portrait` (scene.json).
 - Every picture has somebody who does something, with a point to it; poses, not loops.
 - Motion blur in every take: `"shutter": 0.4`.
 - People really do something: they run, wave, pull a hose. Runs are staged across the picture or before the camera, so that legs and arms read.

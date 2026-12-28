@@ -1,7 +1,7 @@
 /**
- * 0.0 they run down the pier; the skipper waves them on; the old man walks beside them with his coffee / 0.9 the man with the
- * clock jumps aboard, 1.7 the mother with her boy, 2.4 a neighbour / 2.5 the boat casts off / 3.1 the last one leaps over the
- * gap / then the boats sail, and on the pier stands one who raises his cup
+ * 0.0 they run down the pier, the skipper waves them on / 0.75 the man with the clock jumps aboard, 1.4 the mother with her boy,
+ * 1.95 and 2.45 two neighbours / 2.2 the boats cast off; from above one sees the whole fleet sail out / 4.6 on the empty pier the
+ * old man drinks his coffee, 5.2 looks left, 5.5 looks right: nobody
  */
 import { flight } from '../../film/camera.mjs';
 import { along, blend, cycle, hop, mix, ramp, Run, sin, stride, V3, Way } from '../../people/moves';
@@ -26,10 +26,10 @@ const PATH = flight(KEYS as any, LEN + 0.1, FPS, { kicks: KICKS, ...FEEL }),
 /** when each of them jumps, how long he flies, where he lands and where he stays: x and z on the deck */
 const FLY = 0.42;
 const JUMPS: Record<number, { t: number; fly: number; to: [number, number]; stay: [number, number] }> = {
-  0: { t: 0.85, fly: FLY, to: [-0.75, 1.5], stay: [0.35, 3.0] },
-  1: { t: 1.7, fly: FLY, to: [-0.75, 1.45], stay: [0.75, 1.9] },
-  3: { t: 2.35, fly: FLY, to: [-0.8, 1.4], stay: [-0.65, 2.45] },
-  4: { t: 3.0, fly: 0.56, to: [-0.95, 1.2], stay: [-0.8, 1.35] },
+  0: { t: 0.75, fly: FLY, to: [-0.75, 1.5], stay: [0.35, 3.0] },
+  1: { t: 1.4, fly: FLY, to: [-0.75, 1.45], stay: [0.75, 1.9] },
+  3: { t: 1.95, fly: FLY, to: [-0.8, 1.4], stay: [-0.65, 2.45] },
+  4: { t: 2.45, fly: 0.5, to: [-0.95, 1.2], stay: [-0.8, 1.35] },
 };
 const EDGE: V3 = [-1.38, 0, 22.0];
 const SPEED = 3.55;
@@ -40,16 +40,33 @@ const made = (t: number, a: number, up: number, v: number) => {
   const q = Math.max(0, t - a);
   return v * (q < up ? (q * q) / (2 * up) : q - up / 2);
 };
+/** when a boat leaves and how fast it gets: hours pass while we look from above, so they run at many times their speed */
+const LEAVES: Record<string, [number, number, number]> = { mizwala: [2.2, 1.7, 19], green: [2.75, 0.9, 18], red: [2.35, 0.9, 20], fleet0: [2.3, 0.9, 21], fleet1: [2.55, 0.9, 20], fleet2: [2.7, 0.9, 22], fleet3: [2.6, 0.9, 19], fleet4: [2.45, 0.9, 21], fleet5: [2.85, 0.9, 20] };
+/** the mouth of the harbour: they steer for it one after another and then out to sea */
+const MOUTH = [-3, 76];
 export const rides = (t: number) => {
-  const [m, g, r] = BOATS.map((b) => b.at),
-    thump = Object.values(JUMPS).reduce((s, j) => s + (t > j.t + j.fly ? Math.exp(-(t - j.t - j.fly) * 4) * Math.sin((t - j.t - j.fly) * 9) : 0), 0),
+  const thump = Object.values(JUMPS).reduce((s, j) => s + (t > j.t + j.fly ? Math.exp(-(t - j.t - j.fly) * 4) * Math.sin((t - j.t - j.fly) * 9) : 0), 0),
     swell = (ph: number, k: number) => k * (sin(t, 0.42, ph) - sin(0, 0.42, ph)),
-    way = made(t, 2.45, 1.7, 3.5);
-  return {
-    mizwala: [m[0] + 0.7 * ramp(t, 2.3, 3.7), m[1] + swell(0, 0.035) - 0.035 * thump, m[2] + way, swell(0.2, 0.012) - 0.02 * ramp(t, 2.5, 4), 0.03 * ramp(t, 2.6, 4) - 0.03 * ramp(t, 4, 5.6), swell(0.1, 0.018) + 0.022 * thump],
-    green: [g[0], g[1] + swell(0.3, 0.04), g[2] + made(t, 2.9, 2, 2.6), swell(0.5, 0.012), g[4], swell(0.6, 0.022)],
-    red: [r[0], r[1] + swell(0.7, 0.04), r[2] + made(t, 3.6, 2, 2.4), swell(0.1, 0.012), r[4], swell(0.9, 0.022)],
-  } as Record<string, number[]>;
+    out: Record<string, number[]> = {};
+  BOATS.forEach(({ ride, at }: any, n: number) => {
+    const [a, up, v] = LEAVES[ride],
+      mine = ride === 'mizwala',
+      way = made(t, a, up, v),
+      // a curve from the berth, straight ahead at first, through the mouth
+      [x0, z0] = [at[0] + (mine ? 0.7 * ramp(t, 2.0, 3) : 0), at[2]],
+      goal = MOUTH[0] + at[0] * 0.62, // side by side, nobody runs into anybody
+      go = (w: number) => {
+        const u = Math.min(1.6, w / (MOUTH[1] - z0)),
+          k = u < 1 ? u * u * (3 - 2 * u) : 1 + 0.25 * (u - 1);
+        return [x0 + (goal - x0) * k, z0 + w];
+      },
+      [x, z] = go(way),
+      [x2, z2] = go(way + 1),
+      fast = Math.min(1, Math.max(0, (t - a) / up));
+    out[ride] = [x, at[1] + swell(n * 0.31, 0.037) - (mine ? 0.035 * thump : 0), z, swell(0.2 + n * 0.3, 0.012) - 0.035 * fast, mix(at[4], Math.atan2(x2 - x, z2 - z), fast), swell(0.1 + n * 0.27, 0.02) + (mine ? 0.022 * thump : 0)];
+    out['wake_' + ride] = fast > 0.12 && t < 4.3 ? [x, at[1], z, 0, out[ride][4], 0] : [0, -9, 0, 0, 0, 0];
+  });
+  return out;
 };
 /** a place on a boat's deck, in the world */
 const aboard = (name: string, t: number, [x, z]: number[]): V3 => {
@@ -73,7 +90,7 @@ const runTo = (at: number): Run => {
   return { a: -0.5, b: at + 0.02, via: [[-2.15, 0, z0], [-2.1, 0, z0 + (EDGE[2] - z0) * 0.4], [-2.05, 0, EDGE[2] - 1.6], EDGE], go: 0.02, halt: 0.02 };
 };
 const RUNS: Record<number, Run> = Object.fromEntries(Object.entries(JUMPS).map(([i, j]) => [i, runTo(j.t)]));
-const STROLL: Way = [[-1, -2.95, 0, 14.6], [5.0, -2.75, 0, 22.4], [9, -2.75, 0, 22.4]];
+const STROLL: Way = [[-1, -2.95, 0, 13.4], [4.0, -2.6, 0, 21.6], [9, -2.6, 0, 21.6]];
 
 /** he runs along the pier, jumps, lands with bent knees, makes room for the next one */
 function comes(i: number, t: number, n: Now, eye: V3, arms: any) {
@@ -96,13 +113,13 @@ function comes(i: number, t: number, n: Now, eye: V3, arms: any) {
     const up: Partial<typeof P> = { hip: [0, 1.36], lean: 0.2, footR: [-0.62, 0.62], footL: [0.7, 0.72], kneeR: -1, kneeL: -1, toeR: 0.7, toeL: -0.2, yaw: 0.75, turnR: 0.9, turnL: 0.9, head: { tilt: -0.1, dy: 0.05 } };
     Object.assign(P, blend(P, { ...P, ...up }, ramp(u, 0, 0.25) * (1 - 0.5 * ramp(u, 0.75, 1))));
   } else {
-    const k = ramp(t, land + 0.12, land + 0.75),
-      from = j.to,
+    const from = j.to,
+      far = Math.hypot(j.stay[0] - from[0], j.stay[1] - from[1]),
+      k = ramp(t, land + 0.12, land + 0.12 + Math.max(0.6, far / 1.5)),
       go: V3 = aboard('mizwala', t, [mix(from[0], j.stay[0], k), mix(from[1], j.stay[1], k)]);
     n.at = go;
     if (k > 0 && k < 1) {
-      const far = Math.hypot(j.stay[0] - from[0], j.stay[1] - from[1]),
-        d = [(j.stay[0] - from[0]) / far, (j.stay[1] - from[1]) / far] as [number, number];
+      const d = [(j.stay[0] - from[0]) / far, (j.stay[1] - from[1]) / far] as [number, number];
       stride(P, { at: go, way: far * k, dir: d, speed: 2.4 * Math.sin(Math.PI * k) }, 0.5, { gait: 'walk', eye, arms });
     }
     const q = Math.exp(-(t - land) * 9);
@@ -125,6 +142,11 @@ export function act(i: number, t: number): Now {
     k = 0.5 * (a.s ?? 1),
     eye = eyeAt(t);
   let P = n.pose;
+  if (i === 14) {
+    const high = eye[1] > 7; // from up there the crack needs a larger card
+    return high ? { ...n, at: [eye[0], -4, -12.1], front: [0, 1], s: t + BURNS, eye, view: [0, -1], unit: 0.5 * a.s!, lines: DOWN, near: eye[2] + 12.2, far: 1e3 } : { ...n, at: [0, -40, 0] };
+  }
+  if (i === 13 && eye[1] > 7) return { ...n, at: [0, -40, 0] };
   if (i === 13) return { ...n, at: [eye[0], -0.6, -12.1], front: [0, 1], s: t + BURNS, eye, view: [0, -1], unit: 0.5 * a.s!, lines: DOWN, near: eye[2] + 11.7, far: 1e3 };
   if (i >= 10) return { ...n, s: t + BURNS, t: t + BURNS };
   if (i === 0) {
@@ -141,7 +163,7 @@ export function act(i: number, t: number): Now {
         [3.6, { handR: [-0.5, 1.6], handL: [0.3, 1.9], lean: 0.05, yaw: -0.55, head: { tilt: 0.08 } }, 0.2],
       ]);
     }
-    beats(t, F, [[0, { eyes: 'ring', mouth: 'O', browUp: 2 }], [0.8, { eyes: 'squeeze', mouth: 'teeth', brow: 0.3 }], [land + 0.1, { eyes: 'ring', mouth: 'o', browUp: 1.8, brow: 0 }], [land + 0.8, { eyes: 'lid', mouth: 'smirk', look: [-0.4, 0.5], browUp: 0.8 }], [3.6, { eyes: 'open', mouth: 'wobble', look: [-0.8, 0], browUp: 1.5 }]]);
+    beats(t, F, [[0, { eyes: 'ring', mouth: 'O', browUp: 2 }], [0.72, { eyes: 'squeeze', mouth: 'teeth', brow: 0.3 }], [land + 0.1, { eyes: 'ring', mouth: 'o', browUp: 1.8, brow: 0 }], [land + 0.8, { eyes: 'lid', mouth: 'smirk', look: [-0.4, 0.5], browUp: 0.8 }], [3.6, { eyes: 'open', mouth: 'wobble', look: [-0.8, 0], browUp: 1.5 }]]);
     return n;
   }
   if (i === 1) {
@@ -156,7 +178,7 @@ export function act(i: number, t: number): Now {
       P.handR = [mix(-0.4, -0.5, e), mix(1.3, 1.3, e)];
       if (t > land + 0.8) n.pose = P = acts(P, t, [[land + 0.8, { handR: [-0.35, 2.3], handL: [0.5, 1.25], yaw: -0.6, head: { tilt: 0.08 } }, 0.16]]);
     }
-    beats(t, F, [[0, { eyes: 'open', mouth: 'teeth', brow: 0.7, browUp: 0.6 }], [1.6, { eyes: 'squeeze', mouth: 'O', brow: 0.4 }], [land + 0.1, { eyes: 'open', mouth: 'o', brow: 0, browUp: 1.4 }], [land + 0.8, { eyes: 'open', mouth: 'wobble', look: [-0.8, 0], browUp: 1.6 }]]);
+    beats(t, F, [[0, { eyes: 'open', mouth: 'teeth', brow: 0.7, browUp: 0.6 }], [1.35, { eyes: 'squeeze', mouth: 'O', brow: 0.4 }], [land + 0.1, { eyes: 'open', mouth: 'o', brow: 0, browUp: 1.4 }], [land + 0.8, { eyes: 'open', mouth: 'wobble', look: [-0.8, 0], browUp: 1.6 }]]);
     return n;
   }
   if (i === 2) {
@@ -205,8 +227,8 @@ export function act(i: number, t: number): Now {
   if (i === 4) {
     const { land, turn, up } = comes(4, t, n, eye, 1);
     P = n.pose;
-    if (t >= 3.0 && t < land) {
-      const u = (t - 3.0) / 0.56;
+    if (t >= 2.45 && t < land) {
+      const u = (t - 2.45) / 0.5;
       P.handR = [-0.95, 2.5 + 0.3 * Math.sin(u * 9)];
       P.handL = [1.05, 2.55 - 0.3 * Math.sin(u * 9)]; // he rows with his arms
     }
@@ -218,26 +240,27 @@ export function act(i: number, t: number): Now {
       ]);
     if (t > 4.7) n.pose.handR[0] += 0.12 * sin(t, 2.1);
     P.wind = [0, 0.2 * up, turn];
-    beats(t, F, [[0, { eyes: 'ring', mouth: 'O', browUp: 2 }], [2.5, { eyes: 'ring', mouth: 'teeth', browUp: 1.8 }], [3.0, { eyes: 'squeeze', mouth: 'O', brow: 0.3 }], [land + 0.08, { eyes: 'ring', mouth: 'wobble', browUp: 2, brow: 0 }], [land + 0.5, { eyes: 'happy', mouth: 'o', browUp: 1.2 }], [4.6, { eyes: 'happy', mouth: 'smile' as any, browUp: 1 }]]);
+    beats(t, F, [[0, { eyes: 'ring', mouth: 'O', browUp: 2 }], [2.0, { eyes: 'ring', mouth: 'teeth', browUp: 1.8 }], [2.45, { eyes: 'squeeze', mouth: 'O', brow: 0.3 }], [land + 0.08, { eyes: 'ring', mouth: 'wobble', browUp: 2, brow: 0 }], [land + 0.5, { eyes: 'happy', mouth: 'o', browUp: 1.2 }], [4.6, { eyes: 'happy', mouth: 'smile' as any, browUp: 1 }]]);
     return n;
   }
   if (i === 5) {
-    // the only one who is in no hurry
-    const s = along(STROLL, t);
-    n.at = s.at;
-    stride(P, s, k, { gait: 'walk', eye, arms: [0, 1] });
+    // the only one who is in no hurry: he comes along behind them and stays
+    const w = along(STROLL, t);
+    n.at = w.at;
+    stride(P, w, k, { gait: 'walk', eye, arms: [0, 1] });
     n.pose = P = acts(P, t, [
       [-1, { bendR: 1, handR: [-0.2, 1.66] }],
-      [1.5, { handR: [-0.06, 2.3], head: { tilt: 0.1, dy: 0.02 } }, 0.16],
-      [2.0, { handR: [-0.24, 1.68], head: { tilt: -0.05 } }, 0.16],
-      [4.95, { handR: [-0.95, 2.7], yaw: 0.3, head: { tilt: 0.1 } }, 0.2],
+      [4.62, { handR: [-0.06, 2.32], head: { tilt: 0.1, dy: 0.02 } }, 0.1],
+      [5.08, { handR: [-0.3, 1.72], yaw: 0, head: { tilt: 0 } }, 0.12],
+      [5.24, { yaw: -0.75, head: { tilt: -0.05 } }, 0.1],
+      [5.5, { yaw: 0.75, head: { tilt: 0.05 } }, 0.1],
     ]);
-    if (t > 1.5 && t < 2.1) n.over = 'R';
-    beats(t, F, [[0, { eyes: 'lid', mouth: 'line', look: [0.4, 0] }], [1.5, { eyes: 'happy', mouth: 'o', browUp: 1 }], [2.0, { eyes: 'lid', mouth: 'smirk', look: [0.4, 0], browUp: 0.5 }], [4.95, { eyes: 'happy', mouth: 'smirk', browUp: 1.2 }]]);
+    if (t > 4.6 && t < 5.12) n.over = 'R';
+    beats(t, F, [[0, { eyes: 'lid', mouth: 'line', look: [0.4, 0] }], [4.62, { eyes: 'happy', mouth: 'o', browUp: 1 }], [5.1, { eyes: 'open', mouth: 'line', look: [0, 0], browUp: 0.4 }], [5.24, { eyes: 'open', mouth: 'o', look: [-0.8, 0], browUp: 1.3 }], [5.5, { eyes: 'lid', mouth: 'smirk', look: [0.6, 0], browUp: 0.8 }]]);
     return n;
   }
   if (i === 6) {
-    n.at = aboard('mizwala', t, [0.3, 0.6]);
+    n.at = aboard('mizwala', t, [0.56, 0.4]);
     n.pose = P = acts({ ...P, yaw: -0.5, handR: [-1.0, 2.5], handL: [0.55, 1.5] }, t, [
       [0.35, { handR: [-0.35, 2.15], lean: 0.08 }, 0.12],
       [0.7, { handR: [-1.05, 2.5], lean: -0.1 }, 0.12],

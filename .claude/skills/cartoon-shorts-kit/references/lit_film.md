@@ -74,6 +74,7 @@ More things `scene.json` knows, all optional:
 | `walls: [{x: [a, b], y: [a, b], z: [a, b]}]` | round every boarded wall, a few cm thick: threads of light in its joints are taken off. **Give every closed room its walls** |
 | `later: [{x, y, z, flat: "z"}]` | round marks that come one after another (scratches, tally marks on a wall): the light does not show those not made yet; `flat` is the axis the wall faces |
 | `set.keys: [[at], [aim], radius, angle, [r, g, b]]` | soft lamps nobody sees, for faces |
+| `portrait` | light for the faces in a dark scene, as a film crew sets it: `level` (how bright a figure gets at least: 0.8, or `[[second, level], …]` when the camera goes from a dark room to a fire), `key` (warm, from the side `from`), `fill` (cool, from `against`). Who already stands in good light gets none, so nobody glares. `from` is right, up, towards the camera: choose the side of a lamp that is in the picture |
 | `planar`, `water` | a level water surface mirrored exactly |
 | `sea: true`, `swell`, `deep` | the water is open sea at the height `water`: waves from 0.2 to 14 m that move with the time, reflections broken by them. `swell` 1 is a quiet harbour, `deep` the colour of the depth |
 | `shafts: {amount, box}` | visible beams of light, only inside the box |

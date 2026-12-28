@@ -4,6 +4,7 @@ import { Builder, M, lin, n2, prep, rnd } from '../../engine/kit.js';
 import { Timber, woods } from '../../parts/timber.js';
 import { terrain } from '../../parts/winter.js';
 import { boat } from './boat.js';
+import { isle, wake } from './isle.js';
 import { BOATS, LEVEL, PIER, QUAY } from './places.js';
 import { barrel, deliver, drift, house, lamp, stuffs, tarred } from './town.js';
 import { ORANGE } from './mark.js';
@@ -21,8 +22,8 @@ export async function harbour(s, add, o) {
   // the sea and its floor
   const water = M({ color: lin(0.02, 0.024, 0.03), roughness: 0.02, ior: 1.33, clearcoat: 1, clearcoatRoughness: 0 });
   water.name = 'water';
-  add(prep(new THREE.PlaneGeometry(500, 400).rotateX(-PI / 2).translate(0, LEVEL, QUAY + 200)), water);
-  add(prep(new THREE.PlaneGeometry(900, 700).rotateX(-PI / 2).translate(0, LEVEL - 3, QUAY + 349)), M({ color: lin(0.006, 0.012, 0.02), roughness: 1 }));
+  add(prep(new THREE.PlaneGeometry(3000, 3000).rotateX(-PI / 2).translate(0, LEVEL, 0)), water);
+  add(prep(new THREE.PlaneGeometry(3000, 3000).rotateX(-PI / 2).translate(0, LEVEL - 9, 0)), M({ color: lin(0.006, 0.012, 0.02), roughness: 1 }));
   // the quay: concrete with a row of blocks along its edge
   const top = (x, z) => 0.012 * n2(x * 0.8, z * 0.8) + 0.004 * n2(x * 7, z * 7);
   add(tarred(terrain([-13.3, 13.3], [3.9, QUAY - 0.7], 0.07, top)), m.asphalt);
@@ -72,5 +73,17 @@ export async function harbour(s, add, o) {
     front: [[1.7, 0.3, 1.9, 2.4, 'door', '#efe9dc'], win(-1.6, 1.4, 'on')], left: [win(-1.6, 1.4), win(1.5, 1.4, 'on')] });
   deliver(s, B);
   T.done(add);
-  for (const b of BOATS) boat(s, m, { ...b });
+  const built = {};
+  for (const b of BOATS) if (!b.like) built[b.ride] = boat(s, m, b);
+  for (const b of BOATS) {
+    if (b.like) {
+      const g = built[b.like].clone();
+      g.userData.ride = b.ride;
+      g.position.set(...b.at.slice(0, 3));
+      g.rotation.set(...b.at.slice(3));
+      s.add(g);
+    }
+    wake(s, 'wake_' + b.ride);
+  }
+  isle(s, add, m, [[-19, -26], [-20, -41], [19.5, -24], [20, -39], [-31, -36], [32, -33], [-13, -58], [14, -57], [-13.6, 7.4], [11.6, 7.6]]);
 }

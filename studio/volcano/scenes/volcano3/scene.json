@@ -3,6 +3,7 @@
   "sky": "night",
   "skylight": 1.5,
   "exposure": 1.0,
+  "portrait": { "level": 0.8, "key": [1.5, 1.12, 0.78], "fill": [0.3, 0.45, 0.95], "from": [0.75, 0.5, 0.75] },
   "warm": 1,
   "haze": { "from": 60, "depth": 1500, "colour": [0.1, 0.14, 0.3] },
   "still": {
@@ -11,7 +12,7 @@
   },
   "film": { "w": 1080, "h": 1920, "fps": 30, "seconds": 5.7, "shutter": 0.4 },
   "light": { "w": 864, "h": 1536, "samples": 8, "textures": 1280, "points": true, "plates": 16, "steady": false },
-  "set": { "place": "harbour", "level": -1.25, "sea": true, "swell": 1, "keys": [
+  "set": { "place": "harbour", "level": -1.25, "sea": true, "swell": 1, "deep": [0.008, 0.028, 0.05], "keys": [
     [[-3.3, 6.0, 12.6], [-3.3, 0, 12.6], 0.12, 62, [95, 58, 26]],
     [[5.1, 6.0, 12.6], [5.1, 0, 12.6], 0.12, 62, [95, 58, 26]],
     [[-1.95, 6.0, -12.6], [-1.95, 0, -12.6], 0.12, 62, [95, 58, 26]],
