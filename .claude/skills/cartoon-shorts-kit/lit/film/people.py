@@ -81,6 +81,8 @@ class Person:
         n = image.shape[0]
         self.k, self.low, self.before = actor['k'], actor['y0'], actor.get('before', 0)
         self.alpha = cv2.multiply(image[..., 3], 1 / 255.0, dtype=cv2.CV_32F)
+        if actor.get('layers') and not actor.get('glow'):
+            self.alpha = np.minimum(1, self.alpha * 1.03)  # twelve thin layers add up to a little less than solid, and a headlamp behind him would shine through
         at, right, front = stand(actor, eye, jump)
         self.at, self.right, self.front = (q.astype(np.float32) for q in (at, right, front))
         self.glow = actor.get('glow', 0)
