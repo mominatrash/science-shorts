@@ -3,6 +3,7 @@ import * as acting from '@scene/acting';
 import conf from '@scene/scene.json';
 import { CAST } from '@scene/actors';
 import { frame, paint, scaleOf } from '../people/card.js';
+import { LIGHT } from '../people/draw';
 import '../people/sheet.js';
 
 const { act, FPS, LEN } = acting,
@@ -76,5 +77,58 @@ window.sheet = (ts, n = 220) => {
       c.restore();
     }),
   );
+  return png(o);
+};
+
+/**
+ * Everybody's head, large. For each person two rows: turned from one side to the other, then as it is in the take, at the moments
+ * where he is turned most, bent most, and in between. A head must be a full round in every one of them, its face whole.
+ */
+window.heads = (n = 230) => {
+  const all = CAST.map((a, i) => [a, i]).filter(([a]) => !a.w.thing),
+    across = 9,
+    o = document.createElement('canvas'),
+    c = o.getContext('2d');
+  o.width = across * n;
+  o.height = all.length * 2 * n;
+  c.fillStyle = '#7f9fb4';
+  c.fillRect(0, 0, o.width, o.height);
+  const put = (a, now, x, y, says) => {
+    LIGHT.heads = [];
+    const im = paint(a, now, 1100),
+      m = LIGHT.heads.pop();
+    LIGHT.heads = undefined;
+    const wide = 1.75 * Math.hypot(m.a, m.b); // a head is 1 wide, hair and hat stand over it
+    c.save();
+    c.beginPath();
+    c.rect(x * n, y * n, n, n);
+    c.clip();
+    if (a.flip) {
+      c.translate((2 * x + 1) * n, 0);
+      c.scale(-1, 1);
+    }
+    c.drawImage(im, m.e - wide / 2, m.f - wide * 0.56, wide, wide, x * n, y * n, n, n);
+    c.restore();
+    c.fillStyle = '#fff';
+    c.font = '15px sans-serif';
+    c.fillText(says, x * n + 6, y * n + 18);
+  };
+  all.forEach(([a, i], r) => {
+    const at = Array.from({ length: frames }, (_, f) => [f, act(i, f / FPS)]).filter(([, q]) => (q.at ?? a.p)[1] > -10),
+      by = (g) => [...at].sort((p, q) => g(q[1]) - g(p[1]))[0]?.[0],
+      yaw = (q) => q.pose.yaw ?? 0,
+      tilt = (q) => q.pose.lean + (q.pose.head?.tilt ?? 0),
+      even = [0.08, 0.3, 0.5, 0.7, 0.92].map((u) => at[Math.floor(u * at.length)]?.[0]),
+      picks = [...new Set([by(yaw), by((q) => -yaw(q)), by(tilt), by((q) => -tilt(q)), ...even])].filter((f) => f !== undefined).sort((p, q) => p - q);
+    for (let x = 0; x < across; x++) {
+      const now = act(i, (picks[0] ?? 0) / FPS),
+        turn = -1 + (2 * x) / (across - 1);
+      put({ ...a, flip: false }, { ...now, over: undefined, squeeze: undefined, pose: { ...now.pose, yaw: turn, lean: 0, head: { tilt: 0 } }, face: { ...now.face, look: [turn * 0.5, 0], eyes: x % 2 ? 'ring' : 'open' } }, x, r * 2, `${i}  ${turn}`);
+    }
+    picks.forEach((f, x) => {
+      const now = act(i, f / FPS);
+      put({ ...a, flip: now.flip ?? !!a.flip }, now, x, r * 2 + 1, (f / FPS).toFixed(2) + ' s');
+    });
+  });
   return png(o);
 };

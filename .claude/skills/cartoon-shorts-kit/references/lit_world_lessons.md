@@ -146,6 +146,26 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 - Hands that lead (a lantern, the ringing clock) are on the side he runs to; who is pulled along hangs on the other one.
 - One who walks against the stream of those who flee is the clearest contrast there is.
 
+### Camera moves that put the viewer into the event
+
+One of these per take, two at most, each on a word that carries it. Between them the camera calms down: a zoom counts only after something wider.
+
+- **Run with him** (`FEEL.tread`): the picture drops at every footfall and leans from foot to foot. Take the second of a footfall and the length of a step from `node film/pace.mjs <scene>`, or the shake fights the legs. Size 0.03 is felt, 0.06 shakes.
+- **Feet, then face**: beside the feet for 0.4 s, lens 55 to 60, something under them that answers (`splash` in the volcano takes, on the exact footfall), then up in 0.2 s into his face, lens 50 to 54, and stay with it for 0.3 s. Keep the eye 0.3 m above the ground: with the tread and the hand it dips, and below the ground the picture goes black.
+- **Snap into the eyes**: thrown back 3 or 4 frames before, then 4 frames in, on the frame when his face changes. Aim at one face: between two people both are cut off.
+- **Vertigo** (`vertigo(key, second, lens)` with `FEEL.hold`): the eye goes back while the lens gets long; they keep their size and what stands behind them swells. It needs something big behind them and 0.4 s.
+- **Down at the ground** as something runs towards us along it. Whatever is drawn on the ground must reach nearer than the lower edge of the picture.
+- After every change of the camera run `clash` again: hands that hold each other and all that is staged from the eye move with it.
+
+### Heads and faces whole, from every side
+
+- Before any take is shown: `node film.mjs heads --scene x`, and look at every head. The first row of each person turns him from side to side, the second shows him at the moments of the take where he is turned or bent most.
+- A head is a full round from every side. With the face gone over to one side, the other side is the back of his head: hair, never an empty white cheek. `firm: true` gives that (`nape`, the beard and the hairline go round with the face).
+- Eyes, mouth and moustache stay on the skin: not on the beard, not over the edge.
+- A sweat drop sits on the forehead; when that is out of sight the drops fly off behind him.
+- A cap that flies off uncovers hair on both sides.
+- In a close-up aim at the face, so that neither chin nor eyes are cut while the camera rests on it.
+
 ### Acting
 - **From pose to pose, never a loop.** `acts(P, t, [[second, pose, how long], …])` in people/play.ts: into a strong pose in 2 to 5 frames, hold it for 7 to 14, on to the next. The hands follow a frame after the body, the head after them. Whoever only sways and blinks reads as a machine.
 - A fright is one frame: round eyes, open mouth, arms and cap up (`hat.up`), then he comes down and trembles (`shiver`). Before it he sinks for two frames.

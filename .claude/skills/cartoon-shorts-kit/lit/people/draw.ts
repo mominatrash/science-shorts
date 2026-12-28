@@ -11,14 +11,14 @@ export type P2 = [number, number];
 export const INK = '#2b1a24';
 export const LIMB = '#231922';
 /** the side the light comes from in the drawing: -1 left, +1 right */
-export const LIGHT = { sun: -1 };
+export const LIGHT: { sun: number; heads?: DOMMatrix[] } = { sun: -1 }; // heads: when it is a list, every head drawn says where it stands on the canvas
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export type Eyes = 'lid' | 'open' | 'ring' | 'happy' | 'squeeze' | 'side';
 export type Mouth = 'line' | 'smirk' | 'smile' | 'grin' | 'laugh' | 'o' | 'O' | 'wobble' | 'chew' | 'teeth' | 'yum';
 export type Face = {
-  turn?: number; // set by the figure's yaw: the hairline slides round the head
+  turn?: number; // set by the yaw of a `firm` figure: hair, beard and hairline slide round the head, the back of it comes into view
   eyes: Eyes;
   mouth: Mouth;
   brow?: number;
@@ -392,7 +392,8 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
   c.translate(nk[0] + (h.dx ?? 0), nk[1] - (h.dy ?? 0));
   c.rotate(ta);
   c.translate(0, -0.43);
-  drawHead(c, w.look, yaw ? { ...f, dx: (f.dx ?? 0.06) * (1 - Math.abs(yaw)) + (w.firm ? 0.2 : 0.17) * yaw, turn: w.firm ? yaw : 0 } : f, p.hat);
+  if (LIGHT.heads) LIGHT.heads.push(c.getTransform());
+  drawHead(c, w.look, yaw || w.firm ? { ...f, dx: (f.dx ?? 0.06) * (1 - Math.abs(yaw)) + (w.firm ? 0.2 : 0.17) * yaw, turn: w.firm ? yaw : undefined } : f, p.hat);
   c.restore();
   c.restore();
 }

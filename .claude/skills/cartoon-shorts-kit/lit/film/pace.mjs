@@ -40,12 +40,12 @@ export async function pace(scene) {
         was = [...n.at];
       }
       const gaps = down.slice(1).map((t, j) => (t - down[j]) * 30).filter((g) => g < 30).sort((p, q) => p - q);
-      if (gaps.length) out.push({ who: i, frames: gaps[gaps.length >> 1], steps: down.length, metres: way });
+      if (gaps.length) out.push({ who: i, frames: gaps[gaps.length >> 1], first: down[0], metres: way });
     });
     return out;
   } finally {
     fs.unlinkSync(file);
   }
 }
-export const report = (rows) => rows.map((r) => `  person ${r.who}: ${r.frames.toFixed(1)} frames to a step${r.frames < QUICK ? '  <- too quick: he covers too much ground, shorten his way or give him more time' : ''}`).join('\n');
+export const report = (rows) => rows.map((r) => `  person ${r.who}: ${r.frames.toFixed(1)} frames to a step (${(r.frames / 30).toFixed(3)} s), one foot comes down at ${r.first.toFixed(3)} s${r.frames < QUICK ? '  <- too quick: he covers too much ground, shorten his way or give him more time' : ''}`).join('\n');
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) for (const scene of process.argv.slice(2)) console.log(scene + '\n' + report(await pace(scene)));

@@ -2,7 +2,7 @@
 import type { Pose } from '../../people/draw';
 import type { Actor } from '../../people/effects';
 import { BOY, FIREMAN, FRIEND, GRANDPA, MOTHER, RUNNER, WALKER } from '../volcano/cast';
-import { cloud, crumbs, curtain } from '../volcano/effects';
+import { cloud, crumbs, curtain, splash } from '../volcano/effects';
 import { alarm, mug } from '../volcano/props';
 
 const pose: Pose = { hip: [0, 1.28], lean: 0.02, handR: [-0.46, 1.14], handL: [0.46, 1.14], bendR: 1, bendL: -1, footR: [-0.2, 0], footL: [0.2, 0], kneeR: -0.4, kneeL: -0.6, head: { tilt: 0 } },
@@ -19,4 +19,5 @@ export const CAST: Actor[] = [
   { w: cloud, p: [0, 7.2, -78], s: 48, glow: 1.0, ...on },
   { w: curtain, p: [0, 7.35, -71], s: 42, glow: 2.4, ...on },
   { w: crumbs, p: [0, 0, -7.5], s: 3.4, glow: 1.6, ...on },
+  { w: splash, p: [-0.1, 0, -5.85], ...on },
 ];

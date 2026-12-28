@@ -154,7 +154,7 @@ Between stops, decide with the references and keep going.
 
 ## Before you hand over: all of it, every time
 1. `quality_floor.py`: PASS. `film_flaws.py`: PASS, and every sudden change looked at.
-2. `film.mjs clash` for every scene: nothing runs into anything, no foot in the floor.
+2. `film.mjs clash` for every scene: nothing runs into anything, no foot in the floor. `film.mjs heads`: every head and face whole, from every side.
 3. Eight neighbouring pictures of every walk, run, hand-over, blow and fall: feet go forward, nothing vanishes, things fall like things.
 4. A contact sheet of the whole film: no scene rushed, faces in the light of their place, no line of light on a closed wall.
 5. Text: spelling, digits, one word at a time, the cover does not tell the idea.

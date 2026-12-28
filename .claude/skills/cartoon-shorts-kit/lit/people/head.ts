@@ -136,6 +136,7 @@ function features(c: C2, f: Face, k: Look) {
     ey = (ring ? 0.012 : 0.0) + (f.dy ?? 0);
   c.save();
   c.translate(dx, 0);
+  c.scale(1 - 0.13 * Math.abs(f.turn ?? 0), 1); // a face seen from the side is narrower, and stays on the head
   if (f.blush)
     for (const s of [-1, 1])
       soft(c, 0.016, () => {
@@ -1204,14 +1205,16 @@ function cap(c: C2, k: Look, dir: number, sun: number, dx = 0, flop: P2 = FLOP, 
     const P = () => {
       c.moveTo(...pts[0]);
       pts.forEach((p) => c.lineTo(...p));
-      if (low(1)) c.quadraticCurveTo(0.47, 0.13 + low(1) * 0.6, 0.4, 0.14 + low(1));
-      c.lineTo(S(0.462, 0.112)[0], 0.112 + low(1));
+      if (low(1)) {
+        c.quadraticCurveTo(0.47, 0.13 + low(1) * 0.6, 0.4, 0.14 + low(1));
+        c.quadraticCurveTo(S(0.52, 0)[0], 0.17 + low(1) * 0.75, S(0.462, 0.112)[0], 0.112 + low(1) * 0.3); // a point before the ear, and round it down to the nape
+      } else c.lineTo(S(0.462, 0.112)[0], 0.112);
       c.bezierCurveTo(...Q(0.47, -0.02, 0.43, -0.115), ...S(0.33, -0.165));
       c.quadraticCurveTo(...S(0.12, -0.245), ...S(-0.1, -0.228));
       c.bezierCurveTo(...Q(-0.27, -0.215, -0.4, -0.15), ...S(-0.438, -0.055));
-      c.quadraticCurveTo(...S(-0.462, 0.02), S(-0.458, 0.104)[0], 0.104 + low(-1));
+      c.quadraticCurveTo(...S(-0.462, 0.02), S(-0.458, 0.104)[0], 0.104 + low(-1) * 0.3);
       if (low(-1)) {
-        c.lineTo(-0.4, 0.14 + low(-1));
+        c.quadraticCurveTo(S(-0.52, 0)[0], 0.17 + low(-1) * 0.75, -0.4, 0.14 + low(-1));
         c.quadraticCurveTo(-0.47, 0.13 + low(-1) * 0.6, ...pts[0]);
       }
     };
@@ -1350,7 +1353,33 @@ function lock(c: C2, H: Hair, sd: number, back: number) {
   );
 }
 /** a beard follows the jaw from ear to ear and leaves the mouth free */
-function beard(c: C2, H: Hair, kind: 'short' | 'full' | 'long', sd: number, dir: number) {
+/** the hair at the back of a turned head: from under the cap down to the nape; its edge towards the face ends in a point before the ear. b: the side of the back */
+function nape(c: C2, H: Hair, sd: number, b: number, q: number) {
+  const P = () => {
+    for (let i = 0; i <= 20; i++) {
+      const a = (-34 + (i / 20) * (46 + 22 * q)) * (Math.PI / 180),
+        A = b > 0 ? a : Math.PI - a,
+        r = rad(A, sd) + 0.013;
+      c.lineTo(Math.cos(A) * r, Math.sin(A) * r);
+    }
+    const x = b * (0.4 - 0.27 * q),
+      y = 0.05 + 0.06 * q;
+    c.quadraticCurveTo(x + b * (0.03 + 0.12 * q), 0.13 + 0.12 * q, x, y);
+    c.quadraticCurveTo(x + b * 0.035, -0.08, x - b * 0.01, -0.25);
+  };
+  shape(c, P, lg(c, 0, -0.2, 0, 0.3, [[0, H.col], [0.5, H.col], [1, H.dark]]), 0.028, LINE);
+  if (q > 0.2)
+    clipTo(c, P, () => {
+      for (let i = 0; i < 4; i++) {
+        const x = b * (0.44 - (0.075 * i + 0.02) * q);
+        brush(c, [x, -0.24], [x + b * 0.03, -0.08], [x + b * 0.01, 0.1 + 0.04 * (3 - i)], 0.012, i % 2 ? H.dark : H.hi, 0.2);
+      }
+    });
+}
+function beard(c: C2, H: Hair, kind: 'short' | 'full' | 'long', sd: number, dir: number, turn = 0) {
+  // the opening for the face goes round with it; behind it more beard comes into view
+  const S = (x: number) => (x * turn < 0 ? x + 0.25 * turn : Math.max(-0.468, Math.min(0.468, x + 0.05 * turn))),
+    mid = 0.03 * dir + 0.13 * turn;
   const drop = { short: 0.0, full: 0.075, long: 0.27 }[kind],
     inner = { short: 0.4, full: 0.37, long: 0.37 }[kind];
   const P = () => {
@@ -1362,9 +1391,9 @@ function beard(c: C2, H: Hair, kind: 'short' | 'full' | 'long', sd: number, dir:
         low = Math.pow(Math.sin(Math.PI * u), 2.4);
       c.lineTo(Math.cos(a) * r, Math.sin(a) * r + drop * low + (kind === 'short' ? 0 : 0.012 * (i % 2)));
     }
-    c.lineTo(-0.425, 0.0);
-    c.bezierCurveTo(-0.4, 0.16, -0.3, inner - 0.04, 0.03 * dir, inner);
-    c.bezierCurveTo(0.3, inner - 0.04, 0.4, 0.16, 0.425, 0.0);
+    c.lineTo(S(-0.425), 0.0);
+    c.bezierCurveTo(S(-0.4), 0.16, S(-0.3), inner - 0.04, mid, inner);
+    c.bezierCurveTo(S(0.3), inner - 0.04, S(0.4), 0.16, S(0.425), 0.0);
   };
   shape(
     c,
@@ -1420,8 +1449,16 @@ export function drawHead(c: C2, k: Look, f: Face, hat: Hat) {
   rim(0.012, 0.03, 'rgba(224,208,234,0.75)', 0, -0.014); // the soft lilac turn all round
   rim(0.0, 0.044, 'rgba(208,190,228,0.98)', 0.068 * sun, -0.046); // deeper away from the sun and under the chin
   c.restore();
-  if (k.hair && !/^(bun|crop|ghutra|hijab)$/.test(k.cap ?? '') && !hat?.gone) lock(c, k.hair, sd, -dir);
-  if (k.beard && k.hair) beard(c, k.hair, k.beard, sd, dir);
+  const q = Math.abs(f.turn ?? 0),
+    back = q ? -Math.sign(f.turn!) : -dir;
+  if (k.hair && !/^(crop|ghutra|hijab)$/.test(k.cap ?? '') && !hat?.gone) {
+    if (f.turn === undefined) k.cap !== 'bun' && lock(c, k.hair, sd, back);
+    else {
+      if (k.cap !== 'bun' || q > 0.12) nape(c, k.hair, sd, back, q);
+      if ((hat?.up ?? 0) > 0.1) nape(c, k.hair, sd, -back, 0); // without his cap he has hair on both sides
+    }
+  }
+  if (k.beard && k.hair) beard(c, k.hair, k.beard, sd, dir, f.turn);
   features(c, f, k);
   if (!hat?.gone) {
     c.save();
@@ -1431,5 +1468,8 @@ export function drawHead(c: C2, k: Look, f: Face, hat: Hat) {
     c.restore();
   }
   c.restore();
-  if (f.sweat) drop(c, 0.335, -0.115 + 0.1 * (f.sweat % 1), 0.056);
+  if (f.sweat && q > 0.25) {
+    // his forehead is on the far side: the drops fly off behind him
+    for (const [x, y, r] of [[0.63, -0.2, 0.05], [0.74, -0.04, 0.034]]) drop(c, back * (x + 0.1 * (f.sweat % 1)), y, r);
+  } else if (f.sweat) drop(c, 0.335, -0.115 + 0.1 * (f.sweat % 1), 0.056);
 }

@@ -47,6 +47,6 @@ export async function street(s, add, o) {
   barrel(B, m, 3.95, 0.1, -10.2, '#2d5f8f');
   barrel(B, m, 3.98, 0.1, -10.9, '#b8452f');
   if (o.room) await room(add, B, m);
-  if (o.engine) fireEngine(B, [1.05, -0.02, -13.2], -0.06);
+  if (o.engine) fireEngine(B, [1.42, -0.02, -13.2], -0.06);
   deliver(s, B);
 }

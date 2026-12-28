@@ -13,6 +13,7 @@ import { FEEL, KEYS, KICKS } from './camera.mjs';
 export const FPS = 30,
   LEN = 2.55;
 const BURNS = 2.6; // so long the hill has been burning when the take begins
+const STEP = 0.892; // his foot comes down in the puddle (film/pace.mjs)
 const PATH = flight(KEYS as any, LEN + 0.1, FPS, { kicks: KICKS, ...FEEL }),
   eyeAt = (t: number) => {
     const f = Math.max(0, Math.min(PATH.length - 1.001, t * FPS)),
@@ -26,7 +27,7 @@ const ground = (x: number) => (Math.abs(x) > 2.45 ? 0.1 : -0.045 * (x / 2.4) ** 
 const run = (via: Run['via'], a = -1, b = 2.6): Run => ({ a, b, via, go: 0.05, halt: 0.05 }); // some 3.6 m in a second: a step takes eight frames
 const WAYS: (Way | Run | null)[] = [
   run([[-0.9, 0, -13.1], [-0.2, 0, -8.7], [-0.1, 0, -4.2], [-0.35, 0, 0.2]]),
-  run([[-0.9, 0, -14.5], [-0.1, 0, -10.1], [0.15, 0, -5.6], [-0.15, 0, -1.3]]),
+  run([[-1.55, 0, -14.1], [-1.3, 0, -9.7], [0.02, 0, -5.4], [-0.15, 0, -1.1]]),
   null,
   [[-1, -1.2, 0, -1.7], [3, -1.25, 0, -5.6]], // the only one who walks up the street, towards the fire
   null,
@@ -49,6 +50,7 @@ export function act(i: number, t: number): Now {
     P = n.pose,
     w = WAYS[i],
     eye = eyeAt(t);
+  if (i === 10) return { ...n, s: t - STEP, way: -0.7 };
   if (i >= 7) return { ...n, s: t + BURNS, t: t + BURNS };
   if (w) {
     const s = along(w, t);

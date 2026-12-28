@@ -21,6 +21,7 @@ All in `lit/`. Setup once per work folder, then the rest in this order:
 | `node film.mjs people` | `work/people.png`: every character in the kit | seconds |
 | `node film.mjs still` | `work/still/still.png`, 2160x3840: **the user approves this picture before anything moves** | 10-15 min |
 | `node film.mjs acting` | `work/acting.png`: every person at 16 moments | seconds |
+| `node film.mjs heads` | `work/heads.png`: every head large, turned from side to side and as it is in the take | seconds |
 | `node film.mjs clash` | **who runs into what**: feet under the floor, a person inside a thing or another person, the camera through somebody | 1 min |
 | `node film.mjs draft` | `work/film/draft/`: every 15th frame in plain light, to judge camera and staging | 3 min |
 | `node film.mjs film --frames 0,45,100-110` | only these pictures in the final light: **look at three to ten before the whole film** | 10 min |

@@ -5,8 +5,11 @@
  * tension 0.55 slows down at every key: in fast, settle, creep, on. 1 runs through them at an even pace, which soon looks lifeless.
  * human: the shake of one who carries the camera on his shoulder: 0 none, 1 a film shot from the hand, 2 he runs with it.
  * hand: how much a hand that holds it is felt. A scene sets both with  export const FEEL = { tension: 0.6, human: 1 };
+ * tread: he runs beside somebody: [[from, to, second of a footfall, seconds a step takes, size]]; the picture drops at every
+ * footfall and leans to the other side; size 0.03 is felt, 0.06 shakes. Take the numbers from  node film/pace.mjs <scene>.
+ * hold: [[from, to]]: between two keys made with vertigo() whoever he looks at keeps his size while the world behind him swells.
  */
-export function flight(keys, seconds, fps, { kicks = [], hand = 1, tension = 0.55, human = 0 } = {}) {
+export function flight(keys, seconds, fps, { kicks = [], hand = 1, tension = 0.55, human = 0, tread = [], hold = [] } = {}) {
   const T = keys.map((k) => k[0]),
     V = keys.map(([, eye, look, fov, roll]) => [...eye, ...look, fov, roll]),
     n = T.length;
@@ -38,6 +41,24 @@ export function flight(keys, seconds, fps, { kicks = [], hand = 1, tension = 0.5
       v[4] += e * 0.8 * Math.sin(q * 55 + 0.5);
       v[7] += 1.3 * Math.exp(-q * 7) * Math.sin(q * 48);
     }
+    for (const [from, to] of hold) {
+      if (t <= from || t >= to) continue;
+      const k = keys.find((q) => q[0] === from),
+        size = Math.hypot(...k[1].map((x, j) => x - k[2][j])) * Math.tan((k[3] * Math.PI) / 360),
+        d = [0, 1, 2].map((j) => v[j] - v[j + 3]),
+        m = size / Math.tan((v[6] * Math.PI) / 360) / Math.hypot(...d);
+      for (let j = 0; j < 3; j++) v[j] = v[j + 3] + d[j] * m;
+    }
+    for (const [from, to, first, beat, size] of tread) {
+      const soft = (q) => Math.min(1, Math.max(0, q / 0.12)),
+        on = size * soft(t - from) * soft(to - t);
+      if (on <= 0) continue;
+      const q = (t - first) / beat,
+        up = Math.abs(Math.sin(Math.PI * q)) - 0.62; // it falls hard and rises softly, like a head
+      v[1] += on * up;
+      v[4] += on * 0.55 * up;
+      v[7] += on * 45 * Math.sin(Math.PI * q);
+    }
     // a hand holds it
     v[0] += hand * 0.012 * Math.sin(t * 2 * Math.PI * 0.37);
     v[1] += hand * 0.008 * Math.sin(t * 2 * Math.PI * 0.61 + 1);
@@ -59,6 +80,12 @@ export function flight(keys, seconds, fps, { kicks = [], hand = 1, tension = 0.5
   };
   return Array.from({ length: Math.round(fps * seconds) }, (_, f) => at(f / fps));
 }
+
+/** a key that shows whoever `key` looks at just as large through another lens: the eye goes back (or nearer) by what the lens takes away */
+export const vertigo = ([, eye, look, fov], second, lens, roll = 0) => {
+  const m = Math.tan((fov * Math.PI) / 360) / Math.tan((lens * Math.PI) / 360);
+  return [second, eye.map((x, i) => look[i] + (x - look[i]) * m), look, lens, roll];
+};
 
 /** how fast the picture moves, in percent of its width per second; and how much of the film is as good as still */
 export function pace(cams, fps) {

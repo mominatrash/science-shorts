@@ -6,6 +6,7 @@
  *   node film.mjs new --scene mine  a scene of your own: a copy of the harbour in scenes/mine, to change;
  *                                  with --from camp a copy of the night camp: for rooms, nights and people who walk
  *   node film.mjs acting           a sheet of everybody's acting, in seconds
+ *   node film.mjs heads            every head large: turned from side to side, and as it is in the take
  *   node film.mjs draft            the camera and the staging in plain light: every 15th frame, a few minutes
  *   node film.mjs clash            what runs through what: people, things, camera (look at it before any final light)
  *   node film.mjs film             the film: camera, people, light, frames, sound, video, check
@@ -25,7 +26,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
-import { about, draw, people, sheet } from './film/actors.mjs';
+import { about, draw, heads, people, sheet } from './film/actors.mjs';
 import { pace as stepPace, report } from './film/pace.mjs';
 import { flight, pace } from './film/camera.mjs';
 import { plates, points, raster, still } from './film/trace.mjs';
@@ -142,6 +143,12 @@ const steps = {
     const feet = await stepPace(scene);
     if (feet.length) say('steps:\n' + report(feet));
     say('done: ' + at('acting.png'));
+  },
+
+  async heads() {
+    await bundle();
+    await heads(work, at('heads.png'));
+    say('done: ' + at('heads.png'));
   },
 
   async draft() {

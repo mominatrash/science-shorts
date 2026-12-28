@@ -201,7 +201,7 @@ export const rift: Who = {
     if (s <= 0) return;
     const deep = (p: number[]) => (p[0] - eye[0]) * view[0] + (p[2] - eye[2]) * view[1],
       put = (p: number[]): [number, number, number] => {
-        const k = deep(at) / Math.max(0.3, deep(p)),
+        const k = deep(at) / Math.max(0.1, deep(p)),
           q = [0, 1, 2].map((i) => eye[i] + (p[i] - eye[i]) * k - at[i]);
         return [(-q[0] * view[1] + q[2] * view[0]) / unit, -q[1] / unit, k / unit];
       };
@@ -223,7 +223,7 @@ export const rift: Who = {
       const M: { x: number; y: number; ax: number; ay: number; w: number; l: number; r: number }[] = [];
       for (let i = 0; i < q.length; i++) {
         const within = (j: number) => q[j] && deep(q[j]) >= near && deep(q[j]) <= far;
-        if (!within(i) && !((within(i - 1) || within(i + 1)) && deep(q[i]) > 0.3)) continue; // what lies behind somebody and what lies before him are cards of their own
+        if (!within(i) && !((within(i - 1) || within(i + 1)) && deep(q[i]) > 0.1)) continue; // what lies behind somebody and what lies before him are cards of their own
         const a = put(q[Math.max(0, i - 1)]),
           b = put(q[Math.min(q.length - 1, i + 1)]),
           [x, y, m] = put(q[i]),
@@ -301,6 +301,61 @@ export const rift: Who = {
         c.strokeStyle = heat(0.42, 0.9);
         c.stroke();
       }
+    }
+    c.restore();
+  },
+};
+
+/** a foot comes down in a puddle; now.s = seconds since then. The water stands up like a crown, breaks into drops, and they fall back */
+export const splash: Who = {
+  look: { seed: 1 },
+  body: () => {},
+  plain: true,
+  thing: (c: C2, { s = -1, way = 0 }: any) => {
+    if (s < 0 || s > 0.55) return;
+    s = Math.max(s, 0.035); // it has already left the ground on its first frame
+    const G = 9.81 * 2, // figure units: one is half a metre
+      fade = 1 - soft(0.4, 0.55, s);
+    c.save();
+    c.lineJoin = 'round';
+    // rings that run outward on the water
+    for (const k of [0, 0.09]) {
+      const r = 0.2 + 2.6 * Math.max(0, s - k);
+      c.beginPath();
+      c.ellipse(0, -0.01, r, r * 0.16, 0, 0, 7);
+      c.lineWidth = 0.03;
+      c.strokeStyle = `rgba(214,232,250,${0.7 * fade * (1 - s / 0.55)})`;
+      c.stroke();
+    }
+    // tongues of the crown, then drops; `way`: he runs on, so more of it flies to that side
+    for (let i = 0; i < 60; i++) {
+      const q = h1(i * 3.7),
+        w = h1(i * 9.1 + 2),
+        side = (i / 59 - 0.5) * 2,
+        vx = side * (1.5 + 2.6 * q) + way * 1.1,
+        vy = (2.6 + 4.4 * w) * (1 - 0.45 * Math.abs(side)),
+        x = side * 0.24 + vx * s,
+        y = vy * s - (G / 2) * s * s,
+        r = (0.012 + 0.032 * h1(i * 5.3) ** 2) * (1 - 0.6 * s);
+      if (y < -0.01) continue;
+      const vyNow = vy - G * s,
+        a = Math.atan2(-vyNow, vx),
+        long = 1 + 0.16 * Math.hypot(vx, vyNow);
+      c.save();
+      c.translate(x, -y);
+      c.rotate(a);
+      c.beginPath();
+      c.ellipse(0, 0, r * long, r, 0, 0, 7);
+      c.fillStyle = `rgba(196,222,246,${0.95 * fade})`;
+      c.fill();
+      c.lineWidth = 0.007;
+      c.strokeStyle = `rgba(24,30,54,${0.85 * fade})`;
+      c.stroke();
+      c.beginPath();
+      c.arc(r * 0.3, -r * 0.35, r * 0.32, 0, 7);
+      c.fillStyle = `rgba(255,255,255,${fade})`;
+      c.fill();
+      c.restore();
     }
     c.restore();
   },

@@ -63,7 +63,7 @@ export function act(i: number, t: number): Now {
       deep = [0, 1].map((j) => { const q = spot(j, t).at; return (q[0] - eye[0]) * view[0] + (q[2] - eye[2]) * view[1]; }),
       [first, last] = [Math.min(...deep), Math.max(...deep)],
       far = i === 5 ? last + 0.5 : i === 6 ? first + Math.min(0.25, 0.5 * (last - first) + 0.04) : 0.26,
-      [from, to] = i === 5 ? [last + 0.55, 1e3] : i === 6 ? [first + 0.3, last + 0.55] : [0.3, first + 0.3],
+      [from, to] = i === 5 ? [last + 0.55, 1e3] : i === 6 ? [first + 0.3, last + 0.55] : [0.12, first + 0.3],
       foot = i === 7 ? eye[1] - 0.6 : 3.4;
     return { ...n, at: [eye[0] + view[0] * far, foot, eye[2] + view[1] * far], s, front: [-view[0], -view[1]], eye, view, unit: 0.5 * a.s!, lines: SPLITS, near: from, far: to };
   }

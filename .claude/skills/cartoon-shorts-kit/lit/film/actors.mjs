@@ -28,6 +28,13 @@ export async function sheet(work, times, to) {
   await s.close();
 }
 
+/** every head of the take, from all sides */
+export async function heads(work, to) {
+  const s = await stage(work);
+  fs.writeFileSync(to, Buffer.from(await s.page.evaluate(() => window.heads()), 'base64'));
+  await s.close();
+}
+
 /** every character of the kit */
 export async function people(work, to) {
   const s = await stage(work);
