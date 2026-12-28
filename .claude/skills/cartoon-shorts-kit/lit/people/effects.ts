@@ -148,6 +148,7 @@ export type Actor = {
   p: V3;
   s?: number;
   glow?: number; // gives its own light: how bright; nothing in the scene lights it or gets a shadow of it
+  flat?: boolean; // lies on the ground (a crack, a puddle's rim): the camera's motion blurs it as it blurs the ground
   dim?: number;
   flip?: boolean;
   pose: Pose;

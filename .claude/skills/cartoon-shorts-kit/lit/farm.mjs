@@ -49,9 +49,9 @@ async function bundle() {
 await bundle();
 const steps = {
   async plan() {
-    const { KEYS, KICKS } = await import(pathToFileURL(path.join(KIT, 'scenes', scene, 'camera.mjs')).href),
+    const { KEYS, KICKS, FEEL } = await import(pathToFileURL(path.join(KIT, 'scenes', scene, 'camera.mjs')).href),
       { fps, seconds } = read('scene.json').film,
-      cams = flight(KEYS, seconds, fps, { kicks: KICKS }),
+      cams = flight(KEYS, seconds, fps, { kicks: KICKS, ...FEEL }),
       people = await about(work),
       p = pace(cams, fps);
     if (people.frames !== cams.length) throw new Error(`acting.ts makes ${people.frames} frames, scene.json ${cams.length}`);

@@ -1,17 +1,20 @@
 /** Runs in the browser: draws the scene's people, frame by frame, from their acting. */
 import * as acting from '@scene/acting';
+import conf from '@scene/scene.json';
 import { CAST } from '@scene/actors';
 import { frame, paint, scaleOf } from '../people/card.js';
 import '../people/sheet.js';
 
 const { act, FPS, LEN } = acting,
-  frames = Math.round(FPS * LEN);
+  frames = Math.round(FPS * LEN),
+  SHUTTER = conf.film.shutter ?? 0, // the part of a frame's time that the shutter is open: 0.5 is a film camera's, 0 keeps all sharp
+  MOMENTS = 12;
 
 /** what the compositor must know about the people */
 window.about = () => ({
   fps: FPS,
   frames,
-  actors: CAST.map((a) => ({ p: a.p, k: scaleOf(a), flip: !!a.flip, dim: a.dim ?? 1, glow: a.glow ?? 0, thing: !!a.w.thing, y0: frame(a).y0 })),
+  actors: CAST.map((a) => ({ p: a.p, k: scaleOf(a), flip: !!a.flip, dim: a.dim ?? 1, glow: a.glow ?? 0, thing: !!a.w.thing, flat: !!a.flat, y0: frame(a).y0 })),
   // light that moves or flickers, frame by frame: [x, y, z, red, green, blue]
   glows: acting.glows ? Array.from({ length: frames }, (_, f) => acting.glows(f / FPS)) : null,
   lift: Array.from({ length: frames }, (_, f) => CAST.map((_, i) => act(i, f / FPS).lift)),
@@ -26,9 +29,32 @@ window.about = () => ({
   ),
 });
 const png = (cv) => cv.toDataURL('image/png').slice(22);
-window.drawing = (i, f, size) => {
-  const n = act(i, f / FPS);
-  return png(paint({ ...CAST[i], flip: n.flip ?? CAST[i].flip }, n, size));
+window.drawing = (i, f, size, eye) => {
+  const n = act(i, f / FPS),
+    a = { ...CAST[i], flip: n.flip ?? CAST[i].flip };
+  if (!SHUTTER || a.flat) return png(paint(a, n, size));
+  // Motion blur: the drawing is the mean of what he does while the shutter is open. Each moment stands where he is at that
+  // moment, so the foot on the ground stays sharp while the rest of him moves past it.
+  const o = new OffscreenCanvas(size, size),
+    c = o.getContext('2d', { colorType: 'float16' }), // twelve thin layers in 8 bits would leave bands
+    k = scaleOf(a),
+    at = n.at ?? a.p,
+    front = n.front ? [n.front[0], 0, n.front[1]] : [eye[0] - at[0], 0, eye[2] - at[2]],
+    long = Math.hypot(...front) * (a.flip ? -1 : 1);
+  c.globalCompositeOperation = 'lighter';
+  c.globalAlpha = 1 / MOMENTS;
+  for (let j = 0; j < MOMENTS; j++) {
+    const m = act(i, Math.max(0, f + SHUTTER * ((j + 0.5) / MOMENTS - 0.5)) / FPS),
+      go = (m.at ?? a.p).map((v, e) => (v - at[e]) / k);
+    if (Math.hypot(...go) > 2) go.fill(0); // he comes or leaves at this frame
+    const right = (go[0] * front[2] - go[2] * front[0]) / long,
+      up = go[1] + (m.lift ?? 0) - (n.lift ?? 0);
+    c.drawImage(paint(a, m, size), (right / 3.6) * size, (-up / (4.2 - frame(a).y0)) * size);
+  }
+  const last = document.createElement('canvas');
+  last.width = last.height = size;
+  last.getContext('2d').drawImage(o, 0, 0);
+  return png(last);
 };
 /** everybody at the times ts, one row per person: the acting at a glance */
 window.sheet = (ts, n = 220) => {

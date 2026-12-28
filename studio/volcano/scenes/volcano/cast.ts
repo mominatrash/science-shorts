@@ -50,10 +50,6 @@ export const MOTHER: Who = {
     '#d9606a',
     '#6f1f2c',
   ),
-  skirt: (c) => {
-    skirt('#fff3f5', '#f6d3da', '#c893a2')(c);
-    for (const y of [0.88, 0.99]) brush(c, [-0.55, y], [0, y + 0.13], [0.55, y], 0.022, '#f29bb0', 0.9);
-  },
 };
 /** her boy */
 export const BOY: Who = {

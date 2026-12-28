@@ -71,7 +71,7 @@ export const curtain: Who = {
     for (let v = 0; v < VENTS; v++) {
       const u0 = (v + 0.2 + 0.6 * h1(v * 3.1)) / VENTS,
         slant = (h1(v * 5.3) - 0.5) * 0.12,
-        big = 0.55 + 0.6 * h1(v * 7.7);
+        big = 0.62 + 0.5 * h1(v * 7.7);
       if (Math.abs(u0 - 0.46) > 0.54 * open) continue;
       for (let i = 0; i < EACH; i++) {
         const id = v * 1000 + i,
@@ -86,7 +86,7 @@ export const curtain: Who = {
           life = (2 * vy) / G,
           a = s - born;
         if (a > life) continue;
-        const [x0, y0] = crackAt(u0 + ((h1(id + 1.9) - 0.5) * 0.35) / VENTS),
+        const [x0, y0] = crackAt(u0 + ((h1(id + 1.9) - 0.5) * (0.35 + 0.95 * far)) / VENTS),
           vx = slant * vy + (h1(id + n * 3.3 + 5) - 0.5) * (0.05 + 0.2 * far) + 0.012 * a,
           at = (q: number): [number, number] => [x0 + vx * q, -y0 - (vy * q - (G / 2) * q * q)],
           cool = Math.max(0.05, 1.02 - 0.7 * (a / life) - 0.22 * far - 0.15 * h1(id + 9)),
@@ -108,7 +108,7 @@ export const curtain: Who = {
     // the white-hot foot of the fountains
     for (let v = 0; v < VENTS * 2; v++) {
       const u = (v + 0.5) / VENTS / 2,
-        h = tall(u, s) * (0.3 + 0.1 * Math.sin(s * 9 + v * 2.4));
+        h = Math.min(0.24 * Math.max(0, s - 0.35), tall(u, s) * (0.3 + 0.1 * Math.sin(s * 9 + v * 2.4))); // not higher than the first clots have got
       if (h < 0.03 || Math.abs(u - 0.46) > 0.54 * open) continue;
       const [x, y] = crackAt(u),
         g = c.createLinearGradient(0, -y, 0, -y - h);

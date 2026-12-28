@@ -128,9 +128,31 @@ export const along = (w: Way | Run, t: number): Stride => {
 export const GAITS = {
   walk: { reach: 0.56, duty: 0.6, high: 0.2, lean: 0.07, arm: 0.5, tall: 0.1 },
   sneak: { reach: 0.44, duty: 0.64, high: 0.42, lean: 0.17, arm: 0, tall: 0 },
-  run: { reach: 0.74, duty: 0.38, high: 0.5, lean: 0.26, arm: 1, tall: 0.05 },
+  /** drawn in three quarters even when he comes towards us; the free foot kicks up behind, passes under him folded, reaches out */
+  run: { reach: 0.7, duty: 0.34, high: 0.5, lean: 0.24, arm: 1, tall: 0.03 },
   /** flat out: few long steps, high knees; needs `eye`, and its feet stay on their spot of the floor when he comes towards us */
   sprint: { reach: 0.8, duty: 0.3, high: 0.6, lean: 0.24, arm: 1, tall: 0.06 },
+};
+/** the free foot of a runner: [part of the flight, forward, up, pitch], forward from -1 (where it leaves the ground) to 1 (where it lands) */
+const KICK = [
+  [0, -1, 0, 0.75],
+  [0.16, -1.12, 0.34, 1.15],
+  [0.36, -0.72, 0.68, 1.0],
+  [0.58, 0.12, 0.6, 0.35],
+  [0.78, 0.92, 0.42, -0.1],
+  [0.92, 1.16, 0.15, -0.35],
+  [1, 1, 0, -0.3],
+];
+const curve = (K: number[][], q: number, j: number) => {
+  let i = 0;
+  while (i < K.length - 2 && q >= K[i + 1][0]) i++;
+  const m = (a: number) => {
+      const [p, r] = [K[Math.max(0, a - 1)], K[Math.min(K.length - 1, a + 1)]];
+      return (r[j] - p[j]) / (r[0] - p[0]);
+    },
+    h = K[i + 1][0] - K[i][0],
+    u = cl((q - K[i][0]) / h);
+  return (2 * u ** 3 - 3 * u * u + 1) * K[i][j] + (u ** 3 - 2 * u * u + u) * h * m(i) + (3 * u * u - 2 * u ** 3) * K[i + 1][j] + (u ** 3 - u * u) * h * m(i + 1);
 };
 /**
  * Puts a walking pose over P. The phase comes from the distance walked, so a standing foot stays where it stands. Seen from
@@ -154,7 +176,7 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
   const side = (s.dir[0] * f[1] - s.dir[1] * f[0]) * (flip ? -1 : 1),
     toward = s.dir[0] * f[0] + s.dir[1] * f[1],
     go = side >= 0 ? 1 : -1,
-    sd = Math.max(Math.abs(side), 0.12),
+    sd = Math.max(Math.abs(side), gait === 'run' && toward > -0.2 ? 0.62 : 0.12),
     m = -(1 - g.duty) / g.duty;
   /** forward, up, pitch of a foot at the part u of its cycle */
   const foot = (u: number): [number, number, number] => {
@@ -163,8 +185,9 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
       const q = u / g.duty; // it stands: the heel comes down first, at the end it leaves first
       return [A * (1 - 2 * q), 0, -0.3 * (1 - ramp(q, 0, 0.18)) + 0.6 * ramp(q, 0.66, 1)];
     }
-    const q = (u - g.duty) / (1 - g.duty),
-      e = q * q * (3 - 2 * q) + m * (q * q * q - 2 * q * q + q) + m * (q * q * q - q * q);
+    const q = (u - g.duty) / (1 - g.duty);
+    if (gait === 'run') return [A * curve(KICK, q, 1), Math.max(0, curve(KICK, q, 2)), curve(KICK, q, 3)];
+    const e = q * q * (3 - 2 * q) + m * (q * q * q - 2 * q * q + q) + m * (q * q * q - q * q);
     return [A * (2 * e - 1), g.high * Math.sin(Math.PI * q) * (1.35 - 0.7 * q), 0.6 + 0.35 * ramp(q, 0, 0.2) - 0.95 * ramp(q, 0.2, 0.6) - 0.3 * ramp(q, 0.7, 1)];
   };
   const x = P.hip[0],
@@ -185,7 +208,7 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
   P.kneeL = mix(P.kneeL ?? -1, knee, on);
   // the hip rides on the leg that stands: low when both feet are down, high when the other leg passes; a runner is highest in the air
   const beat = 4 * Math.PI,
-    bob = runs ? (deep ? 0.075 : 0.09) * Math.cos(beat * (phase - (deep ? 0.4 : 0.44))) - 0.06 + deep * A * Math.max(0, toward) : -((A * A) / 4.4) * (1 + Math.cos(beat * (phase - 0.03)));
+    bob = runs ? (deep ? 0.075 : 0.11) * Math.cos(beat * (phase - (deep ? 0.4 : 0.44))) - 0.06 + deep * A * Math.max(0, toward) : -((A * A) / 4.4) * (1 + Math.cos(beat * (phase - 0.03)));
   P.hip = [x, P.hip[1] + on * (bob + g.tall)];
   P.lean += on * go * g.lean * (0.3 + 0.7 * sd);
   const [armR, armL] = typeof arms === 'number' ? [arms, arms] : arms; // one hand may be busy: [right, left]
@@ -198,8 +221,8 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
       // ribs, the forearm keeps its angle; seen from the front all of this lies one behind the other
       for (const [side, own, ph, k] of [['R', -1, phase + 0.5, armR], ['L', 1, phase, armL]] as const) {
         if (k <= 0) continue;
-        const upper = 0.62 * Math.cos(2 * Math.PI * (ph + 0.02)) - 0.12,
-          fore = upper + 1.55 - 0.18 * Math.cos(2 * Math.PI * (ph + 0.02)),
+        const upper = 0.82 * Math.cos(2 * Math.PI * (ph + 0.02)) - 0.2,
+          fore = upper + 1.6 - 0.12 * Math.cos(2 * Math.PI * (ph + 0.02)),
           e: P2 = [go * sd * 0.56 * Math.sin(upper) + own * (1 - sd) * 0.19, -0.56 * Math.cos(upper)],
           h: P2 = [e[0] + go * sd * 0.5 * Math.sin(fore) - own * (1 - sd) * 0.13, e[1] - 0.5 * Math.cos(fore) - (1 - sd) * 0.05];
         P[`hand${side}`] = mix2(P[`hand${side}`], [x + out(own) + P.lean * 0.8 + h[0], top + h[1]], on * k);

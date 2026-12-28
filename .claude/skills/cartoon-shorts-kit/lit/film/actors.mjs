@@ -42,6 +42,7 @@ export async function draw(work, ids = null, hands = Math.min(4, os.cpus().lengt
   fs.mkdirSync(dir, { recursive: true });
   const wanted = ids && new Set(ids),
     { place } = JSON.parse(fs.readFileSync(path.join(work, 'film/actors.json'), 'utf8')),
+    cams = JSON.parse(fs.readFileSync(path.join(work, 'film/cams.json'), 'utf8')),
     away = (i, f) => place[f]?.[i]?.[0][1] < -10; // he is not in this part of the scene
   const todo = sizes
     .flatMap((row, f) => (!wanted || wanted.has(f) ? row.map((n, i) => [i, f, n]) : []))
@@ -51,7 +52,7 @@ export async function draw(work, ids = null, hands = Math.min(4, os.cpus().lengt
       const s = await stage(work);
       for (let e; (e = todo.shift());) {
         const to = `${dir}/${e[0]}_${e[1]}.png`;
-        fs.writeFileSync(to + '.part', Buffer.from(await s.page.evaluate((e) => window.drawing(...e), e), 'base64'));
+        fs.writeFileSync(to + '.part', Buffer.from(await s.page.evaluate((e) => window.drawing(...e), [...e, cams[e[1]].eye]), 'base64'));
         fs.renameSync(to + '.part', to);
       }
       await s.close();

@@ -133,6 +133,15 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 - Things obey weight: falling takes `fallTime(height)`; what is thrown flies in an arc; what is hit moves after the blow, not before.
 - People and rooms have one scale: a door is 1.15-1.25 times as tall as a person, a cell 2 to 3 m wide.
 
+### Camera and motion blur
+- **One take, one long soft move.** Clock, sleeper, window, street and fire in one flight of seven seconds was fast and still not cinematic: the eye never arrived. The same story in three takes, each with a single slow move and a soft dissolve between them, feels like a film. Moving always does not mean moving fast.
+- `export const FEEL = { tension: 1, hand: 0.5 };` in camera.mjs lets the camera run through its keys at an even pace. Without it the path slows down at every key, which is right for many views in one take and looks like pulsing in one long move.
+- A pull back from something close grows by the same share every second (`volcano1/camera.mjs`), or it jumps at the start and crawls at the end.
+- With people who run: go before them, a little slower than they are. They come closer all the time and their faces stay in the picture. A camera at the roadside loses them after a second.
+- A runner straight towards the camera shows no legs: `gait: 'run'` is drawn in three quarters. Lead his way a little across the picture as well.
+- `"shutter": 0.5` in scene.json (`film`) gives real motion blur: the camera's over the world, by depth (`film/blur.py`), and each person's own, in his drawing (`film/actors.js`). The foot on the ground stays sharp. 0 or nothing: all sharp. What lies flat on the ground (a crack) takes `flat: true` in actors.ts.
+- In `glows()` and `act()` take the camera's place between two pictures too, not the nearest one, or cards that follow the camera jump inside the blur.
+
 ### Story in pictures
 - Nearly every sentence gets its own picture, and most of the pictures come from one running shot: the camera travels to the next thing. Cut only when place or time changes.
 - Leave out a scene whose only purpose is a word. Give the last scenes the same time as the first; two short ones at the end feel rushed.

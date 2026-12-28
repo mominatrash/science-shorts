@@ -34,7 +34,7 @@ Measure **one frame of every place** and the lead's face in one of them; one lin
 |---|---|
 | Vertical field of view | base **87.7°**; fisheye 100-113°; tight 74°; never < 70°. three.js `PerspectiveCamera.fov` is already vertical |
 | Depth of field | none |
-| Motion blur | none |
+| Motion blur | none in the measured style; `film.shutter` turns it on when the owner wants it |
 | Grain | none |
 | Camera height | 0.6-0.75 × the character's height |
 

@@ -84,6 +84,7 @@ class Person:
         at, right, front = stand(actor, eye, jump)
         self.at, self.right, self.front = (q.astype(np.float32) for q in (at, right, front))
         self.glow = actor.get('glow', 0)
+        self.flat = actor.get('flat')  # lies on the ground, whatever stands behind it moves with it
         self.airy = self.glow or actor.get('thing')  # drops, snow, steam, fire: they throw no shade
         if self.glow:  # fire: its own light, whatever stands round it
             self.rgb = cv2.LUT(image[..., 2::-1], LINEAR) * self.glow
@@ -189,7 +190,7 @@ class Person:
             total += facing * hit * (t > 0.004)
         return total / all_
 
-    def draw(self, picture, cam, d, distance, gain):
+    def draw(self, picture, cam, d, distance, gain, blur=None):
         """puts the card into the picture, behind whatever is nearer"""
         h, w = picture.shape[:2]
         corners = [(LEFT, TOP), (RIGHT, TOP), (RIGHT, self.low), (LEFT, self.low)]
@@ -216,9 +217,14 @@ class Person:
         if m < s:
             card = cv2.resize(card, (m, m), interpolation=cv2.INTER_AREA)
         square = np.array([[-0.5, -0.5], [m - 0.5, -0.5], [m - 0.5, m - 0.5], [-0.5, m - 0.5]], np.float32)
-        r = cv2.warpPerspective(card, cv2.getPerspectiveTransform(square, u.astype(np.float32)), (w, h), flags=cv2.INTER_LINEAR)
+        ways = [u] if blur is None or self.flat else blur.card(np.array(world), u, w, h)
+        r = sum(cv2.warpPerspective(card, cv2.getPerspectiveTransform(square, q.astype(np.float32)), (w, h), flags=cv2.INTER_LINEAR) for q in ways) / len(ways)
+        if blur is not None and self.flat:
+            r = blur.world(r)
         t = ((self.at - eye_of(cam)) @ self.front) / (d @ self.front)
         front = cv2.GaussianBlur((t < distance + 0.012).astype(np.float32), (0, 0), 0.55)[..., None]
+        if blur is not None and front.min() < 1:
+            front = blur.world(front)
         return picture * (1 - r[..., 3:] * front) + r[..., :3] * gain * front
 
 

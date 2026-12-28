@@ -1,22 +1,15 @@
 /**
- * One take that never stops: the clock, over the sleeper, out of the window, low and fast up the empty street to the hill; it
- * opens; the fire throws the camera back over the fire engine and down in front of those who run.
- * [seconds, where it stands, what it looks at, field of view, roll]
+ * One slow pull back in a straight line: from the dial to the whole room, until the sleeper, the clock and, in the window, the
+ * town with its hill are in one picture. The distance grows by the same share every second: so the picture opens at an even pace.
  */
-export const KEYS = [
-  [0.0, [0.7, 3.64, 4.15], [0.762, 3.592, 3.82], 45, -7],
-  [0.42, [0.6, 3.72, 4.45], [0.7, 3.63, 3.8], 48, -3],
-  [1.05, [-0.22, 4.24, 4.95], [-0.3, 3.92, 3.7], 52, 5],
-  [1.5, [0.0, 4.56, 4.3], [0.05, 4.1, -3], 62, 1],
-  [1.95, [0.05, 4.4, 2.4], [0, 2.4, -14], 70, -1],
-  [2.4, [-0.9, 1.0, -6], [0.2, 1.7, -26], 80, 9],
-  [2.8, [0.9, 1.5, -22], [0, 5.2, -56], 82, -9],
-  [3.2, [0.3, 8.2, -42], [0, 7.4, -68], 70, -2],
-  [3.7, [0, 11.6, -46.5], [0, 6.6, -68.5], 66, 5],
-  [4.1, [0, 10.6, -42], [0, 13.5, -71], 72, -3],
-  [4.6, [-0.4, 6.6, -19], [0, 13, -71], 80, -6],
-  [5.1, [-0.7, 3.0, -4.4], [-0.3, 3.0, -20], 78, 3],
-  [5.7, [-0.9, 1.0, -0.1], [-0.6, 2.4, -12], 68, 7],
-  [6.7, [1.0, 1.15, 2.2], [-0.7, 2.0, -10], 58, -5],
-];
-export const KICKS = [3.34, 3.98];
+const [NEAR, FAR, LEN] = [0.44, 2.6, 2.9];
+export const KEYS = Array.from({ length: 9 }, (_, i) => {
+  const s = i / 8,
+    far = NEAR * (FAR / NEAR) ** (s * (1.16 - 0.16 * s)),
+    u = (far - NEAR) / (FAR - NEAR),
+    side = u ** 0.72, // towards the bed a little earlier than back, so that he is seen in time
+    mix = (a, b) => [a[0] + (b[0] - a[0]) * side, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+  return [s * LEN, mix([0.79, 3.63, 4.28], [0.17, 4.24, 6.42]), mix([0.763, 3.595, 3.84], [0.11, 4.0, 3.3]), 44 + 12 * s, -5 + 5 * s];
+});
+export const KICKS = [];
+export const FEEL = { tension: 1, hand: 0.4 };

@@ -17,6 +17,7 @@ import lamps as lamps_
 import light as light_
 import people as people_
 import sky
+from blur import Shutter
 from grade import grade
 from optics import eye_of, project, rays, read_raster, remap, sun_direction, to_linear, unit
 
@@ -30,6 +31,7 @@ class Film:
         s = self.conf['sun']
         self.sun = sun_direction(s['azimuth'], s['elevation'])
         self.ev = self.conf['exposure']
+        self.shutter = self.conf['film'].get('shutter', 0)
         sky.mood(self.conf)
         self.cams = self.read('cams.json')
         self.cast = self.read('actors.json')
@@ -78,11 +80,14 @@ class Film:
         x = (x * (1 - k) + k * to_linear(np.array(haze['colour']))) * np.where(cover > 0.3, 1, 0)[..., None]
         above = self.gulls(self.world.sky(d) * 2**self.ev, t, cam)
         x = x * cover[..., None] + above * (1 - cover)[..., None]
+        blur = Shutter(self.cams, f, self.shutter, cam, eye + d * np.where(cover > 0.3, dist, 1e3)[..., None], np.where(cover > 0.3, dist, 1e3)) if self.shutter else None
+        if blur:
+            x = blur.world(x)
         before = x.copy()
         solid = np.where(cover > 0.3, dist, 1e4).astype(np.float32)
         x = air.shafts(x, self.conf, self.folder, eye, d, solid, self.sun, t)
         for q in sorted(crowd, key=lambda q: -q.far(eye)):
-            x = q.draw(x, cam, d, solid, 2**self.ev)
+            x = q.draw(x, cam, d, solid, 2**self.ev, blur)
         x = self.lamps(x, t, cam, fov, dist)
         drawn = (np.abs(x - before).max(-1) > 1e-4).astype(np.float32)
         y = grade(x.astype(np.float32), drawn, warm=self.conf.get('warm', 0))

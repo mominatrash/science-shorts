@@ -70,9 +70,9 @@ async function bundle() {
 
 /** camera path and people, for every frame */
 async function plan() {
-  const { KEYS, KICKS } = await import(pathToFileURL(path.join(KIT, 'scenes', scene, 'camera.mjs')).href),
+  const { KEYS, KICKS, FEEL } = await import(pathToFileURL(path.join(KIT, 'scenes', scene, 'camera.mjs')).href),
     { fps, seconds } = read('scene.json').film,
-    cams = flight(KEYS, seconds, fps, { kicks: KICKS }),
+    cams = flight(KEYS, seconds, fps, { kicks: KICKS, ...FEEL }),
     people = await about(work),
     p = pace(cams, fps);
   if (people.frames !== cams.length || people.fps !== fps)

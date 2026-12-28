@@ -4,7 +4,7 @@ Purpose: the measured lens, framing, camera-move and transition numbers of the t
 
 ## 1. Lens and framing
 - **Rectilinear wide angle, camera close.** Vertical field of view base **87.7°**; fisheye 100-113° (1-3 shots, camera at 0.6-1.0 m, straight lines must not bend); tight 74°. Never below 70° unless chosen on purpose. In three.js the camera `fov` is already vertical: write it as is.
-- **Everything sharp:** no depth of field, no motion blur (`look_and_light.md` §3).
+- **Everything sharp:** no depth of field. Motion blur only where the owner wants it (`film.shutter`, `lit_world_lessons.md` §13); the measured style has none.
 - **Base shot:** camera at chest height, 0.6-0.75 × the character's height (≈ 0.9-1.1 m), tilted 0-15° down; ground fills 35-65 % of the frame with a story object in front.
 - **Face to camera** at 45 % of the height; no eyes or mouth inside the subtitle band (67-75 % of the height).
 - **Three scales per beat:** medium + full ≈ 47 % of the time, close-up 3-12 %, insert or object 25 %. Never 6 s with the same size and angle.

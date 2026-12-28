@@ -1,6 +1,10 @@
 /** The camera: a smooth curve through the keys of scenes/<scene>/camera.mjs, never fully at rest. */
 
-/** a key: [seconds, where it stands, what it looks at, field of view, roll] */
+/**
+ * a key: [seconds, where it stands, what it looks at, field of view, roll]
+ * tension 0.55 slows down at every key: many views in one take. 1 runs through them at an even pace: one long move.
+ * hand: how much a hand that holds it is felt. A scene sets both with  export const FEEL = { tension: 1, hand: 0.6 };
+ */
 export function flight(keys, seconds, fps, { kicks = [], hand = 1, tension = 0.55 } = {}) {
   const T = keys.map((k) => k[0]),
     V = keys.map(([, eye, look, fov, roll]) => [...eye, ...look, fov, roll]),

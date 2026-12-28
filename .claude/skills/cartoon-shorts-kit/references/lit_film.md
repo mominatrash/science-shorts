@@ -7,7 +7,7 @@ The harbour scene (`lit/scenes/harbour`, 8.4 s) is where every video starts. Cro
 - **Light worked out by path tracing**: one sun and one sky for street, objects and people; bounce light in the shade, soft contact shadows, real mirrors in lacquer and water.
 - **Built things, not pictures of things**: stones, shutters, boards, raised sign letters, lamps, trees, a ship on the horizon.
 - **People in the kit's drawing** (`lit_world_lessons.md` 1-4), lit by the place they stand in, their ink sharp at every distance.
-- **1080x1920 at 30 pictures a second**, no blur, no upscaling.
+- **1080x1920 at 30 pictures a second**, no upscaling. Motion blur is off unless `film.shutter` in scene.json says otherwise (0.5 = a film camera).
 - **Always moving**: the camera never rests, goes in on faces and pulls back; a new expression on every close-up; everybody busy.
 
 Not accepted as a final: a render in the older Remotion look (`examples/pirate_ship`), a preview blown up, or a film that looks worse than its own still.
@@ -102,6 +102,7 @@ Tracing every frame takes about 40 s a frame. But street, car and sun do not mov
 | `film/camera.mjs`, `film/actors.*` | the camera's path; drawing the people |
 | `film/compose.py` with `light.py`, `sky.py`, `people.py`, `optics.py`, `grade.py` | puts the frames together |
 | `film/still.py`, `film/sound.py` | develops the still; makes sounds from scratch |
+| `film/blur.py` | motion blur of a moving camera (`film.shutter`) |
 | `film/lamps.py`, `film/air.py` | light of flames and lamps on people; beams, haze, snow in the air |
 | `film/clash.mjs`, `film/steps.mjs` | who runs into what; the second of every footstep, for the sound (`node film/steps.mjs steps.json camp:0:4` = scene, its start in the film, its length) |
 | `people/moves.ts`, `play.ts`, `effects.ts` | walking, running, sitting; small acting helpers; irons, bowl, soup, drops, wind, splinters, fire, snow |
