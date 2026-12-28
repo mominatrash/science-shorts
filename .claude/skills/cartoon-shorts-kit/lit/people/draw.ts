@@ -54,7 +54,9 @@ export type Pose = {
   thigh?: number;
   hips?: number; // the legs begin this far to one side: who sits sideways
   shin?: number;
-  hat?: { up?: number; tilt?: number; gone?: boolean };
+  hat?: { up?: number; tilt?: number; gone?: boolean; flop?: P2 }; // flop: where the tips of ruffled hair are, seen from the middle of the head
+  /** loose cloth (scarf, cape): how far it blows to the right (< 0: left), how high it is lifted, and the phase of its waves */
+  wind?: [number, number, number];
   armsBack?: boolean; // the left arm goes behind the body
   /** which way he is turned: 0 to the viewer, 1 to the right, -1 to the left. Face, cap and buttons move over, shoulders and hips draw together */
   yaw?: number;
@@ -67,6 +69,11 @@ export type Who = {
   skirt?: (c: C2) => void;
   /** leather boots, see feet.ts; without them the plain foot */
   boots?: Boots;
+  /** legs that stand straight with a clear knee and never bow like rubber: set it for every new cast */
+  firm?: boolean;
+  /** loose cloth: `behind` is drawn before the figure (a cape), `wear` over its body (the ends of a scarf); w = pose.wind */
+  behind?: (c: C2, wind: [number, number, number]) => void;
+  wear?: (c: C2, wind: [number, number, number]) => void;
   /** not a person at all but a thing that moves: drawn round its foot point, y down; `now` is what act() returns */
   thing?: (c: C2, now: any) => void;
   plain?: boolean; // without the bright rim
@@ -287,7 +294,11 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
       to: P2 = [at[0], -at[1] - up],
       thigh = 0.72 + ((p.thigh ?? 0.3) - 0.72) * k,
       shin = 0.72 + ((p.shin ?? Math.max(0.3, Math.hypot(to[0] - hipJoint[0], to[1] - hipJoint[1]) - thigh + 0.05)) - 0.72) * k;
-    const tip = limb(c, hipJoint, to, thigh, shin, knee, LW, 0.7, bent);
+    // firm legs: who stands has a leg as long as the way to the floor, a little bent; only a folded leg shows its whole length
+    const way = Math.hypot(to[0] - hipJoint[0], to[1] - hipJoint[1]),
+      q = clamp((way - 0.6) / 0.5, 0, 1),
+      own = w.firm ? mix(0.72, Math.min(0.72, way * 0.514), (1 - k) * q * q * (3 - 2 * q)) : 0;
+    const tip = own ? limb(c, hipJoint, to, own + thigh - 0.72, own + shin - 0.72, knee, LW, 0.42, bent) : limb(c, hipJoint, to, thigh, shin, knee, LW, 0.7, bent);
     if (w.boots) boot(c, tip, bent.knee!, turn, pitch, w.boots);
     else foot(c, tip, turn, pitch, LW);
   };
@@ -317,7 +328,16 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
     c.fill();
     it.filter((e) => e.front).forEach(put);
   };
+  const cloth = (f?: Who['wear']) => {
+    if (!f) return;
+    c.save();
+    c.translate(...hip);
+    c.rotate(p.lean);
+    f(c, p.wind ?? [0, 0, 0]);
+    c.restore();
+  };
   c.save();
+  cloth(w.behind);
   if (far) arm(far);
   // legs
   const legs = () => {
@@ -360,6 +380,7 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
   c.restore();
   c.restore();
   if ((p.sits ?? 0) >= 0.5) legs();
+  cloth(w.wear);
   if (far !== 'L') arm('L');
   if (far !== 'R') arm('R');
   // head

@@ -2,10 +2,11 @@
 
 /**
  * a key: [seconds, where it stands, what it looks at, field of view, roll]
- * tension 0.55 slows down at every key: many views in one take. 1 runs through them at an even pace: one long move.
- * hand: how much a hand that holds it is felt. A scene sets both with  export const FEEL = { tension: 1, hand: 0.6 };
+ * tension 0.55 slows down at every key: in fast, settle, creep, on. 1 runs through them at an even pace, which soon looks lifeless.
+ * human: the shake of one who carries the camera on his shoulder: 0 none, 1 a film shot from the hand, 2 he runs with it.
+ * hand: how much a hand that holds it is felt. A scene sets both with  export const FEEL = { tension: 0.6, human: 1 };
  */
-export function flight(keys, seconds, fps, { kicks = [], hand = 1, tension = 0.55 } = {}) {
+export function flight(keys, seconds, fps, { kicks = [], hand = 1, tension = 0.55, human = 0 } = {}) {
   const T = keys.map((k) => k[0]),
     V = keys.map(([, eye, look, fov, roll]) => [...eye, ...look, fov, roll]),
     n = T.length;
@@ -40,6 +41,19 @@ export function flight(keys, seconds, fps, { kicks = [], hand = 1, tension = 0.5
     // a hand holds it
     v[0] += hand * 0.012 * Math.sin(t * 2 * Math.PI * 0.37);
     v[1] += hand * 0.008 * Math.sin(t * 2 * Math.PI * 0.61 + 1);
+    if (human) {
+      // slow drifts and a small quick tremor, in the direction he looks and in the horizon
+      const w = (a, b, c) => 0.6 * Math.sin(t * 2 * Math.PI * a + b) + 0.3 * Math.sin(t * 2 * Math.PI * a * 2.3 + c) + 0.1 * Math.sin(t * 2 * Math.PI * a * 5.1 + b + c),
+        far = Math.hypot(v[3] - v[0], v[4] - v[1], v[5] - v[2]),
+        deg = (human * far * Math.PI) / 180,
+        [dx, dz] = [v[3] - v[0], v[5] - v[2]],
+        l = Math.hypot(dx, dz) || 1,
+        aside = 0.55 * deg * w(0.9, 0.4, 2.1);
+      v[3] -= (dz / l) * aside;
+      v[5] += (dx / l) * aside;
+      v[4] += 0.65 * deg * w(1.2, 1.7, 0.6);
+      v[7] += 0.6 * human * w(0.7, 2.9, 1.3);
+    }
     const r = (x, d) => +x.toFixed(d);
     return { eye: v.slice(0, 3).map((x) => r(x, 5)), look: v.slice(3, 6).map((x) => r(x, 5)), fov: r(v[6], 4), roll: r(v[7], 4) };
   };

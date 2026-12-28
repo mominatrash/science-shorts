@@ -1,15 +1,15 @@
 /**
- * One slow pull back in a straight line: from the dial to the whole room, until the sleeper, the clock and, in the window, the
- * town with its hill are in one picture. The distance grows by the same share every second: so the picture opens at an even pace.
+ * The clock fills the picture, he snores behind it; a push over the clock to his face; over him to the window, a look at the
+ * sleeping town, and out through the window towards the hill. Every push ends in a slow creep.
  */
-const [NEAR, FAR, LEN] = [0.44, 2.6, 2.9];
-export const KEYS = Array.from({ length: 9 }, (_, i) => {
-  const s = i / 8,
-    far = NEAR * (FAR / NEAR) ** (s * (1.16 - 0.16 * s)),
-    u = (far - NEAR) / (FAR - NEAR),
-    side = u ** 0.72, // towards the bed a little earlier than back, so that he is seen in time
-    mix = (a, b) => [a[0] + (b[0] - a[0]) * side, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
-  return [s * LEN, mix([0.79, 3.63, 4.28], [0.17, 4.24, 6.42]), mix([0.763, 3.595, 3.84], [0.11, 4.0, 3.3]), 44 + 12 * s, -5 + 5 * s];
-});
+export const KEYS = [
+  [0.0, [1.0, 3.62, 4.86], [0.12, 3.74, 4.04], 80, -7],
+  [0.6, [0.92, 3.68, 4.86], [0.06, 3.77, 4.0], 77, -4],
+  [1.02, [-0.02, 3.98, 4.68], [-0.27, 3.88, 3.9], 76, 5],
+  [1.5, [-0.05, 3.97, 4.56], [-0.27, 3.9, 3.9], 74, 3],
+  [1.95, [0.06, 4.5, 4.05], [0.04, 4.3, 0], 84, -3],
+  [2.25, [0.05, 4.62, 3.7], [0.02, 4.4, -6], 85, -1],
+  [2.95, [0.2, 5.3, -15], [-1.2, 7.4, -46], 90, 7],
+];
 export const KICKS = [];
-export const FEEL = { tension: 1, hand: 0.4 };
+export const FEEL = { tension: 0.62, human: 0.7 };

@@ -5,7 +5,9 @@
  */
 import { brush, C2, drop, Face, lg, LIGHT, line, P2, shape } from './draw';
 export const LINE = '#211822';
-type Hat = { up?: number; tilt?: number; gone?: boolean } | undefined;
+type Hat = { up?: number; tilt?: number; gone?: boolean; flop?: P2 } | undefined;
+/** where the tips of ruffled hair are when nothing moves them, seen from the middle of the head */
+export const FLOP: P2 = [0.16, -0.74];
 export type Hair = { col: string; hi: string; dark: string };
 export type Look = {
   seed: number;
@@ -36,6 +38,7 @@ export type Look = {
   stubble?: boolean;
   beard?: 'short' | 'full' | 'long'; // in the colour of `hair`
   lash?: boolean;
+  ruffled?: boolean; // with cap 'crop': locks that stand up from sleep; pose.hat.flop moves their tips
 };
 
 const TAU = Math.PI * 2,
@@ -478,6 +481,7 @@ const anchor = (c: C2, x: number, y: number) => {
     '#6b3f0c',
   );
 };
+const mixed = (a: number, b: number) => a + (b - a) * 0.8;
 const clipTo = (c: C2, P: () => void, f: () => void) => {
   c.save();
   c.beginPath();
@@ -488,7 +492,7 @@ const clipTo = (c: C2, P: () => void, f: () => void) => {
   c.restore();
 };
 
-function cap(c: C2, k: Look, dir: number, sun: number, dx = 0) {
+function cap(c: C2, k: Look, dir: number, sun: number, dx = 0, flop: P2 = FLOP) {
   const sd = k.seed,
     [hi, col, dk] = k.capCol ?? ['#ff6a56', '#d8332c', '#97201f'],
     A = Math.PI,
@@ -1164,6 +1168,24 @@ function cap(c: C2, k: Look, dir: number, sun: number, dx = 0) {
       brush(c, a, m, b, 0.014, dk, 0.25);
   } else if (k.cap === 'crop' && k.hair) {
     // a helmet of hair cut in short facets, a parting, long scribbled strands
+    if (k.ruffled)
+      for (const [x, far, w, ph] of [[-0.3, 0.62, 0.1, -0.2], [0.3, 0.6, 0.1, 0.24], [-0.13, 0.92, 0.12, -0.12], [0.14, 0.86, 0.12, 0.14], [0.01, 1.08, 0.13, 0.02]]) {
+        const y = -0.36 - 0.1 * (1 - (x / 0.4) ** 2),
+          tip: P2 = [x + (flop[0] + ph) * far, y + (flop[1] + 0.42) * far + 0.1 * Math.abs(x)],
+          m: P2 = [x + (tip[0] - x) * 0.32, y + (tip[1] - y) * 0.72];
+        shape(
+          c,
+          () => {
+            c.moveTo(x - w, y + 0.1);
+            c.quadraticCurveTo(m[0] - w * 0.75, m[1], ...tip);
+            c.quadraticCurveTo(m[0] + w * 0.75, m[1] + 0.03, x + w, y + 0.1);
+          },
+          lg(c, x, y, tip[0], tip[1], [[0, k.hair.col], [1, k.hair.hi]]),
+          0.034,
+          LINE,
+        );
+        brush(c, [x, y], [m[0], m[1] + 0.02], [mixed(x, tip[0]), mixed(y, tip[1])], 0.014, k.hair.dark, 0.3);
+      }
     const H = k.hair,
       pts: P2[] = [],
       n = 17;
@@ -1393,7 +1415,7 @@ export function drawHead(c: C2, k: Look, f: Face, hat: Hat) {
     c.save();
     c.translate(0, -(hat?.up ?? 0) * 0.6);
     c.rotate((hat?.tilt ?? 0) * 0.6);
-    cap(c, k, k.cap === 'police' ? Math.max(-1, Math.min(1, (f.dx ?? 0.05) / 0.04)) : dir, sun, f.dx ?? 0); // the peak goes over with the face, it does not jump
+    cap(c, k, k.cap === 'police' ? Math.max(-1, Math.min(1, (f.dx ?? 0.05) / 0.04)) : dir, sun, f.dx ?? 0, hat?.flop); // the peak goes over with the face, it does not jump
     c.restore();
   }
   c.restore();

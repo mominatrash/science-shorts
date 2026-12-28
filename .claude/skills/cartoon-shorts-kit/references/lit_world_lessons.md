@@ -134,11 +134,25 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 - People and rooms have one scale: a door is 1.15-1.25 times as tall as a person, a cell 2 to 3 m wide.
 
 ### Camera and motion blur
-- **One take, one long soft move.** Clock, sleeper, window, street and fire in one flight of seven seconds was fast and still not cinematic: the eye never arrived. The same story in three takes, each with a single slow move and a soft dissolve between them, feels like a film. Moving always does not mean moving fast.
-- `export const FEEL = { tension: 1, hand: 0.5 };` in camera.mjs lets the camera run through its keys at an even pace. Without it the path slows down at every key, which is right for many views in one take and looks like pulsing in one long move.
-- A pull back from something close grows by the same share every second (`volcano1/camera.mjs`), or it jumps at the start and crawls at the end.
+- **Rhythm, not speed.** A camera that is fast all the time and one that glides slowly all the time fail in the same way: nothing is stressed. Measured in the reference channel: half of the time below 27 % of the width a second, but peaks of 100 to 150 % inside nearly every shot. So: rush in, settle, creep while a face or a gag is read, rush on.
+- One phase of a move lasts about 0.9 s (0.5 to 1.4) and flows into the next. A key where it arrives, a second key 0.3 to 0.5 s later only a few centimetres on: that is the creep. `FEEL = { tension: 0.6, human: 1 }` fits; `tension: 1` runs through the keys evenly and takes the life out of it.
+- Moves are compound: nearer, aside and a tilt of the horizon of 3 to 8 degrees together, the tilt changing sides from key to key. `human` adds the drift and tremor of a shoulder camera.
+- A wide lens near the people: `fov` 74 to 90 at 1.5 to 3 m, a little below their eyes. Under 70 only on purpose. Something large in the foreground, cut by the edge.
+- **Never a picture without a person who does something.** An empty room, street or hill is dead time. The first picture already shows someone in the middle of something.
+- Give each person his own second. Three gags at once cover one another; one who runs out of the picture and uncovers the next is a cut without a cut (`act()` ways that cross the camera's way).
+- A take leaves its last picture while still moving, and the next begins in motion; the dissolve lies on the move.
 - With people who run: go before them, a little slower than they are. They come closer all the time and their faces stay in the picture. A camera at the roadside loses them after a second.
-- A runner straight towards the camera shows no legs: `gait: 'run'` is drawn in three quarters. Lead his way a little across the picture as well.
+- A runner straight towards the camera shows no legs: `gait: 'run'` and `'flee'` are drawn in three quarters. Lead his way a little across the picture as well.
+
+### Acting
+- **From pose to pose, never a loop.** `acts(P, t, [[second, pose, how long], …])` in people/play.ts: into a strong pose in 2 to 5 frames, hold it for 7 to 14, on to the next. The hands follow a frame after the body, the head after them. Whoever only sways and blinks reads as a machine.
+- A fright is one frame: round eyes, open mouth, arms and cap up (`hat.up`), then he comes down and trembles (`shiver`). Before it he sinks for two frames.
+- Everybody has his own way of doing the same thing. In a flight one carries his ringing alarm clock, one pulls a boy who flies behind her like a kite, and one does not run at all and drinks his coffee: he is the joke. Nobody runs in step (`way + 0.67 * i`).
+- `gait: 'flee'` is the clearest run: upright, legs like scissors, the knee quickly in front. Arms up only when he panics.
+- **Legs like noodles** came from legs longer than the way to the floor: the rest became a bow. `firm: true` in a cast member (people/draw.ts) gives straight legs with one clear knee; set it for every new cast. Who stands with bent knees: `kneeR` > 0 and `kneeL` < 0, or his knees cross.
+- Loose cloth sells speed: `behind` (cape), `wear` (scarf) with `pose.wind`; ruffled hair with `hat.flop`.
+- No cap that belongs to a feast (a red pointed one reads as Santa Claus).
+- What lies on the ground and runs under people needs two cards, one behind them and one before them (`rift` with `span` in the volcano takes).
 - `"shutter": 0.5` in scene.json (`film`) gives real motion blur: the camera's over the world, by depth (`film/blur.py`), and each person's own, in his drawing (`film/actors.js`). The foot on the ground stays sharp. 0 or nothing: all sharp. What lies flat on the ground (a crack) takes `flat: true` in actors.ts.
 - In `glows()` and `act()` take the camera's place between two pictures too, not the nearest one, or cards that follow the camera jump inside the blur.
 

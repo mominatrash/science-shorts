@@ -1,7 +1,8 @@
 /** Small helpers an acting.ts needs all the time. Times are seconds. */
 import type { Face, Held, Pose } from './draw';
-import { sin, V3 } from './moves';
+import { blend, sin, V3 } from './moves';
 import type { Actor } from './effects';
+import { FLOP } from './head';
 
 export type Now = { pose: Pose; face: Face; held: Held[]; lift: number; over?: string; at?: V3; flip?: boolean; [k: string]: any };
 /** somewhere no camera looks */
@@ -26,4 +27,35 @@ export const sway = (P: Pose, t: number, hz: number, q: number, ph: number) => {
   const h = head(P);
   h.tilt += 1.3 * q * sin(t, hz, ph + 0.12);
   h.dy += 0.25 * q * sin(t, hz * 2, ph);
+};
+/** a beat of acting: [second, what changes in the pose, how many seconds it takes (0.13 = four frames)] */
+export type Beat = [number, Partial<Pose>, number?];
+/**
+ * Acting from pose to pose: he goes into each pose quickly and holds it until the next. The body leads, the arms follow a
+ * frame later, the head and the cap after them: that is what keeps a figure from moving like a machine.
+ */
+export const acts = (P: Pose, t: number, list: Beat[]): Pose => {
+  const at = (q: number) => {
+    let p = P;
+    for (const [a, to, d = 0.13] of list) {
+      if (q <= a) break;
+      const u = Math.min(1, (q - a) / d),
+        k = u * u * (3 - 2 * u),
+        [x, y] = [p.hat ?? {}, to.hat ?? p.hat ?? {}],
+        go = (m = 0, n = 0) => m + (n - m) * k;
+      p = {
+        ...blend(p, { ...p, ...to }, k),
+        hat: { up: go(x.up, y.up), tilt: go(x.tilt, y.tilt), gone: y.gone, flop: x.flop || y.flop ? [go((x.flop ?? FLOP)[0], (y.flop ?? FLOP)[0]), go((x.flop ?? FLOP)[1], (y.flop ?? FLOP)[1])] : undefined },
+      };
+    }
+    return p;
+  };
+  const arms = at(t - 0.034),
+    top = at(t - 0.05);
+  return { ...at(t), handR: arms.handR, handL: arms.handL, elbowR: arms.elbowR, elbowL: arms.elbowL, head: top.head, hat: at(t - 0.09).hat };
+};
+/** fear, cold, strain: he keeps his pose and trembles in it */
+export const shiver = (P: Pose, t: number, q = 0.014, ph = 0) => {
+  P.lean += q * sin(t, 11, ph);
+  head(P).dx += q * 0.8 * sin(t, 13, ph);
 };

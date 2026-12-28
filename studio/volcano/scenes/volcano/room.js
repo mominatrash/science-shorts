@@ -254,7 +254,7 @@ export async function room(add, B, m) {
   );
   // bedside table, lamp, clock, a glass of water, a book
   const tx = 0.86,
-    tz = zw + 0.42,
+    tz = zw + 1.05, // beside his chest: seen from the foot of the bed the clock stands before his face
     ty = y + 0.66;
   B.box(0.52, 0.035, 0.44, wood, tx, ty, tz, 0.012);
   B.box(0.46, 0.17, 0.38, wood, tx, ty - 0.1, tz, 0.012);
@@ -266,10 +266,10 @@ export async function room(add, B, m) {
   B.put(new THREE.LatheGeometry([[0.03, 0], [0.065, 0.05], [0.07, 0.1], [0.035, 0.17], [0.014, 0.2], [0.014, 0.27]].map((q) => new THREE.Vector2(...q)), 48), teal, [lx, ty + 0.04, lz]);
   B.put(new THREE.CylinderGeometry(0.085, 0.155, 0.2, 60, 1, true), shade, [lx, ty + 0.4, lz]);
   // the alarm clock
-  const cx = tx - 0.1,
-    cz = tz + 0.1,
+  const cx = tx - 0.17,
+    cz = tz + 0.12,
     cy = ty + 0.125;
-  B.at([cx, cy, cz], [-0.06, -0.12, 0], 1, () => {
+  B.at([cx, cy, cz], [-0.06, 0.3, 0], 1, () => {
     B.cyl(0.085, 0.055, teal, 0, 0, 0, [PI / 2, 0, 0], 72);
     B.put(new THREE.TorusGeometry(0.081, 0.008, 16, 72), brass, [0, 0, 0.029]);
     B.put(new THREE.CircleGeometry(0.077, 64), M({ map: face(), roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.05 }), [0, 0, 0.0295]);

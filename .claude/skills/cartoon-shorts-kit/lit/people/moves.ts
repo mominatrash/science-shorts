@@ -130,6 +130,8 @@ export const GAITS = {
   sneak: { reach: 0.44, duty: 0.64, high: 0.42, lean: 0.17, arm: 0, tall: 0 },
   /** drawn in three quarters even when he comes towards us; the free foot kicks up behind, passes under him folded, reaches out */
   run: { reach: 0.7, duty: 0.34, high: 0.5, lean: 0.24, arm: 1, tall: 0.03 },
+  /** he runs for his life: upright, the legs open and close like scissors; the clearest run to read, also when he comes towards us */
+  flee: { reach: 0.62, duty: 0.44, high: 0.44, lean: 0.06, arm: 1, tall: 0.06 },
   /** flat out: few long steps, high knees; needs `eye`, and its feet stay on their spot of the floor when he comes towards us */
   sprint: { reach: 0.8, duty: 0.3, high: 0.6, lean: 0.24, arm: 1, tall: 0.06 },
 };
@@ -141,6 +143,14 @@ const KICK = [
   [0.58, 0.12, 0.6, 0.35],
   [0.78, 0.92, 0.42, -0.1],
   [0.92, 1.16, 0.15, -0.35],
+  [1, 1, 0, -0.3],
+];
+/** the same for one who flees: the knee is quickly in front, so the legs hardly ever cross */
+const OPEN = [
+  [0, -1, 0, 0.75],
+  [0.18, -0.72, 0.3, 0.9],
+  [0.36, 0.3, 0.56, 0.4],
+  [0.66, 1.02, 0.4, 0],
   [1, 1, 0, -0.3],
 ];
 const curve = (K: number[][], q: number, j: number) => {
@@ -163,7 +173,7 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
   const on = ramp(s.speed, 0.1, 0.55);
   if (on <= 0) return P;
   const g = GAITS[gait],
-    runs = gait === 'run' || gait === 'sprint',
+    runs = gait === 'run' || gait === 'sprint' || gait === 'flee',
     A = g.reach,
     phase = s.way / ((2 * A * k) / g.duty);
   // the direction as the card shows it
@@ -176,7 +186,7 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
   const side = (s.dir[0] * f[1] - s.dir[1] * f[0]) * (flip ? -1 : 1),
     toward = s.dir[0] * f[0] + s.dir[1] * f[1],
     go = side >= 0 ? 1 : -1,
-    sd = Math.max(Math.abs(side), gait === 'run' && toward > -0.2 ? 0.62 : 0.12),
+    sd = Math.max(Math.abs(side), gait === 'flee' && toward > -0.2 ? 0.8 : gait === 'run' && toward > -0.2 ? 0.62 : 0.12),
     m = -(1 - g.duty) / g.duty;
   /** forward, up, pitch of a foot at the part u of its cycle */
   const foot = (u: number): [number, number, number] => {
@@ -187,6 +197,7 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
     }
     const q = (u - g.duty) / (1 - g.duty);
     if (gait === 'run') return [A * curve(KICK, q, 1), Math.max(0, curve(KICK, q, 2)), curve(KICK, q, 3)];
+    if (gait === 'flee') return [A * curve(OPEN, q, 1), Math.max(0, curve(OPEN, q, 2)), curve(OPEN, q, 3)];
     const e = q * q * (3 - 2 * q) + m * (q * q * q - 2 * q * q + q) + m * (q * q * q - q * q);
     return [A * (2 * e - 1), g.high * Math.sin(Math.PI * q) * (1.35 - 0.7 * q), 0.6 + 0.35 * ramp(q, 0, 0.2) - 0.95 * ramp(q, 0.2, 0.6) - 0.3 * ramp(q, 0.7, 1)];
   };

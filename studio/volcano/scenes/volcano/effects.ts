@@ -195,7 +195,7 @@ export const rift: Who = {
   look: { seed: 1 },
   body: () => {},
   plain: true,
-  thing: (c: C2, { s = -1, eye = [0, 0, 0], at = [0, 0, 0], unit = 1, lines = [] }: any) => {
+  thing: (c: C2, { s = -1, eye = [0, 0, 0], at = [0, 0, 0], unit = 1, lines = [], span = [-1e3, 1e3] }: any) => {
     if (s <= 0) return;
     const put = (p: number[]): [number, number, number] => {
       const k = (at[2] - eye[2]) / Math.min(-0.5, p[2] - eye[2]);
@@ -215,11 +215,14 @@ export const rift: Who = {
         q.push(a.map((v: number, i: number) => v + (b[i] - v) * u));
       }
       const wide = (i: number) => q[i][3] * Math.min(1, (q.length - 1 - i) / 3) * Math.min(1, 0.35 + (s - from) * 1.6);
-      for (const [grow, k, al, blur] of [[5.5, 0.4, 0.2, 0.05], [2.6, 0.5, 0.35, 0.02], [1, 0.8, 1, 0], [0.45, 1, 1, 0]] as const) {
+      // scorched edges, then the glow, then the glowing gap itself: darker at its rims, white in the middle
+      for (const [grow, k, al, blur] of [[1.8, -1, 0.85, 0.008], [5, 0.35, 0.22, 0.05], [1.15, 0.35, 0.9, 0], [0.78, 0.6, 0.8, 0], [0.36, 1, 0.9, 0.004]] as const) {
+        c.globalCompositeOperation = k < 0 ? 'source-over' : 'lighter';
         c.beginPath();
         const L: [number, number][] = [],
           R: [number, number][] = [];
         q.forEach((v, i) => {
+          if (v[2] < span[0] || v[2] > span[1]) return; // the part behind the people and the part before them are two cards
           const [x, y, m] = put(v),
             a = put(q[Math.max(0, i - 1)]),
             b = put(q[Math.min(q.length - 1, i + 1)]),
@@ -231,9 +234,10 @@ export const rift: Who = {
           L.push([x - (dy / l) * w, y + (dx / l) * w * 0.45]);
           R.push([x + (dy / l) * w, y - (dx / l) * w * 0.45]);
         });
+        if (L.length < 2) continue;
         [...L, ...R.reverse()].forEach((v, i) => (i ? c.lineTo(...v) : c.moveTo(...v)));
         c.closePath();
-        c.fillStyle = heat(k, al * (0.9 + 0.1 * Math.sin(s * 23)));
+        c.fillStyle = k < 0 ? `rgba(26,10,8,${al})` : heat(k, al * (0.9 + 0.1 * Math.sin(s * 23)));
         if (blur) c.filter = `blur(${(blur * c.getTransform().a).toFixed(1)}px)`;
         c.fill();
         c.filter = 'none';

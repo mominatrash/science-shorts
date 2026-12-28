@@ -1,58 +1,40 @@
-/** The sirens have woken them: they come running down the street past the camera, the fire behind the houses. */
-import { along, sin, stride, V3, Way } from '../../people/moves';
-import { blink, Now, start, sway } from '../../people/play';
-import { flight } from '../../film/camera.mjs';
+/** 0.0 blue light sweeps over him, the bubble bursts / 0.17 he shoots up out of the pillow / 0.5 a look at the window / 0.75 the window: the hill burns */
+import { hop, mix, ramp, sin } from '../../people/moves';
+import { acts, beats, Now, shiver, start } from '../../people/play';
 import { firelight } from '../volcano/eruption';
 import { CAST } from './actors';
-import { FEEL, KEYS } from './camera.mjs';
 
 export const FPS = 30,
-  LEN = 2.2;
-const BURNS = 2.6; // so long the hill has been burning when the take begins
-const PATH = flight(KEYS as any, LEN, FPS, FEEL),
-  eyeAt = (t: number) => {
-    const f = Math.max(0, Math.min(PATH.length - 1.001, t * FPS)),
-      i = Math.floor(f);
-    return PATH[i].eye.map((x: number, k: number) => x + (PATH[i + 1].eye[k] - x) * (f - i)) as V3;
-  };
-export const glows = (t: number) => firelight(t + BURNS, true);
-
-const ground = (x: number) => (Math.abs(x) > 2.45 ? 0.1 : -0.045 * (x / 2.4) ** 2);
-/** [seconds, x, y, z]: they are running before the take begins and after it ends */
-const WAYS: (Way | null)[] = [
-  [[-1, -1.25, 0, -11.0], [3, -0.3, 0, 0.9]],
-  [[-1, -0.95, 0, -12.2], [3, 0.72, 0, -0.5]],
-  [[-1, -2.0, 0, -13.4], [3, -1.3, 0, -2.5]],
-  null,
-  [[-1, 1.0, 0, -9.9], [3, 1.9, 0, -3.9]],
-];
+  LEN = 1.12;
+const BURNS = 2.0,
+  POP = 0.13,
+  UP = 0.17;
+/** the engine's beacons and the fire, both through the window; the fire's own light stands too far off to reach him alone */
+export const glows = (t: number) => {
+  const b = Math.max(0, sin(t + 0.12, 1.9)) ** 2,
+    f = 1 + 0.16 * sin(t, 5.3) + 0.1 * sin(t, 8.7);
+  return [...firelight(t + BURNS, false, 1), [0.55, 4.7, 3.75, 0.02 * b, 0.16 * b, 0.95 * b], [-0.55, 4.75, 3.8, 0.5 * f, 0.15 * f, 0.02 * f]];
+};
 
 export function act(i: number, t: number): Now {
-  const a = CAST[i],
-    n = start(a),
-    F = n.face,
-    k = 0.5 * (a.s ?? 1),
-    P = n.pose,
-    w = WAYS[i];
-  if (i >= 5) return { ...n, s: t + BURNS, t: t + BURNS };
-  if (w) {
-    const s = along(w, t);
-    n.at = [s.at[0], ground(s.at[0]), s.at[2]];
-    stride(P, { ...s, way: s.way + 0.62 * i }, k, { gait: 'run', eye: eyeAt(t) }); // nobody runs in step with the other
-  }
-  if (i === 0) Object.assign(F, { eyes: 'open', mouth: 'O', look: [0.5, -0.2], browUp: 1.6 });
-  if (i === 1) Object.assign(F, { eyes: 'ring', mouth: 'o', look: [0.4, 0.2], browUp: 1.8 });
-  if (i === 2) Object.assign(F, { eyes: 'open', mouth: 'teeth', look: [0.4, 0], browUp: 1.4 });
-  if (i === 3) {
-    // he waves them past
-    const v = sin(t, 1.7);
-    P.handR = [-0.86 + 0.16 * v, 2.1 + 0.2 * v];
-    P.elbowR = [-0.42, -0.36 + 0.08 * v, 1];
-    P.handL = [0.5, 1.2];
-    Object.assign(F, { eyes: 'open', mouth: 'O', look: [0.3, 0.1], browUp: 0.9 });
-    sway(P, t, 1.1, 0.03, 0.1);
-  }
-  if (i === 4) Object.assign(F, { eyes: 'lid', mouth: 'line', look: [0.4, 0.1], browUp: 0.7 });
-  if (blink(t, [0.5 + i * 0.27])) F.blink = true;
+  const n = start(CAST[i]);
+  if (i > 1) return { ...n, s: t + BURNS, t: t + BURNS };
+  n.front = [0, 1];
+  if (i === 1) return { ...n, at: [-0.2, 3.73, 3.95], big: 0.75 + 1.2 * ramp(t, 0, POP), pop: t < POP ? -1 : t - POP };
+  n.pose = acts({ ...n.pose, head: { tilt: 0.26 } }, t, [
+    [UP - 0.06, { hip: [0, 1.2], head: { tilt: 0.3, dy: -0.05 }, hat: { flop: [0.34, -0.55] } }, 0.06],
+    [UP, { hip: [0, 1.74], lean: -0.05, handR: [-0.98, 2.95], handL: [0.98, 2.95], head: { tilt: -0.06, dy: 0.1 }, hat: { flop: [0.0, -1.02] } }, 0.1],
+    [UP + 0.17, { hip: [0, 1.6], lean: 0.02, handR: [-0.6, 2.72], handL: [0.6, 2.72], head: { tilt: 0.04, dy: 0 }, hat: { flop: [0.12, -0.72] } }, 0.12],
+    [UP + 0.38, { lean: 0.12, handR: [-0.66, 2.5], handL: [0.6, 2.62], head: { tilt: 0.16, dx: 0.05 }, yaw: 0.7, hat: { flop: [-0.1, -0.76] } }, 0.12],
+  ]);
+  if (t > UP + 0.2) shiver(n.pose, t, 0.016);
+  n.lift = 0.1 * hop(t, UP, 0.24);
+  beats(t, n.face, [
+    [0, { eyes: 'happy', mouth: 'o', browUp: 0.4 }],
+    [POP, { eyes: 'squeeze', mouth: 'chew', brow: 0.3 }],
+    [UP + 0.03, { eyes: 'ring', mouth: 'O', browUp: 2.1, look: [0, 0] }],
+    [UP + 0.24, { eyes: 'ring', mouth: 'wobble', browUp: 1.8, look: [0, 0] }],
+    [UP + 0.38, { eyes: 'ring', mouth: 'O', browUp: 2, look: [0.9, -0.3] }],
+  ]);
   return n;
 }
