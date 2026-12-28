@@ -33,10 +33,11 @@ def lens(cams, f, w, h):
 class Shutter:
     """one frame: how far every point of it moves in the picture from the shutter's opening to its closing"""
 
-    def __init__(self, cams, f, shutter, cam, points, dist):
+    def __init__(self, cams, f, shutter, cam, points, dist, moved=None):
+        """moved(points, e): where points of travelling things are e frames later"""
         h, w = dist.shape
         self.cams, self.f, self.shutter = cams, f, shutter
-        (a, za), (b, zb) = (project(lens(cams, f + e * shutter / 2, w, h), points, w, h) for e in (-1, 1))
+        (a, za), (b, zb) = (project(lens(cams, f + e * shutter / 2, w, h), moved(points, e * shutter / 2) if moved else points, w, h) for e in (-1, 1))
         way = np.where(((za > 0.05) & (zb > 0.05))[..., None], b - a, 0).astype(np.float32)
         long = np.linalg.norm(way, axis=-1)
         way *= np.minimum(1, LONGEST * w / np.maximum(long, 1e-3))[..., None]

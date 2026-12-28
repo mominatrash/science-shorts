@@ -4,11 +4,12 @@ import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { PhysicalCamera } from 'three-gpu-pathtracer';
 import * as acting from '@scene/acting';
 import { CAST } from '@scene/actors';
-import { glowLamps, keyLamps, moment } from '../../parts/lights.js';
+import { glowLamps, keyLamps, moment, ride } from '../../parts/lights.js';
 import { card, scaleOf } from '../../people/card.js';
+import { harbour } from './harbour.js';
 import { street } from './street.js';
 
-const PLACES = { street };
+const PLACES = { street, harbour };
 export async function build(o) {
   const s = new THREE.Scene(),
     cam = o.cams ? o.cams[0] : o.cam;
@@ -28,6 +29,7 @@ export async function build(o) {
       if (p[1] > -20) card(add, { ...a, p, flip: n.flip ?? !!a.flip, front: n.front }, cam.eye, o.glow, n);
     }
   if (o.at !== undefined) moment(s, t);
+  if (acting.rides) ride(s, acting.rides(t));
   if (o.at !== undefined || o.steady) glowLamps(s, acting.glows(t));
   const sky = await new RGBELoader().setDataType(THREE.FloatType).loadAsync(o.hdr || 'sky.hdr');
   sky.mapping = THREE.EquirectangularReflectionMapping;

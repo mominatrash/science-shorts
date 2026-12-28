@@ -75,11 +75,14 @@ More things `scene.json` knows, all optional:
 | `later: [{x, y, z, flat: "z"}]` | round marks that come one after another (scratches, tally marks on a wall): the light does not show those not made yet; `flat` is the axis the wall faces |
 | `set.keys: [[at], [aim], radius, angle, [r, g, b]]` | soft lamps nobody sees, for faces |
 | `planar`, `water` | a level water surface mirrored exactly |
+| `sea: true`, `swell`, `deep` | the water is open sea at the height `water`: waves from 0.2 to 14 m that move with the time, reflections broken by them. `swell` 1 is a quiet harbour, `deep` the colour of the depth |
 | `shafts: {amount, box}` | visible beams of light, only inside the box |
 | `light.plates`, `samples` | at most so many light plates at first (more are added where a gap is left); how finely |
 | `light.steady: true` | a lamp or fire that always burns: its light is in the plates, only its flicker is added |
 
 Things of the set say by themselves when they are there: `userData.show = [from, to]`, `grow`, `gone`, `rust`, `fresh` (seconds; examples in `parts/lights.js` and `parts/camp.js`). Flames and lamps that flicker are `glows(t)` in `acting.ts`.
+
+Things that travel (a boat, a cart, a lift): build the thing round its own middle in a `THREE.Group`, give it `userData.ride = 'boat'`, call `ride(s, acting.rides(t))` in `scene.js` (after `moment`), and let `acting.ts` export `rides(t)` that returns `{ boat: [x, y, z, rx, ry, rz] }`. Whoever stands on it gets his place from the same function, so that he moves with the deck (`aboard` in the example `acting.ts` of a harbour scene is three lines). The light on it is the light where it stood at 0 s: take it a few metres, not into another light.
 
 `act()` may return for a person: `at` (place), `flip` (turned round), `front` ([x, z], where the body faces), `before` (so many metres nearer to the camera when drawn), `lift`, `squeeze`, `pose`, `face`, `held`.
 

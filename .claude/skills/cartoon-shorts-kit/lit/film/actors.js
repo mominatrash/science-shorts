@@ -18,6 +18,8 @@ window.about = () => ({
   actors: CAST.map((a) => ({ p: a.p, k: scaleOf(a), flip: !!a.flip, dim: a.dim ?? 1, glow: a.glow ?? 0, thing: !!a.w.thing, flat: !!a.flat, layers: !!SHUTTER, y0: frame(a).y0 })),
   // light that moves or flickers, frame by frame: [x, y, z, red, green, blue]
   glows: acting.glows ? Array.from({ length: frames }, (_, f) => acting.glows(f / FPS)) : null,
+  // things of the set that travel: { name: [x, y, z, rx, ry, rz] } in every frame
+  rides: acting.rides ? Array.from({ length: frames }, (_, f) => acting.rides(f / FPS)) : null,
   lift: Array.from({ length: frames }, (_, f) => CAST.map((_, i) => act(i, f / FPS).lift)),
   // who walks says where he is in every frame: act() returns `at` [x, y, z], and `flip` when he turns round
   place: Array.from({ length: frames }, (_, f) =>

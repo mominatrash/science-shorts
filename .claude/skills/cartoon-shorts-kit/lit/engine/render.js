@@ -10,11 +10,13 @@
  * 'glass' (left out of the raster pass), 'card' (a drawn person); an object named 'off' only throws shade.
  * Things that change while the film runs: mesh.userData.show = [from, to] (seconds) lets it be seen only then;
  * .grow = [from, to] lets it grow from nothing, .gone = [from, to] shrink again;
+ * a THREE.Group with userData.ride = 'name' travels (parts/lights.js, ride);
  * material.userData.rust = { map, when: [[seconds, 0..1], ...], size } lets it rust. The light does not change with them.
  */
 import * as THREE from 'three';
 import { WebGLPathTracer } from 'three-gpu-pathtracer';
 import { build } from '@scene/scene.js';
+import { ride } from '../parts/lights.js';
 
 window.init = async (o) => {
   window.O = o;
@@ -107,6 +109,7 @@ const aim = (c) => {
 };
 /** is a puddle in the picture? */
 const shows = (c) => {
+  if (O.sea) return true;
   aim(c);
   const v = new THREE.Vector3();
   return (O.pud ?? []).some(([x, z, rx, rz]) =>
@@ -194,6 +197,23 @@ window.fast = async (ids) => {
         e[3].push(M);
       }
     }
+    if (O.rides) {
+      // how large each travelling thing is, seen from itself: the compositor finds its points by that
+      const box = {};
+      ride(S, O.rides[0]);
+      S.traverse((x) => {
+        if (!x.userData.ride) return;
+        const b = new THREE.Box3(),
+          back = x.matrixWorld.clone().invert();
+        x.traverse((m) => {
+          if (!m.isMesh) return;
+          m.geometry.computeBoundingBox();
+          b.union(m.geometry.boundingBox.clone().applyMatrix4(back.clone().multiply(m.matrixWorld)));
+        });
+        box[x.userData.ride] = [b.min.toArray(), b.max.toArray()];
+      });
+      await post('rides.json', JSON.stringify(box));
+    }
     window.F = { T, L, a: new Uint8Array(w * h * 4), b: new Uint16Array(w * h * 4) };
   }
   const { T, L, a, b } = F,
@@ -222,6 +242,7 @@ window.fast = async (ids) => {
     LOW.value = low;
     aim(c);
     changes(i / (O.fps ?? 30), L);
+    if (O.rides) ride(S, O.rides[i]);
     if (O.lamps && low < -1e8) await depths(O.lamps[i] ?? [], L);
     R.setRenderTarget(T);
     R.clear();
@@ -247,6 +268,7 @@ window.fast = async (ids) => {
       for (const q of k) S.remove(q);
     }
   }
+  if (O.rides) ride(S, O.rides[0]);
   S.background = bg;
   R.setRenderTarget(null);
 };

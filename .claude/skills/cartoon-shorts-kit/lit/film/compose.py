@@ -22,6 +22,14 @@ from grade import grade
 from optics import eye_of, project, rays, read_raster, remap, sun_direction, to_linear, unit
 
 
+def pose(p):
+    """[x, y, z, rx, ry, rz] as a matrix, turned the way three.js does it"""
+    (a, b, c), m = [(np.cos(v), np.sin(v)) for v in (list(p[3:]) + [0, 0, 0])[:3]], np.eye(4)
+    x, y, z = np.array([[1, 0, 0], [0, a[0], -a[1]], [0, a[1], a[0]]]), np.array([[b[0], 0, b[1]], [0, 1, 0], [-b[1], 0, b[0]]]), np.array([[c[0], -c[1], 0], [c[1], c[0], 0], [0, 0, 1]])
+    m[:3, :3], m[:3, 3] = x @ y @ z, p[:3]
+    return m
+
+
 class Film:
     def __init__(self, work):
         self.work, self.folder = work, os.path.join(work, 'film') + os.sep
@@ -56,14 +64,15 @@ class Film:
         points = (eye + d * dist[..., None]).astype(np.float32)
         keys = self.conf.get('expose')  # like an eye getting used to a dark room: [[frame, stops], ...] on top of the scene's exposure
         self.ev = self.conf['exposure'] + (float(np.interp(f, *zip(*keys))) if keys else 0)
-        light, unseen = self.world.light(cam, fov, points, dist, cover, normal=unit(normal))
+        home = self.home(points, f)
+        light, unseen = self.world.light(cam, fov, home, dist, cover, normal=unit(normal))
         light = self.later(self.seams(light, points, dist, cover, fov), points, dist, cover, fov)
         reach = lambda q: light_.sunlit(q, self.folder)
         lamps = lamps_.lamps_of(f, self.folder, self.conf, self.cast)
         crowd = people_.people_of(f, cam, self.folder, self.cast, self.lights, self.sun, reach, lamps)
         n = unit(normal)
         if self.points:
-            light = self.under_people(light, points, n, cover, dist, lamps, crowd)
+            light = self.under_people(light, points, n, cover, dist, lamps, crowd, home)
         light = lamps_.shine(light.astype(np.float32), points, n, cover > 0.3, lamps, crowd)
         # the plates' light is meant for colour + 0.05; a lacquered thing that no plate has seen is as black as it is
         x = light * (colour + (0.05 * (1 - 0.8 * lacquer[..., None]) if self.conf.get('late') else 0.05))
@@ -71,7 +80,9 @@ class Film:
             x = x * self.cast_shadows(points, n, cover, crowd)
         x = self.lacquer(x, light, points, normal, n, d, cover, lacquer, dist, crowd)
         water = self.below(f, crowd, lamps) if self.conf.get('planar') else None
-        for p in self.conf.get('puddles', []) if water or (not self.conf.get('planar') and 'water' in self.world.probes) else []:
+        if water and self.conf['set'].get('sea'):
+            x = self.sea(x, eye, d, dist, t, fov, water)
+        for p in self.conf.get('puddles', []) if not self.conf['set'].get('sea') and water or (not self.conf.get('planar') and 'water' in self.world.probes) else []:
             x = self.puddle(x, p, eye, d, dist, t, crowd, water)
         x = x * 2**self.ev
         haze = self.conf['haze']
@@ -80,7 +91,7 @@ class Film:
         x = (x * (1 - k) + k * to_linear(np.array(haze['colour']))) * np.where(cover > 0.3, 1, 0)[..., None]
         above = self.gulls(self.world.sky(d) * 2**self.ev, t, cam)
         x = x * cover[..., None] + above * (1 - cover)[..., None]
-        blur = Shutter(self.cams, f, self.shutter, cam, eye + d * np.where(cover > 0.3, dist, 1e3)[..., None], np.where(cover > 0.3, dist, 1e3)) if self.shutter else None
+        blur = Shutter(self.cams, f, self.shutter, cam, eye + d * np.where(cover > 0.3, dist, 1e3)[..., None], np.where(cover > 0.3, dist, 1e3), self.drift(f)) if self.shutter else None
         if blur:
             x = blur.world(x)
         before = x.copy()
@@ -130,13 +141,45 @@ class Film:
             light = light * (1 - k[..., None]) + 2**even * k[..., None]
         return light
 
-    def under_people(self, light, points, n, cover, dist, lamps, crowd):
+    def home(self, points, f):
+        """what travels (a boat) keeps the light it had where the plates saw it: its points as they lay at 0 s"""
+        rides = (self.cast or {}).get('rides')
+        return self.shift(points, f, lambda name: pose(rides[0][name])) if rides else points
+
+    def drift(self, f):
+        """for the motion blur: where the points of travelling things are a part of a frame later"""
+        rides = (self.cast or {}).get('rides')
+        if not rides:
+            return None
+        a, b = rides[max(0, f - 1)], rides[min(len(rides) - 1, f + 1)]
+        step = max(1, min(len(rides) - 1, f + 1) - max(0, f - 1))
+        later = lambda name, e: pose((np.array(rides[f][name], float) + (np.array(b[name], float) - np.array(a[name], float)) * e / step).tolist())
+        return lambda points, e: self.shift(points, f, lambda name: later(name, e))
+
+    def shift(self, points, f, to):
+        """points of travelling things in frame f, as they lie when each thing stands at to(name)"""
+        rides = self.cast['rides']
+        if not hasattr(self, 'boxes'):
+            self.boxes = self.read('rides.json') or {}
+        out = points
+        for name, (lo, hi) in self.boxes.items():
+            now, then = pose(rides[f][name]), to(name)
+            if np.allclose(now, then):
+                continue
+            q = (points - now[:3, 3]) @ now[:3, :3]
+            on = ((q > np.array(lo) - 0.03) & (q < np.array(hi) + 0.03)).all(-1)
+            if on.any():
+                out = out.copy() if out is points else out
+                out[on] = (q[on] @ then[:3, :3].T + then[:3, 3]).astype(np.float32)
+        return out
+
+    def under_people(self, light, points, n, cover, dist, lamps, crowd, home=None):
         """what people keep from the scene: the sun, sharp, and the light from all round, soft and only close to them"""
         solid = cover > 0.3
         left = np.ones(dist.shape, np.float32)
         for q in crowd:
             left = left * (1 - q.shadow(points, self.sun, self.conf['sun'].get('round', 0)))
-        direct = (light_.sunlit(points, self.folder) * solid * np.maximum(n @ self.sun, 0))[..., None] * self.sunlight * self.conf['sun'].get('through', 1)  # panes keep some
+        direct = (light_.sunlit(points if home is None else home, self.folder) * solid * np.maximum(n @ self.sun, 0))[..., None] * self.sunlight * self.conf['sun'].get('through', 1)  # panes keep some
         # the grain of a board turns single pixels from the sun: the plates, coarser, did not see that
         direct = np.maximum(direct, cv2.blur(direct.astype(np.float32), (9, 9)))
         direct = direct * np.minimum(1, 0.88 * (light / np.maximum(direct, 1e-4)).min(-1, keepdims=True))  # all colours alike, or shade turns violet
@@ -222,10 +265,11 @@ class Film:
         cam, colour, normal, cover, _, dist = read_raster(self.folder, f'{f}m', self.w, self.h)
         d, eye = rays(cam, self.w, self.h), eye_of(cam)
         points, n = (eye + d * dist[..., None]).astype(np.float32), unit(normal)
-        light, _ = self.world.light(cam, self.cams[f]['fov'], points, dist, cover)
+        home = self.home(points, f)
+        light, _ = self.world.light(cam, self.cams[f]['fov'], home, dist, cover)
         light = self.seams(light, points, dist, cover, self.cams[f]['fov'])
         if self.points:
-            light = self.under_people(light, points, n, cover, dist, lamps, crowd)
+            light = self.under_people(light, points, n, cover, dist, lamps, crowd, home)
         light = lamps_.shine(light.astype(np.float32), points, n, cover > 0.3, lamps, crowd)
         x = light * (colour + 0.05) * cover[..., None] + self.world.sky(d) * (1 - cover)[..., None]
         solid = np.where(cover > 0.3, dist, 1e4).astype(np.float32)
@@ -265,6 +309,49 @@ class Film:
         k = wet[m][:, None]
         x[m] = x[m] * (1 - k) + (x[m] * tint * (1 - fresnel) + image * fresnel) * k
         return x
+
+    def sea(self, x, eye, d, dist, t, fov, water):
+        """set.sea: open water at conf 'water'. Waves long and short run over it; those smaller than a pixel spread what it mirrors"""
+        down = np.where(d[..., 1] < -1e-4, d[..., 1], -1e-4)
+        reach = (self.conf['water'] - eye[1]) / down
+        m = (d[..., 1] < -1e-4) & ((dist > reach) | (dist <= 0)) & (reach < 3000)
+        if not m.any():
+            return x
+        v, r = d[m].astype(np.float32), reach[m].astype(np.float32)
+        s = (eye + v * r[:, None]).astype(np.float32)
+        foot = r * np.tan(np.radians(fov / 2)) * 2 / self.h / np.maximum(-v[:, 1], 0.02) ** 0.7  # metres a pixel covers, along the water
+        calm = self.conf['set'].get('swell', 1)
+        n, rest = np.zeros((len(s), 2), np.float32), np.zeros(len(s), np.float32)
+        rng = np.random.default_rng(5)
+        for i in range(22):
+            long = 0.22 * 1.22**i  # wave length, 0.2 to 14 m
+            a, slope = rng.uniform(-1.1, 1.1) + 0.5, 0.014 * calm * (1 if i < 14 else 0.6)
+            k, q = 2 * np.pi / long, np.clip(long / (4 * foot) - 0.5, 0, 1)
+            w = np.sin(k * (s[:, 0] * np.sin(a) + s[:, 2] * np.cos(a)) - np.sqrt(9.81 * k) * t + rng.uniform(0, 6.3)) * slope * q
+            n[:, 0] += w * np.sin(a)
+            n[:, 1] += w * np.cos(a)
+            rest += (slope * (1 - q)) ** 2 / 2
+        rest = np.sqrt(rest)
+        cam, picture, far = water
+        h, w = far.shape
+        at = lambda q, a, how: remap(a, *project(cam, q, w, h)[0].astype(np.float32).T[:, :, None], how, borderMode=cv2.BORDER_REPLICATE)
+        beyond = np.clip(at(s, far, cv2.INTER_NEAREST)[:, 0] - np.linalg.norm(s - eye_of(cam), axis=1), 0.05, 140)[:, None]
+        image = np.zeros_like(s)
+        spread = [(0.0, 0.0), (0.3, -0.9), (-0.4, 0.8), (0.8, 0.35), (-0.9, -0.3), (0.1, 1.6), (-0.1, -1.5)]
+        for a, b in spread:
+            e = np.stack([n[:, 0] + a * rest, np.ones(len(s), np.float32), n[:, 1] + b * rest], 1).astype(np.float32)
+            e /= np.linalg.norm(e, axis=1, keepdims=True)
+            c = np.maximum(-(v * e).sum(1), 0.01)[:, None]
+            out = v + 2 * c * e
+            out[:, 1] = np.maximum(out[:, 1], 0.01)
+            fresnel = 0.02 + 0.98 * (1 - np.minimum(c, 1)) ** 5
+            image += np.minimum(at((s + out * beyond).astype(np.float32), picture, cv2.INTER_LINEAR)[:, 0], 6) * fresnel
+        deep = np.array(self.conf['set'].get('deep', [0.004, 0.012, 0.02]), np.float32)
+        x[m] = deep * self.shade_of_day() + image / len(spread)
+        return x
+
+    def shade_of_day(self):
+        return 0.6 if self.conf.get('sky') == 'night' else 6.0
 
     def lamps(self, x, t, cam, fov, dist):
         """headlamps that flash: core, glow and a flat streak"""

@@ -72,6 +72,7 @@ export async function raster(work, ids, note = () => {}, { folder = 'film', part
     cams = read(path.join(work, 'film/cams.json')),
     [w, h] = [c.film.w / part, c.film.h / part],
     lamps = part === 1 ? lampsOf(work) : null, // a small picture is for choosing the light plates only
+    rides = part === 1 ? read(path.join(work, 'film/actors.json')).rides : null,
     size = w * h * 8,
     good = (i) =>
       (part === 1 && fs.existsSync(path.join(work, 'frames', String(i).padStart(4, '0') + '.png'))) || // done and tidied away
@@ -83,7 +84,7 @@ export async function raster(work, ids, note = () => {}, { folder = 'film', part
     if (!need.length) return;
     const b = await open(work, 'scene.html', out);
     try {
-      await b.page.evaluate((o) => window.init(o), filmSettings(c, cams, { noPT: 1, w, h, lamps, level: c.planar && part === 1 ? c.water : undefined, lead: lead(work) }));
+      await b.page.evaluate((o) => window.init(o), filmSettings(c, cams, { noPT: 1, w, h, lamps, rides, level: c.planar && part === 1 ? c.water : undefined, lead: lead(work) }));
       if (part === 1 && !fs.existsSync(path.join(out, 'sun.json'))) await sunmap(b.page, c, out);
       const keys = (c.set.keys ?? []).map(([at], i) => [`key${i}`, at]).filter(([n]) => part === 1 && !fs.existsSync(path.join(out, n)));
       if (keys.length) await b.page.evaluate((k) => window.depths(k), keys);

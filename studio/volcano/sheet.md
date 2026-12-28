@@ -7,12 +7,12 @@ Look: approved style of the kit; nobody wears shoes or boots (plain feet); winte
 |---|---|---|---|---|
 | volcano1 | 0-5.0 | الساعة 2 بالليل… نايمة… وفجأة تنشق الأرض، وتطلع منها نار | one shot: the clock at two, the sleeper, over him out of the window, down the sleeping street to two friends with a lantern; the camera comes to rest before them, the crack runs down the hill behind them, fire stands up, they turn | bedroom and street |
 | volcano2 | 4.8-8.6 | صحت الناس على صفارات الإطفاء، ونزلت للميناء | one shot: he shoots up out of the pillow; past him out of the window, the hill burns; down to the roadside, where the camera waits: a mother runs by, her boy flying behind her, two neighbours, and an old man who walks towards the fire with his coffee | bedroom and street |
-| volcano5 | 8.4-14.0 | قوارب الصيد… عاصفة / فهربوا فيها | the quay full of boats; people climb aboard; boats leave, the island burns behind them; an empty street | harbour, night |
-| volcano6 | 14.0-20.0 | الحمم كملت… تزحف على الميناء / عايشة على الصيد | the front of blocks creeps and rolls down to the water; fishermen look at their harbour mouth | harbour, day |
-| volcano7 | 20.0-28.9 | فاقترح عالم… يرشونها / الخراطيم ضعيفة… بست أدوار | Thorbjorn shows it on a stone and a bucket; firemen spray; the wall of lava stands over them as high as six floors | lava front |
-| volcano8 | 28.9-36.3 | فجابوا سفينة… بجرافة… مواسير | the ship with its pump; the bulldozer up on the moving lava; steel pipes, one breaks, another goes in | lava, on top |
-| volcano9 | 36.3-41.4 | الحمم إذا بردت تصير صخر… 50 مرة | close: water on glowing cracks, red goes dark, steam; the grey spreads | lava, close |
-| volcano10 | 41.4-51 | وبعد 15 يوم… 100 متر… سدت الطريق | from the air: the front 100 m from the harbour mouth; its edge goes grey and holds; boats behind it | island, day |
+| volcano3 | 8.45-14.1 | ومن حظهم… قوارب الصيد… عاصفة / فهربوا فيها… شبه فاضية | one shot: at the end of the pier; they run up and jump aboard one after another, the last over the gap; the camera goes back before the bow over the water, until the boats sail, the island burns behind them and one old man with his coffee is left on the pier | harbour, night |
+| volcano4 | 14.0-20.0 | الحمم كملت… تزحف على الميناء / عايشة على الصيد | the front of blocks creeps and rolls down to the water; fishermen look at their harbour mouth | harbour, day |
+| volcano5 | 20.0-28.9 | فاقترح عالم… يرشونها / الخراطيم ضعيفة… بست أدوار | Thorbjorn shows it on a stone and a bucket; firemen spray; the wall of lava stands over them as high as six floors | lava front |
+| volcano6 | 28.9-36.3 | فجابوا سفينة… بجرافة… مواسير | the ship with its pump; the bulldozer up on the moving lava; steel pipes, one breaks, another goes in | lava, on top |
+| volcano7 | 36.3-41.4 | الحمم إذا بردت تصير صخر… 50 مرة | close: water on glowing cracks, red goes dark, steam; the grey spreads | lava, close |
+| volcano8 | 41.4-51 | وبعد 15 يوم… 100 متر… سدت الطريق | from the air: the front 100 m from the harbour mouth; its edge goes grey and holds; boats behind it | island, day |
 
 The man from the bed is the one we follow; he turns up again in the harbour and at the end, always with his clock.
 
@@ -34,4 +34,4 @@ timber; a red fire engine; no flags, no company names.
 - An effect of the camera (feet, face, snap, vertigo) at most once in a while, where the story asks for it.
 - Heads and faces whole in every take and from every angle: `node film.mjs heads` before anything is shown.
 - Heads stay round from every side: no `front` for people, `faces()` turns the face.
-- The page's mark appears in the world, in its own colours (navy #0f2746, cream #f6ebda, orange #ff8a3d), where a thing would carry a name anyway. Two or three places in the whole film, a different idea each time: the dial of the alarm clock (volcano1), the number plate of the fire engine as @mizwala.ar (volcano2), the name on the bow of the first boat (volcano5), the pump ship's flag or funnel (volcano8).
+- The page's mark appears in the world, in its own colours (navy #0f2746, cream #f6ebda, orange #ff8a3d), where a thing would carry a name anyway. Two or three places in the whole film, a different idea each time: the dial of the alarm clock (volcano1), the number plate of the fire engine as @mizwala.ar (volcano2), the name on the bow of the first boat (volcano3), the pump ship's flag or funnel (volcano6).

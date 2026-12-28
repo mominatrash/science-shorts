@@ -29,6 +29,21 @@ export function glowLamps(s, list = []) {
   }
 }
 
+/**
+ * Things that travel while the film runs: a boat, a car. Build one round its own middle in a THREE.Group with
+ * userData.ride = 'name'; acting.ts says where it is: export const rides = (t) => ({ name: [x, y, z, rx, ry, rz] }), metres
+ * and radians. At 0 s it stands where the light plates see it: that light goes with it, the lamps of glows() are worked out anew.
+ */
+export function ride(s, now = {}) {
+  s.traverse((x) => {
+    const p = now[x.userData.ride];
+    if (!p) return;
+    x.position.set(p[0], p[1], p[2]);
+    x.rotation.set(p[3] ?? 0, p[4] ?? 0, p[5] ?? 0);
+    x.updateMatrixWorld(true);
+  });
+}
+
 const between = ([a, b], t) => Math.min(1, Math.max(0, (t - a) / (b - a)));
 /** a still shows what comes, goes, grows and rusts as it is at the second t (engine/render.js does the same for every frame) */
 export function moment(s, t) {

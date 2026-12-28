@@ -4,23 +4,29 @@ import { MeshBVH } from 'three-mesh-bvh';
 import * as acting from '@scene/acting';
 import { CAST } from '@scene/actors';
 import { build } from '@scene/scene.js';
+import { ride } from '../parts/lights.js';
 import { frame, paint, scaleOf } from '../people/card.js';
 
 const V3 = THREE.Vector3,
   N = 72, // points across a person
   things = [],
+  turned = new THREE.Ray(),
   ray = new THREE.Ray(),
   v = new V3();
 
+let S;
 window.prepare = async (o) => {
   const { s } = await build({ ...o, nocast: 1, bare: 1, fine: 1 });
+  S = s;
   s.updateMatrixWorld(true);
   s.traverse((x) => {
     if (!x.isMesh || x.name === 'off' || /^(water|glow|card)$/.test(x.material.name) || x.userData.grow) return;
-    const g = x.geometry.clone().applyMatrix4(x.matrixWorld);
+    let by = x; // what travels is tested in its own frame
+    while (by && !by.userData.ride) by = by.parent;
+    const g = x.geometry.clone().applyMatrix4(by ? by.matrixWorld.clone().invert().multiply(x.matrixWorld) : x.matrixWorld);
     for (const k of Object.keys(g.attributes)) if (k !== 'position') g.deleteAttribute(k);
     const m = x.material;
-    things.push({ body: new MeshBVH(g), show: x.userData.show, name: `the ${m.name || 'thing'} of colour #${m.color?.getHexString() ?? '?'}` });
+    things.push({ by, body: new MeshBVH(g), show: x.userData.show, name: `the ${m.name || 'thing'} of colour #${m.color?.getHexString() ?? '?'}` });
   });
 };
 const there = (q, t) => !q.show || (t >= q.show[0] && t < q.show[1]);
@@ -30,7 +36,8 @@ const hit = (p, d, t, far) => {
   ray.direction.copy(d);
   for (const q of things) {
     if (!there(q, t)) continue;
-    const h = q.body.raycastFirst(ray, THREE.DoubleSide);
+    const h = q.body.raycastFirst(q.by ? turned.copy(ray).applyMatrix4(q.back) : ray, THREE.DoubleSide);
+    if (h && q.by) h.face.normal.transformDirection(q.by.matrixWorld);
     if (h && h.distance < far && (!best || h.distance < best.distance)) best = Object.assign(h, { name: q.name });
   }
   return best;
@@ -65,6 +72,10 @@ const UP = new V3(0, 1, 0),
 
 /** everything that is wrong in one picture, as far as the camera sees it: { what, size, deep, at } */
 window.test = (cam, t) => {
+  if (acting.rides) {
+    ride(S, acting.rides(t));
+    for (const q of things) if (q.by) q.back = q.by.matrixWorld.clone().invert();
+  }
   const out = [],
     eye = new V3(...cam.eye),
     people = CAST.map((_, i) => cardOf(i, t, cam.eye)).filter(Boolean),
@@ -128,7 +139,7 @@ window.test = (cam, t) => {
     }
   for (const q of things) {
     if (!there(q, t)) continue;
-    const e = q.body.closestPointToPoint(eye);
+    const e = q.body.closestPointToPoint(q.by ? eye.clone().applyMatrix4(q.back) : eye);
     if (e && e.distance < 0.05) out.push({ what: `the camera is ${e.distance.toFixed(3)} m from ${q.name}`, size: 1, deep: 0, at: cam.eye });
   }
   return out;

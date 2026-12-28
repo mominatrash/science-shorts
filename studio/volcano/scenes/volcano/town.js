@@ -67,16 +67,24 @@ export async function stuffs() {
   const rough = await tex('granite_n.png', 0, 0.8),
     grit = await tex('river_small_rocks_diff_1k.jpg', 1, 0.9),
     gritN = await tex('river_small_rocks_nor_gl_1k.jpg', 0, 0.9),
+    chips = await tex('river_small_rocks_diff_1k.jpg', 1, 2.1),
+    chipsN = await tex('river_small_rocks_nor_gl_1k.jpg', 0, 2.1),
+    board = await tex('clap_d.png', 1),
+    boardN = await tex('clap_n.png'),
     ribs = ribMap(),
     m = { ribs, rough };
-  m.wall = (c) => M({ color: hex(c), roughness: 0.92, normalMap: rough, normalScale: v2(0.55) });
+  m.wall = (c) => M({ map: board, color: hex(c).multiplyScalar(1.08), roughness: 0.78, normalMap: boardN, normalScale: v2(1.1) });
   m.iron = (c) => M({ color: hex(c), roughness: 0.5, metalness: 0.05, normalMap: ribs, normalScale: v2(1) });
   m.roof = (c) => M({ color: hex(c), roughness: 0.42, metalness: 0.08 });
+  m.ice = M({ color: lin(0.7, 0.82, 0.95), roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 });
+  m.lampOn = M({ color: lin(1, 0.86, 0.6), emissive: lin(1, 0.72, 0.36), emissiveIntensity: 5 });
   m.trim = M({ color: hex('#efe9dc'), roughness: 0.6 });
   m.dark = M({ color: hex('#2b2a30'), roughness: 0.6 });
   m.steel = M({ color: hex('#7d828a'), roughness: 0.38, metalness: 0.75 });
   m.plinth = M({ color: hex('#8c8880'), roughness: 0.95, normalMap: rough, normalScale: v2(0.9) });
-  m.asphalt = M({ color: lin(0.085, 0.085, 0.092), roughness: 0.72, normalMap: rough, normalScale: v2(0.8) });
+  // tar with its chippings showing; the colours of the points carry patches, wear and dirt
+  m.asphalt = M({ map: chips, vertexColors: true, roughness: 0.74, normalMap: chipsN, normalScale: v2(0.75) });
+  m.snow = M({ vertexColors: true, roughness: 0.7, normalMap: rough, normalScale: v2(0.6) });
   m.slab = M({ color: lin(0.3, 0.29, 0.27), roughness: 0.88, normalMap: rough, normalScale: v2(0.7) });
   m.ash = M({ map: grit, color: lin(0.22, 0.2, 0.2), roughness: 0.95, normalMap: gritN, normalScale: v2(1.2) });
   m.field = M({ vertexColors: true, roughness: 0.94, normalMap: gritN, normalScale: v2(0.5) });
@@ -138,6 +146,10 @@ function door(B, m, [cx, y, w, h], col, lit) {
   // a little roof on two brackets, and the steps
   B.box(w + 0.7, 0.05, 0.75, m.dark, cx, y + h + 0.36, 0.34, 0.01, [0.16, 0, 0]);
   for (const s of [-1, 1]) B.box(0.05, 0.05, 0.62, m.trim, cx + s * (w / 2 + 0.2), y + h + 0.16, 0.28, 0.008, [0.55, 0, 0]);
+  // a lamp on the wall beside it
+  B.cyl(0.05, 0.05, m.dark, cx + w / 2 + 0.3, y + h * 0.86, 0.03, [PI / 2, 0, 0], 12);
+  B.cyl(0.075, 0.1, m.dark, cx + w / 2 + 0.3, y + h * 0.86 + 0.05, 0.13, [0, 0, 0], 14, 0.05);
+  B.ball(0.055, m.lampOn, cx + w / 2 + 0.3, y + h * 0.86 - 0.02, 0.13);
   const n = Math.max(1, Math.round(y / 0.17));
   for (let i = 0; i < n; i++) B.box(w + 0.5, (y / n) * (n - i), 0.3, m.plinth, cx, ((y / n) * (n - i)) / 2, 0.16 + i * 0.29, 0.014);
 }
@@ -171,6 +183,16 @@ export function house(B, m, o) {
     face(o.right, flat, (fn) => B.at([w / 2, 0, 0], [0, PI / 2, 0], 1, fn));
     face(o.left, flat, (fn) => B.at([-w / 2, 0, 0], [0, -PI / 2, 0], 1, fn));
     B.box(w + 0.08, foot + 1.2, d + 0.08, m.plinth, 0, foot / 2 - 0.6, 0, 0.02);
+    for (const a of [-1, 1])
+      for (const b of [-1, 1]) {
+        B.box(0.16, h - 0.02, 0.035, m.trim, a * (w / 2 - 0.07), foot + h / 2, b * (d / 2 + 0.012), 0.008);
+        B.box(0.035, h - 0.02, 0.16, m.trim, a * (w / 2 + 0.012), foot + h / 2, b * (d / 2 - 0.07), 0.008);
+      }
+    for (const a of [-1, 1]) {
+      B.box(0.03, 0.17, d - 0.3, m.trim, a * (w / 2 + 0.01), top - 0.1, 0, 0.006);
+      B.box(0.05, 0.07, d + 0.12, m.trim, a * (w / 2 + 0.03), foot + 0.02, 0, 0.01);
+      B.box(w + 0.12, 0.07, 0.05, m.trim, 0, foot + 0.02, a * (d / 2 + 0.03), 0.01);
+    }
     // the roof: two sheets of ribbed iron on boards, white boards along the gables, gutters, a ridge
     const a = Math.atan2(rise, w / 2),
       over = 0.28,
@@ -187,6 +209,10 @@ export function house(B, m, o) {
       const gx = s * (w / 2 + over * Math.cos(a) + 0.05),
         gy = top - over * Math.sin(a) - 0.02;
       B.cyl(0.055, D, m.steel, gx, gy, 0, [PI / 2, 0, 0], 10);
+      for (let z = -D / 2 + 0.2; z < D / 2; z += 0.08 + 0.22 * q()) if (q() > 0.35) {
+        const l = 0.08 + 0.3 * q() ** 2;
+        B.cyl(0.004, l, m.ice, gx, gy - 0.05 - l / 2, z, [0, 0, 0], 6, 0.017);
+      }
       B.cyl(0.035, gy - 0.1, m.steel, s * (w / 2 + 0.06), gy / 2 + 0.02, d / 2 - 0.12, [0, 0, 0], 8);
     }
     B.cyl(0.085, D + 0.02, R, 0, top + rise + 0.075, 0, [PI / 2, 0, 0], 12);
@@ -241,6 +267,46 @@ export const roadY = (x, z, pud = []) => {
   for (const [a, b, rx, rz, deep] of pud) y -= deep * ss(1.25, 0.35, Math.hypot((x - a) / rx, (z - b) / rz) + 0.16 * n2(x * 1.9 + a, z * 1.9) + 0.05 * n2(x * 7, z * 7));
   return y;
 };
+/** how the tar looks at a place: bright where wheels rub it, dark where it was mended, stained, cracked */
+const MENDED = [[-1.1, -3.2, 0.7, 1.1], [0.9, -7.6, 0.9, 0.55], [-0.6, -11.8, 1.0, 0.8], [1.4, -16.5, 0.6, 1.5], [-1.2, -21, 0.8, 1.0], [0.4, -27, 1.2, 0.7], [-5.6, 8.6, 1.3, 0.9], [2.6, 9.8, 0.9, 1.4], [6.8, 8.2, 1.1, 0.7], [0.2, 6.2, 1.0, 0.8]];
+const tar = (x, z) => {
+  const wear = 0.5 * ss(0.5, 0.1, Math.abs(Math.abs(x) - 0.95)) * ss(6, 3, z),
+    big = 0.8 + 0.3 * n2(x * 0.7, z * 0.6 + 4) + 0.18 * n2(x * 2.6, z * 2.6),
+    oil = 1 - 0.5 * ss(0.25, 0.55, n2(x * 1.1 + 20, z * 0.9)),
+    line = Math.abs(n2(x * 0.55 + 3, z * 0.4) + 0.12 * n2(x * 3, z * 3) + 0.03 * n2(x * 11, z * 11)),
+    crack = 1 - 0.75 * ss(0.03, 0.008, line) * ss(-0.1, 0.3, n2(x * 0.3, z * 0.2 + 5));
+  let v = 0.3 * big * oil * crack * (1 + wear);
+  for (const [a, b, w, d] of MENDED) {
+    const e = Math.max(Math.abs(x - a) - w, Math.abs(z - b) - d) + 0.03 * n2(x * 6, z * 6);
+    if (e < 0) v = 0.15 + 0.04 * n2(x * 5, z * 5);
+    v *= 1 - 0.65 * ss(0.05, 0.015, Math.abs(e));
+  }
+  return [v * 1.02, v, v * 1.03];
+};
+/** gives every point of a geometry its colour */
+export const paintOver = (g, f) => {
+  const p = g.attributes.position,
+    C = new Float32Array(p.count * 4);
+  for (let i = 0; i < p.count; i++) C.set([...f(p.getX(i), p.getZ(i), p.getY(i)), 1], 4 * i);
+  g.setAttribute('color', new THREE.BufferAttribute(C, 4));
+  return g;
+};
+export const tarred = (g) => paintOver(g, tar);
+/** old snow in a strip along x0..x1: lumps that thin out to nothing, grey at the rim; `under` is the ground it lies on */
+export function drift(add, m, [x0, x1], [z0, z1], under, o = {}) {
+  const { cell = 0.045, high = 0.13, much = 0.1, seed = 0 } = o,
+    lump = (x, z) => {
+      const e = Math.min(x - x0, x1 - x, z - z0, z1 - z),
+        a = n2(x * 0.9 + seed, z * 0.55 + seed) + 0.35 * n2(x * 3.1, z * 3.1 + seed) + 0.12 * n2(x * 9, z * 9);
+      return ss(-0.02, 0.5, a - 0.25 + much) * ss(0, Math.min(0.22, (x1 - x0) * 0.4), e);
+    };
+  const g = terrain([x0, x1], [z0, z1], cell, (x, z) => under(x, z) - 0.03 + (high + 0.03) * lump(x, z) ** 0.7 + 0.012 * n2(x * 13, z * 13) * lump(x, z));
+  add(paintOver(g, (x, z) => {
+    const k = 0.35 + 0.65 * ss(0.05, 0.4, lump(x, z)),
+      ash = 1 - 0.35 * ss(0.2, 0.6, n2(x * 7 + 3, z * 7));
+    return [0.62 * k * ash, 0.68 * k * ash, 0.78 * k * ash];
+  }), m.snow);
+}
 export function ground(add, m, o) {
   const colour = (x, z) => {
     const g = 0.75 + 0.3 * n2(x * 3.1, z * 3.1) + 0.2 * n2(x * 11, z * 11),
@@ -272,7 +338,8 @@ export function ground(add, m, o) {
     w.name = 'water';
     for (const [x, z, rx, rz] of o.pud) add(prep(new THREE.PlaneGeometry(rx * 3.2, rz * 3.2).rotateX(-PI / 2).translate(x, o.level, z)), w);
   }
-  add(road, m.asphalt);
+  add(tarred(road), m.asphalt);
+  for (const s of [-1, 1]) drift(add, m, s < 0 ? [-ROAD, -ROAD + 0.5] : [ROAD - 0.5, ROAD], [-50, 3.6], (x, z) => roadY(x, z, o.pud), { seed: s * 7, high: 0.1, much: 0.2 });
 }
 export function kerbs(B, m) {
   for (const s of [-1, 1])

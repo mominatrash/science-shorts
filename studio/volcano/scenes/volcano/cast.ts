@@ -184,3 +184,16 @@ export const SKIPPER: Who = {
   bodyW: 0.96,
   body: overalls('#2f5fa8', '#fbf3e4', '#e2a01c', '#ffc53c', 0.96),
 };
+/** two fishermen of the other boats */
+export const NILS: Who = {
+  firm: true,
+  look: { seed: 5.1, tilt: 0.05, cap: 'beanie', capCol: ['#f0785c', '#c23f34', '#6f1a1c'], hair: { col: '#3d2a22', hi: '#6b4a3a', dark: '#241712' }, beard: 'full' },
+  bodyW: 1.04,
+  body: overalls('#e6b23c', '#4f7f8c', '#a8791a', '#ffd25e', 0.96),
+};
+export const EMMA: Who = {
+  firm: true,
+  look: { seed: 3.7, tilt: -0.05, cap: 'bun', lash: true, hair: { col: '#8a3f24', hi: '#c56a3c', dark: '#54220f' } },
+  bodyW: 0.82,
+  body: coat((c) => ((c.fillStyle = '#eaf2f4'), c.fillRect(-1, -2, 2, 3)), '#3f8c84', '#66b5aa', '#1f5650'),
+};

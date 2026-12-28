@@ -199,6 +199,13 @@ Of the moves below at most one in a take, and none in most of them. A zoom count
 - Rust grows: a map for where, and a size over time. It comes a little further each time the story returns to it.
 - Snow close to the lens is soft and rare; hard white dots read as noise.
 
+- Compare every new set with the approved harbour, side by side at full size, before its takes are animated. What a poor set lacks is always the same: a ground with grain (chippings, mended patches, cracks, drifts of snow at the kerb), walls with boards instead of plain paint, corner boards, icicles, a lamp by the door.
+- Water that shows a fire: keep the eye low (1 to 2 m over it). From high up the sea is only dark.
+
+### People and boats
+- A jump: run up to one fixed point, 0.4 s in the air, knees give on landing, then a step aside to make room for the next one. The last one jumps over the widening gap.
+- One who has time among all who hurry makes the picture: give him the last look.
+
 ### Letters
 - Signs and numbers in the script of the place where the story happens; digits Latin (1, 2, 3).
 - Subtitles in Cairo, one word at a time, in the middle, size 118 at 1080 wide.
