@@ -196,12 +196,15 @@ export const rift: Who = {
   look: { seed: 1 },
   body: () => {},
   plain: true,
-  thing: (c: C2, { s = -1, eye = [0, 0, 0], at = [0, 0, 0], unit = 1, lines = [], span = [-1e3, 1e3] }: any) => {
+  /** view: the way the camera looks over the ground, [x, z], length 1; near, far: only what lies that far before the eye along it */
+  thing: (c: C2, { s = -1, eye = [0, 0, 0], at = [0, 0, 0], unit = 1, lines = [], view = [0, -1], near = 0.3, far = 1e3 }: any) => {
     if (s <= 0) return;
-    const put = (p: number[]): [number, number, number] => {
-      const k = (at[2] - eye[2]) / Math.min(-0.5, p[2] - eye[2]);
-      return [(eye[0] + (p[0] - eye[0]) * k - at[0]) / unit, -(eye[1] + (p[1] - eye[1]) * k - at[1]) / unit, k / unit];
-    };
+    const deep = (p: number[]) => (p[0] - eye[0]) * view[0] + (p[2] - eye[2]) * view[1],
+      put = (p: number[]): [number, number, number] => {
+        const k = deep(at) / Math.max(0.3, deep(p)),
+          q = [0, 1, 2].map((i) => eye[i] + (p[i] - eye[i]) * k - at[i]);
+        return [(-q[0] * view[1] + q[2] * view[0]) / unit, -q[1] / unit, k / unit];
+      };
     c.save();
     c.lineJoin = 'round';
     for (const { from, to, p } of lines) {
@@ -219,7 +222,8 @@ export const rift: Who = {
       // the edge breaks three times more, each bank in its own way
       const M: { x: number; y: number; ax: number; ay: number; w: number; l: number; r: number }[] = [];
       for (let i = 0; i < q.length; i++) {
-        if (q[i][2] < span[0] || q[i][2] > span[1]) continue; // the part behind the people and the part before them are two cards
+        const within = (j: number) => q[j] && deep(q[j]) >= near && deep(q[j]) <= far;
+        if (!within(i) && !((within(i - 1) || within(i + 1)) && deep(q[i]) > 0.3)) continue; // what lies behind somebody and what lies before him are cards of their own
         const a = put(q[Math.max(0, i - 1)]),
           b = put(q[Math.min(q.length - 1, i + 1)]),
           [x, y, m] = put(q[i]),

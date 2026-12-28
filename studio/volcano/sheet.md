@@ -32,5 +32,6 @@ timber; a red fire engine; no flags, no company names.
 - Nobody stands in or passes through anything: run `node film.mjs clash` after every change of set, camera or acting.
 - Plain feet, both pointing forward and the same way; elbows low when running; `firm: true` legs, never noodles. No red pointed nightcap (Santa Claus).
 - Runs: 7.5 to 9 frames to a step, at most 3.8 m/s, `gait: 'flee'` along a `Run`; `node film.mjs acting` prints the numbers. Legs like a sewing machine were turned down.
+- A run is filmed from three quarters, the camera beside and before the runner; legs drawn sideways under somebody who comes at us were turned down.
 - Heads stay round from every side: no `front` for people, `faces()` turns the face.
 - The page's mark appears in the world, in its own colours (navy #0f2746, cream #f6ebda, orange #ff8a3d), where a thing would carry a name anyway. Two or three places in the whole film, a different idea each time: the dial of the alarm clock (volcano1), the number plate of the fire engine as @mizwala.ar (volcano4), the name on the bow of the first boat (volcano5), the pump ship's flag or funnel (volcano8).

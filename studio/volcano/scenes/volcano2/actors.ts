@@ -14,5 +14,6 @@ export const CAST: Actor[] = [
   { w: curtain, p: [0, 7.35, -71], s: 42, glow: 1.6, ...on },
   { w: crumbs, p: [0, 7, -58], s: 5, glow: 1.6, ...on },
   { w: rift, p: [0, 2.6, -57.4], s: 7, glow: 1.1, flat: true, ...on },
+  { w: rift, p: [0, 2.6, -56], s: 5, glow: 1.0, flat: true, ...on },
   { w: rift, p: [0, 2.6, -46], s: 0.6, glow: 1.0, flat: true, ...on },
 ];

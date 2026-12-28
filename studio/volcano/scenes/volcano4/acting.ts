@@ -25,10 +25,10 @@ const ground = (x: number) => (Math.abs(x) > 2.45 ? 0.1 : -0.045 * (x / 2.4) ** 
 /** [seconds, x, y, z]: they are running before the take begins and after it ends */
 const run = (via: Run['via'], a = -1, b = 2.6): Run => ({ a, b, via, go: 0.05, halt: 0.05 }); // some 3.6 m in a second: a step takes eight frames
 const WAYS: (Way | Run | null)[] = [
-  run([[-1.0, 0, -13.1], [0.9, 0, -8.7], [0.3, 0, -4.2], [-1.9, 0, 0.2]]),
-  run([[-1.0, 0, -14.8], [0.0, 0, -10.4], [1.0, 0, -5.9], [1.3, 0, -1.6]]),
+  run([[-0.9, 0, -13.1], [-0.2, 0, -8.7], [-0.1, 0, -4.2], [-0.35, 0, 0.2]]),
+  run([[-0.9, 0, -14.5], [-0.1, 0, -10.1], [0.15, 0, -5.6], [-0.15, 0, -1.3]]),
   null,
-  [[-1, -1.62, 0, -6.8], [3, -0.85, 0, -4.2]],
+  [[-1, -1.2, 0, -1.7], [3, -1.25, 0, -5.6]], // the only one who walks up the street, towards the fire
   null,
   run([[-1.25, 0, -20], [-1.2, 0, -15], [-1.0, 0, -11], [-0.8, 0, -7]]),
   run([[-2.05, 0, -21.4], [-1.95, 0, -17], [-1.8, 0, -13], [-1.6, 0, -8.6]]),
@@ -54,7 +54,7 @@ export function act(i: number, t: number): Now {
     const s = along(w, t);
     n.at = [s.at[0], ground(s.at[0]), s.at[2]];
     (n as any).way = s.way;
-    stride(P, { ...s, way: s.way + 0.67 * i }, k, { gait: i === 3 ? 'walk' : 'flee', eye, arms: [[0, 0], [0, 1], 0, [1, 0], 0, [0, 1], 1][i] as any }); // nobody runs in step with the other
+    stride(P, { ...s, way: s.way + 0.67 * i }, k, { gait: i === 3 ? 'walk' : 'flee', eye, arms: [[0, 0], [1, 0], 0, [0, 1], 0, [0, 1], 1][i] as any }); // nobody runs in step with the other
   }
   // what shakes on a runner shakes with his steps: q once in two steps, up at every step
   const turn = w ? cycle(along(w, t).way + 0.67 * i, k, i === 3 ? 'walk' : 'flee') : 0,
@@ -71,16 +71,17 @@ export function act(i: number, t: number): Now {
     beats(t, F, [[0, { eyes: 'ring', mouth: 'O', browUp: 2, look: [0, 0] }], [1.0, { eyes: 'ring', mouth: 'teeth', browUp: 1.8, look: [0.6, 0], sweat: 0.5 }], [1.6, { eyes: 'squeeze', mouth: 'O', brow: 0.4 }]]);
   }
   if (i === 1) {
-    P.handR = [-1.08, 1.92 + 0.05 * q];
+    P.handL = [1.08, 1.92 + 0.05 * q];
     beats(t, F, [[0, { eyes: 'open', mouth: 'teeth', brow: 0.7, browUp: 0.6, look: [0.5, 0] }], [1.45, { eyes: 'side', mouth: 'O', browUp: 1.4, look: [-0.8, 0] }]]);
   }
   if (i === 2) {
     // he flies after her at the end of her arm
     const her = act(1, t) as Now & { way?: number },
-      hand = world(her.at!, eye, her.pose.handR[0], her.pose.handR[1] + her.lift, 0.5),
+      hand = world(her.at!, eye, her.pose.handL[0], her.pose.handL[1] + her.lift, 0.5),
       flap = Math.sin(2 * Math.PI * cycle(her.way ?? 0, 0.5, 'flee') + 0.8),
       own: [number, number] = [1.3, 1.62];
-    n.at = world([hand[0], hand[1], hand[2] - 0.12], eye, -own[0], -own[1], k);
+    n.at = world([hand[0], hand[1], hand[2] - 0.12], eye, own[0], -own[1], k); // he is drawn mirrored: she runs to the left
+    n.flip = true;
     Object.assign(P, {
       hip: [-0.35, 1.28 + 0.06 * flap],
       lean: 1.18 + 0.07 * flap,
@@ -98,11 +99,12 @@ export function act(i: number, t: number): Now {
   }
   if (i === 3) {
     n.pose = acts(P, t, [
-      [-1, { handL: [0.62, 1.72] }],
-      [1.98, { handL: [0.2, 2.1], head: { tilt: -0.1, dy: 0.02 } }, 0.16],
-      [2.34, { handL: [0.62, 1.74], head: { tilt: 0.12 } }, 0.16],
+      [-1, { bendR: 1, handR: [0.5, 1.66] }],
+      [2.1, { handR: [0.34, 2.3], head: { tilt: -0.1, dy: 0.02 } }, 0.16],
+      [2.42, { handR: [0.52, 1.68], head: { tilt: 0.12 } }, 0.16],
     ]);
-    beats(t, F, [[0, { eyes: 'lid', mouth: 'line', look: [0.3, 0] }], [2.0, { eyes: 'happy', mouth: 'o', browUp: 1 }], [2.34, { eyes: 'lid', mouth: 'smirk', look: [0.2, 0], browUp: 0.5 }]]);
+    if (t > 2.12 && t < 2.5) n.over = 'R'; // the cup goes before his mouth
+    beats(t, F, [[0, { eyes: 'lid', mouth: 'line', look: [0.3, 0] }], [2.12, { eyes: 'happy', mouth: 'o', browUp: 1 }], [2.42, { eyes: 'lid', mouth: 'smirk', look: [0.2, 0], browUp: 0.5 }]]);
   }
   if (i === 4) {
     n.pose = acts({ ...P, handR: [-0.9, 2.0], handL: [0.55, 1.5], head: { tilt: -0.1 } }, t, [

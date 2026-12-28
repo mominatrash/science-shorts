@@ -37,6 +37,13 @@ export const glows = (t: number) => {
     lamp = lampAt(t);
   return [...firelight(t - OPENS - 0.3, false, 0.11), [MID, rises(MID, -56.2) + 0.2, -56.0, 1.7 * hot, 0.55 * hot, 0.08 * hot], [...lamp, 1.5, 0.85, 0.3]];
 };
+const viewAt = (t: number): [number, number] => {
+  const f = Math.max(0, Math.min(PATH.length - 1.001, t * FPS)),
+    [a, b] = [PATH[Math.floor(f)], PATH[Math.floor(f) + 1]],
+    d = [0, 2].map((k) => a.look[k] - a.eye[k] + (b.look[k] - b.eye[k] - a.look[k] + a.eye[k]) * (f % 1)),
+    l = Math.hypot(d[0], d[1]);
+  return [d[0] / l, d[1] / l];
+};
 const lampAt = (t: number): V3 => {
   const n = act(0, t),
     a = n.at!;
@@ -50,10 +57,15 @@ export function act(i: number, t: number): Now {
   if (i > 1) {
     const s = t - OPENS;
     if (i < 5) return { ...n, s, t, air: 0.15 };
+    // the crack in three cards: beyond the one who is farther away, between the two, and before them both
     const eye = eyeAt(t),
-      back = Math.min(spot(0, t).at[2], spot(1, t).at[2]) - 1.2; // what is beyond them lies behind their backs
-    if (i === 5) return { ...n, at: [MID, 3.4, back], s, front: [0, 1], eye, unit: 0.5 * a.s!, lines: SPLITS, span: [-1e3, back] };
-    return { ...n, at: [eye[0], eye[1] - 0.7, eye[2] - 0.22], s, front: [0, 1], eye, unit: 0.5 * a.s!, lines: SPLITS, span: [back - 0.9, eye[2] - 0.27] };
+      view = viewAt(t),
+      deep = [0, 1].map((j) => { const q = spot(j, t).at; return (q[0] - eye[0]) * view[0] + (q[2] - eye[2]) * view[1]; }),
+      [first, last] = [Math.min(...deep), Math.max(...deep)],
+      far = i === 5 ? last + 0.5 : i === 6 ? first + Math.min(0.25, 0.5 * (last - first) + 0.04) : 0.26,
+      [from, to] = i === 5 ? [last + 0.55, 1e3] : i === 6 ? [first + 0.3, last + 0.55] : [0.3, first + 0.3],
+      foot = i === 7 ? eye[1] - 0.6 : 3.4;
+    return { ...n, at: [eye[0] + view[0] * far, foot, eye[2] + view[1] * far], s, front: [-view[0], -view[1]], eye, view, unit: 0.5 * a.s!, lines: SPLITS, near: from, far: to };
   }
   const s = spot(i, t),
     late = i * 0.05,
@@ -105,7 +117,7 @@ export function act(i: number, t: number): Now {
     [J + 0.22, { eyes: 'open', mouth: 'wobble', look: [i ? -0.6 : 0.6, 0.9], browUp: 1.4 }],
     [L, { eyes: 'ring', mouth: 'O', browUp: 2, look: [0, 0.4] }],
     [L + 0.4, { eyes: 'ring', mouth: 'teeth', look: [i ? -0.8 : 0.8, 0], sweat: 0.4 }],
-    [1.42 + late, { eyes: i ? 'squeeze' : 'ring', mouth: 'O', look: [0, 0], brow: 0.6 }],
+    [1.42 + late, { eyes: 'ring', mouth: i ? 'teeth' : 'O', look: [i ? 0.5 : -0.3, 0], browUp: 1.6 }],
   ]);
   return n;
 }

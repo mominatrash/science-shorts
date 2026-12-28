@@ -141,8 +141,10 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 - **Never a picture without a person who does something.** An empty room, street or hill is dead time. The first picture already shows someone in the middle of something.
 - Give each person his own second. Three gags at once cover one another; one who runs out of the picture and uncovers the next is a cut without a cut (`act()` ways that cross the camera's way).
 - A take leaves its last picture while still moving, and the next begins in motion; the dissolve lies on the move.
-- With people who run: go before them, a little slower than they are. They come closer all the time and their faces stay in the picture. A camera at the roadside loses them after a second.
-- A runner straight towards the camera shows no legs: `gait: 'run'` and `'flee'` are drawn in three quarters. Lead his way a little across the picture as well.
+- **With people who run: from three quarters.** Go along with them, before them and to one side, 30 to 50 degrees off their way, 2 to 3 m away, a little slower than they are. The legs then swing across the picture and the ground goes by behind them. Straight before them a run shows next to nothing; do not help by drawing the legs from the side.
+- **Legs go where the body goes.** `stride` draws the legs from the true angle between his way and the camera. Side-on legs under somebody who comes towards us read as a crab, sliding sideways. If a run looks weak, move the camera, never the legs.
+- Hands that lead (a lantern, the ringing clock) are on the side he runs to; who is pulled along hangs on the other one.
+- One who walks against the stream of those who flee is the clearest contrast there is.
 
 ### Acting
 - **From pose to pose, never a loop.** `acts(P, t, [[second, pose, how long], …])` in people/play.ts: into a strong pose in 2 to 5 frames, hold it for 7 to 14, on to the next. The hands follow a frame after the body, the head after them. Whoever only sways and blinks reads as a machine.
@@ -156,7 +158,7 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 - Loose cloth sells speed: `behind` (cape), `wear` (scarf) with `pose.wind`; ruffled hair with `hat.flop`.
 - No cap that belongs to a feast (a red pointed one reads as Santa Claus).
 - Fire in the background: its glow in the air (`curtain`, `air`) is weak when the fire is near, or the whole night turns red.
-- What lies on the ground and runs under people needs two cards, one behind them and one before them (`rift` with `span` in the volcano takes).
+- What lies on the ground and runs under people needs two cards, one behind them and one before them, and one more between two people who stand at different depths (`rift` with `near` and `far` in the volcano takes).
 - `"shutter": 0.4` in scene.json (`film`) gives real motion blur (0.5 already smears faces that tremble): the camera's over the world, by depth (`film/blur.py`), and each person's own, in his drawing (`film/actors.js`). The foot on the ground stays sharp. 0 or nothing: all sharp. What lies flat on the ground (a crack) takes `flat: true` in actors.ts.
 - In `glows()` and `act()` take the camera's place between two pictures too, not the nearest one, or cards that follow the camera jump inside the blur.
 

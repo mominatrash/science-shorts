@@ -131,7 +131,7 @@ export const GAITS = {
   sneak: { reach: 0.44, duty: 0.64, high: 0.42, lean: 0.17, arm: 0, tall: 0 },
   /** drawn in three quarters even when he comes towards us; the free foot kicks up behind, passes under him folded, reaches out */
   run: { reach: 0.7, duty: 0.34, high: 0.5, lean: 0.24, arm: 1, tall: 0.03 },
-  /** he runs for his life: long steps with a moment in the air between them, the heel folds up behind, the knee swings through; also when he comes towards us */
+  /** he runs for his life: long steps with a moment in the air between them, the heel folds up behind, the knee swings through; film it from three quarters */
   flee: { reach: 0.64, duty: 0.32, high: 0.44, lean: 0.13, arm: 1, tall: 0.04 },
   /** flat out: few long steps, high knees; needs `eye`, and its feet stay on their spot of the floor when he comes towards us */
   sprint: { reach: 0.8, duty: 0.3, high: 0.6, lean: 0.24, arm: 1, tall: 0.06 },
@@ -190,7 +190,7 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
   const side = (s.dir[0] * f[1] - s.dir[1] * f[0]) * (flip ? -1 : 1),
     toward = s.dir[0] * f[0] + s.dir[1] * f[1],
     go = side >= 0 ? 1 : -1,
-    sd = Math.max(Math.abs(side), gait === 'flee' && toward > -0.2 ? 0.7 : gait === 'run' && toward > -0.2 ? 0.62 : 0.12),
+    sd = Math.max(Math.abs(side), gait === 'run' && toward > -0.2 ? 0.62 : 0.12),
     m = -(1 - g.duty) / g.duty;
   /** forward, up, pitch of a foot at the part u of its cycle */
   const foot = (u: number): [number, number, number] => {
