@@ -351,7 +351,7 @@ export function kerbs(B, m) {
     }
 }
 /** Helgafell, the old volcano beside the town, and the sea behind the hill */
-export function beyond(add) {
+export function beyond(add, sheet = true) {
   const h = (x, z) => {
       const r = Math.hypot(x - 150, z + 330) / 210;
       return -16 + 150 * Math.max(0, 1 - r) ** 1.25 * (1 + 0.05 * n2(x * 0.03, z * 0.03)) - 16 * ss(0.16, 0.02, r) - 5 * ss(0.9, 1, r);
@@ -367,6 +367,7 @@ export function beyond(add) {
   }
   g.setAttribute('color', new THREE.BufferAttribute(C, 4));
   add(g, M({ vertexColors: true, roughness: 0.95 }));
+  if (!sheet) return;
   // the sea far out, standing up like a backdrop: a flat sheet at this angle is a white mirror
   add(prep(new THREE.PlaneGeometry(6000, 260).translate(0, -121, -900)), M({ color: lin(0.01, 0.03, 0.06), roughness: 1, emissive: lin(0.004, 0.014, 0.04), emissiveIntensity: 1 }));
 }

@@ -5,6 +5,8 @@ import { Timber, woods } from '../../parts/timber.js';
 import { terrain } from '../../parts/winter.js';
 import { boat } from './boat.js';
 import { isle, wake } from './isle.js';
+import { inside } from './flows.js';
+import { lava } from './lava.js';
 import { BOATS, LEVEL, PIER, QUAY } from './places.js';
 import { barrel, deliver, drift, house, lamp, stuffs, tarred } from './town.js';
 import { ORANGE } from './mark.js';
@@ -85,5 +87,6 @@ export async function harbour(s, add, o) {
     }
     wake(s, 'wake_' + b.ride);
   }
-  isle(s, add, m, [[-19, -26], [-20, -41], [19.5, -24], [20, -39], [-31, -36], [32, -33], [-13, -58], [14, -57], [-13.6, 7.4], [11.6, 7.6]]);
+  if (o.lava) lava(s, add, m, o);
+  isle(s, add, m, [[-19, -26], [-20, -41], [19.5, -24], [20, -39], [-31, -36], [32, -33], [-13, -58], [14, -57], [-13.6, 7.4], [11.6, 7.6]], o.lava ? (x, z) => inside(o.lava, x, z) > -8 || (x > 47 && x < 80 && z > -9) : undefined);
 }

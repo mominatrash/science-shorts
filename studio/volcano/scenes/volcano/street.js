@@ -12,7 +12,7 @@ export async function street(s, add, o) {
     side = Math.PI / 2;
   ground(add, m, o);
   kerbs(B, m);
-  beyond(add);
+  beyond(add, !o.sea);
   const at = (x, z) => [x, Math.min(rises(x, z - 4), rises(x, z + 4)), z];
   // left, from near to far
   house(B, m, { at: at(-7.6, -8.4), w: 6.6, d: 9.4, h: 3.0, rise: 2.7, wall: '#e9e4d6', roof: '#b03326', aerial: [0.6, 1.5],

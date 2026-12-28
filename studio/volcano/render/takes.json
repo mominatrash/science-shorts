@@ -1,0 +1,14 @@
+{
+ "seconds": 8.45,
+ "fps": 30,
+ "takes": [
+  {
+   "scene": "volcano1",
+   "start": 0
+  },
+  {
+   "scene": "volcano2",
+   "start": 4.8
+  }
+ ]
+}

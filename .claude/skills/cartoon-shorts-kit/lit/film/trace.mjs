@@ -72,7 +72,7 @@ export async function raster(work, ids, note = () => {}, { folder = 'film', part
     cams = read(path.join(work, 'film/cams.json')),
     [w, h] = [c.film.w / part, c.film.h / part],
     lamps = part === 1 ? lampsOf(work) : null, // a small picture is for choosing the light plates only
-    rides = part === 1 ? read(path.join(work, 'film/actors.json')).rides : null,
+    rides = ((r) => (part === 1 || !r || !c.light.away ? (part === 1 ? r : null) : r.map((q, f) => (f < c.light.away * c.film.fps ? r[0] : Object.fromEntries(Object.keys(q).map((k) => [k, [0, -900, 0, 0, 0, 0]]))))))(read(path.join(work, 'film/actors.json')).rides),
     size = w * h * 8,
     good = (i) =>
       (part === 1 && fs.existsSync(path.join(work, 'frames', String(i).padStart(4, '0') + '.png'))) || // done and tidied away
@@ -141,7 +141,7 @@ export async function plates(work, only = null) {
     const b = await open(work, 'scene.html', out);
     try {
       await b.page.evaluate((o) => window.init(o), filmSettings(c, list, { w: c.light.w, h: c.light.h, lead: lead(work) }));
-      for (const i of missing()) {
+      for (const i of missing().sort((a, b) => !!list[a].gone - !!list[b].gone)) {
         const t = Date.now();
         fs.writeFileSync(`${out}/L${i}.json`, await b.page.evaluate((i) => window.cam(i), i));
         await trace(b.page, list[i].spp ?? c.light.samples, `L${i}.hdr`);

@@ -50,7 +50,7 @@ export const curtain: Who = {
       c.save();
       c.globalAlpha = air; // seen from near by, the whole picture lies in this glow: 0.15 there, or the night turns red
       c.translate(x, -h * 0.45);
-      c.scale(0.5, 0.35 + h * 0.9);
+      c.scale(Math.min(0.5, 1.79 - Math.abs(x)), 0.35 + h * 0.9); // it ends before the card does, or a straight edge shows
       c.fillStyle = g;
       c.fillRect(-1, -1, 2, 2);
       c.restore();

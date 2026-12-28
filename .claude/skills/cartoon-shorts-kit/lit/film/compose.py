@@ -84,6 +84,8 @@ class Film:
         if not self.points:
             x = x * self.cast_shadows(points, n, cover, crowd)
         x = self.lacquer(x, light, points, normal, n, d, cover, lacquer, dist, crowd)
+        if self.conf.get('lava'):
+            x = self.glow(x, colour, light, points, lacquer, cover, t, True)
         water = self.below(f, crowd, lamps) if self.conf.get('planar') else None
         if water and self.conf['set'].get('sea'):
             x = self.sea(x, eye, d, dist, t, fov, water)
@@ -109,6 +111,35 @@ class Film:
         y = grade(x.astype(np.float32), drawn, warm=self.conf.get('warm', 0))
         cv2.imwrite(out, cv2.cvtColor((y * 255 + 0.5).astype(np.uint8), cv2.COLOR_RGB2BGR))
         return unseen
+
+    def glow(self, x, colour, light, points, amount, cover, t, halo=False):
+        """parts/lava.js: what glows between the blocks, black where it is crust, grey where water has cooled it by now"""
+        c = self.conf['lava']
+        lava, heat = amount > 0.03, np.clip((amount - 0.06) / 0.94, 0, 1) * (cover > 0.3)
+        if not lava.any():
+            return x
+        dead = np.zeros(heat.shape, np.float32)
+        for a, b, e, r, start, end in c.get('cool', []):
+            k = np.clip((t - start) / max(end - start, 1e-3), 0, 1)
+            if k <= 0:
+                continue
+            p = points[lava]
+            rough = 0.16 * np.sin(p[:, 0] * 2.3 + 1.1 * p[:, 2]) + 0.12 * np.sin(p[:, 2] * 5.1 - p[:, 1] * 3.7) + 0.08 * np.sin(p[:, 0] * 11.3 + p[:, 1] * 9.1)
+            far = np.linalg.norm(p - np.array([a, b, e], np.float32), axis=1) / (r * np.sqrt(k)) + rough
+            q = np.clip((1.05 - far) / 0.3, 0, 1)
+            dead[lava] = np.maximum(dead[lava], q * q * (3 - 2 * q))
+        # wet black at first, then the pale grey of cold rock
+        grey = np.array([0.20, 0.20, 0.205], np.float32) * (0.75 + 0.5 * np.minimum(colour.mean(-1, keepdims=True) * 9, 1))
+        x = x + light * (grey - 0.6 * colour) * (0.62 * dead * lava)[..., None]
+        k = heat * (1 - dead) * (0.94 + 0.06 * np.sin(t * 3.1 + points[..., 0] * 0.7 + points[..., 2] * 0.9))
+        shine = c.get('glow', 1) * (np.clip(k * 1.6, 0, 1)[..., None] ** 1.6 * np.array([1.9, 0.27, 0.022]) + np.clip((k - 0.42) / 0.58, 0, 1)[..., None] ** 1.5 * np.array([3.4, 2.1, 0.32])) / 2**self.ev
+        shine = shine.astype(np.float32)
+        x = x + shine
+        if halo:  # hot air and dust round it take the light
+            small = cv2.resize(shine, (self.w // 6, self.h // 6), interpolation=cv2.INTER_AREA)
+            soft = 0.10 * cv2.GaussianBlur(small, (0, 0), 3) + 0.10 * cv2.GaussianBlur(small, (0, 0), 12)
+            x = x + cv2.resize(soft, (self.w, self.h), interpolation=cv2.INTER_CUBIC).clip(0)
+        return x
 
     def seams(self, light, points, dist, cover, fov):
         """conf 'walls': boarded walls that no daylight may leak through; threads of light thinner than 5 cm are taken off them"""
@@ -267,7 +298,7 @@ class Film:
         name = f'{self.folder}{f}m'
         if not os.path.exists(name + '.n16'):
             return None
-        cam, colour, normal, cover, _, dist = read_raster(self.folder, f'{f}m', self.w, self.h)
+        cam, colour, normal, cover, lava, dist = read_raster(self.folder, f'{f}m', self.w, self.h)
         d, eye = rays(cam, self.w, self.h), eye_of(cam)
         points, n = (eye + d * dist[..., None]).astype(np.float32), unit(normal)
         home = self.home(points, f)
@@ -276,7 +307,10 @@ class Film:
         if self.points:
             light = self.under_people(light, points, n, cover, dist, lamps, crowd, home)
         light = lamps_.shine(light.astype(np.float32), points, n, cover > 0.3, lamps, crowd)
-        x = light * (colour + 0.05) * cover[..., None] + self.world.sky(d) * (1 - cover)[..., None]
+        x = light * (colour + 0.05)
+        if self.conf.get('lava'):
+            x = self.glow(x, colour, light, points, lava, cover, f / self.conf['film']['fps'])
+        x = x * cover[..., None] + self.world.sky(d) * (1 - cover)[..., None]
         solid = np.where(cover > 0.3, dist, 1e4).astype(np.float32)
         for q in sorted(crowd, key=lambda q: -q.far(eye)):
             x = q.draw(x, cam, d, solid, 1)
@@ -352,7 +386,9 @@ class Film:
             fresnel = 0.02 + 0.98 * (1 - np.minimum(c, 1)) ** 5
             image += np.minimum(at((s + out * beyond).astype(np.float32), picture, cv2.INTER_LINEAR)[:, 0], 6) * fresnel
         deep = np.array(self.conf['set'].get('deep', [0.004, 0.012, 0.02]), np.float32)
-        x[m] = deep * self.shade_of_day() + image / len(spread)
+        far = lambda a, b, p: np.sin(s[:, 0] * a + s[:, 2] * b + p + 1.7 * np.sin(s[:, 0] * b * 0.6 - s[:, 2] * a * 0.8 + p))
+        patch = (0.9 + 0.22 * far(0.045, 0.028, 0) + 0.16 * far(-0.11, 0.09, 2) + 0.1 * far(0.21, 0.34, 4))[:, None]  # gusts and depth
+        x[m] = deep * patch * self.shade_of_day() + image / len(spread)
         return x
 
     def shade_of_day(self):
@@ -449,7 +485,9 @@ class Film:
 
     def do_choose(self):
         part = 4 if os.path.isdir(self.work + '/low') else 1
-        light_.choose(self.folder, self.cams, self.w // part, self.h // part, self.conf.get('probes', []), self.conf['light'].get('plates', 13), part)
+        l, fps = self.conf['light'], self.conf['film']['fps']
+        light_.choose(self.folder, self.cams, self.w // part, self.h // part, self.conf.get('probes', []), l.get('plates', 13), part,
+                      l['away'] * fps if 'away' in l else None, [round(t * fps) for t in l.get('also', [])])
 
     def do_places(self):
         people_.places(self.folder, self.cast)

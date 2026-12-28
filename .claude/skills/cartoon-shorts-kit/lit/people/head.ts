@@ -38,6 +38,7 @@ export type Look = {
   stubble?: boolean;
   beard?: 'short' | 'full' | 'long'; // in the colour of `hair`
   lash?: boolean;
+  glasses?: string; // round spectacles, the colour of their frame
   ruffled?: boolean; // with cap 'crop': locks that stand up from sleep; pose.hat.flop moves their tips
 };
 
@@ -229,6 +230,23 @@ function features(c: C2, f: Face, k: Look) {
       LINE,
       1.32,
     );
+  }
+  if (k.glasses) {
+    for (const s of [-1, 1]) {
+      c.beginPath();
+      c.arc(s * 0.15, ey + 0.012, 0.142, 0, 7);
+      c.fillStyle = 'rgba(214,236,250,0.22)';
+      c.fill();
+      c.lineWidth = 0.046;
+      c.strokeStyle = LINE;
+      c.stroke();
+      c.lineWidth = 0.022;
+      c.strokeStyle = k.glasses;
+      c.stroke();
+      stroke(c, () => (c.moveTo(s * 0.15 - 0.07, ey - 0.055), c.lineTo(s * 0.15 - 0.025, ey - 0.09)), 0.02, 'rgba(255,255,255,.9)');
+      stroke(c, () => (c.moveTo(s * 0.29, ey + 0.0), c.lineTo(s * 0.4, ey - 0.03)), 0.03);
+    }
+    stroke(c, () => (c.moveTo(-0.016, ey + 0.002), c.quadraticCurveTo(0, ey - 0.02, 0.016, ey + 0.002)), 0.034);
   }
   const y = 0.215,
     DARK = '#3a161e';

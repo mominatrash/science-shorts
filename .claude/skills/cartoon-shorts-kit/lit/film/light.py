@@ -17,7 +17,7 @@ def half_height(q):
     return np.tan(np.radians(q['fov'] / 2))
 
 
-def choose(folder, cams, w, h, probes, most=13, part=1):
+def choose(folder, cams, w, h, probes, most=13, part=1, away=None, also=()):
     """As few plates as will do: every point of every frame must be seen, sharply enough, by at least one of them."""
     step, n = 16 // part, len(cams)
     source = os.path.join(os.path.dirname(folder.rstrip(os.sep)), 'low') + os.sep if part > 1 else folder
@@ -69,7 +69,9 @@ def choose(folder, cams, w, h, probes, most=13, part=1):
             seen = [s | m for m, s in zip(table[frames[i]], seen)]
     c = share()
     print(f'light plates at frames {sorted(picked)}; seen: mean {np.mean(c):.3f}, worst {min(c):.3f} at frame {frames[int(np.argmin(c))]}')
-    json.dump([{**cams[g], 'f': g} for g in sorted(picked)] + probes, open(folder + 'plates.json', 'w'))
+    # what travels leaves at frame `away`: the plates made later see the place without it. `also`: frames whose view is needed with it too
+    gone = lambda g: {'gone': True} if away is not None and g >= away else {}
+    json.dump([{**cams[g], 'f': g, **gone(g)} for g in sorted(picked)] + [{**cams[g], 'f': g} for g in also] + probes, open(folder + 'plates.json', 'w'))
 
 
 def prepare(folder, w, h, only=None):

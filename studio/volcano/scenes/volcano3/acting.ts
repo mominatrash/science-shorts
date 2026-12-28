@@ -9,6 +9,7 @@ import { acts, beats, Now, shiver, start } from '../../people/play';
 import { deckAt } from '../volcano/boat.js';
 import { DOWN, firelight } from '../volcano/eruption';
 import { BOATS } from '../volcano/places.js';
+import { rises } from '../volcano/town.js';
 import { alarm } from '../volcano/props';
 import { CAST } from './actors';
 import { FEEL, KEYS, KICKS } from './camera.mjs';
@@ -43,6 +44,8 @@ const made = (t: number, a: number, up: number, v: number) => {
 /** when a boat leaves and how fast it gets: hours pass while we look from above, so they run at many times their speed */
 const LEAVES: Record<string, [number, number, number]> = { mizwala: [2.2, 1.7, 19], green: [2.75, 0.9, 18], red: [2.35, 0.9, 20], fleet0: [2.3, 0.9, 21], fleet1: [2.55, 0.9, 20], fleet2: [2.7, 0.9, 22], fleet3: [2.6, 0.9, 19], fleet4: [2.45, 0.9, 21], fleet5: [2.85, 0.9, 20] };
 /** the mouth of the harbour: they steer for it one after another and then out to sea */
+/** lane (x), where it starts and stops (z), how late it is */
+const CARS: [number, number, number, number][] = [[-61.2, -48, 2, 0], [-35.2, -36, 3, 0.1], [-35.2, -46, -4, 0.25], [36.8, -40, 3, 0], [36.8, -52, -5, 0.2], [62.8, -44, 2.5, 0.15], [-1.0, -34, 7.5, 0.3]];
 const MOUTH = [-3, 76];
 export const rides = (t: number) => {
   const thump = Object.values(JUMPS).reduce((s, j) => s + (t > j.t + j.fly ? Math.exp(-(t - j.t - j.fly) * 4) * Math.sin((t - j.t - j.fly) * 9) : 0), 0),
@@ -65,6 +68,13 @@ export const rides = (t: number) => {
       fast = Math.min(1, Math.max(0, (t - a) / up));
     out[ride] = [x, at[1] + swell(n * 0.31, 0.037) - (mine ? 0.035 * thump : 0), z, swell(0.2 + n * 0.3, 0.012) - 0.035 * fast, mix(at[4], Math.atan2(x2 - x, z2 - z), fast), swell(0.1 + n * 0.27, 0.02) + (mine ? 0.022 * thump : 0)];
     out['wake_' + ride] = fast > 0.12 && t < 4.3 ? [x, at[1], z, 0, out[ride][4], 0] : [0, -9, 0, 0, 0, 0];
+  });
+  // cars that came down to the port: along the cross street or a lane, round the corner, and they stop at the quay
+  CARS.forEach(([lane, from, stop, late], n) => {
+    const d = 13 * Math.max(0, t - 1.6 - late),
+      go = Math.min(d, stop - from),
+      z = from + go;
+    out['car' + n] = t > 1.9 && t < 4.75 ? [lane, rises(lane, z) + 0.14, z, Math.atan2(rises(lane, z) - rises(lane, z + 1), 1), 0, 0] : [0, -9, 0, 0, 0, 0];
   });
   return out;
 };

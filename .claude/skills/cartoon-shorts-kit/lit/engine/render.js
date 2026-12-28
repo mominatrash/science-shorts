@@ -141,7 +141,7 @@ window.fast = async (ids) => {
               glslVersion: THREE.GLSL3,
               side: 2,
               vertexColors: !!a.vertexColors,
-              defines: { ...(nm ? { NM: 1 } : {}), ...(a.map ? { MP: 1 } : {}), ...(a.userData.rust ? { RU: 1 } : {}), ...(a.userData.fresh ? { FR: 1 } : {}) },
+              defines: { ...(nm ? { NM: 1 } : {}), ...(a.map ? { MP: 1 } : {}), ...(a.userData.rust ? { RU: 1 } : {}), ...(a.userData.fresh ? { FR: 1 } : {}), ...(a.userData.heat ? { HT: 1 } : {}) },
               uniforms: {
                 mp: { value: a.map },
                 ru: { value: a.userData.rust?.map ?? null },
@@ -157,9 +157,11 @@ window.fast = async (ids) => {
                 u: { value: a.normalMap ? a.normalMap.matrix : new THREE.Matrix3() },
               },
               vertexShader:
-                'out vec3 n,wp,vc;out vec2 q,q0,qm;out vec3 T,B;uniform mat3 mu;\n#ifdef NM\nin vec4 tangent;uniform mat3 u;\n#endif\nvoid main(){mat3 m=mat3(modelMatrix);n=m*normal;q0=uv;qm=(mu*vec3(uv,1.)).xy;vc=vec3(1.);\n#ifdef USE_COLOR_ALPHA\nvc=color.rgb;\n#elif defined(USE_COLOR)\nvc=color;\n#endif\nwp=(modelMatrix*vec4(position,1.)).xyz;\n#ifdef NM\nT=m*tangent.xyz;B=cross(n,T)*tangent.w;q=(u*vec3(uv,1.)).xy;\n#endif\ngl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+                'out vec3 n,wp,vc;out vec2 q,q0,qm;out vec3 T,B;uniform mat3 mu;\n#ifdef NM\nin vec4 tangent;uniform mat3 u;\n#endif\n#ifdef HT\nin float heat;out float hv;out vec3 hp;\n#endif\nvoid main(){\n#ifdef HT\nhv=heat;hp=position;\n#endif\nmat3 m=mat3(modelMatrix);n=m*normal;q0=uv;qm=(mu*vec3(uv,1.)).xy;vc=vec3(1.);\n#ifdef USE_COLOR_ALPHA\nvc=color.rgb;\n#elif defined(USE_COLOR)\nvc=color;\n#endif\nwp=(modelMatrix*vec4(position,1.)).xyz;\n#ifdef NM\nT=m*tangent.xyz;B=cross(n,T)*tangent.w;q=(u*vec3(uv,1.)).xy;\n#endif\ngl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
               fragmentShader:
-                'layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;uniform sampler2D mp;uniform vec3 cl;uniform float ca,k,pt,low;\n#ifdef RU\nuniform sampler2D ru;uniform float rk,rs;\n#endif\nin vec3 n,wp,vc;in vec2 q,q0,qm;in vec3 T,B;uniform sampler2D t;void main(){if(wp.y<low)discard;vec3 c=cl*vc;\n#ifdef MP\nvec4 z=texture(mp,qm);if(ca>.5&&z.a<.5)discard;c*=z.rgb;\n#endif\nvec3 N=normalize(n);\n#ifdef RU\nvec3 g=abs(N);vec2 rq=g.x>g.y&&g.x>g.z?wp.zy:g.y>g.z?wp.xz:wp.xy;vec4 rz=texture(ru,rq*rs);float rm=smoothstep(rz.a-.09,rz.a+.03,rk*1.18-.04);c=mix(c,rz.rgb*rz.rgb*.9,rm);\n#endif\n#ifdef NM\nvec3 e=texture(t,q).xyz*2.-1.;e.xy*=k;N=normalize(T*e.x+B*e.y+N*e.z);\n#endif\nif(dot(N,cameraPosition-wp)<0.&&pt>.5)N=-N;\n#ifdef FR\nc*=1.3*(.3+.5*max(dot(N,vec3(.47,.83,.3)),0.)+.35*max(dot(N,vec3(-.55,.73,.4)),0.));\n#endif\nfloat la=pt>.5?1.:.5;\n#ifdef RU\nif(pt>.5)la=1.-.5*rm;\n#endif\no0=vec4(sqrt(clamp(c,0.,1.)),la);o1=vec4(N,distance(wp,cameraPosition));}',
+                'layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;uniform sampler2D mp;uniform vec3 cl;uniform float ca,k,pt,low;\n#ifdef RU\nuniform sampler2D ru;uniform float rk,rs;\n#endif\n#ifdef HT\nin float hv;in vec3 hp;' +
+                (a.userData.heat ?? '') +
+                '\n#endif\nin vec3 n,wp,vc;in vec2 q,q0,qm;in vec3 T,B;uniform sampler2D t;void main(){if(wp.y<low)discard;vec3 c=cl*vc;\n#ifdef MP\nvec4 z=texture(mp,qm);if(ca>.5&&z.a<.5)discard;c*=z.rgb;\n#endif\nvec3 N=normalize(n);\n#ifdef RU\nvec3 g=abs(N);vec2 rq=g.x>g.y&&g.x>g.z?wp.zy:g.y>g.z?wp.xz:wp.xy;vec4 rz=texture(ru,rq*rs);float rm=smoothstep(rz.a-.09,rz.a+.03,rk*1.18-.04);c=mix(c,rz.rgb*rz.rgb*.9,rm);\n#endif\n#ifdef NM\nvec3 e=texture(t,q).xyz*2.-1.;e.xy*=k;N=normalize(T*e.x+B*e.y+N*e.z);\n#endif\nif(dot(N,cameraPosition-wp)<0.&&pt>.5)N=-N;\n#ifdef FR\nc*=1.3*(.3+.5*max(dot(N,vec3(.47,.83,.3)),0.)+.35*max(dot(N,vec3(-.55,.73,.4)),0.));\n#endif\nfloat la=pt>.5?1.:.5;\n#ifdef RU\nif(pt>.5)la=1.-.5*rm;\n#endif\n#ifdef HT\nla=.53+.47*heatAt(hv,hp);\n#endif\no0=vec4(sqrt(clamp(c,0.,1.)),la);o1=vec4(N,distance(wp,cameraPosition));}',
             }),
           );
         return mm.get(k);
@@ -202,7 +204,7 @@ window.fast = async (ids) => {
       const box = {};
       ride(S, O.rides[0]);
       S.traverse((x) => {
-        if (!x.userData.ride) return;
+        if (!O.rides[0][x.userData.ride]) return;
         const b = new THREE.Box3(),
           back = x.matrixWorld.clone().invert();
         x.traverse((m) => {
@@ -323,8 +325,23 @@ window.depths = async (lamps) => {
   await fast([]);
   await depths(lamps);
 };
+/** a plate made after the things that travel have left (scene.json: light.away) sees the place without them */
+let GONE = null;
+const without = (gone) => {
+  if (gone === !!GONE) return;
+  if (gone) {
+    GONE = [];
+    S.traverse((x) => x.userData.ride && GONE.push([x, x.parent]));
+    GONE.forEach(([x, p]) => p.remove(x));
+  } else {
+    GONE.forEach(([x, p]) => p.add(x));
+    GONE = null;
+  }
+  P.setScene(S, C);
+};
 window.cam = (i) => {
   const c = O.cams[i];
+  without(!!c.gone);
   C.fov = c.fov;
   if (c.aspect) C.aspect = c.aspect;
   C.position.set(...c.eye);

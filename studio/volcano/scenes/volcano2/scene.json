@@ -4,13 +4,13 @@
   "skylight": 1.5,
   "exposure": 1.0,
   "warm": 1,
-  "portrait": { "level": [[0, 0.62], [0.9, 0.62], [1.6, 0.82]], "key": [1.5, 1.14, 0.8], "fill": [0.3, 0.45, 0.95], "from": [0.75, 0.5, 0.75] },
+  "portrait": { "level": [[0, 0.62], [0.9, 0.62], [1.6, 0.95]], "key": [1.75, 1.2, 0.7], "fill": [0.22, 0.32, 0.72], "from": [0.75, 0.5, 0.75] },
   "haze": { "from": 60, "depth": 1500, "colour": [0.1, 0.14, 0.3] },
   "still": {
     "w": 2160, "h": 3840, "samples": 8, "textures": 2048, "fine": 1, "at": 0.3,
     "camera": { "eye": [0.68, 3.66, 4.89], "look": [0.0, 3.8, 3.96], "fov": 77, "roll": -5.5 }
   },
-  "film": { "w": 1080, "h": 1920, "fps": 30, "seconds": 3.8, "shutter": 0.4 },
+  "film": { "w": 1080, "h": 1920, "fps": 30, "seconds": 3.8, "shutter": 0.3 },
   "light": { "w": 864, "h": 1536, "samples": 8, "textures": 1280, "points": true, "plates": 16, "steady": false },
   "set": { "place": "street", "level": -0.034, "room": true, "engine": true, "keys": [
     [[-1.95, 6.0, -12.6], [-1.95, 0, -12.6], 0.12, 62, [95, 58, 26]],
