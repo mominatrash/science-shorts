@@ -1,6 +1,6 @@
 /** The lava and what men brought against it: the flow, the yard before it, the ship with its pump, the bulldozer, the pipes. */
 import * as THREE from 'three';
-import { Builder, M, lin, n2, rnd, rope, ss } from '../../engine/kit.js';
+import { boxUV, Builder, M, lin, n2, rnd, rope, ss } from '../../engine/kit.js';
 import { blocks, crust, flow, heap } from '../../parts/lava.js';
 import { terrain } from '../../parts/winter.js';
 import { FLOWS, free, inside, ROLLS, top, yard } from './flows.js';
@@ -86,12 +86,12 @@ export async function lava(s, add, m, o) {
     m.field,
   );
   const B = new Builder(),
-    stone = paint('#4a474a', 0.95, { normalMap: m.rough });
-  for (let i = 0; i < 90; i++) B.put(blocks_[i % 4], stone, [49 + i * 0.33, -0.35 + 0.15 * q(), 8.3 + 0.7 * q()], [q() * 6, q() * 6, q() * 6], 0.35 + 0.3 * q());
+    stones = ['#4a474a', '#5f5a55', '#3b393d'].map((c) => paint(c, 0.95, { normalMap: m.rough }));
+  for (let i = 0; i < 90; i++) B.put(blocks_[i % 4], stones[i % 3], [49 + i * 0.33, -0.35 + 0.15 * q(), 8.3 + 0.7 * q()], [q() * 6, q() * 6, q() * 6], 0.35 + 0.3 * q());
   extras(s, B, m, o, q, P);
   deliver(s, B);
 }
-const blocks_ = blocks(1, 4, 3),
+const blocks_ = blocks(2, 4, 3).map((g) => boxUV(g)),
   FISH = 1.75, // a herring is made a cod
   PUMP = { sign: [0, 0.62, 0.42] };
 
@@ -230,6 +230,13 @@ function extras(s, B, m, o, q, P) {
     });
   }
   if (o.dozer) dozer(s, m, P);
+  {
+    // a second machine that waits by the road, and a lorry with pipes
+    const b = new Builder();
+    P.put(b, 'dozer', [64.4, 0.05, -7.4], [0, 0.75, 0], 0.92);
+    P.put(b, 'flatbed', [60.6, 0.05, -8.4], [0, 1.45, 0], 1);
+    deliver(s, b);
+  }
   if (o.pipes) {
     const y = (x, z) => top(o.lava, x, z),
       PIPE = { sub: /pipe02/ },

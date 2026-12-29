@@ -8,6 +8,7 @@ import { isle, wake } from './isle.js';
 import { inside } from './flows.js';
 import { props } from '../../parts/props.js';
 import { lava } from './lava.js';
+import { things } from './things.js';
 import { BOATS, LEVEL, PIER, QUAY } from './places.js';
 import { barrel, deliver, drift, house, lamp, stuffs, tarred } from './town.js';
 import { ORANGE } from './mark.js';
@@ -55,18 +56,19 @@ export async function harbour(s, add, o) {
   };
   for (const z of [17.4, 25.6]) bollard(x1 - 0.42, z);
   for (const x of [-11, -6.4, 4.2, 9.4, 14]) bollard(x, QUAY - 0.5, 0.06);
-  const crate = (x, y, z, ry) =>
-    T.at([x, y, z], ry, () => {
-      for (const e of [-1, 1]) {
-        for (const h of [0.07, 0.19]) {
-          T.box(w.crate, 0.74, 0.09, 0.018, 0, h, e * 0.22, { r: 0.003 });
-          T.box(w.crate, 0.018, 0.09, 0.42, e * 0.36, h, 0, { r: 0.003 });
-        }
-      }
-      T.box(w.crate, 0.72, 0.016, 0.42, 0, 0.015, 0, { r: 0.002 });
-    });
-  for (const [x, z, n, a] of [[-5.2, 12.0, 4, 0.1], [-6.1, 12.2, 3, -0.15], [-5.6, 11.2, 5, 0.3], [2.4, 11.9, 3, 0.05], [3.3, 11.6, 5, -0.2], [7.2, 12.4, 4, 0.2]]) for (let i = 0; i < n; i++) crate(x + 0.03 * r(), i * 0.245, z + 0.03 * r(), a + 0.07 * (r() - 0.5));
-  for (const [x, z, c] of [[-8.3, 11.6, '#2d5f8f'], [-9.0, 11.9, '#b8452f'], [5.6, 11.2, '#2d5f8f'], [6.2, 11.7, ORANGE]]) barrel(B, m, x, 0, z, c);
+  // what lies on the quay between the sheds: boxes of fish, drums, nets, a pair of scales' worth of herring on ice
+  const O = await props('props'),
+    Q = things(B, O, m, r, { day: !!o.lava });
+  for (const [x, z, a, n] of [[-5.6, 12.0, 0.1, 5], [3.0, 11.8, 0.05, 5], [7.6, 12.3, 0.2, 4]]) Q.crates(x, z, a, n);
+  Q.barrels(-8.7, 11.7, 4);
+  Q.barrels(6.0, 10.6, 3);
+  Q.nets(-10.6, 11.9, 1.0);
+  Q.coil(4.8, 13.0, 0.34);
+  Q.coil(-7.4, 13.0, 0.3);
+  Q.pots(10.2, 11.9, 6);
+  O.put(B, 'hand_truck', [-3.9, 0, 11.3], [0, 0.6, 0], 1);
+  O.put(B, 'lifebuoy', [-4.45, 1.5, 12.6], [0, PI / 2, 0], 0.9, { foot: false });
+  for (let i = 0; i < 9; i++) O.put(B, 'herring', [2.2 + 0.25 * r(), 0.02, 11.0 + 0.35 * r()], [0, 6 * r(), PI / 2], 1.1);
   lamp(B, m, -4.6, 0, 12.6, 1, true);
   lamp(B, m, 6.4, 0, 12.6, -1, true);
   // the fish hall and the sheds along the quay
@@ -78,7 +80,6 @@ export async function harbour(s, add, o) {
   T.done(add);
   const built = {};
   for (const b of BOATS) if (!b.like) built[b.ride] = boat(s, m, b);
-  const O = await props('props');
   for (const b of BOATS) {
     if (b.model) {
       // boats of another build
@@ -101,5 +102,10 @@ export async function harbour(s, add, o) {
     if (!b.size || b.model === 'fishboat') wake(s, 'wake_' + b.ride);
   }
   if (o.lava) await lava(s, add, m, o);
-  await isle(s, add, m, [[-13.6, 7.4], [11.6, 7.6]], o.lava ? (x, z) => inside(o.lava, x, z) > -8 || (x > 47 && x < 80 && z > -9) : undefined);
+  /** where the pump ship lies there are no rocks */
+  const inShip = (x, z) => {
+    const [dx, dz, c, k] = [x - o.ship.at[0], z - o.ship.at[2], Math.cos(o.ship.turn), Math.sin(o.ship.turn)];
+    return Math.abs(dx * c - dz * k) < 6.2 && Math.abs(dx * k + dz * c) < 12.6;
+  };
+  await isle(s, add, m, [[-13.6, 7.4], [11.6, 7.6]], o.lava ? (x, z) => inside(o.lava, x, z) > -8 || (x > 47 && x < 80 && z > -9) : undefined, { free: o.ship && inShip });
 }

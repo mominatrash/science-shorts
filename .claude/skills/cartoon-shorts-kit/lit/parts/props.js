@@ -1,5 +1,5 @@
 /**
- * Ready-made objects (Poly Haven, CC0), packed for a scene by textures/props.mjs: few triangles, all their pictures on shared sheets.
+ * Ready-made objects (CC0 and CC BY: credit them, see the scene's objects/CREDITS.md), packed for a scene by textures/props.mjs: few triangles, all their pictures on shared sheets.
  *   const P = await props('volcano');            the scene's pub/props/props.json, props.dat, props_0_d.jpg …
  *   P.put(B, 'ocean_buoy', [x, y, z], [0, 1, 0], 1, { sub: /ring/, foot: true, tint: '#2d5f8f' })
  * sub / not: only the parts with such names / without them. tint: a colour, or colours by material: { BodyPaint: '#a33' }

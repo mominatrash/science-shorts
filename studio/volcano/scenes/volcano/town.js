@@ -327,7 +327,7 @@ export function ground(add, m, o) {
   const cut = (x, z) => -0.3 * ss(ROAD + 1.5, ROAD + 1.15, Math.abs(x)) * ss(-52, -49, z);
   lay([-14, 14], [-34, 4], 0.09, (x, z) => wild(x, z) + cut(x, z));
   lay([-24, 24], [-80, -34], 0.11, (x, z) => wild(x, z) + cut(x, z)); // the hill that opens is seen from close by
-  lay([-90, 90], [-150, 6], 0.6, (x, z) => wild(x, z) - ((Math.abs(x) < 13.4 && z > -33.4) || (Math.abs(x) < 23.4 && z < -34.6 && z > -79.4) ? 0.4 : 0) + cut(x, z));
+  lay([-90, 90], [-150, 6], 0.6, (x, z) => wild(x, z) - ((Math.abs(x) < 13.4 && z > -33.4) || (Math.abs(x) < 23.4 && z < -34.6 && z > -79.4) ? 0.4 : 0) - (o.lava && x > 49.6 && x < 77.4 && z > -2.6 ? 0.8 : 0) + cut(x, z));
   // road, kerbs, pavements
   const road = terrain([-ROAD, ROAD], [-52, 4], 0.07, (x, z) => {
     const crack = ss(0.022, 0.0, Math.abs(n2(x * 0.55 + 3, z * 0.4) + 0.12 * n2(x * 3, z * 3) + 0.03 * n2(x * 11, z * 11))) * ss(-0.1, 0.3, n2(x * 0.3, z * 0.2 + 5));
@@ -341,9 +341,10 @@ export function ground(add, m, o) {
   add(tarred(road), m.asphalt);
   for (const s of [-1, 1]) drift(add, m, s < 0 ? [-ROAD, -ROAD + 0.5] : [ROAD - 0.5, ROAD], [-50, 3.6], (x, z) => roadY(x, z, o.pud), { seed: s * 7, high: 0.1, much: 0.2 });
 }
-export function kerbs(B, m) {
+export function kerbs(B, m, cross = []) {
   for (const s of [-1, 1])
     for (let z = 3.6; z > -51; z -= 1) {
+      if (cross.some((c) => Math.abs(z - 0.5 - c) < 2.1)) continue; // another street opens here
       const y = rises(0, z - 0.5),
         pitch = Math.atan2(rises(0, z - 1) - rises(0, z), 1);
       B.box(0.16, 0.26, 0.985, m.plinth, s * (ROAD + 0.08), y - 0.02, z - 0.5, 0.02, [pitch, 0, 0]);

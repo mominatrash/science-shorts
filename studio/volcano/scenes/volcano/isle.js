@@ -33,9 +33,10 @@ export const CARS = 7;
 const WEST = [[-50, 10], [-58, 32], [-53, 50], [-34, 66]],
   EAST = [[50, 10], [62, 36], [55, 56], [26, 72]];
 /** gone(x, z): where the lava lies, or what else has no houses */
-export async function isle(s, add, m, taken, gone) {
+export async function isle(s, add, m, taken, gone, { port = true, free = () => false } = {}) {
   const q = rnd(23),
-    g = terrain([-260, 330], [-430, 13], 2.4, land);
+    yard = (x, z) => gone && x > 49.6 && x < 77.4 && z > -2.6 && z < 8.2, // the lava's yard has finer ground of its own
+    g = terrain([-260, 330], [-430, 13], 2.4, (x, z) => land(x, z) - (yard(x, z) ? 3 : 0));
   paintOver(g, (x, z, y) => {
     const snow = ss(0.05, 0.5, n2(x * 0.06 + 7, z * 0.055) + 0.5 * n2(x * 0.21, z * 0.2)) * ss(0.5, 2, y),
       rock = ss(1.6, 0.2, y),
@@ -45,8 +46,8 @@ export async function isle(s, add, m, taken, gone) {
   add(g, m.field);
   // streets
   for (const z of STREETS)
-    for (const e of [-1, 1]) add(tarred(terrain(e < 0 ? [-88, -3.7] : [3.7, 88], [z - 1.9, z + 1.9], 0.5, (x, zz) => rises(x, zz) + 0.12)), m.asphalt);
-  for (const x of LANES) add(tarred(terrain([x - 1.7, x + 1.7], [-62, 5], 0.5, (xx, z) => rises(xx, z) + 0.14)), m.asphalt);
+    for (const e of [-1, 1]) add(tarred(terrain(e < 0 ? [-88, -2.3] : [2.3, 88], [z - 1.9, z + 1.9], 0.5, (x, zz) => rises(x, zz) - 0.05 + 0.17 * ss(2.4, 4.4, Math.abs(x)))), m.asphalt);
+  for (const x of LANES) add(tarred(terrain([x - 1.7, x + 1.7], [-62, gone && x > 60 ? -3.4 : 5], 0.5, (xx, z) => rises(xx, z) + 0.14)), m.asphalt);
   const B = new Builder(),
     day = !!gone,
     P = await props('props'),
@@ -97,14 +98,14 @@ export async function isle(s, add, m, taken, gone) {
     }
   for (const x of LANES)
     for (let z = -61; z < 4.6; z += 1.25) {
-      if (STREETS.some((l) => Math.abs(l - z) < 2.6)) continue;
+      if (STREETS.some((l) => Math.abs(l - z) < 2.6) || (gone && x > 60 && z > -4)) continue;
       for (const e of [-1, 1]) B.box(0.9, 0.24, 1.23, m.slab, x + e * 2.2, rises(x, z) + 0.06, z, 0, [Math.atan2(rises(x, z - 0.6) - rises(x, z + 0.6), 1.2), 0, 0]);
     }
   for (const [x, z] of [[-20, -14.6], [18, -13.8], [48, -14.5], [-50, -39.2], [27, -39.9]]) P.put(B, 'water_manhole_cover', [x, rises(x, z) + 0.13, z], [0, q(), 0], 1);
   // ---------- the lots ----------
   // rows on both sides of every street, house by house; farther out they stand as they like
   const TAKEN = [[-49, -26.5, 10], [49, -27, 13], [75, -7, 9], [-75, -27, 13], [-52.5, 0, 10]],
-    ROWS = [[-6.4, PI, 12.6], [-21.9, 0, 12.4], [-31.8, PI, 12.4], [-47.2, 0, 12.6], [-58, PI, 5.2]], // z, where the front looks, how near to the middle
+    ROWS = [[-6.4, PI, 13.2], [-21.9, 0, 13.2], [-31.8, PI, 13.2], [-47.2, 0, 13.2], [-58, PI, 5.2]], // z, where the front looks, how near to the middle
     lots = [];
   for (const [z, ry, from] of ROWS)
     for (const e of [-1, 1])
@@ -231,15 +232,17 @@ export async function isle(s, add, m, taken, gone) {
     H.home(x, 0, z, 0, { kind: 'cottage', w, d, h: 4.4, wall: c, roof: r });
     if (text) B.at([x, 0, z + d / 2], [0, 0, 0], 1, () => (B.box(w * 0.72 + 0.2, 1.0, 0.1, m.trim, 0, 4.75, 0.1, 0), B.put(new THREE.PlaneGeometry(w * 0.72, 0.85), H.plate(text, w * 0.72, 0.85, { paper: r }), [0, 4.75, 0.16])));
   };
+  if (port) {
   H.factory(-29, 0, 5.6, 0, 'ÍSFÉLAGIÐ', { teeth: 3, w: 3.7, d: 7.4, stacks: 0, wall: '#6f9ab0', roof: '#33475c' });
   hall(-41.4, 6.2, 7, 6.6, 'NETAGERÐ', '#c9614c', '#33475c');
   hall(24.4, 6.2, 7.4, 6.8, 'VÉLSMIÐJA', '#d9a441', '#3d6b52');
   if (!gone) hall(42.4, 6.2, 7.2, 6.8, 'SLÖKKVILIÐ', '#e4dccb', '#b03326');
   if (!gone?.(-52, 0)) H.factory(-52.5, 0, -0.4, 0, 'FISKIÐJAN', { teeth: 4, w: 3.7, d: 8.4, stacks: 2 });
+  }
   // lamps in the other streets and along the quay
   for (const z of STREETS) for (let x = -84; x <= 84; x += 14) if (Math.abs(x) > 9 && !gone?.(x, z)) T.lamp(x, z - 3.0, 0);
   for (const x of LANES) for (const z of [-6, -26, -52]) if (!gone?.(x, z)) T.lamp(x + 2.7, z, -PI / 2);
-  for (let x = -43; x <= 44; x += 12.4) if (Math.abs(x) > 14) T.lamp(x, 10.6, 0);
+  for (let x = -43; x <= 44; x += 12.4) if (port && Math.abs(x) > 14 && !(gone && x > 38)) T.lamp(x, 10.6, 0);
   // what stands along the streets
   for (const [x, z, ry] of [[-13.4, -11.5, 0], [31, -17, PI], [-31.5, -42.4, PI]]) T.post(x, z, ry);
   for (const [x, z, ry] of [[14.6, -17.2, PI], [-40.6, -11.4, 0]]) T.phone(x, z, ry);
@@ -250,6 +253,7 @@ export async function isle(s, add, m, taken, gone) {
   // the square above the harbour: the whale of bronze, benches, flags
   T.put('bronze_whale_statue', 17.2, -11.2, -0.7, 0.9);
   for (const [x, z, k] of [[15.4, 10.4, 0], [-15.6, 10.6, 1]]) T.flag(x, z, k ? T.mizwala : H.flag('#2d5f8f'), { h: 8, w: 2.2 });
+  if (!port) return deliver(s, B); // from the street nothing more is seen
   // the two moles: heaps of rock, a light on each head
   const mole = (way, colour) => {
     const c = new THREE.CatmullRomCurve3(way.map(([x, z]) => new THREE.Vector3(x, 0, z))),
@@ -258,8 +262,10 @@ export async function isle(s, add, m, taken, gone) {
       const p = c.getPointAt(i / n);
       for (let j = 0; j < 4; j++) {
         const e = (q() - 0.5) * 8,
-          r = 1 + 0.9 * q();
-        B.put(rock[Math.floor(q() * 4)].clone().scale(r, r, r), stone[Math.floor(q() * 3)], [p.x + e, -0.4 - 0.3 * Math.abs(e), p.z + (q() - 0.5) * 3], [q() * 6, q() * 6, 0]);
+          r = 1 + 0.9 * q(),
+          z = p.z + (q() - 0.5) * 3,
+          [k, l, a, b] = [q() * 4, q() * 3, q() * 6, q() * 6];
+        if (!free(p.x + e, z)) B.put(rock[Math.floor(k)].clone().scale(r, r, r), stone[Math.floor(l)], [p.x + e, -0.4 - 0.3 * Math.abs(e), z], [a, b, 0]);
       }
     }
     const [x, z] = way[way.length - 1];
@@ -379,7 +385,22 @@ export async function isle(s, add, m, taken, gone) {
       }
   // surf along the moles and the shore, whitecaps outside: the storm is not long gone
   const white = M({ color: lin(0.6, 0.68, 0.78), roughness: 0.9 }),
-    fleck = (x, z, r, long, ry) => B.put(new THREE.CircleGeometry(r, 7).rotateX(-PI / 2).scale(1, 1, long), white, [x, LEVEL + 0.05 + 0.03 * q(), z], [0, ry, 0]);
+    fleck = (x, z, size, long, ry) => {
+      if (free(x, z)) return;
+      // a patch of foam: a few ragged ones of all sizes, not one round sheet
+      const n = size > 0.25 ? 5 : 2;
+      for (let i = 0; i < n; i++) {
+        const g = new THREE.CircleGeometry(size * (i ? 0.12 + 0.3 * q() : 0.42), 11),
+          p = g.attributes.position,
+          k = q() * 50;
+        for (let j = 1; j < p.count - 1; j++) {
+          const a = 1 + 0.75 * n2(j * 1.9 + k, k);
+          p.setXY(j, p.getX(j) * a, p.getY(j) * a);
+        }
+        p.setXY(p.count - 1, p.getX(1), p.getY(1));
+        B.put(g.rotateX(-PI / 2).scale(0.8, 1, long), white, [x + (i ? 2.2 : 0) * size * (q() - 0.5), LEVEL + 0.04 + 0.02 * q(), z + (i ? 3 * long : 0) * size * (q() - 0.5)], [0, ry + 0.5 * (q() - 0.5), 0]);
+      }
+    };
   for (const [way, e] of [[WEST, -1], [EAST, 1]]) {
     const c = new THREE.CatmullRomCurve3(way.map(([x, z]) => new THREE.Vector3(x, 0, z)));
     for (let i = 0; i < 620; i++) {

@@ -1,0 +1,31 @@
+# sound effects to look for on Freesound (CC0 only): key, seconds at most, search words; or key, id, numbers
+snore 12 snoring man
+clock 20 alarm clock ticking
+bubble 3 bubble pop
+quake 20 earthquake rumble
+crack 6 rock cracking ground
+eruption 60 volcano eruption lava fountain
+siren 30 air raid siren distant
+bell 12 alarm clock ringing old
+runwood 15 running on wooden dock
+runroad 15 running footsteps asphalt group
+crowd 30 crowd panic distant
+engine 30 small fishing boat diesel engine
+horn 8 ship horn
+sea 40 harbor waves lapping
+gulls 30 seagulls harbor
+lava 40 lava flow crackling
+rocks 12 rocks tumbling falling
+crush 6 wood crushing crate break
+bucket 6 bucket water throw splash
+hiss 12 water on hot metal steam hiss
+hose 30 fire hose spraying water
+jet 30 high pressure water jet
+dozer 30 bulldozer engine working
+tracks 20 tank tracks metal squeak
+burst 6 pipe burst water
+clank 6 metal pipe clank
+hammer 6 hammer metal pipe
+wind 40 cold wind steady
+cheer 8 small group cheering
+swoosh 3 soft whoosh air

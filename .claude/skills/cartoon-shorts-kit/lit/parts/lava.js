@@ -111,7 +111,15 @@ export function flow(add, mat, o) {
     const at = (i, j) => {
       const k = j * (nx + 1) + i;
       if (!id.has(k)) {
-        const [x, z] = [xa + ((xb - xa) * i) / nx, za + ((zb - za) * j) / nz];
+        let [x, z] = [xa + ((xb - xa) * i) / nx, za + ((zb - za) * j) / nz];
+        // corners before the front are drawn back to it: without this the edge is a row of teeth
+        for (let n = 0; n < 3 && o.inside(x, z) < 0; n++) {
+          const d = o.inside(x, z),
+            [gx, gz] = [(o.inside(x + 0.2, z) - d) / 0.2, (o.inside(x, z + 0.2) - d) / 0.2],
+            l = Math.max(0.3, gx * gx + gz * gz);
+          x -= (d * gx) / l;
+          z -= (d * gz) / l;
+        }
         id.set(k, P.length / 3);
         P.push(x, o.top(x, z) - 0.28 * (o.lump ?? 1) + 0.12 * n2(x * 2.2, z * 2.2), z);
         H.push(hot(x, z));
