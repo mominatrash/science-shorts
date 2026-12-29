@@ -6,6 +6,7 @@ What the volcano film taught.
 - **Ready-made objects**: `lit/objects`, fetches free models, packs them small, shows them on a sheet; `parts/props.js` places them.
 - **Billows** for smoke, steam and ash (`people/puffs.ts`); far objects get coarser by themselves (`objects/far.mjs`, `seenFrom`).
 - **Lava** that creeps, rolls and cools (`parts/lava.js`), **worn paint** (`parts/worn.js`), daylight outdoors, the sea from above.
+- **Weight and touch** (`references/physics.md`): hands that hold what they carry (`reach`, `pose.behind`), arms in a U when somebody is frightened (`elbowSide`), beds one lies in (`pose.rests`).
 - **One-shot camera**: down from the sky to the people and up again; motion blur (`film.shutter`).
 
 ## 2.1 (2026-12-24)

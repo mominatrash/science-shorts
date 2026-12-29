@@ -71,6 +71,11 @@ Purpose: every row came from a real failure; read it when setting up a project a
 | Two bodies, or a body and a thing, overlap | paths planned from above only | `film.mjs clash` after every change of path. Whoever is passed leaves over the edge of the picture |
 | Sitting looks like squatting | knees out, bottom in the air | `seated` with the height of the seat, or `onfloor`: one leg stretched, back against something |
 | Somebody leaning sinks into the floor | the body was lowered | roll him over the supporting hand |
+| Something feels off, nobody can say what | a thing floats, comes out of nowhere, or a hand holds nothing | the questions of `physics.md` on a sheet of every fifth picture |
+| Arms like wings in a fright or a run | elbow above the line from shoulder to hand | built in since 2.2 (`elbowSide`): the elbow hangs; do not give `elbowR/L` for raised hands |
+| A sleeper seems to sit | too upright, chest over the blanket, clean pillow behind him | `pose.rests`, head sunk into a pillow that is shaped by it (`physics.md`) |
+| A hand beside the handle it should hold | the thing was put near the hand | the thing leads, the hand follows with `reach()` |
+| A jet of water ends in a straight cut | its start or end in the air was drawn like the nozzle | `jets` tears both ends; a cut at the ground: bring its pane forward |
 | Lines of light on closed walls or a door | light passes joints of boards | `walls` in `scene.json` |
 | Blotches in a fast turn | no light plate saw that wall | add a view to `work/film/plates.json` (copy an entry; eye and look from `cams.json`), delete nothing, render again; look at single pictures of every turn |
 | Light jumps from one picture to the next | two plates meet | one more plate between the two, as above; a lamp that always burns needs `light.steady` |

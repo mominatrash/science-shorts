@@ -60,6 +60,7 @@ Between stops, decide with the references and keep going.
 | `references/character_techniques.md` | face shade that follows the light, clothes on a cylinder, skeleton with planted feet |
 | `references/lit_world_lessons.md` | **read before drawing a head or lighting a set**: measured head outline, features, caps, face colour per light, scale of people and cars, what goes wrong and why |
 | `references/rich_world.md` | **read before building any set**: every object like the hero, what fills a town, real fire and lava, the two lists before a render |
+| `references/physics.md` | **read before animating**: what carries each thing, hands that really hold, beds and pillows, water, the sheet to check it on |
 | `references/lit_film.md` | **read first**: the quality floor, the commands from nothing to a finished film, what to change for a new video |
 | `references/quality_floor/` | approved crops and the measured limits |
 | `references/acting_and_poses.md` | poses, faces, emotions, chain reactions, the big exaggeration |
@@ -123,7 +124,7 @@ Between stops, decide with the references and keep going.
 - Built in: face shade that follows the site light (`applySiteLight`), clothes painted on an invisible cylinder, a skeleton with two-bone IK and planted feet, staged face changes (`faceChange`).
 - To see the skeleton: the `PirateShipSkeleton` composition, the `skeleton` prop, or `setSkeletonDebug(true)` from `kit/character/debug.ts`.
 
-### Step 5. Animation → `references/acting_and_poses.md`
+### Step 5. Animation → `references/acting_and_poses.md`, `references/physics.md`
 - A pose is a pure function of the frame (`examples/pirate_ship/acting.ts`): same frame in, same pose out.
 - Tools: `stance()` (weight on one leg), `stepWalk()` (planted feet, 10.6 f per step), `talk()` (one mouth shape per syllable from the word times), `blinkAt()`, `faceChange()`, `ramp()`/`mix3()` for gestures.
 - Every action: anticipation, strike, settle. Chain reactions: body, then head, then arm, then the object. Breathing and a blink every few seconds: nobody freezes.
@@ -135,7 +136,7 @@ Between stops, decide with the references and keep going.
 - At most 10-12 cuts per short. Inside one place, travel instead of cutting. Moving in almost every frame, but slowly; slow pushes towards a face.
 - Fisheye only on purpose (vertical field ≤ 112°); roll ≤ 18°.
 
-### Step 7. Checkers, before any long render → `references/known_errors.md`
+### Step 7. Checkers, before any long render → `references/known_errors.md`, `references/physics.md` 1
 - `npm run check` measures the camera (cuts, still frames, roll, field, pace) and every contact (hand ≤ 1 cm from its object and never 3 mm inside, planted feet that do not slide, ≥ 3 cm of air between bodies and props). Fix the numbers and run it again until every line says PASS.
 - Every character is placed in every section where its place is on screen. Nothing vanishes: it leaves, falls or flies out of frame. Anything laid over a surface sits ≥ 4 cm above it (or it flickers). Marks on faces are checked on 1080 crops.
 - After a test render WITHOUT captions (they change on every word and would count as pops; see the `PirateShipNoCaptions`
