@@ -1,31 +1,34 @@
 # sound effects to look for on Freesound (CC0 only): key, seconds at most, search words; or key, id, numbers
-snore 12 snoring man
-clock 20 alarm clock ticking
-bubble 3 bubble pop
-quake 20 earthquake rumble
-crack 6 rock cracking ground
-eruption 60 volcano eruption lava fountain
-siren 30 air raid siren distant
-bell 12 alarm clock ringing old
-runwood 15 running on wooden dock
-runroad 15 running footsteps asphalt group
-crowd 30 crowd panic distant
-engine 30 small fishing boat diesel engine
-horn 8 ship horn
-sea 40 harbor waves lapping
-gulls 30 seagulls harbor
-lava 40 lava flow crackling
-rocks 12 rocks tumbling falling
-crush 6 wood crushing crate break
-bucket 6 bucket water throw splash
-hiss 12 water on hot metal steam hiss
-hose 30 fire hose spraying water
-jet 30 high pressure water jet
-dozer 30 bulldozer engine working
-tracks 20 tank tracks metal squeak
-burst 6 pipe burst water
-clank 6 metal pipe clank
-hammer 6 hammer metal pipe
-wind 40 cold wind steady
-cheer 8 small group cheering
-swoosh 3 soft whoosh air
+eruption 60 volcano
+eruptionb 60 lava
+siren 40 air raid siren
+sirenb 40 civil defense siren
+runwood 20 footsteps wood running
+rundock 20 footsteps wooden bridge
+runroad 20 running footsteps
+crowd 40 crowd panic
+crowdb 30 crowd shouting
+engine 40 boat engine
+engineb 40 diesel boat
+gulls 40 seagulls
+crush 8 wood breaking
+crushb 8 wood crash
+bucket 8 water splash bucket
+throw 6 water splash
+hiss 15 steam hiss
+hissb 15 water hot pan sizzle
+hose 40 water hose
+jet 40 water spray
+waterfall 40 waterfall close
+dozer 40 bulldozer
+dozerb 40 excavator
+tracks 20 metal squeak
+burst 10 water burst
+steamb 30 steam release
+wind 60 wind blowing
+rumble 30 low rumble
+rockfall 15 rock fall
+rockslide 15 rockslide
+stone 5 stone drop
+ice 8 ice cracking
+hum 10 idea chime
