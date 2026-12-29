@@ -47,8 +47,8 @@ export async function lava(s, add, m, o) {
     // the road over it: rubble pushed aside, small stones, the marks of the tracks
     const road = [],
       B = new Builder(),
-      dark = paint('#4a423d', 0.98),
-      worn = paint('#574e48', 0.98);
+      dark = paint('#302b28', 0.98),
+      worn = paint('#37312e', 0.98);
     const z0 = (x) => {
       let k = 0;
       while (k < f.lane.length - 2 && x > f.lane[k + 1][0]) k++;

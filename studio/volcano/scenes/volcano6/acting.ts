@@ -84,7 +84,7 @@ export function act(i: number, t: number): Now {
     const k = 1 - ramp(t, NEW - 0.05, FREE - 0.05),
       x = [MID[0] - 1.27, MID[0] + 1.27],
       low = MID[1] - 0.4;
-    return { ...n, ...pane(C, 3.2, a.s!), t, list: [
+    return { ...n, ...pane(C, 2.62, a.s!), t, list: [
       { from: [x[0], MID[1], PIPE], to: [x[0] + 0.95, low, PIPE - 0.95], high: 0.55 * k + 0.03, wide: 0.12 * k + 0.02, on: BURST, off: NEW + 0.3 },
       { from: [x[1], MID[1], PIPE], to: [x[1] - 0.75, low, PIPE - 0.8], high: 0.3 * k + 0.03, wide: 0.1 * k + 0.02, on: BURST, off: NEW + 0.26 },
     ] };
