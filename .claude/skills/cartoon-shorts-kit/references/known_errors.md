@@ -75,6 +75,8 @@ Purpose: every row came from a real failure; read it when setting up a project a
 | Arms like wings in a fright or a run | elbow above the line from shoulder to hand | built in since 2.2 (`elbowSide`): the elbow hangs; do not give `elbowR/L` for raised hands |
 | A sleeper seems to sit | too upright, chest over the blanket, clean pillow behind him | `pose.rests`, head sunk into a pillow that is shaped by it (`physics.md`) |
 | A hand beside the handle it should hold | the thing was put near the hand | the thing leads, the hand follows with `reach()` |
+| A bucket, a machine or a man's body disappears in steam while his hands stay in front | the pane with the steam stands in the middle of them | a pane clear before or clear behind: `deep(C, point)` in `people/water.ts`; or, when only the order is wrong, `before` (below 0: drawn earlier, so it lies behind) |
+| Steam or a splash is there from one picture to the next | its size or distance leaps with an `if` over the time | `ramp` instead of `if`; `jets` lets its splash grow by itself. `film_flaws.py` lists such places as sudden changes: look at each |
 | A jet of water ends in a straight cut | its start or end in the air was drawn like the nozzle | `jets` tears both ends; a cut at the ground: bring its pane forward |
 | Lines of light on closed walls or a door | light passes joints of boards | `walls` in `scene.json` |
 | Blotches in a fast turn | no light plate saw that wall | add a view to `work/film/plates.json` (copy an entry; eye and look from `cams.json`), delete nothing, render again; look at single pictures of every turn |

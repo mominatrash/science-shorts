@@ -7,6 +7,9 @@ What the volcano film taught.
 - **Billows** for smoke, steam and ash (`people/puffs.ts`); far objects get coarser by themselves (`objects/far.mjs`, `seenFrom`).
 - **Lava** that creeps, rolls and cools (`parts/lava.js`), **worn paint** (`parts/worn.js`), daylight outdoors, the sea from above.
 - **Weight and touch** (`references/physics.md`): hands that hold what they carry (`reach`, `pose.behind`), arms in a U when somebody is frightened (`elbowSide`), beds one lies in (`pose.rests`).
+- **Water and steam** (`people/water.ts`): jets that fly their parabola and tear, splash, clouds of steam, the plume of a volcano; `deep` keeps them clear of people and machines.
+- **Subtitles in cards** of two or three words, by rule (`--together`) or by hand (`--cards`), with an outline of your choice.
+- **`draft --frames`**: a few pictures in plain light; the farm takes lists of pictures too (`frames 460-565,600-700`).
 - **`open` in `scene.json`**: things that travel out from a hidden place get sun and sky worked out for them.
 - **One-shot camera**: down from the sky to the people and up again; motion blur (`film.shutter`).
 

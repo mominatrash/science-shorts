@@ -23,7 +23,7 @@ All in `lit/`. Setup once per work folder, then the rest in this order:
 | `node film.mjs acting` | `work/acting.png`: every person at 16 moments | seconds |
 | `node film.mjs heads` | `work/heads.png`: every head large, turned from side to side and as it is in the take | seconds |
 | `node film.mjs clash` | **who runs into what**: feet under the floor, a person inside a thing or another person, the camera through somebody | 1 min |
-| `node film.mjs draft` | `work/film/draft/`: every 15th frame in plain light, to judge camera and staging | 3 min |
+| `node film.mjs draft` | `work/film/draft/`: every 15th frame in plain light, to judge camera and staging. `--frames 60-70,90` only those: for a hand, a splash, the order of steam and people | 3 min |
 | `node film.mjs film --frames 0,45,100-110` | only these pictures in the final light: **look at three to ten before the whole film** | 10 min |
 | `node film.mjs film --out name.mp4` | the film with sound, a small copy for a phone, the quality check | about 1 hour for 8 s |
 | `node film.mjs cover cover.png --picture still.png --title "one line\|two lines"` | the cover: a picture of the film and its title (`--by`, `--colour`, `--down`, `--font`) | seconds |
@@ -79,17 +79,18 @@ More things `scene.json` knows, all optional:
 | `sea: true`, `swell`, `deep` | the water is open sea at the height `water`: waves from 0.2 to 14 m that move with the time, reflections broken by them. `swell` 1 is a quiet harbour, `deep` the colour of the depth |
 | `shafts: {amount, box}` | visible beams of light, only inside the box |
 | `light.plates`, `samples` | at most so many light plates at first (more are added where a gap is left); how finely |
+| `open: ["boat", ...]` | rides (by the first letters of their names) that come out of a hidden place: sun and sky are worked out for them |
 | `light.steady: true` | a lamp or fire that always burns: its light is in the plates, only its flicker is added |
 
 Things of the set say by themselves when they are there: `userData.show = [from, to]`, `grow`, `gone`, `rust`, `fresh` (seconds; examples in `parts/lights.js` and `parts/camp.js`). Flames and lamps that flicker are `glows(t)` in `acting.ts`.
 
 Things that travel (a boat, a cart, a lift): build the thing round its own middle in a `THREE.Group`, give it `userData.ride = 'boat'`, call `ride(s, acting.rides(t))` in `scene.js` (after `moment`), and let `acting.ts` export `rides(t)` that returns `{ boat: [x, y, z, rx, ry, rz] }`. Whoever stands on it gets his place from the same function, so that he moves with the deck (`aboard` in the example `acting.ts` of a harbour scene is three lines). The light on it is the light where it stood at 0 s: take it a few metres, not into another light.
 
-`act()` may return for a person: `at` (place), `flip` (turned round), `front` ([x, z], where the body faces), `before` (so many metres nearer to the camera when drawn), `lift`, `squeeze`, `pose`, `face`, `held`.
+`act()` may return for a person: `at` (place), `flip` (turned round), `front` ([x, z], where the body faces), `before` (so many metres nearer to the camera when drawn; below 0: farther), `lift`, `squeeze`, `pose`, `face`, `held`.
 
 A short of 60 s is several such scenes; shots in the same place share one. Join them with the voice and word-by-word subtitles (Latin or Arabic):
 `node film.mjs short out.mp4 a.mp4 b.mp4 --voice voice.wav --words words.json --font Lalezar --fonts work/fonts --dissolve 6`
-(`voice.wav` and `words.json` come from `audio/voice_prep.py`), then run the check on the result. Tell the user the cost before a long render: 8 s take about an hour on four cores.
+(`voice.wav` and `words.json` come from `audio/voice_prep.py`), then run the check on the result. `--together 2` puts two words on a card (three when they are short), `--cards cards.txt` takes the cards from a text with one card in each line, `--outline 5.5` makes the black edge of the letters thinner. Tell the user the cost before a long render: 8 s take about an hour on four cores.
 
 ## 4. The characters
 `lit/people/cast.ts`: driver, fisherman, florist, policeman, merchant. `lit/people/cast_arab.ts`: Khalid (white robe, headcloth), the Sheikh (cloak), Noura (headscarf), Teta (grandmother), Abu Khalil (shopkeeper), the baker, the Effendi (tarboosh), the scholar (turban).
@@ -111,6 +112,7 @@ Tracing every frame takes about 40 s a frame. But street, car and sun do not mov
 | `film/lamps.py`, `film/air.py` | light of flames and lamps on people; beams, haze, snow in the air |
 | `film/clash.mjs`, `film/steps.mjs` | who runs into what; the second of every footstep, for the sound (`node film/steps.mjs steps.json camp:0:4` = scene, its start in the film, its length) |
 | `people/moves.ts`, `play.ts`, `effects.ts` | walking, running, sitting; small acting helpers; irons, bowl, soup, drops, wind, splinters, fire, snow |
+| `people/water.ts`, `puffs.ts` | jets of water with their splash, steam, the plume of a volcano or chimney; the soft puffs they are made of |
 | `parts/lights.js`, `camp.js`, `winter.js` | lamps, rust over time; log, fire place, snow heaps; firs, snow |
 | `farm.mjs`, `farm/` | the same work cut in pieces for many machines |
 | `textures/` | paints the textures, letters the signs, lists the downloads with their licences |

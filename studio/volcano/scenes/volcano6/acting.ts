@@ -80,13 +80,13 @@ export function act(i: number, t: number): Now {
   if (i === 4) return t > 2.9 ? { ...n, at: [0, -40, 0] } : { ...n, ...pane(C, t < 1.6 ? 9.5 : 11, a.s!), t, list: [MAIN] };
   if (i === 5) {
     if (t < BURST || t > NEW + 0.8) return { ...n, at: [0, -40, 0] };
-    // it shoots from both open ends; when the new piece comes down between them it is shut in
+    // it shoots from both open ends, the right one low, for a face is behind it; when the new piece comes down between them it is shut in
     const k = 1 - ramp(t, NEW - 0.05, FREE - 0.05),
       x = [MID[0] - 1.27, MID[0] + 1.27],
       low = MID[1] - 0.4;
     return { ...n, ...pane(C, 2.62, a.s!), t, list: [
       { from: [x[0], MID[1], PIPE], to: [x[0] + 0.95, low, PIPE - 0.95], high: 0.55 * k + 0.03, wide: 0.12 * k + 0.02, on: BURST, off: NEW + 0.3 },
-      { from: [x[1], MID[1], PIPE], to: [x[1] - 0.75, low, PIPE - 0.8], high: 0.1 * k + 0.03, wide: 0.1 * k + 0.02, on: BURST, off: NEW + 0.26 },
+      { from: [x[1], MID[1], PIPE], to: [x[1] - 0.42, low - 0.12, PIPE - 0.42], high: 0.04 * k + 0.02, wide: 0.1 * k + 0.02, on: BURST, off: NEW + 0.26 },
     ] };
   }
   if (i === 8) {
