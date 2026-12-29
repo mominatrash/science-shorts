@@ -18,13 +18,16 @@ const front = (turn: number) => Math.sqrt(Math.max(0, 1 - turn * turn));
 export function ankle(turn: number, pitch: number, boots: Boots | undefined, w: number) {
   const f = front(turn),
     c = Math.abs(turn),
-    long = boots ? 0.27 * SMALL : 0.25;
+    reach = boots ? 0.27 * SMALL * c : long(turn);
   const base = boots ? (0.15 + 0.03 * f) * SMALL : w * 0.56 + NEAR * f;
-  return base + (pitch > 0 ? long * c * Math.sin(pitch) * 0.9 : 0.1 * c * Math.sin(-pitch));
+  return base + (pitch > 0 ? reach * Math.sin(pitch) * 0.9 : 0.1 * c * Math.sin(-pitch));
 }
 
-/** how far the toes of a plain foot come down the picture when it points at the viewer: seen from a little above, "forward" is "down" */
-const NEAR = 0.13;
+/** how far the toes of a plain foot lie below its heel when it points at the viewer. Seen from a little above they do lie lower, but
+ *  more than a hair of it (0.13 once) and everybody seems to stand on tiptoe: the sole has to look flat */
+const NEAR = 0.016;
+/** a foot that comes towards the viewer is shorter, but never a stump: a third of a turn shows more than half of it */
+const long = (turn: number) => 0.25 * Math.sqrt(Math.abs(turn));
 
 /** the plain foot: the leg's own stroke, bent forward at the ankle. a: the ankle */
 export function foot(c: C2, a: P2, turn: number, pitch: number, w: number) {
@@ -34,10 +37,10 @@ export function foot(c: C2, a: P2, turn: number, pitch: number, w: number) {
   c.translate(...a);
   c.scale(s, 1);
   c.rotate(pitch);
-  const x = 0.25 * Math.abs(turn),
+  const x = long(turn),
     y = NEAR * f;
   line(c, [[0, -0.01], [0.004, 0], [x, y]], w * 1.06, LIMB); // prettier-ignore
-  const l = Math.hypot(x, y);
+  const l = Math.hypot(x, y) || 1;
   c.translate((y / l) * w * 0.18, (-x / l) * w * 0.18);
   line(c, [[x * 0.16, y * 0.16 + 0.004], [x * 0.94, y * 0.94]], w * 0.12, 'rgba(150,136,146,0.55)'); // prettier-ignore
   c.restore();
