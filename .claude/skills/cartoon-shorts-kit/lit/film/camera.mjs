@@ -3,8 +3,9 @@
 /**
  * a key: [seconds, where it stands, what it looks at, field of view, roll]
  * tension 0.55 slows down at every key: in fast, settle, creep, on. 1 runs through them at an even pace, which soon looks lifeless.
- * human: the shake of one who carries the camera on his shoulder: 0 none, 1 a film shot from the hand, 2 he runs with it.
- * hand: how much a hand that holds it is felt. A scene sets both with  export const FEEL = { tension: 0.6, human: 1 };
+ * hand: a slow sway of a centimetre, as if somebody held it; 0 for a camera that glides. A scene sets it with  export const FEEL = { tension: 0.6, hand: 0 };
+ * human: the shake of one who carries the camera on his shoulder: 0 none, 1 a film shot from the hand. Leave it at 0: over a whole
+ * film it only looks nervous. For one short stretch where somebody runs there is `tread`.
  * tread: he runs beside somebody: [[from, to, second of a footfall, seconds a step takes, size]]; the picture drops at every
  * footfall and leans to the other side; size 0.03 is felt, 0.06 shakes. Take the numbers from  node film/pace.mjs <scene>.
  * crane: true for a flight up into the sky and down again: the way never swings past a key, however unequal the distances are.

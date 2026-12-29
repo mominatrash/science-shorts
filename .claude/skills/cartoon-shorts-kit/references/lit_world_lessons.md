@@ -135,8 +135,9 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 
 ### Camera and motion blur
 - **Rhythm, not speed.** A camera that is fast all the time and one that glides slowly all the time fail in the same way: nothing is stressed. Measured in the reference channel: half of the time below 27 % of the width a second, but peaks of 100 to 150 % inside nearly every shot. So: rush in, settle, creep while a face or a gag is read, rush on.
-- One phase of a move lasts about 0.9 s (0.5 to 1.4) and flows into the next. A key where it arrives, a second key 0.3 to 0.5 s later only a few centimetres on: that is the creep. `FEEL = { tension: 0.6, human: 1 }` fits; `tension: 1` runs through the keys evenly and takes the life out of it.
-- Moves are compound: nearer, aside and a tilt of the horizon of 3 to 8 degrees together, the tilt changing sides from key to key. `human` adds the drift and tremor of a shoulder camera.
+- One phase of a move lasts about 0.9 s (0.5 to 1.4) and flows into the next. A key where it arrives, a second key 0.3 to 0.5 s later only a few centimetres on: that is the creep. `FEEL = { tension: 0.6 }` fits; `tension: 1` runs through the keys evenly and takes the life out of it.
+- Moves are compound: nearer, aside and a tilt of the horizon of 3 to 8 degrees together, the tilt changing sides from key to key.
+- **No hand shake.** The life of a shot comes from the way the camera goes, never from a tremor laid over it: `human` stays 0 and in a long take `hand: 0` too. Ten Shorts of the reference channel, measured frame by frame: the camera nearly always moves, but smoothly; no tremor in any. A viewer sees it after a few seconds ("why does the camera shake all the time?"). A shake belongs to a bang: `KICKS`, one to three in a film, gone after a third of a second.
 - A wide lens near the people: `fov` 74 to 90 at 1.5 to 3 m, a little below their eyes. Under 70 only on purpose. Something large in the foreground, cut by the edge.
 - **Never a picture without a person who does something.** An empty room, street or hill is dead time. The first picture already shows someone in the middle of something.
 - Give each person his own second. Three gags at once cover one another; one who runs out of the picture and uncovers the next is a cut without a cut (`act()` ways that cross the camera's way).

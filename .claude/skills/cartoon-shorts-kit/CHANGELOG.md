@@ -11,6 +11,7 @@ What the volcano film taught.
 - **Subtitles in cards** of two or three words, by rule (`--together`) or by hand (`--cards`), with an outline of your choice.
 - **`draft --frames`**: a few pictures in plain light; the farm takes lists of pictures too (`frames 460-565,600-700`).
 - **`open` in `scene.json`**: things that travel out from a hidden place get sun and sky worked out for them.
+- **A camera that glides**: no hand shake; a small change of the camera keeps the light that is there (`farm.mjs people`).
 - **One-shot camera**: down from the sky to the people and up again; motion blur (`film.shutter`).
 
 ## 2.1 (2026-12-24)
