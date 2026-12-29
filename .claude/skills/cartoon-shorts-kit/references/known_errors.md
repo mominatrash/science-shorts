@@ -62,8 +62,9 @@ Purpose: every row came from a real failure; read it when setting up a project a
 | Something goes through a hatch and is gone | nobody drew the other side | show it arriving, or let the person's body cover it |
 | Running looks like a trot, or slides | steps timed by the clock | `Run` + `stride(..., {gait: 'sprint'})`: steps come from metres covered; speed even between `go` and `halt` |
 | Guards seem to walk backwards or sideways | feet point at the camera, not along the way | give `flip`, `front` and `eye`; look at eight neighbouring pictures of one step |
-| People seem to stand on tiptoe | the toes of a foot that points at the viewer were drawn 0.13 below the heel | heel and toes on one level (`foot()` in `lit/people/feet.ts`); look at the feet enlarged |
+| People seem to stand on tiptoe | the foot that points at the viewer came down the picture by a fixed length, far more than the floor does in a low picture | its slope comes from the height of the camera: `LIGHT.down`, set by `paint(…, eye)`; look at the feet enlarged |
 | Feet point to the side while the person faces us | a fixed turn for whoever stands | leave `turnR`, `turnL` out: the feet follow `yaw` (`facing()`); set them only where a foot does something else |
+| Feet look like shoes, hooves or balls | a cap, a flat sole or a thicker end was drawn | the leg's own stroke, bent forward at the ankle, and nothing more |
 | Rings in the glow round a fire at night | a faint, wide glow in 8 bits has only a few steps | `unbanded()` in `lit/film/people.py`: on for whatever has `glow` |
 | People stand on the rocks of a mole, barrels hang over the water | things were placed by numbers, the ground under them was not looked at | look at the place from the side and from above; `film.mjs clash` after every change of the set |
 | Feet in the snow or the floor | ankle at height 0 | `ankle()`, `stride()`; `film.mjs clash` |

@@ -116,7 +116,7 @@ Origin at the widest row (eye level). Radius in half-widths, every 15° clockwis
 
 ## Feet, boots and walking
 
-- A foot is the leg's own stroke round a clean ankle, flat on the floor, heel and toes on one level (toes drawn lower look like tiptoe). It points where the body points: at the viewer it is short and round, from the side about three strokes long. Leave `turnR` and `turnL` out of a pose and both feet follow `yaw`; one to the left and one to the right looks like a duck. Walking, both point where he goes (1 right, -1 left, 0 at the viewer).
+- A foot is the leg's own stroke, bent forward at the ankle: no cap, no sole, no thicker end. It lies on the floor, so it comes down the picture only as far as the camera looks down (`LIGHT.down`; a fixed slope looks like tiptoe). It points where the body points: leave `turnR` and `turnL` out of a pose and both feet follow `yaw`, and come towards the viewer when the person faces him; one to the left and one to the right looks like a duck. Walking, both point where he goes (1 right, -1 left, 0 at the viewer).
 - The ankle stands above the floor (`ankle()` in `people/feet.ts`). A foot drawn at height 0 loses its lower half in the floor and looks like a thin line.
 - `boots: BLACK_BOOTS` or `BROWN_BOOTS` in a `Who` dresses him in leather boots; the shaft follows the shin, the sole follows the foot. A prisoner, a child on a beach: leave it out.
 - Walking, sitting down and getting up come from `people/moves.ts` (`along`, `stride`, `sit`, `seated`). The phase of a step comes from the distance walked, so feet do not slide; the heel leaves the floor before the toes.

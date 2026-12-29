@@ -51,7 +51,7 @@ function cardOf(i, t, eye) {
   const flip = n.flip ?? !!a.flip,
     k = scaleOf(a),
     b = frame(a),
-    d = paint({ ...a, flip }, n, N).getContext('2d').getImageData(0, 0, N, N).data,
+    d = paint({ ...a, flip }, n, N, eye).getContext('2d').getImageData(0, 0, N, N).data,
     f = (n.front ? new V3(n.front[0], 0, n.front[1]) : new V3(eye[0] - p[0], 0, eye[2] - p[2])).normalize(),
     r = new V3(f.z, 0, -f.x).multiplyScalar(flip ? -1 : 1),
     o = new V3(p[0], p[1] + 0.004 + (n.lift ?? 0) * k, p[2]);

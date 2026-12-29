@@ -11,7 +11,7 @@ export type P2 = [number, number];
 export const INK = '#2b1a24';
 export const LIMB = '#231922';
 /** the side the light comes from in the drawing: -1 left, +1 right */
-export const LIGHT: { sun: number; heads?: DOMMatrix[] } = { sun: -1 }; // heads: when it is a list, every head drawn says where it stands on the canvas
+export const LIGHT: { sun: number; down: number; heads?: DOMMatrix[] } = { sun: -1, down: 0.3 }; // down: how steeply the camera looks down on the one who is drawn (height over distance), for his feet; heads: when it is a list, every head drawn says where it stands on the canvas
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 

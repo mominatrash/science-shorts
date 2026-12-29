@@ -126,13 +126,15 @@ const squeezed = (cv, b, { x, y, h, flat = 0.14, soft = 0.55 }) => {
   return out;
 };
 
-/** draws an actor in a pose onto a canvas of n x n pixels */
-export function paint(a, now, n) {
+/** draws an actor in a pose onto a canvas of n x n pixels; eye: where the camera is, so that his feet lie on the floor as it sees them */
+export function paint(a, now, n, eye) {
   const b = frame(a),
     cv = document.createElement('canvas'),
     c = cv.getContext('2d');
   cv.width = cv.height = n;
   LIGHT.sun = a.flip ? -1 : 1;
+  const at = now.at ?? a.p;
+  LIGHT.down = eye && at ? Math.max(0.05, Math.min(0.6, (eye[1] - at[1]) / Math.max(0.1, Math.hypot(eye[0] - at[0], eye[2] - at[2])))) : 0.3;
   c.setTransform(n / (b.x1 - b.x0), 0, 0, n / (b.y1 - b.y0), (-b.x0 * n) / (b.x1 - b.x0), (b.y1 * n) / (b.y1 - b.y0));
   if (a.w.thing) {
     a.w.thing(c, now);
@@ -175,7 +177,7 @@ function trimmed(g, cv) {
 /** an actor as a card in the scene, facing the camera at eye */
 export function card(add, a, eye, glow = 0.1, now = a) {
   const b = frame(a),
-    cv = paint(a, now, 2048),
+    cv = paint(a, now, 2048, eye),
     g = new THREE.PlaneGeometry(b.x1 - b.x0, b.y1 - b.y0),
     q = new THREE.Object3D(),
     k = scaleOf(a),

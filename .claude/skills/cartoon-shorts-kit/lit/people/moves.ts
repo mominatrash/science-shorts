@@ -216,7 +216,7 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
   const pitch = deep ? 0.2 + 0.8 * sd : 1; // from the front a boot does not tip sideways
   P.toeR = mix(P.toeR ?? 0, R[2] * pitch, on);
   P.toeL = mix(P.toeL ?? 0, L[2] * pitch, on);
-  const turn = go * (toward < 0 ? Math.max(0.6, sd) : Math.min(0.97, 1.15 * sd)); // feet point where he goes: at the viewer when he comes towards him
+  const turn = go * (toward < 0 ? Math.max(0.6, sd) : Math.max(0.3, Math.min(0.97, 1.15 * sd))); // feet point where he goes
   P.turnR = mix(P.turnR ?? facing(P.yaw), turn, on);
   P.turnL = mix(P.turnL ?? facing(P.yaw), turn, on);
   P.yaw = mix(P.yaw ?? 0, go * ramp(sd, 0.15, 0.75), on); // he looks where he goes: only crabs walk sideways

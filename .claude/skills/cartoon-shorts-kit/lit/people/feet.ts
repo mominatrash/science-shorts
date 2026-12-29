@@ -2,7 +2,7 @@
  * Feet and boots. A foot turns like a real one: turn = 1 shows it from the side, pointing right, -1 pointing left, and in
  * between it comes towards the viewer and gets shorter. pitch > 0 presses the toes down (the heel leaves the floor).
  */
-import { INK, LIMB, brush, lg, line, shape } from './draw';
+import { INK, LIGHT, LIMB, brush, lg, line, shape } from './draw';
 import type { C2, P2 } from './draw';
 
 /** what somebody wears on his feet; without it he has the plain foot: the leg's own stroke round a clean ankle */
@@ -14,39 +14,36 @@ export const BROWN_BOOTS: Boots = { leather: '#7a4426', light: '#c98a55', dark: 
 const SMALL = 0.78;
 const front = (turn: number) => Math.sqrt(Math.max(0, 1 - turn * turn));
 
-/** where the feet of somebody point whose body is turned by `yaw`: the same way as he does; at the viewer when he faces him */
-export const facing = (yaw = 0) => Math.max(-1, Math.min(1, 1.3 * yaw));
+/** where the feet of somebody point whose body is turned by `yaw`: the same way as he does. When he faces the viewer they come
+ *  towards him, both a little to the same side: a foot seen from exactly in front has no shape */
+export const facing = (yaw = 0) => Math.max(-1, Math.min(1, 1.3 * yaw + 0.3 * Math.max(0, 1 - 2 * Math.abs(yaw))));
 
-/** how thick a plain foot is and how far its toes and its heel lie from the ankle; a foot seen from the front is a round toe cap */
-const plain = (turn: number, w: number) => {
-  const f = front(turn);
-  return { thick: w * (1.06 + 0.08 * f), toe: 0.25 * Math.abs(turn) + 0.04 * f, heel: 0.03 * f };
+/** from the ankle to the toes of a plain foot, x to the side it points to, y down the picture. It lies flat on the floor, and the
+ *  floor comes down the picture towards the viewer as far as the camera looks down on it (`LIGHT.down`): steep from high up, hardly
+ *  at all from the height of an eye. A fixed slope looks like tiptoe in every low picture */
+const FOOT = 0.25;
+const toes = (turn: number, pitch: number): P2 => {
+  const [x, y, s, k] = [FOOT * Math.abs(turn), FOOT * front(turn) * LIGHT.down, Math.sin(pitch), Math.cos(pitch)];
+  return [x * k - y * s, x * s + y * k];
 };
 
 /** how high the ankle stands over the floor, so that nothing sinks into it */
 export function ankle(turn: number, pitch: number, boots: Boots | undefined, w: number) {
-  const f = front(turn),
-    c = Math.abs(turn),
-    reach = boots ? 0.27 * SMALL * c : plain(turn, w).toe;
-  const base = boots ? (0.15 + 0.03 * f) * SMALL : plain(turn, w).thick / 2;
-  return base + (pitch > 0 ? reach * Math.sin(pitch) * 0.9 : 0.1 * c * Math.sin(-pitch));
+  if (!boots) return w * 0.55 + Math.max(0, toes(turn, pitch)[1]);
+  const c = Math.abs(turn);
+  return (0.15 + 0.03 * front(turn)) * SMALL + (pitch > 0 ? 0.27 * SMALL * c * Math.sin(pitch) * 0.9 : 0.1 * c * Math.sin(-pitch));
 }
 
-/** the plain foot, flat on the floor: heel and toes on one level, or everybody seems to stand on tiptoe. a: the ankle */
+/** the plain foot: the leg's own stroke, bent forward at the ankle; no cap, no sole, no thicker end, or it is a shoe. a: the ankle */
 export function foot(c: C2, a: P2, turn: number, pitch: number, w: number) {
-  const s = Math.sign(turn) || 1,
-    { thick, toe, heel } = plain(turn, w);
+  const [x, y] = toes(turn, pitch),
+    l = Math.hypot(x, y) || 1;
   c.save();
   c.translate(...a);
-  c.scale(s, 1);
-  c.rotate(pitch * Math.min(1, 2 * Math.abs(turn))); // from the front a foot does not tip sideways
-  // a stroke like the leg's own, a little flatter below; more than that (a step, a cap) and it is a shoe
-  const [r, b] = [thick / 2, thick * 0.36];
-  c.beginPath();
-  c.roundRect(-heel - r, -r, heel + toe + 2 * r, thick, [r, r, b, b]);
-  c.fillStyle = LIMB;
-  c.fill();
-  if (Math.abs(turn) > 0.35) line(c, [[toe * 0.2, -thick * 0.18], [toe * 0.94, -thick * 0.18]], w * 0.12, 'rgba(150,136,146,0.55)'); // prettier-ignore
+  c.scale(Math.sign(turn) || 1, 1);
+  line(c, [[0, -0.01], [0.004, 0], [x, y]], w * 1.06, LIMB); // prettier-ignore
+  c.translate((y / l) * w * 0.18, (-x / l) * w * 0.18);
+  line(c, [[x * 0.16, y * 0.16 + 0.004], [x * 0.94, y * 0.94]], w * 0.12, 'rgba(150,136,146,0.55)'); // prettier-ignore
   c.restore();
 }
 
