@@ -11,7 +11,7 @@ export type P2 = [number, number];
 export const INK = '#2b1a24';
 export const LIMB = '#231922';
 /** the side the light comes from in the drawing: -1 left, +1 right */
-export const LIGHT: { sun: number; down: number; heads?: DOMMatrix[] } = { sun: -1, down: 0.3 }; // down: how steeply the camera looks down on the one who is drawn (height over distance), for his feet; heads: when it is a list, every head drawn says where it stands on the canvas
+export const LIGHT: { sun: number; heads?: DOMMatrix[] } = { sun: -1 }; // heads: when it is a list, every head drawn says where it stands on the canvas
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -286,7 +286,7 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
     hip[1] + x * Math.sin(p.lean) + yy * Math.cos(p.lean),
   ];
   const AW = 0.082,
-    LW = 0.08;
+    LW = 0.068;
   /** a leg, its foot or boot; the pose gives the place on the floor, the ankle stands over it */
   const leg = (hipJoint: P2, at: P2, knee: number, turn: number, pitch: number) => {
     const up = ankle(turn, pitch, w.boots, LW);
@@ -301,7 +301,7 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
       own = w.firm ? mix(0.72, Math.min(0.72, way * 0.514), (1 - k) * q * q * (3 - 2 * q)) : 0;
     const tip = own ? limb(c, hipJoint, to, own + thigh - 0.72, own + shin - 0.72, knee, LW, 0.42, bent) : limb(c, hipJoint, to, thigh, shin, knee, LW, 0.7, bent);
     if (w.boots) boot(c, tip, bent.knee!, turn, pitch, w.boots);
-    else foot(c, tip, turn, pitch, LW);
+    else foot(c, tip, turn, pitch, LW, bent.knee);
   };
   const yaw = p.yaw ?? 0,
     thin = 1 - 0.45 * Math.abs(yaw),
@@ -345,9 +345,9 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
     if (w.skirt || w.robe) return;
     const hl = rot(0.15 * thin + (p.hips ?? 0), -0.06 - 0.09 * (p.sits ?? 0)),
       hr = rot(-0.15 * thin + (p.hips ?? 0), -0.06 - 0.09 * (p.sits ?? 0));
-    const left = () => leg(hl, p.footL, p.kneeL ?? -1, p.turnL ?? facing(yaw), p.toeL ?? 0);
+    const left = () => leg(hl, p.footL, p.kneeL ?? -1, p.turnL ?? facing(yaw, 1), p.toeL ?? 0);
     if (yaw >= -0.3) left();
-    leg(hr, p.footR, p.kneeR ?? -1, p.turnR ?? facing(yaw), p.toeR ?? 0);
+    leg(hr, p.footR, p.kneeR ?? -1, p.turnR ?? facing(yaw, -1), p.toeR ?? 0);
     if (yaw < -0.3) left();
   };
   if ((p.sits ?? 0) < 0.5) legs();

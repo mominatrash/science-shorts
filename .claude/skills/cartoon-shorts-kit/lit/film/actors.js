@@ -35,7 +35,7 @@ const png = (cv) => cv.toDataURL('image/png').slice(22);
 window.drawing = (i, f, size, eye) => {
   const n = act(i, f / FPS),
     a = { ...CAST[i], flip: n.flip ?? CAST[i].flip };
-  if (!SHUTTER || a.flat) return png(paint(a, n, size, eye));
+  if (!SHUTTER || a.flat) return png(paint(a, n, size));
   // Motion blur: the drawing is the mean of what he does while the shutter is open. Each moment stands where he is at that
   // moment, so the foot on the ground stays sharp while the rest of him moves past it.
   const o = new OffscreenCanvas(size, size),
@@ -52,7 +52,7 @@ window.drawing = (i, f, size, eye) => {
     if (Math.hypot(...go) > 2) go.fill(0); // he comes or leaves at this frame
     const right = (go[0] * front[2] - go[2] * front[0]) / long,
       up = go[1] + (m.lift ?? 0) - (n.lift ?? 0);
-    c.drawImage(paint(a, m, size, eye), (right / 3.6) * size, (-up / (4.2 - frame(a).y0)) * size);
+    c.drawImage(paint(a, m, size), (right / 3.6) * size, (-up / (4.2 - frame(a).y0)) * size);
   }
   const last = document.createElement('canvas');
   last.width = last.height = size;

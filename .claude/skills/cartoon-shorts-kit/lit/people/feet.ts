@@ -2,7 +2,7 @@
  * Feet and boots. A foot turns like a real one: turn = 1 shows it from the side, pointing right, -1 pointing left, and in
  * between it comes towards the viewer and gets shorter. pitch > 0 presses the toes down (the heel leaves the floor).
  */
-import { INK, LIGHT, LIMB, brush, lg, line, shape } from './draw';
+import { INK, LIMB, brush, lg, line, shape } from './draw';
 import type { C2, P2 } from './draw';
 
 /** what somebody wears on his feet; without it he has the plain foot: the leg's own stroke round a clean ankle */
@@ -14,36 +14,60 @@ export const BROWN_BOOTS: Boots = { leather: '#7a4426', light: '#c98a55', dark: 
 const SMALL = 0.78;
 const front = (turn: number) => Math.sqrt(Math.max(0, 1 - turn * turn));
 
-/** where the feet of somebody point whose body is turned by `yaw`: the same way as he does. When he faces the viewer they come
- *  towards him, both a little to the same side: a foot seen from exactly in front has no shape */
-export const facing = (yaw = 0) => Math.max(-1, Math.min(1, 1.3 * yaw + 0.3 * Math.max(0, 1 - 2 * Math.abs(yaw))));
+/** where the feet of somebody point whose body is turned by `yaw`; own: -1 his right foot, 1 the left. Facing the viewer, each
+ *  is turned out a little to its own side, as people stand; turned, both point where he does */
+const OUT = 0.5;
+export const facing = (yaw = 0, own = 1) => {
+  // from the one to the other quickly: a foot between them would point straight at the viewer and be gone
+  const q = Math.max(0, Math.min(1, (Math.abs(yaw) - 0.18) / 0.12)),
+    f = 1 - q * q * (3 - 2 * q),
+    side = Math.sign(yaw) * Math.min(1, 0.45 + Math.abs(yaw));
+  return Math.max(-1, Math.min(1, side * (1 - f) + OUT * own * f));
+};
 
-/** from the ankle to the toes of a plain foot, x to the side it points to, y down the picture. It lies flat on the floor, and the
- *  floor comes down the picture towards the viewer as far as the camera looks down on it (`LIGHT.down`): steep from high up, hardly
- *  at all from the height of an eye. A fixed slope looks like tiptoe in every low picture */
-const FOOT = 0.25;
+/** the plain foot is the leg's own stroke, laid flat on the floor, round the ankle in a soft bend: long from the side, short when it
+ *  comes at the viewer. It hardly runs down the picture (FALL): that reads as tiptoe */
+const long = (turn: number) => 0.255 - 0.025 * turn * turn, // seen from the side a touch shorter: there all of it shows
+  FALL = 0.4;
 const toes = (turn: number, pitch: number): P2 => {
-  const [x, y, s, k] = [FOOT * Math.abs(turn), FOOT * front(turn) * LIGHT.down, Math.sin(pitch), Math.cos(pitch)];
-  return [x * k - y * s, x * s + y * k];
+  const l = long(turn),
+    d = l * Math.cos(pitch);
+  return [d * Math.abs(turn), d * front(turn) ** 3 * FALL + l * Math.sin(pitch) * Math.min(1, 2 * Math.abs(turn))];
 };
 
 /** how high the ankle stands over the floor, so that nothing sinks into it */
 export function ankle(turn: number, pitch: number, boots: Boots | undefined, w: number) {
-  if (!boots) return w * 0.55 + Math.max(0, toes(turn, pitch)[1]);
+  if (!boots) return w * 0.53 + Math.max(0, toes(turn, pitch)[1]);
   const c = Math.abs(turn);
   return (0.15 + 0.03 * front(turn)) * SMALL + (pitch > 0 ? 0.27 * SMALL * c * Math.sin(pitch) * 0.9 : 0.1 * c * Math.sin(-pitch));
 }
 
-/** the plain foot: the leg's own stroke, bent forward at the ankle; no cap, no sole, no thicker end, or it is a shoe. a: the ankle */
-export function foot(c: C2, a: P2, turn: number, pitch: number, w: number) {
+/** draws the plain foot. a: the ankle, knee: where the shin comes from */
+export function foot(c: C2, a: P2, turn: number, pitch: number, w: number, knee: P2 = [a[0], a[1] - 1]) {
   const [x, y] = toes(turn, pitch),
-    l = Math.hypot(x, y) || 1;
+    way = Math.sign(turn) || 1,
+    l = Math.hypot(knee[0] - a[0], knee[1] - a[1]) || 1;
   c.save();
   c.translate(...a);
-  c.scale(Math.sign(turn) || 1, 1);
-  line(c, [[0, -0.01], [0.004, 0], [x, y]], w * 1.06, LIMB); // prettier-ignore
-  c.translate((y / l) * w * 0.18, (-x / l) * w * 0.18);
-  line(c, [[x * 0.16, y * 0.16 + 0.004], [x * 0.94, y * 0.94]], w * 0.12, 'rgba(150,136,146,0.55)'); // prettier-ignore
+  // the ankle is a soft bend: the inner corner is filled
+  const b = Math.min(w * 0.3, x * 0.4);
+  c.beginPath();
+  c.moveTo(((knee[0] - a[0]) / l) * (b + w * 0.3), ((knee[1] - a[1]) / l) * (b + w * 0.3));
+  c.quadraticCurveTo(0, 0, Math.max(b + w * 0.2, x * 0.5) * way, y * 0.5);
+  c.lineTo(x * way, y);
+  c.lineTo(0, 0);
+  c.closePath();
+  c.fillStyle = c.strokeStyle = LIMB;
+  c.lineWidth = w * 1.02;
+  c.lineJoin = c.lineCap = 'round';
+  c.stroke();
+  c.fill();
+  c.beginPath();
+  c.arc(x * way, y, w * 0.51, 0, 7);
+  c.fillStyle = LIMB;
+  c.fill();
+  c.translate(0, -w * 0.18);
+  if (x > w) line(c, [[w * 0.5 * way, y * 0.4], [x * way * 0.96, y * 0.96]], w * 0.12, 'rgba(150,136,146,0.55)'); // prettier-ignore
   c.restore();
 }
 

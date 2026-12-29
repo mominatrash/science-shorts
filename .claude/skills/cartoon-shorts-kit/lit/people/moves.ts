@@ -28,7 +28,7 @@ export const blend = (a: Pose, b: Pose, k: number): Pose => {
     n = (x: number | undefined, y: number | undefined, d: number) => mix(x ?? d, y ?? d, k),
     bent = (x?: [number, number, number], y?: [number, number, number]) =>
       x || y ? ([mix((x ?? y)![0], (y ?? x)![0], k), mix((x ?? y)![1], (y ?? x)![1], k), mix(x?.[2] ?? 0, y?.[2] ?? 0, k)] as [number, number, number]) : undefined,
-    way = (x?: number, y?: number) => (x === undefined && y === undefined ? undefined : mix(x ?? facing(a.yaw), y ?? facing(b.yaw), k)), // feet follow the body
+    way = (own: number, x?: number, y?: number) => (x === undefined && y === undefined ? undefined : mix(x ?? facing(a.yaw, own), y ?? facing(b.yaw, own), k)), // feet follow the body
     A = h(a),
     B = h(b);
   return {
@@ -47,8 +47,8 @@ export const blend = (a: Pose, b: Pose, k: number): Pose => {
     kneeL: n(a.kneeL, b.kneeL, -1),
     toeR: n(a.toeR, b.toeR, 0),
     toeL: n(a.toeL, b.toeL, 0),
-    turnR: way(a.turnR, b.turnR),
-    turnL: way(a.turnL, b.turnL),
+    turnR: way(-1, a.turnR, b.turnR),
+    turnL: way(1, a.turnL, b.turnL),
     head: { dx: mix(A.dx, B.dx, k), dy: mix(A.dy, B.dy, k), tilt: mix(A.tilt, B.tilt, k) },
     yaw: mix(a.yaw ?? 0, b.yaw ?? 0, k),
     sits: mix(a.sits ?? 0, b.sits ?? 0, k),
@@ -216,9 +216,10 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
   const pitch = deep ? 0.2 + 0.8 * sd : 1; // from the front a boot does not tip sideways
   P.toeR = mix(P.toeR ?? 0, R[2] * pitch, on);
   P.toeL = mix(P.toeL ?? 0, L[2] * pitch, on);
-  const turn = go * (toward < 0 ? Math.max(0.6, sd) : Math.max(0.3, Math.min(0.97, 1.15 * sd))); // feet point where he goes
-  P.turnR = mix(P.turnR ?? facing(P.yaw), turn, on);
-  P.turnL = mix(P.turnL ?? facing(P.yaw), turn, on);
+  // feet point where he goes; when he comes at the viewer, each is turned out a little to its own side
+  const turn = (own: number) => mix(facing(0, own), go * Math.max(0.6, Math.min(0.97, 1.15 * sd)), ramp(sd, 0.2, 0.5));
+  P.turnR = mix(P.turnR ?? facing(P.yaw, -1), turn(-1), on);
+  P.turnL = mix(P.turnL ?? facing(P.yaw, 1), turn(1), on);
   P.yaw = mix(P.yaw ?? 0, go * ramp(sd, 0.15, 0.75), on); // he looks where he goes: only crabs walk sideways
   const knee = -go * (0.14 + 0.86 * sd);
   P.kneeR = mix(P.kneeR ?? -1, knee, on);
