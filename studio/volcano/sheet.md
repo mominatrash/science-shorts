@@ -37,3 +37,6 @@ timber; a red fire engine; no flags, no company names.
 - Heads and faces whole in every take and from every angle: `node film.mjs heads` before anything is shown.
 - Heads stay round from every side: no `front` for people, `faces()` turns the face.
 - The page's mark appears in the world, in its own colours (navy #0f2746, cream #f6ebda, orange #ff8a3d), where a thing would carry a name anyway. Two or three places in the whole film, a different idea each time: the dial of the alarm clock (volcano1), the number plate of the fire engine as @mizwala.ar (volcano2), the name on the bow of the first boat (volcano3), the pump ship's flag or funnel (volcano6).
+- The smoke comes out of the new volcano's crater (`CONE`, `VENT` in places.js); it is in every day take, the lava runs down from it.
+- Everybody stands on real ground: `node film.mjs clash` says who floats.
+- Boards that are to be read (x50, 100 m) stay clear of the subtitle, whose middle is at 0.70 of the height.

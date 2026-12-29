@@ -21,6 +21,8 @@ The measure is the reference car: it can be looked at from anywhere, close up, a
 | Far (40-300 m) | church, school, factory, radio mast, farms, roads that lead somewhere, hills with their own rock and snow, other islands, birds |
 | Moving | smoke from chimneys, boats, water, flags, people at their work |
 
+**A mountain** is seen in every wide shot, so it gets the same care as a face. What makes it real (`beyond()` in `studio/volcano/scenes/volcano/town.js`): ribs and gullies that run down from the top and fork (noise on the direction from the top, not on the angle, or a seam shows), snow with a sharp edge that lies in the gullies and not on the ribs, layers in the rock, grass at the foot, cells of about 1.1 m. Snow painted on as soft patches looks like a cow. A volcano that smokes has its own cone, crater and stream of melt (`cone.js` there).
+
 - Colours: 6-8 house colours that go together, roofs in 3-4, one strong accent every few metres. White houses rest the eye.
 - Roads really connect: crossings are open, no road ends under a house, kerbs stop at crossings.
 - Things stand where people would put them, in groups, slightly turned. A regular row reads as a computer.
