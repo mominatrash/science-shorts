@@ -60,6 +60,20 @@ export const shiver = (P: Pose, t: number, q = 0.014, ph = 0) => {
   head(P).dx += q * 0.8 * sin(t, 13, ph);
 };
 /**
+ * Where a point of the world lies on somebody's card as the camera sees it, in his own units: his hand there really holds what is
+ * there, also when the thing is nearer to the camera than he is. Two who go hand in hand get one point between them and each his own
+ * hand on it. k: his scale (0.5 * s).
+ */
+export const reach = (at: V3, eye: V3, q: V3, k = 0.5): [number, number] => {
+  const [dx, dz] = [eye[0] - at[0], eye[2] - at[2]],
+    l = Math.hypot(dx, dz) || 1,
+    n = [dx / l, dz / l],
+    deep = (eye[0] - q[0]) * n[0] + (eye[2] - q[2]) * n[1],
+    u = deep > 0.05 ? l / deep : 1, // from the eye through the point on to the card
+    p = [0, 1, 2].map((i) => eye[i] + (q[i] - eye[i]) * u);
+  return [((p[0] - at[0]) * n[1] - (p[2] - at[2]) * n[0]) / k, (p[1] - at[1]) / k];
+};
+/**
  * Who looks a certain way in the room while the camera comes from the side. His card still turns to the camera, so the head
  * stays a full round (a card seen from the side is a sheet of paper); what tells the side are his features, hair and clothes,
  * which slide round. way: the direction he looks in, [x, z]; eye: the camera; at: where he is.

@@ -105,8 +105,10 @@ export const halo: Who = {
 };
 
 /** a slate held in both hands, words on it in chalk */
+/** words: '' shows its back */
 export const slate = (words: string) => (c: C2) => {
   shape(c, () => c.roundRect(-0.62, -0.42, 1.24, 0.84, 0.05), '#b98a55', 0.04);
+  if (!words) return void [-0.2, 0.2].forEach((x) => shape(c, () => c.roundRect(x - 0.05, -0.34, 0.1, 0.68, 0.02), '#94693c', 0.022));
   shape(c, () => c.roundRect(-0.54, -0.34, 1.08, 0.68, 0.02), '#23343a', 0.02);
   c.save();
   c.font = '900 0.5px Cairo, sans-serif';

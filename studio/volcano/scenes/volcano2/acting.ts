@@ -1,10 +1,10 @@
 /**
  * 0.0 blue light sweeps over him, the bubble bursts / 0.17 he shoots up / 0.6 he looks at the window, and out we go / 2.2 a mother
- * comes down the street, her boy flies after her like a kite; behind them two neighbours; one old man walks, with his coffee
+ * comes down the street, her boy by the hand; behind them two neighbours; one old man walks, with his coffee
  */
 import { flight } from '../../film/camera.mjs';
-import { along, cycle, hop, ramp, Run, sin, stride, V3, Way } from '../../people/moves';
-import { acts, beats, faces, Now, shiver, start } from '../../people/play';
+import { along, cycle, hop, mix, ramp, Run, sin, stride, V3, Way } from '../../people/moves';
+import { acts, beats, faces, Now, reach, shiver, start } from '../../people/play';
 import { DOWN, firelight } from '../volcano/eruption';
 import { CAST } from './actors';
 import { FEEL, KEYS, KICKS } from './camera.mjs';
@@ -40,21 +40,24 @@ const WAYS: (Way | Run | null)[] = [
   run([[-1.95, 0, -19.6], [-1.9, 0, -15.2], [-1.75, 0, -10.9], [-1.4, 0, -6.6]]),
 ];
 
-/** where a point of somebody's card stands in the world: the cards look at the eye */
-const world = (at: V3, eye: V3, x: number, y: number, k: number): V3 => {
-  const [dx, dz] = [eye[0] - at[0], eye[2] - at[2]],
-    l = Math.hypot(dx, dz) || 1;
-  return [at[0] + (dz / l) * x * k, at[1] + y * k, at[2] - (dx / l) * x * k];
+/** the mother and her boy: he keeps beside her, a little behind; between them two hands that hold each other */
+const hers = (t: number) => {
+  const s = along(WAYS[1]!, t),
+    her: V3 = [s.at[0], ground(s.at[0]), s.at[2]],
+    boy: V3 = [s.at[0] + 0.74, 0, s.at[2] - 0.22];
+  boy[1] = ground(boy[0]);
+  return { s, boy, hands: [mix(her[0], boy[0], 0.6), 0.86 + 0.03 * Math.sin(4 * Math.PI * cycle(s.way, 0.5, 'flee')), mix(her[2], boy[2], 0.6)] as V3 };
 };
-
 /** out of the pillow with a start, then a look at the window */
 function waking(n: Now, t: number, eye: V3): Now {
-  n.pose = acts({ ...n.pose, head: { tilt: 0.26 } }, t, [
-    [UP - 0.06, { hip: [0, 1.2], head: { tilt: 0.3, dy: -0.05 }, hat: { flop: [0.34, -0.55] } }, 0.06],
-    [UP, { hip: [0, 1.74], lean: -0.05, handR: [-0.98, 2.95], handL: [0.98, 2.95], head: { tilt: -0.06, dy: 0.1 }, hat: { flop: [0.0, -1.02] } }, 0.1],
-    [UP + 0.17, { hip: [0, 1.6], lean: 0.02, handR: [-0.6, 2.72], handL: [0.6, 2.72], head: { tilt: 0.04, dy: 0 }, hat: { flop: [0.12, -0.72] } }, 0.12],
-    [UP + 0.5, { lean: 0.12, handR: [-0.66, 2.5], handL: [0.6, 2.62], head: { tilt: 0.16, dx: 0.05 }, yaw: 0.6, hat: { flop: [-0.1, -0.76] } }, 0.12],
+  n.pose = acts({ ...n.pose, rests: 1.72, hip: [-0.3, 1.16], lean: 0.3, head: { tilt: 0.27 } }, t, [ // he lies as in the take before
+    [UP - 0.06, { hip: [-0.28, 1.12], lean: 0.26, head: { tilt: 0.3, dy: -0.03 }, hat: { flop: [0.34, -0.55] } }, 0.06],
+    [UP, { hip: [0, 1.74], lean: -0.05, handR: [-0.86, 3.24], handL: [0.86, 3.24], head: { tilt: -0.06, dy: 0.1 }, hat: { flop: [0.0, -1.02] } }, 0.1],
+    [UP + 0.17, { hip: [0, 1.6], lean: 0.02, handR: [-0.8, 3.02], handL: [0.8, 3.02], head: { tilt: 0.04, dy: 0 }, hat: { flop: [0.12, -0.72] } }, 0.12],
+    [UP + 0.5, { hip: [-0.16, 1.62], lean: 0.12, handR: [-0.78, 2.98], handL: [0.62, 2.96], head: { tilt: 0.16, dx: 0.05 }, yaw: 0.6, hat: { flop: [-0.1, -0.76] } }, 0.12],
   ]);
+  const upright = ramp(t, UP, UP + 0.14);
+  n.at = [CAST[0].p[0], CAST[0].p[1], CAST[0].p[2] + 0.085 * upright + 0.05 * ramp(t, UP + 0.36, UP + 0.6)]; // who sits up comes away from the pillow
   faces(n.pose, [0, 1], eye, CAST[0].p);
   if (t > UP + 0.2) shiver(n.pose, t, 0.009);
   n.lift = 0.1 * hop(t, UP, 0.24);
@@ -76,8 +79,8 @@ export function act(i: number, t: number): Now {
     P = n.pose,
     w = WAYS[i],
     eye = eyeAt(t);
-  if (i === 10) return { ...n, at: [-0.26, 3.77, 4.1], big: 0.75 + 1.2 * ramp(t, 0, POP), pop: t < POP ? -1 : t - POP };
-  if (i === 11) return { ...n, at: [eye[0], -0.6, -12.1], front: [0, 1], s: t + BURNS, eye, view: [0, -1], unit: 0.5 * a.s!, lines: DOWN, near: eye[2] + 11.7, far: 1e3 };
+  if (i === 10) return { ...n, at: [-0.26, 3.72, 4.14], big: 0.75 + 1.2 * ramp(t, 0, POP), pop: t < POP ? -1 : t - POP };
+  if (i === 11) return { ...n, at: [eye[0], -0.6, -17.4], front: [0, 1], s: t + BURNS, eye, view: [0, -1], unit: 0.5 * a.s!, lines: DOWN, near: eye[2] + 17.6, far: 1e3 }; // its near end lies behind the engine
   if (i === 0) return waking(n, t, eye);
   if (i >= 7) return { ...n, s: t + BURNS, t: t + BURNS, row: Math.max(1, i - 10) };
   if (w) {
@@ -91,30 +94,16 @@ export function act(i: number, t: number): Now {
     q = Math.sin(2 * Math.PI * turn),
     up = Math.cos(4 * Math.PI * turn);
   if (i === 1) {
-    P.handL = [1.08, 1.92 + 0.05 * q];
+    P.handL = reach(n.at!, eye, hers(t).hands, k);
     beats(t, F, [[0, { eyes: 'open', mouth: 'teeth', brow: 0.7, browUp: 0.6, look: [0.5, 0] }], [2.75, { eyes: 'side', mouth: 'O', browUp: 1.4, look: [-0.8, 0] }]]);
   }
   if (i === 2) {
-    // he flies after her at the end of her arm
-    const her = act(1, t) as Now & { way?: number },
-      hand = world(her.at!, eye, her.pose.handL[0], her.pose.handL[1] + her.lift, 0.5),
-      flap = Math.sin(2 * Math.PI * cycle(her.way ?? 0, 0.5, 'flee') + 0.8),
-      own: [number, number] = [1.3, 1.62];
-    n.at = world([hand[0], hand[1], hand[2] - 0.12], eye, own[0], -own[1], k); // he is drawn mirrored: she runs to the left
-    n.flip = true;
-    Object.assign(P, {
-      hip: [-0.35, 1.28 + 0.06 * flap],
-      lean: 1.18 + 0.07 * flap,
-      handL: own,
-      handR: [0.75, 0.62 + 0.2 * flap],
-      footR: [-1.62, 1.12 + 0.2 * flap],
-      footL: [-1.56, 1.52 - 0.22 * flap],
-      kneeR: 0.5,
-      kneeL: -0.5,
-      toeR: 0.8,
-      toeL: 0.8,
-      head: { tilt: -0.75, dx: 0.02 },
-    });
+    // he runs beside her on his own short legs, three steps to her two, his hand in hers
+    const h = hers(t);
+    n.at = h.boy;
+    stride(P, { ...h.s, at: h.boy, way: h.s.way + 0.3 }, k, { gait: 'flee', eye, arms: [0, 1] });
+    P.handR = reach(h.boy, eye, h.hands, k);
+    n.over = undefined;
     beats(t, F, [[0, { eyes: 'happy', mouth: 'laugh', browUp: 1.4 }]]); // he thinks it is great
   }
   if (i === 3) {

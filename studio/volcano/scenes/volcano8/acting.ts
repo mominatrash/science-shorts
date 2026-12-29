@@ -34,7 +34,7 @@ export const rides = (t: number) => {
     const [x, z, way] = course(ahead + 2.4 * t);
     return { ['fleet' + n]: [x, LEVEL + 0.05 * sin(t, 0.4, n * 0.3), z, 0, way, 0.03 * sin(t, 0.33, n * 0.2)], ['wake_fleet' + n]: [x, LEVEL + 0.09, z, 0, way, 0] };
   };
-  const home = t < 6.9 ? { ...back(3, 0), ...back(4, 15), ...back(5, 30) } : {};
+  const home = t < 6.9 ? { ...back(3, 0), ...back(4, 18), ...back(5, 36) } : {};
   return { ...berths(t), ...home, gauge: [0, -1.25 - 9 * (1 - k) + over + 0.07 * sin(t, 0.4), 0, 0, 0, 0] };
 };
 export const glows = (t: number) => {

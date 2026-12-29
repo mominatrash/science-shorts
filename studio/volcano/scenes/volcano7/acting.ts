@@ -48,8 +48,7 @@ export function act(i: number, t: number): Now {
   n.at = [a.p[0], stand(a.p[0], a.p[2]), a.p[2]];
   if (i === 0) {
     // he comes from the left once it is dark, knocks three times, listens; then the slate
-    const came = ramp(t, 1.35, 1.95),
-      up = ramp(t, 3.95, 4.25);
+    const came = ramp(t, 1.35, 1.95);
     n.at = [mix(66.0, 68.15, came), 0, mix(-0.6, 1.0, came)];
     const s = along(OUT, t);
     if (t > 2.85) {
@@ -59,14 +58,29 @@ export function act(i: number, t: number): Now {
     n.at[1] = stand(n.at[0], n.at[2]);
     const knock = t > 2.12 && t < 2.72 ? 0.16 * Math.max(0, Math.sin((t - 2.12) * 6.283 * 5)) : 0;
     n.pose = acts(P, t, [
-      [-1, { handR: [-0.46, 1.3], handL: [0.9, 2.1], yaw: 0.7, lean: 0.06 }],
-      [2.1, { handR: [-0.44, 1.25], handL: [1.02, 2.2], yaw: 0.7, lean: 0.12, head: { tilt: 0.14, dx: 0.06 } }, 0.16],
-      [2.8, { handR: [-0.48, 1.9], handL: [0.6, 1.4], yaw: -0.15, lean: -0.04, head: { tilt: -0.05, dx: 0 } }, 0.2],
-      [3.9, { handR: [-0.52, 1.66], handL: [0.52, 1.66], yaw: 0, lean: 0, head: { tilt: 0.03 } }, 0.22],
-      [4.3, { handR: [-0.56, 1.86], handL: [0.56, 1.86], lean: -0.05, head: { tilt: -0.03, dy: 0.05 } }, 0.16],
+      [-1, { handR: [-0.02, 1.96], handL: [0.9, 2.1], yaw: 0.7, lean: 0.06 }],
+      [2.1, { handL: [1.02, 2.2], yaw: 0.7, lean: 0.12, head: { tilt: 0.14, dx: 0.06 } }, 0.16],
+      [2.8, { handL: [0.6, 1.4], yaw: -0.15, lean: -0.04, head: { tilt: -0.05, dx: 0 } }, 0.2],
+      [3.62, { handR: [-1.06, 1.72], handL: [0.5, 1.4], yaw: 0, lean: 0.05, head: { tilt: 0.05 } }, 0.16],
+      [4.0, { handR: [-0.6, 1.68], handL: [0.6, 1.68], lean: 0, head: { tilt: 0.02 } }, 0.16],
+      [4.34, { handR: [-0.6, 1.86], handL: [0.6, 1.86], lean: -0.05, head: { tilt: -0.03, dy: 0.05 } }, 0.16],
     ]);
     n.pose.handL = [n.pose.handL[0] + knock, n.pose.handL[1]];
-    if (up > 0) n.held = [{ side: 'R', ang: 0, front: true, draw: (c) => (c.save(), c.translate(0.56, 0.12), c.scale(1.05 * up, 1.05 * up), slate('×50')(c), c.restore()) }];
+    // the slate: behind his back all the time, its foot looks out below; out to his side, round before his chest, and held at both ends
+    const [r, l] = [n.pose.handR, n.pose.handL],
+      out = t > 3.94 || r[0] < -0.98 ? 1 : 0,
+      swing = ramp(t, 3.92, 4.16),
+      face = Math.cos(Math.PI * (1 - ramp(t, 3.94, 4.12)));
+    if (!out) n.pose.behind = 'R';
+    n.held = [{ side: out ? 'L' : 'R', ang: 0, draw: (c) => {
+      c.save();
+      if (out) c.translate(r[0] - l[0], l[1] - r[1]);
+      c.rotate((Math.PI / 2) * (1 - swing));
+      c.translate(0.6, 0);
+      c.scale(0.98, 0.98 * (Math.abs(face) < 0.04 ? 0.04 : face));
+      slate(face < 0 ? '' : '×50')(c);
+      c.restore();
+    } }];
     shiver(n.pose, t, 0.004);
     beats(t, F, [[0, { eyes: 'open', mouth: 'line', browUp: 1.2, look: [0.8, 0.1] }], [2.1, { eyes: 'open', mouth: 'o', browUp: 1.4, look: [0.9, 0] }], [2.72, { eyes: 'ring', mouth: 'grin', browUp: 1.9, look: [0, 0] }], [3.5, { eyes: 'open', mouth: 'smile', browUp: 1.2, look: [0.5, -0.3] }], [4.3, { eyes: 'happy', mouth: 'grin', browUp: 1.5 }]]);
     return n;

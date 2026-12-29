@@ -26,7 +26,7 @@ export const pane = (cam: Cam, far: number, size: number) => {
 export const cover = (far: number, fov: number, tilt = 0) => (far * (Math.tan((fov / 2 + 4) * (Math.PI / 180)) + tilt)) / (2.05 * 0.5);
 
 /** a point of the room -> [x, y (down), units per metre there] on the pane; null behind the camera */
-const onto = ({ eye, at, view, unit }: any) => {
+export const onto = ({ eye, at, view, unit }: any) => {
   const deep = (p: number[]) => (p[0] - eye[0]) * view[0] + (p[2] - eye[2]) * view[1],
     D = deep(at);
   return (p: number[]): [number, number, number] | null => {
@@ -96,8 +96,11 @@ export const jets: Who = {
           nx = -(b[1] - a[1]) / l,
           ny = (b[0] - a[0]) / l,
           u = s / T,
-          e = a[2] * w * (0.5 + 1.5 * u),
-          [p, q] = [e * (1 + u * 1.1 * (lobe(s, 3) - 0.4)), e * (1 + u * 1.1 * (lobe(s, 57) - 0.4))];
+          // where the water ends in the air (it has just come out, or the pump has stopped) it is torn into a point, not cut off
+          torn = (first > 0 ? soft(0, 0.09 + 0.05 * lobe(t, 11), s - first) : 1) * (last < T - 1e-6 ? soft(0, 0.07 + 0.04 * lobe(t, 29), last - s) : 1),
+          e = a[2] * w * (0.5 + 1.5 * u) * (0.06 + 0.94 * torn),
+          rag = u * 1.1 + 0.9 * (1 - torn),
+          [p, q] = [e * (1 + rag * (lobe(s, 3) - 0.4)), e * (1 + rag * (lobe(s, 57) - 0.4))];
         L.push([a[0] + nx * p, a[1] + ny * p, u]);
         R.push([a[0] - nx * q, a[1] - ny * q, u]);
         M.push([a[0], a[1], e, nx, ny]);
@@ -130,7 +133,7 @@ export const jets: Who = {
         const q = i + n * 997,
           ph = h1(q * 1.37),
           s = ((((t / T + ph) % 1) + 1) % 1) * T;
-        if (s < first || s > last) continue;
+        if (s < first - (first > 0 ? 0.05 * h1(q * 2.3) : 0) || s > last + (last < T - 1e-6 ? 0.04 * h1(q * 2.3) : 0)) continue;
         const out = h1(q * 5.3) ** 2 * 1.5,
           a = put(at(s, out, q)),
           b = put(at(Math.max(0, s - (out > 0.6 ? 0.012 : 0.03) - 0.03 * h1(q)), out, q));

@@ -2,6 +2,7 @@
 import type { Pose } from '../../people/draw';
 import type { Actor } from '../../people/effects';
 import { FIREMAN, FIREMAN2, NILS, SKIPPER } from '../volcano/cast';
+import { fists } from '../volcano/effects';
 import { cover, jets, plume, steam } from '../volcano/water';
 
 const pose: Pose = { hip: [0, 1.28], lean: 0.02, handR: [-0.46, 1.14], handL: [0.46, 1.14], bendR: 1, bendL: -1, footR: [-0.2, 0], footL: [0.2, 0], kneeR: -0.4, kneeL: -0.6, head: { tilt: 0 } },
@@ -16,4 +17,5 @@ export const CAST: Actor[] = [
   { w: jets, p: [93, 9, 1.6], s: cover(3.7, 70, 0.4), flat: true, ...on },
   { w: steam, p: [82, 6, 4], s: cover(14, 72, 0.9), flat: true, ...on },
   { w: plume, p: [60, 0, -60], s: cover(30, 74, 0.9), flat: true, ...on },
+  { w: fists, p: [93, 9, 1.6], s: cover(3.9, 70, 0.4), flat: true, ...on },
 ];

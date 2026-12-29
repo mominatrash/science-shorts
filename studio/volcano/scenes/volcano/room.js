@@ -148,6 +148,44 @@ function cloth([x0, x1], [z0, z1], h, nx = 90, nz = 90) {
   return g;
 }
 
+/** where the sleeper's head lies: its middle and its radius; the pillow gives way to it, so keep it with the pose in volcano1/acting.ts */
+const HEAD = { at: [-0.2, 3.735, 3.93], r: 0.285 };
+/**
+ * A feather pillow that leans on the headboard and carries a head: where the head lies the filling is pressed aside, it swells
+ * round the dent, the cloth is drawn into it in creases. Below it lies on the mattress (`bed`), behind it on the headboard (`back`).
+ */
+function pillow(at, head, bed, back) {
+  const g = new THREE.SphereGeometry(1, 220, 150),
+    p = g.attributes.position,
+    sq = (v, e) => Math.sign(v) * Math.abs(v) ** e,
+    soft = (d, r, s) => (d - r > 12 * s ? d : r + s * Math.log(1 + Math.exp((d - r) / s))), // never nearer than r, without an edge
+    c = Math.cos(1.12),
+    si = Math.sin(1.12);
+  for (let i = 0; i < p.count; i++) {
+    const [a, b, d] = [p.getX(i), p.getY(i), p.getZ(i)],
+      rim = 1 - 0.55 * Math.max(Math.abs(sq(a, 0.62)), Math.abs(sq(d, 0.62))) ** 5; // thin at the seam, full in the middle
+    let x = sq(a, 0.62) * 0.5,
+      h = sq(b, 0.8) * 0.17 * rim,
+      z = sq(d, 0.62) * 0.33;
+    h += 0.006 * n2(x * 9, z * 9) * Math.sign(b);
+    // stand it up against the headboard
+    [x, h, z] = [x + at[0], at[1] + h * c - z * si, at[2] + h * si + z * c];
+    const v = [x - head.at[0], h - head.at[1], z - head.at[2]],
+      l = Math.hypot(...v) || 1,
+      turn = Math.atan2(v[1], v[0]),
+      out = Math.max(0, l - head.r),
+      crease = 0.009 * Math.sin(turn * 17 + 3 * n2(turn * 2, 4)) * Math.exp(-((out - 0.06) ** 2) / 0.0032),
+      swell = 0.024 * Math.exp(-((out - 0.08) ** 2) / 0.005),
+      k = (soft(l, head.r, 0.018) + swell + crease) / l;
+    x = head.at[0] + v[0] * k;
+    h = soft(head.at[1] + v[1] * k, bed, 0.012);
+    z = soft(head.at[2] + v[2] * k, back, 0.012);
+    p.setXYZ(i, x, h, z);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
 export async function room(add, B, m) {
   const boardsD = await tex('clap_d.png', 1, 1 / 1.6),
     boardsN = await tex('clap_n.png', 0, 1 / 1.6),
@@ -229,26 +267,24 @@ export async function room(add, B, m) {
   for (let i = 1; i < 9; i++) B.cyl(0.013, 0.36, wood, bx - bw + (2 * bw * i) / 9, y + 0.79, zw + 0.14, [0, 0, 0], 12);
   for (let i = 1; i < 9; i++) B.cyl(0.013, 0.28, wood, bx - bw + (2 * bw * i) / 9, y + 0.5, zw + 2.2, [0, 0, 0], 12);
   B.box(1.16, 0.2, 2.0, linen, bx, y + 0.47, zw + 1.17, 0.06);
-  const pg = new THREE.SphereGeometry(1, 60, 40),
-    pp = pg.attributes.position;
-  for (let i = 0; i < pp.count; i++) {
-    const [a, b, c] = [pp.getX(i), pp.getY(i), pp.getZ(i)],
-      sq = (v) => Math.sign(v) * Math.abs(v) ** 0.6;
-    pp.setXYZ(i, sq(a) * 0.44 + 0.01 * n2(b * 5, c * 5), b * 0.13 * (1 + 0.15 * n2(a * 4, c * 4)) - 0.05 * Math.exp(-(a * a + c * c) * 5) * (b > 0 ? 1 : 0), sq(c) * 0.24);
-  }
-  pg.computeVertexNormals();
-  B.put(pg, linen, [bx, y + 0.7, zw + 0.4], [0.35, 0, 0]);
-  // the quilt over him: a long hill where he lies, folds, an edge that hangs down; the sheet is turned over its upper edge
-  const lies = (u, v, x, z) => {
-    const over = ss(0.0, 0.13, u) * ss(1, 0.87, u) * ss(0.02, 0.09, v),
-      body = Math.exp(-(((u - 0.5) / 0.25) ** 2)) * (0.21 + 0.05 * ss(0.75, 1, v)) * ss(-0.1, 0.3, v);
-    return y + 0.24 + 0.34 * over + body * over + 0.016 * n2(x * 7, z * 4) + 0.012 * n2(x * 17, z * 9);
-  };
+  B.put(pillow([bx + 0.03, y + 0.86, zw + 0.34], HEAD, y + 0.565, zw + 0.175), linen);
+  // the quilt over him: chest, hips and two legs lift it, his feet stand up under its end, it sags between them and hangs down at the
+  // sides; the sheet is turned over its upper edge. v runs from the foot of the bed (0) to his chin (1)
+  const hump = (x, w) => Math.exp(-((x / w) ** 2)),
+    lies = (u, v, x, z) => {
+      const over = ss(0.0, 0.13, u) * ss(1, 0.87, u) * ss(0.02, 0.09, v),
+        a = (u - 0.5) * 1.48, // metres from the middle of the bed
+        trunk = 0.25 * hump(a, 0.33) * ss(0.42, 0.72, v),
+        legs = 0.13 * Math.max(hump(a - 0.12, 0.1), hump(a + 0.12, 0.1)) * ss(0.75, 0.5, v),
+        feet = 0.11 * Math.max(hump(a - 0.13, 0.07), hump(a + 0.13, 0.07)) * hump(v - 0.17, 0.07),
+        pulled = 0.012 * Math.sin(a * 26 + 9 * v) * ss(0.35, 0.6, v) * ss(0.98, 0.8, v) * ss(0.1, 0.3, Math.abs(a)); // folds that run from his weight to the edge
+      return y + 0.24 + 0.34 * over + (trunk + legs + feet + pulled) * over - 0.03 * ss(0.97, 1, v) + 0.012 * n2(x * 7, z * 4) + 0.009 * n2(x * 17, z * 9);
+    };
   B.put(cloth([bx - bw - 0.12, bx + bw + 0.12], [zw + 0.72, zw + 2.3], lies), cover);
   B.put(
     cloth([bx - bw - 0.14, bx + bw + 0.14], [zw + 0.7, zw + 1.0], (u, v, x, z) => {
-      const U = (x - bx + bw + 0.12) / (2 * bw + 0.24);
-      return lies(Math.min(1, Math.max(0, U)), Math.max(0.09, (z - zw - 0.72) / 1.58), x, z) + 0.03 - 0.022 * v ** 4 - 0.12 * ss(0.12, 0, v) + 0.006 * n2(x * 13, z * 21);
+      const U = Math.min(1, Math.max(0, (x - bx + bw + 0.12) / (2 * bw + 0.24)));
+      return lies(U, Math.min(1, 1 - (z - zw - 0.72) / 1.58), x, z) + 0.022 - 0.03 * ss(0.08, 0, v) + 0.004 * n2(x * 13, z * 21);
     }),
     linen,
   );

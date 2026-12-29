@@ -2,8 +2,8 @@
  * 0.0 he has an idea / 1.3 lifts the bucket / 2.2-3.0 pours sea water on a glowing stone: steam, and it is black / 3.3-4.4 back: the
  * firemen spray the front / 5.3 the jets fall short / 6.8 the look climbs the wall
  */
-import { mix, ramp, sin, V3 } from '../../people/moves';
-import { acts, beats, blink, Now, shiver, start } from '../../people/play';
+import { mix, mix2, ramp, sin, V3 } from '../../people/moves';
+import { acts, beats, blink, Now, reach, shiver, start } from '../../people/play';
 import { berths, ember, hand, path, Roll, rolls } from '../volcano/play';
 import { stand } from '../volcano/flows.js';
 import { flight, Jet, pane, Vent } from '../volcano/water';
@@ -27,25 +27,54 @@ const thor = (t: number) =>
     [0.35, { handR: [-0.5, 2.95], handL: [0.68, 1.26], yaw: 0.0, lean: -0.05, head: { tilt: -0.05, dy: 0.05 } }, 0.16],
     [1.3, { handR: [-0.5, 1.4], handL: [0.7, 1.42], yaw: 0.45, lean: 0.04, head: { tilt: 0.06, dy: 0 } }, 0.18],
     [1.72, { hip: [0, 1.16], handR: [-0.42, 1.2], handL: [0.62, 1.24], yaw: 0.5, lean: -0.06 }, 0.16],
-    [2.02, { hip: [0, 1.28], handR: [0.62, 1.4], handL: [1.06, 1.86], yaw: 0.6, lean: 0.1, head: { tilt: 0.1 } }, 0.16],
+    [2.0, { hip: [0, 1.28], handL: [1.26, 2.14], yaw: 0.6, lean: 0.1, head: { tilt: 0.1 } }, 0.2],
     [3.2, { handR: [-0.45, 1.5], handL: [0.72, 1.6], yaw: 0.4, lean: -0.08, head: { tilt: -0.05, dy: 0.04 } }, 0.2],
-    [3.9, { handR: [-0.48, 1.3], handL: [0.98, 2.5], yaw: 0.65, lean: 0.03, head: { tilt: 0 } }, 0.2],
+    [3.42, { hip: [0, 1.12], handL: [0.8, 0.99], lean: 0.16, head: { tilt: 0.06, dy: 0 } }, 0.18],
+    [LOOSE, { hip: [0, 1.28], handR: [-0.48, 1.3], handL: [0.98, 2.5], yaw: 0.65, lean: 0.03, head: { tilt: 0 } }, 0.24],
     [5.5, { handR: [-0.42, 1.25], handL: [0.6, 1.5], yaw: 0.6, lean: 0.02 }, 0.24],
     [6.9, { handR: [-0.5, 2.7], handL: [0.6, 1.4], yaw: 0.5, lean: -0.16, head: { tilt: -0.2, dy: 0.05 } }, 0.24],
   ]);
-const K0 = 0.5 * 1.03;
-const bucket = (t: number): number[] => {
-  const P = thor(t),
-    at = CAST[0].p as V3,
-    eye = cam(t).eye,
-    tip = 1.75 * ramp(t, 2.1, 2.55) * (1 - ramp(t, 3.15, 3.45)),
-    left = t > 3.5; // it is empty: he has put it down
-  if (left) return [62.55, 0.51, 1.55, 0, 0.6, 0];
-  const h = hand(at, eye, P.handL[0] + 0.02 + 0.62 * Math.sin(Math.min(tip, 1.57)), P.handL[1] - 0.02, K0, 0.1),
-    ry = Math.atan2(eye[0] - at[0], eye[2] - at[2]);
-  return [h[0], h[1], h[2], 0, ry, -tip + 0.05 * sin(t, 1.1) * (1 - ramp(t, 2, 2.2))];
+const K0 = 0.5 * 1.03,
+  GRIP = 0.204, // the bail stands so high over the brim, the bucket hangs 0.3 below it
+  DOWN = 3.62, // the empty bucket stands on the ground
+  LOOSE = 3.86; // and he lets go
+/** how far the bucket is tipped: the hand under it lifts its foot, the bail stays upright in the other */
+const tips = (t: number) => (1.62 * ramp(t, 2.12, 2.5) + 0.38 * ramp(t, 2.5, 3.0)) * (1 - ramp(t, 3.15, 3.42));
+const HIS: V3 = [CAST[0].p[0], stand(CAST[0].p[0], CAST[0].p[2]), CAST[0].p[2]];
+/** the brim's middle on his card, in his units */
+const brim = (t: number): [number, number] => {
+  const h = thor(t).handL;
+  return [h[0], h[1] - (GRIP - 0.01) / K0];
 };
-export const rides = (t: number) => ({ ...berths(t), ...rolls('wall', BLOCKS, t), bucket: bucket(t) });
+/** turns about y, then about the axis to the viewer, then about y again (or, with fall, about the ears), as the engine's three angles */
+const angles = (a: number, b: number, c: number, fall = 0): V3 => {
+  const [ca, sa, cb, sb, cc, sc, cf, sf] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b), Math.cos(c), Math.sin(c), Math.cos(fall), Math.sin(fall)],
+    A = [[ca * cb * cc - sa * sc, -ca * sb, ca * cb * sc + sa * cc], [sb * cc, cb, sb * sc], [-sa * cb * cc - ca * sc, sa * sb, -sa * cb * sc + ca * cc]],
+    m = A.map((r) => [r[0], r[1] * cf + r[2] * sf, -r[1] * sf + r[2] * cf]);
+  return Math.abs(m[0][2]) < 0.9999 ? [Math.atan2(-m[1][2], m[2][2]), Math.asin(m[0][2]), Math.atan2(-m[0][1], m[0][0])] : [Math.atan2(m[2][1], m[1][1]), Math.asin(Math.max(-1, Math.min(1, m[0][2]))), 0];
+};
+/** where it stands at the end: right below his hand */
+const REST = ((): V3 => {
+  const b = brim(DOWN),
+    p = hand(HIS, cam(DOWN).eye, b[0], b[1], K0, -0.02);
+  return [p[0], HIS[1] + 0.302, p[2]];
+})();
+const pail = (t: number) => {
+  const eye = cam(Math.min(t, DOWN)).eye,
+    view = Math.atan2(eye[0] - HIS[0], eye[2] - HIS[2]),
+    tip = tips(t),
+    side = (-Math.PI / 2) * ramp(t, 1.75, 2.1) * (1 - ramp(t, 3.2, 3.5)), // it turns so that it can swing between its ears
+    b = brim(t),
+    at = t > DOWN ? REST : hand(HIS, eye, b[0], b[1], K0, -0.02),
+    sway = 0.04 * sin(t, 1.1) * (1 - ramp(t, 1.7, 1.9)),
+    fall = 1.72 * ramp(t, LOOSE, LOOSE + 0.16) + 0.1 * Math.sin((t - LOOSE - 0.16) * 30) * Math.exp(-Math.max(0, t - LOOSE - 0.16) * 14) * (t > LOOSE + 0.16 ? 1 : 0);
+  return {
+    bucket: [...at, ...angles(view, -tip + sway, side)],
+    bail: [...at, ...angles(view, 0.5 * sway, side, fall)],
+    brimful: tip < 0.75 && t < POUR[1] ? [...at, ...angles(view, -0.3 * tip, side)] : [0, -20, 0, 0, 0, 0],
+  };
+};
+export const rides = (t: number) => ({ ...berths(t), ...rolls('wall', BLOCKS, t), ...pail(t) });
 export const glows = (t: number) => {
   const cold = 1 - ramp(t, 2.6, 3.6);
   return [...ember(t, [[69.0, 0.9, -2.5, 1.5], [69.0, 1.1, 2.5, 1.7], [69.6, 1.0, 6.4, 1.3], [71.5, 5.5, 0, 1.8]]), ...ember(t + 3, [[62.75, 0.75, 3.1, 0.34 * cold]])];
@@ -71,11 +100,11 @@ export function act(i: number, t: number): Now {
   if (i === 3) return t < ON[0] ? { ...n, at: [0, -40, 0] } : { ...n, ...pane(C, 6.4, a.s!), t, list: JETS(t) };
   if (i === 4) {
     // the bucket's water: from its lip in an arc on the stone
-    const b = bucket(t),
-      eye = C.eye,
-      lip = hand([b[0], 0, b[2]], eye, -0.16, 0, 1, 0.02);
+    const b = brim(t),
+      q = tips(t),
+      lip = hand(HIS, C.eye, b[0] + (0.165 * Math.cos(q)) / K0, b[1] - (0.165 * Math.sin(q)) / K0, K0, 0.0);
     if (t < POUR[0] || t > POUR[1] + 0.4) return { ...n, at: [0, -40, 0] };
-    return { ...n, ...pane(C, 2.6, a.s!), t, list: [{ from: [lip[0], b[1] - 0.12, lip[2]], to: [63.0, 0.72, 2.95], high: 0.04, wide: 0.1, on: POUR[0] + 0.1, off: POUR[1] }] };
+    return { ...n, ...pane(C, 2.6, a.s!), t, list: [{ from: lip, to: [63.0, 0.72, 2.95], high: 0.1, wide: 0.1, on: POUR[0] + 0.1, off: POUR[1] }] };
   }
   if (i === 5) {
     if (t < 3.3) return { ...n, at: [0, -40, 0] };
@@ -89,6 +118,12 @@ export function act(i: number, t: number): Now {
   if (i === 0) {
     n.pose = thor(t);
     shiver(n.pose, t, 0.004);
+    // the hands are where the bucket is: one keeps the bail, the other pushes under its foot, then he sets it down and lets go
+    const b = brim(t),
+      q = tips(t),
+      foot: [number, number] = [b[0] - (0.31 * Math.sin(q) + 0.05 * Math.cos(q)) / K0, b[1] - (0.31 * Math.cos(q)) / K0];
+    n.pose.handR = mix2(n.pose.handR, foot, ramp(t, 1.92, 2.14) * (1 - ramp(t, 3.2, 3.42)));
+    n.pose.handL = t > DOWN && t < LOOSE + 0.3 ? mix2(reach(HIS, C.eye, [REST[0], REST[1] + GRIP, REST[2]], K0), thor(t).handL, ramp(t, LOOSE, LOOSE + 0.2)) : thor(t).handL;
     beats(t, F, [
       [0, { eyes: 'open', mouth: 'line', browUp: 1.0, look: [0.4, 0.1] }],
       [0.35, { eyes: 'ring', mouth: 'grin', browUp: 1.9, look: [0, -0.2] }],

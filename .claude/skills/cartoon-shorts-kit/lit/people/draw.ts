@@ -55,10 +55,13 @@ export type Pose = {
   thigh?: number;
   hips?: number; // the legs begin this far to one side: who sits sideways
   shin?: number;
+  /** who lies or sits in a bed: the height of the mattress in his own units. Nothing of him is drawn below it: he rests on it, he does not stand in it */
+  rests?: number;
   hat?: { up?: number; tilt?: number; gone?: boolean; flop?: P2 }; // flop: where the tips of ruffled hair are, seen from the middle of the head
   /** loose cloth (scarf, cape): how far it blows to the right (< 0: left), how high it is lifted, and the phase of its waves */
   wind?: [number, number, number];
   armsBack?: boolean; // the left arm goes behind the body
+  behind?: 'R' | 'L'; // this hand is behind his back, with what it holds, whichever way he looks
   /** which way he is turned: 0 to the viewer, 1 to the right, -1 to the left. Face, cap and buttons move over, shoulders and hips draw together */
   yaw?: number;
 };
@@ -160,7 +163,7 @@ function limb(c: C2, a: P2, b: P2, l1: number, l2: number, bend: number, w: numb
   dy = tip[1] - a[1];
   L = Math.max(0.12, Math.hypot(dx, dy));
   const m = clamp((l1 * l1 + L * L - l2 * l2) / (2 * L), -l1, l1),
-    h = Math.sqrt(Math.max(0, l1 * l1 - m * m)) * Math.sign(bend || 1) * Math.min(1, Math.abs(bend || 1));
+    h = Math.sqrt(Math.max(0, l1 * l1 - m * m)) * Math.sign(bend) * Math.min(1, Math.abs(bend));
   const j: P2 = [a[0] + (dx / L) * m - (dy / L) * h, a[1] + (dy / L) * m + (dx / L) * h];
   if (elbow) {
     j[0] = mix(j[0], a[0] + elbow[0], elbow[2]);
@@ -187,6 +190,20 @@ function limb(c: C2, a: P2, b: P2, l1: number, l2: number, bend: number, w: numb
   c.stroke();
   c.restore();
   return tip;
+}
+
+/**
+ * Which way an elbow points. The elbow hangs: while the hand is low it stands out beside the ribs, as the pose says (`bend`);
+ * once the hand is raised or stretched out to the side it lies BELOW the line from shoulder to hand, so that a frightened man's
+ * arms make a U beside his head and never two wings above his shoulders. Between the two the arm is straight, nothing jumps.
+ */
+export function elbowSide(side: 'R' | 'L', sh: P2, hand: P2, bend?: number) {
+  const own = side === 'R' ? -1 : 1,
+    b = bend ?? -own,
+    a = (Math.atan2(sh[1] - hand[1], (hand[0] - sh[0]) * own) * 180) / Math.PI, // 0 out to his side, 90 up, 180 across his chest, -90 down
+    e = (x: number, y: number) => ((q) => q * q * (3 - 2 * q))(clamp((a - x) / (y - x), 0, 1)),
+    raised = e(-48, -18) * (1 - e(118, 146));
+  return mix(b, own * Math.abs(b), raised);
 }
 
 export function drop(c: C2, x: number, y: number, r: number) {
@@ -310,7 +327,7 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
     const sh = rot((side === 'R' ? -W * 0.36 : W * 0.36) * thin, -H * 0.79),
       h = y(side === 'R' ? p.handR : p.handL);
     const it = held.filter((e) => e.side === side);
-    const tip = limb(c, sh, h, 0.6, 0.58, side === 'R' ? (p.bendR ?? 1) : (p.bendL ?? -1), AW, 0.8, undefined, side === 'R' ? p.elbowR : p.elbowL);
+    const tip = limb(c, sh, h, 0.6, 0.58, elbowSide(side, sh, h, side === 'R' ? p.bendR : p.bendL), AW, 0.8, undefined, side === 'R' ? p.elbowR : p.elbowL);
     const put = (e: Held) => {
       c.save();
       c.translate(...tip);
@@ -338,11 +355,17 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
     c.restore();
   };
   c.save();
+  if (p.rests !== undefined) {
+    c.beginPath();
+    c.rect(-9, -9, 18, 9 - p.rests);
+    c.clip();
+  }
   cloth(w.behind);
   if (far) arm(far);
+  if (p.behind && p.behind !== far) arm(p.behind);
   // legs
   const legs = () => {
-    if (w.skirt || w.robe) return;
+    if (w.skirt || w.robe || p.rests !== undefined) return;
     const hl = rot(0.15 * thin + (p.hips ?? 0), -0.06 - 0.09 * (p.sits ?? 0)),
       hr = rot(-0.15 * thin + (p.hips ?? 0), -0.06 - 0.09 * (p.sits ?? 0));
     const left = () => leg(hl, p.footL, p.kneeL ?? -1, p.turnL ?? facing(yaw, 1), p.toeL ?? 0);
@@ -382,8 +405,7 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
   c.restore();
   if ((p.sits ?? 0) >= 0.5) legs();
   cloth(w.wear);
-  if (far !== 'L') arm('L');
-  if (far !== 'R') arm('R');
+  for (const side of ['L', 'R'] as const) if (far !== side && p.behind !== side) arm(side);
   // head
   const nk = rot(0, -H * 0.9),
     h = p.head ?? {},
@@ -408,7 +430,7 @@ export function drawArmOver(c: C2, w: Who, p: Pose, side: 'R' | 'L', held: Held[
   ];
   const sh = rot(side === 'R' ? -W * 0.36 : W * 0.36, -H * 0.79),
     q = side === 'R' ? p.handR : p.handL;
-  const tip = limb(c, sh, [q[0], -q[1]], 0.6, 0.58, side === 'R' ? (p.bendR ?? 1) : (p.bendL ?? -1), 0.074, 0.8, undefined, side === 'R' ? p.elbowR : p.elbowL);
+  const tip = limb(c, sh, [q[0], -q[1]], 0.6, 0.58, elbowSide(side, sh, [q[0], -q[1]], side === 'R' ? p.bendR : p.bendL), 0.074, 0.8, undefined, side === 'R' ? p.elbowR : p.elbowL);
   for (const e of held.filter((x) => x.side === side)) {
     c.save();
     c.translate(...tip);

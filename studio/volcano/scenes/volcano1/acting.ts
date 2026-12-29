@@ -80,7 +80,7 @@ export function act(i: number, t: number): Now {
     P = n.pose,
     air = lungs(t),
     late = lungs(t - 0.07);
-  if (i === 1) return { ...n, at: [-0.26, 3.76 + 0.03 * late, 4.1], big: 0.1 + 0.9 * (1 - air) ** 1.4, zzz: t + 3, faint: ramp(t, 1.3, 1.6) };
+  if (i === 1) return { ...n, at: [-0.26, 3.71 + 0.01 * late, 4.14], big: 0.1 + 0.9 * (1 - air) ** 1.4, zzz: t + 3, faint: ramp(t, 1.3, 1.6) };
   if (i === 10 || i === 11 || i > 12) return { ...n, s: 1.7 * (t - FIRE), t: t - FIRE, air: 0.6, row: Math.max(1, i - 11) }; // it stands up fast
   if (i === 12) {
     // the crack: on a card just behind them
@@ -90,11 +90,12 @@ export function act(i: number, t: number): Now {
   if (i > 7) return friend(i - 8, t, n);
   if (i > 1) return { ...n, front: undefined, zzz: t + 3 + i * 0.7, faint: ramp(t, JERK, JERK + 0.4) }; // the whole island sleeps
   faces(P, [0, 1], eyeAt(t), CAST[0].p); // he lies looking down the bed; the camera goes round him
-  P.lean = 0.02 + 0.05 * air;
-  P.hip = [0, 1.28 + 0.1 * air];
+  P.rests = 1.72;
+  P.lean = 0.3; // he lies on his side, the cheek in the pillow, the quilt up to his chin
+  P.hip = [-0.3, 1.15 + 0.025 * air];
   const h = head(P);
-  h.tilt = 0.3 - 0.2 * late + (air > 0.1 && air < 0.95 && lungs(t + 0.02) > air ? 0.012 * sin(t, 17) : 0); // the snore rattles him
-  h.dy = 0.05 * late;
+  h.tilt = 0.3 - 0.07 * late + (air > 0.1 && air < 0.95 && lungs(t + 0.02) > air ? 0.012 * sin(t, 17) : 0); // the snore rattles him
+  h.dy = 0.02 * late;
   P.hat = { flop: [mix(0.3, 0.12, late), mix(-0.6, -0.74, late)] };
   Object.assign(n.face, air > 0.12 && lungs(t + 0.02) > air ? { mouth: 'O', browUp: 1.2 } : { mouth: 'o', browUp: 0.4 });
   return n;

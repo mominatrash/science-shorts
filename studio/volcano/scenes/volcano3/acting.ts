@@ -4,8 +4,8 @@
  * old man drinks his coffee, 5.2 looks left, 5.5 looks right: nobody
  */
 import { flight } from '../../film/camera.mjs';
-import { along, blend, cycle, hop, mix, ramp, Run, sin, stride, V3, Way } from '../../people/moves';
-import { acts, beats, Now, shiver, start } from '../../people/play';
+import { along, blend, cycle, hop, mix, mix2, ramp, Run, sin, stride, V3, Way } from '../../people/moves';
+import { acts, beats, Now, reach, shiver, start } from '../../people/play';
 import { deckAt } from '../volcano/boat.js';
 import { DOWN, firelight } from '../volcano/eruption';
 import { BOATS } from '../volcano/places.js';
@@ -59,23 +59,24 @@ export const rides = (t: number) => {
       // a curve from the berth, straight ahead at first, through the mouth
       [x0, z0] = [at[0] + (mine ? 0.7 * ramp(t, 2.0, 3) : 0), at[2]],
       goal = MOUTH[0] + at[0] * 0.62, // side by side, nobody runs into anybody
+      round = ride === 'fleet3' ? -2.6 : 0, // she goes round the buoy at [15, 44]
       go = (w: number) => {
         const u = Math.min(1.6, w / (MOUTH[1] - z0)),
           k = u < 1 ? u * u * (3 - 2 * u) : 1 + 0.25 * (u - 1);
-        return [x0 + (goal - x0) * k, z0 + w];
+        return [x0 + (goal - x0) * k + round * Math.exp(-(((z0 + w - 45) / 9) ** 2)), z0 + w];
       },
       [x, z] = go(way),
       [x2, z2] = go(way + 1),
       fast = Math.min(1, Math.max(0, (t - a) / up));
     out[ride] = [x, at[1] + swell(n * 0.31, 0.037) - (mine ? 0.035 * thump : 0), z, swell(0.2 + n * 0.3, 0.012) - 0.035 * fast, mix(at[4], Math.atan2(x2 - x, z2 - z), fast), swell(0.1 + n * 0.27, 0.02) + (mine ? 0.022 * thump : 0)];
-    out['wake_' + ride] = fast > 0.12 && t < 4.3 ? [x, at[1] + 0.08, z, 0, out[ride][4], 0] : [0, -9, 0, 0, 0, 0];
+    out['wake_' + ride] = fast > 0.12 ? [x, at[1] + 0.08, z, 0, out[ride][4], 0] : [0, -9, 0, 0, 0, 0];
   });
   // cars that came down to the port: along the cross street or a lane, round the corner, and they stop at the quay
   CARS.forEach(([lane, from, stop, late], n) => {
     const d = 13 * Math.max(0, t - 1.6 - late),
       go = Math.min(d, stop - from),
       z = from + go;
-    out['car' + n] = t > 1.9 && t < 4.75 ? [lane, rises(lane, z) + 0.14, z, Math.atan2(rises(lane, z) - rises(lane, z + 1), 1), 0, 0] : [0, -9, 0, 0, 0, 0];
+    out['car' + n] = t > 1.9 ? [lane, rises(lane, z) + 0.14, z, Math.atan2(rises(lane, z) - rises(lane, z + 1), 1), 0, 0] : [0, -9, 0, 0, 0, 0];
   });
   return out;
 };
@@ -139,13 +140,32 @@ function comes(i: number, t: number, n: Now, eye: V3, arms: any) {
   }
   return { land, turn, q: Math.sin(2 * Math.PI * turn), up: Math.cos(4 * Math.PI * turn) };
 }
-/** where a point of somebody's card stands in the world: the cards look at the eye */
-const world = (at: V3, eye: V3, x: number, y: number, k: number): V3 => {
-  const [dx, dz] = [eye[0] - at[0], eye[2] - at[2]],
-    l = Math.hypot(dx, dz) || 1;
-  return [at[0] + (dz / l) * x * k, at[1] + y * k, at[2] - (dx / l) * x * k];
+/** the boy: beside his mother along the pier, over the gap with her, then to his place on the deck */
+const DECK: [[number, number], [number, number]] = [[-0.86, 2.15], [0.05, 2.6]];
+const boyAt = (t: number): V3 => {
+  const j = JUMPS[1],
+    land = j.t + j.fly + 0.06,
+    s = along(RUNS[1], Math.min(t, j.t)).at,
+    from: V3 = [s[0] - 0.7, 0, s[2] - 0.16];
+  if (t <= j.t) return from;
+  if (t < land) {
+    const u = (t - j.t) / (land - j.t),
+      to = aboard('mizwala', land, DECK[0]);
+    return [mix(from[0], to[0], u), mix(from[1], to[1], u) + 2.5 * u * (1 - u), mix(from[2], to[2], u)];
+  }
+  const u = ramp(t, land + 0.1, land + 0.72);
+  return aboard('mizwala', t, [mix(DECK[0][0], DECK[1][0], u), mix(DECK[0][1], DECK[1][1], u)]);
 };
-
+/** the point where their two hands hold each other */
+const holding = (t: number): V3 => {
+  const j = JUMPS[1],
+    a = along(RUNS[1], Math.min(t, j.t)).at,
+    b = boyAt(t),
+    u = Math.min(1, Math.max(0, (t - j.t) / j.fly)),
+    d = aboard('mizwala', Math.max(t, j.t + j.fly), j.to),
+    her: V3 = [mix(a[0], d[0], u), mix(a[1], d[1], u) + 2.5 * u * (1 - u), mix(a[2], d[2], u)];
+  return [mix(her[0], b[0], 0.6), mix(her[1], b[1], 0.5) + 0.86, mix(her[2], b[2], 0.6)];
+};
 export function act(i: number, t: number): Now {
   const a = CAST[i],
     n = start(a),
@@ -178,37 +198,29 @@ export function act(i: number, t: number): Now {
     return n;
   }
   if (i === 1) {
-    const { land, q } = comes(1, t, n, eye, [1, 0]);
+    const { land } = comes(1, t, n, eye, [0, 1]);
     P = n.pose;
-    P.handL = [-1.06, 1.9 + 0.05 * q]; // the boy flies behind her
-    P.bendL = 1;
-    if (t < land) P.armsBack = true;
-    if (t > land) {
-      const e = ramp(t, land, land + 0.4);
-      P.handL = [mix(-1.06, 0.5, e), mix(1.9, 1.2, e)];
-      P.handR = [mix(-0.4, -0.5, e), mix(1.3, 1.3, e)];
-      if (t > land + 0.8) n.pose = P = acts(P, t, [[land + 0.8, { handR: [-0.35, 2.3], handL: [0.5, 1.25], yaw: -0.6, head: { tilt: 0.08 } }, 0.16]]);
-    }
+    // his hand in hers, down the pier and through the air, till both stand on the deck
+    P.handR = mix2(reach(n.at!, eye, holding(t), k), [-0.5, 1.3], ramp(t, land + 0.1, land + 0.4));
+    if (t > land + 0.8) n.pose = P = acts(P, t, [[land + 0.8, { handR: [-0.35, 2.3], handL: [0.5, 1.25], yaw: -0.6, head: { tilt: 0.08 } }, 0.16]]);
     beats(t, F, [[0, { eyes: 'open', mouth: 'teeth', brow: 0.7, browUp: 0.6 }], [1.35, { eyes: 'squeeze', mouth: 'O', brow: 0.4 }], [land + 0.1, { eyes: 'open', mouth: 'o', brow: 0, browUp: 1.4 }], [land + 0.8, { eyes: 'open', mouth: 'wobble', look: [-0.8, 0], browUp: 1.6 }]]);
     return n;
   }
   if (i === 2) {
     const j = JUMPS[1],
       land = j.t + j.fly + 0.06;
+    n.at = boyAt(t);
     if (t < land) {
-      const her = act(1, t) as Now & { way?: number },
-        hand = world(her.at!, eye, her.pose.handL[0], her.pose.handL[1], 0.5),
-        flap = Math.sin(2 * Math.PI * cycle(her.way ?? 0, 0.5, 'flee') + 0.8),
-        own: [number, number] = [1.3, 1.62];
-      n.at = world([hand[0], hand[1], hand[2] - 0.15], eye, -own[0], -own[1], k); // she runs to the right, he flies behind on the left
-      Object.assign(P, { hip: [-0.35, 1.28 + 0.06 * flap], lean: 1.18 + 0.07 * flap, handL: own, handR: [0.75, 0.62 + 0.2 * flap], footR: [-1.62, 1.12 + 0.2 * flap], footL: [-1.56, 1.52 - 0.22 * flap], kneeR: 0.5, kneeL: -0.5, toeR: 0.8, toeL: 0.8, head: { tilt: -0.75, dx: 0.02 } });
-      F.eyes = 'happy';
-      F.mouth = 'laugh';
-      F.browUp = 1.4;
+      if (t < j.t) stride(P, { ...along(RUNS[1], t), at: n.at, way: along(RUNS[1], t).way + 0.3 }, k, { gait: 'flee', eye, arms: [0, 1] });
+      else Object.assign(P, blend(P, { ...P, hip: [0, 1.36], lean: 0.12, footR: [-0.55, 0.55], footL: [0.6, 0.7], kneeR: -1, kneeL: -1, toeR: 0.7, yaw: 0.6, handL: [0.85, 2.5] }, ramp(t, j.t, j.t + 0.12)));
+      P.handR = reach(n.at, eye, holding(t), k);
+      Object.assign(F, { eyes: 'happy', mouth: 'laugh', browUp: 1.4 });
       return n;
     }
     // and stands beside her: once more!
-    n.at = aboard('mizwala', t, [mix(-0.55, 0.05, ramp(t, land, land + 0.7)), mix(1.7, 2.55, ramp(t, land, land + 0.7))]);
+    const go = ramp(t, land + 0.1, land + 0.72),
+      path = Math.hypot(DECK[1][0] - DECK[0][0], DECK[1][1] - DECK[0][1]);
+    if (go > 0 && go < 1) stride(P, { at: n.at, way: path * go, dir: [0.9, 0.4], speed: 2.6 * Math.sin(Math.PI * go) }, k, { gait: 'walk', eye, arms: 0 });
     n.lift = 0.5 * hop(t, land + 0.75, 0.26) + 0.4 * hop(t, land + 1.05, 0.26) + 0.4 * hop(t, 4.4, 0.26);
     n.pose = acts(P, t, [
       [land + 0.05, { hip: [0, 1.05], handR: [-0.7, 1.9], handL: [0.7, 1.9] }, 0.08],

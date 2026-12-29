@@ -199,22 +199,32 @@ function extras(s, B, m, o, q, P) {
     s.add(g);
   }
   if (o.bucket) {
-    // a zinc bucket with sea water; its middle is where the hand holds the bail
-    const b = new Builder(),
-      g = new THREE.Group(),
-      zinc = worn('#aeb6bf', { chips: 0.12, dirt: 0.35, seed: 18, rough: 0.34, metal: 0.85, under: '#6b4a34' }).clone();
+    // a zinc bucket with sea water. Three things that travel, all from the middle of its brim: the bucket turns between its two
+    // ears, the bail hangs from the hand or falls on the brim, the water is there until it is poured out
+    const zinc = worn('#aeb6bf', { chips: 0.12, dirt: 0.35, seed: 18, rough: 0.34, metal: 0.85, under: '#6b4a34' }).clone(),
+      part = (ride, build) => {
+        const b = new Builder(),
+          g = new THREE.Group();
+        build(b);
+        g.userData.ride = ride;
+        deliver(g, b);
+        g.position.set(0, -20, 0);
+        s.add(g);
+      };
     zinc.side = THREE.DoubleSide;
-    b.put(new THREE.CylinderGeometry(0.17, 0.125, 0.3, 32, 1, true), zinc, [0, -0.36, 0]);
-    b.cyl(0.125, 0.012, zinc, 0, -0.505, 0, [0, 0, 0], 28);
-    b.put(new THREE.TorusGeometry(0.17, 0.011, 8, 36).rotateX(PI / 2), zinc, [0, -0.21, 0]);
-    b.put(new THREE.TorusGeometry(0.152, 0.007, 8, 36).rotateX(PI / 2), zinc, [0, -0.36, 0]);
-    b.put(new THREE.TorusGeometry(0.17, 0.008, 8, 24, PI).scale(1, 1.2, 1), black, [0, -0.21, 0]);
-    b.put(new THREE.PlaneGeometry(0.2, 0.09), sign(0.2, 0.09, { show: 'logo' }), [0, -0.36, 0.158], [-0.14, 0, 0]);
-    b.put(new THREE.CircleGeometry(0.155, 28).rotateX(-PI / 2), M({ color: lin(0.03, 0.1, 0.14), roughness: 0.05 }), [0, -0.245, 0]);
-    g.userData.ride = 'bucket';
-    deliver(g, b);
-    g.position.set(0, -20, 0);
-    s.add(g);
+    part('bucket', (b) => {
+      b.put(new THREE.CylinderGeometry(0.17, 0.125, 0.3, 32, 1, true), zinc, [0, -0.15, 0]);
+      b.cyl(0.125, 0.012, zinc, 0, -0.295, 0, [0, 0, 0], 28);
+      b.put(new THREE.TorusGeometry(0.17, 0.011, 8, 36).rotateX(PI / 2), zinc, [0, 0, 0]);
+      b.put(new THREE.TorusGeometry(0.152, 0.007, 8, 36).rotateX(PI / 2), zinc, [0, -0.15, 0]);
+      for (const e of [-1, 1]) b.cyl(0.016, 0.02, zinc, e * 0.178, 0, 0, [0, 0, PI / 2], 14);
+      b.put(new THREE.PlaneGeometry(0.2, 0.09), sign(0.2, 0.09, { show: 'logo' }), [0, -0.15, 0.158], [-0.14, 0, 0]);
+    });
+    part('bail', (b) => {
+      b.put(new THREE.TorusGeometry(0.178, 0.008, 8, 28, PI).scale(1, 1.15, 1), black, [0, 0, 0]);
+      b.cyl(0.015, 0.09, wood, 0, 0.204, 0, [0, 0, PI / 2], 14); // the wooden grip
+    });
+    part('brimful', (b) => b.put(new THREE.CircleGeometry(0.158, 28).rotateX(-PI / 2), M({ color: lin(0.03, 0.1, 0.14), roughness: 0.05 }), [0, -0.035, 0]));
   }
   if (o.ship) {
     // the ship with the great pump: a fishing boat's larger sister, a cannon for water at her bow
@@ -283,6 +293,10 @@ function extras(s, B, m, o, q, P) {
         for (const e of [-1, 1]) B.box(0.09, 0.75, 0.09, board, x + 0.4, a.y - 0.25, z0 + e * 0.2, 0.01, [e * 0.35, 0, 0]);
         B.box(0.1, 0.09, 0.62, board, x + 0.4, a.y - 0.2, z0, 0.01);
       }
+    }
+    for (const [z0, , , gap, spare] of o.pipes) {
+      // two timbers beside the piece that will burst: the spare one lies ready on them (ride 'fresh')
+      if (spare) for (const e of [-1, 1]) B.box(0.15, 0.16, 0.5, board, gap + 1.3 + e * 0.72, y(gap + 1.3 + e * 0.72, z0 + spare) + 0.08, z0 + spare, 0.012, [0, 0.05 * e, 0]);
     }
     for (const [i, p] of [[0], [1]].entries()) {
       const b = new Builder(),
