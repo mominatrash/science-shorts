@@ -7,7 +7,7 @@ import { acts, beats, blink, Now, reach, shiver, start } from '../../people/play
 import { berths, ember, hand, path, Roll, rolls } from '../volcano/play';
 import { stand } from '../volcano/flows.js';
 import { VENT } from '../volcano/places.js';
-import { flight, Jet, pane, Vent } from '../volcano/water';
+import { deep, flight, Jet, pane, Vent } from '../volcano/water';
 import { CAST } from './actors';
 import { FEEL, KEYS, KICKS } from './camera.mjs';
 
@@ -95,26 +95,27 @@ export function act(i: number, t: number): Now {
     n = start(a),
     F = n.face,
     C = cam(t),
-    P = n.pose;
+    P = n.pose,
+    clear = deep(C, pail(t).bucket) + 0.22; // water and steam stay behind the bucket and the man who tips it
   if (i === 7) return { ...n, ...pane(C, 190, a.s!), t, vent: VENT, high: 125 };
   if (i === 8) return { ...n, at: [65.5, 0, 0.5], s: t + 5 };
-  if (i === 3) return t < ON[0] ? { ...n, at: [0, -40, 0] } : { ...n, ...pane(C, 6.4, a.s!), t, list: JETS(t) };
+  if (i === 3) return t < ON[0] ? { ...n, at: [0, -40, 0] } : { ...n, ...pane(C, 6.4, a.s!), before: -1.6, t, list: JETS(t) };
   if (i === 4) {
     // the bucket's water: from its lip in an arc on the stone
     const b = brim(t),
       q = tips(t),
       lip = hand(HIS, C.eye, b[0] + (0.165 * Math.cos(q)) / K0, b[1] - (0.165 * Math.sin(q)) / K0, K0, 0.0);
     if (t < POUR[0] || t > POUR[1] + 0.4) return { ...n, at: [0, -40, 0] };
-    return { ...n, ...pane(C, 2.6, a.s!), t, list: [{ from: lip, to: [63.0, 0.72, 2.95], high: 0.1, wide: 0.1, on: POUR[0] + 0.1, off: POUR[1] }] };
+    return { ...n, ...pane(C, clear, a.s!), t, list: [{ from: lip, to: [63.0, 0.72, 2.95], high: 0.1, wide: 0.1, on: POUR[0] + 0.1, off: POUR[1] }] };
   }
   if (i === 5) {
     if (t < 3.3) return { ...n, at: [0, -40, 0] };
     const J = JETS(t),
       big = 1 - 0.45 * ramp(t, 5.5, 6.5),
       list: Vent[] = J.map((j, k) => ({ at: j.to, from: HITS[k][3] + flight(j), size: 1.5 * big, much: 1.3 }));
-    return { ...n, ...pane(C, 7.6, a.s!), t, list: [...list, { at: [63, 0.6, 2.9], from: 2.4, to: 4.6, size: 0.7, much: 0.8 }, { at: [73, -1, 11], size: 2.4, much: 1 }] };
+    return { ...n, ...pane(C, 7.6, a.s!), before: -1.6, t, list: [...list, { at: [63, 0.6, 2.9], from: 2.4, to: 4.6, size: 0.7, much: 0.8 }, { at: [73, -1, 11], size: 2.4, much: 1 }] };
   }
-  if (i === 6) return t > 3.6 || t < 2.3 ? { ...n, at: [0, -40, 0] } : { ...n, ...pane(C, 3.0, a.s!), t, list: [{ at: [63, 0.6, 2.9], from: 2.42, size: 0.62, much: 1.5, wind: [-0.1, -0.35] }] };
+  if (i === 6) return t > 3.6 || t < 2.3 ? { ...n, at: [0, -40, 0] } : { ...n, ...pane(C, clear + 0.03, a.s!), t, list: [{ at: [63, 0.6, 2.9], from: 2.42, size: 0.62, much: 1.5, wind: [-0.1, -0.35] }] };
   n.at = [a.p[0], stand(a.p[0], a.p[2]), a.p[2]];
   if (i === 0) {
     n.pose = thor(t);

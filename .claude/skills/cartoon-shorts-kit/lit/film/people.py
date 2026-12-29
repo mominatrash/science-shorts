@@ -101,6 +101,7 @@ class Person:
         at, right, front = stand(actor, eye, jump)
         self.at, self.right, self.front = (q.astype(np.float32) for q in (at, right, front))
         self.glow = actor.get('glow', 0)
+        self.pane = actor.get('thing') and actor.get('front') is not None  # it fills the picture and stands square to the view
         self.flat = actor.get('flat')  # lies on the ground, whatever stands behind it moves with it
         self.airy = self.glow or actor.get('thing')  # drops, snow, steam, fire: they throw no shade
         if self.glow:  # fire: its own light, whatever stands round it
@@ -149,8 +150,10 @@ class Person:
         return lit
 
     def far(self, eye):
-        """who is drawn first: the farthest"""
-        return np.linalg.norm(self.at - eye) - self.before
+        """who is drawn first: the farthest. Over the ground only: the foot of a wide pane with steam or water lies deep below
+        the picture, and the way to it says nothing about how near the pane is"""
+        way = (self.at - eye) * [1, 0, 1]
+        return (abs(way @ self.front) if self.pane else np.linalg.norm(way)) - self.before
 
     def pixel(self, points, size):
         """points in the card's plane -> pixels of its drawing"""
@@ -270,6 +273,8 @@ def people_of(frame, cam, folder, cast, lights, sun, reach=None, lamps=(), portr
     strongest = np.max([x[-1] for x in lights], 0)
     for i in range(len(cast['actors'])):
         actor = now(cast, frame, i)
+        if not os.path.exists(f'{folder}cast/{i}_{frame}.png'):  # he is not in this picture
+            continue
         image = cv2.imread(f'{folder}cast/{i}_{frame}.png', cv2.IMREAD_UNCHANGED)
         light = light_at(cast, lights, strongest, i, actor['p']) if walks else lights[i]
         out.append(Person(image, actor, light, sun, eye_of(cam), cast['lift'][frame][i], reach if walks else None, lamps, portrait=portrait))

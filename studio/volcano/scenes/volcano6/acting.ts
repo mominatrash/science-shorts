@@ -8,7 +8,7 @@ import { seated } from '../../people/moves';
 import { top } from '../volcano/flows.js';
 import { berths, ember, path } from '../volcano/play';
 import { VENT } from '../volcano/places.js';
-import { flight, Jet, pane } from '../volcano/water';
+import { deep, flight, Jet, pane } from '../volcano/water';
 import { CAST } from './actors';
 import { FEEL, KEYS, KICKS } from './camera.mjs';
 
@@ -86,7 +86,7 @@ export function act(i: number, t: number): Now {
       low = MID[1] - 0.4;
     return { ...n, ...pane(C, 2.62, a.s!), t, list: [
       { from: [x[0], MID[1], PIPE], to: [x[0] + 0.95, low, PIPE - 0.95], high: 0.55 * k + 0.03, wide: 0.12 * k + 0.02, on: BURST, off: NEW + 0.3 },
-      { from: [x[1], MID[1], PIPE], to: [x[1] - 0.75, low, PIPE - 0.8], high: 0.3 * k + 0.03, wide: 0.1 * k + 0.02, on: BURST, off: NEW + 0.26 },
+      { from: [x[1], MID[1], PIPE], to: [x[1] - 0.75, low, PIPE - 0.8], high: 0.1 * k + 0.03, wide: 0.1 * k + 0.02, on: BURST, off: NEW + 0.26 },
     ] };
   }
   if (i === 8) {
@@ -94,8 +94,9 @@ export function act(i: number, t: number): Now {
     return { ...n, ...pane(C, Math.abs(C.eye[2] - fresh(t)[2]) - 0.24, a.s!), list: [2, 3].flatMap((m) => [-1, 1].map((e) => [...grip(t, m, e), CAST[m].s!])) };
   }
   if (i === 6) {
-    const low = t > 2.35;
-    return { ...n, ...pane(C, low ? 8.5 : 14, a.s!), t, list: [{ at: HIT, from: flight(MAIN) - 6, size: 2.4, much: 1.6, wind: [0.1, -0.3] }, { at: [84, -1, 17], size: 3, much: 1.2 }, { at: [89, 7.8, 5.6], size: 1.1, much: 0.8 }, { at: [96, 8.4, 6.2], size: 1.2, much: 0.8 }, { at: [84, 7.8, -5.4], size: 1.2, much: 0.8 }] };
+    // behind the dozer and its driver: a pane as far as the machine would cut it in two
+    const far = Math.max(t > 2.35 ? 8.5 : 14, t < 1.5 ? 0 : deep(C, dozer(t)) + 2.6);
+    return { ...n, ...pane(C, far, a.s!), t, list: [{ at: HIT, from: flight(MAIN) - 6, size: 2.4, much: 1.6, wind: [0.1, -0.3] }, { at: [84, -1, 17], size: 3, much: 1.2 }, { at: [89, 7.8, 5.6], size: 1.1, much: 0.8 }, { at: [96, 8.4, 6.2], size: 1.2, much: 0.8 }, { at: [84, 7.8, -5.4], size: 1.2, much: 0.8 }] };
   }
   if (i === 0) {
     // the skipper behind his cannon

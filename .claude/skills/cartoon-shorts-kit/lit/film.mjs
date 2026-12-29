@@ -7,7 +7,7 @@
  *                                  with --from camp a copy of the night camp: for rooms, nights and people who walk
  *   node film.mjs acting           a sheet of everybody's acting, in seconds
  *   node film.mjs heads            every head large: turned from side to side, and as it is in the take
- *   node film.mjs draft            the camera and the staging in plain light: every 15th frame, a few minutes
+ *   node film.mjs draft            the camera and the staging in plain light: every 15th frame, a few minutes; or --frames 0,30,90-95
  *   node film.mjs clash            what runs through what: people, things, camera (look at it before any final light)
  *   node film.mjs film             the film: camera, people, light, frames, sound, video, check
  *                                  with --frames 0,40-45,200 only these pictures, in the final light, to try something
@@ -107,6 +107,13 @@ function redraw() {
   if (old) say('acting, people or camera have changed: they are drawn again');
 }
 
+/** "0,30,90-95" -> those of the pictures */
+const these = (wish, ids) =>
+  wish.split(',').flatMap((q) => {
+    const [a, b = a] = q.split('-').map(Number);
+    return ids.filter((i) => i >= a && i <= b);
+  });
+
 const steps = {
   async still() {
     await bundle();
@@ -153,10 +160,12 @@ const steps = {
 
   async draft() {
     await bundle();
-    const ids = (await plan()).map((_, i) => i).filter((i) => i % 15 === 0);
-    await draw(work);
+    const all = (await plan()).map((_, i) => i),
+      wish = option('frames'),
+      ids = wish ? these(wish, all) : all.filter((i) => i % 15 === 0);
+    await draw(work, wish ? ids : null);
     await raster(work, ids);
-    compose('draft', [15]);
+    compose('draft', [ids.join(',')]);
     say('done: ' + at('film/draft'));
   },
 
@@ -181,12 +190,7 @@ const steps = {
     await bundle();
     const ids = (await plan()).map((_, i) => i),
       wish = option('frames'),
-      wanted = wish
-        ? wish.split(',').flatMap((q) => {
-            const [a, b = a] = q.split('-').map(Number);
-            return ids.filter((i) => i >= a && i <= b);
-          })
-        : ids;
+      wanted = wish ? these(wish, ids) : ids;
     say('drawing the people');
     await draw(work, wish ? wanted : null);
     if (!has('film/plates.json')) {

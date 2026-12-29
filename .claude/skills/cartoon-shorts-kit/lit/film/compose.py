@@ -531,12 +531,12 @@ class Film:
     def do_light(self):
         light_.prepare(self.folder, self.lw, self.lh)
 
-    def do_draft(self, every='15'):
+    def do_draft(self, frames):
         """plain light, half size, in seconds: is the staging right?"""
         os.makedirs(self.folder + 'draft', exist_ok=True)
         flat = [[[0.9] * 3] + [[0] * 3] * 9] * len(self.cast['actors'])
         window = sky.Window(self.folder + 'sky.npz')
-        for f in range(0, len(self.cams), int(every)):
+        for f in map(int, frames.split(',')):
             cam, colour, normal, cover, _, dist = read_raster(self.folder, f, self.w, self.h, 2)
             h, w = dist.shape
             d = rays(cam, w, h)

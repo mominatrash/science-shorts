@@ -7,7 +7,7 @@ import { acts, beats, Now, shiver, start } from '../../people/play';
 import { berths, ember, path, Roll, rolls } from '../volcano/play';
 import { stand } from '../volcano/flows.js';
 import { VENT } from '../volcano/places.js';
-import { pane } from '../volcano/water';
+import { deep, pane } from '../volcano/water';
 import { CAST } from './actors';
 import { FEEL, KEYS, KICKS } from './camera.mjs';
 
@@ -67,8 +67,12 @@ export function act(i: number, t: number): Now {
   if (i === 6) {
     // where it reaches the sea there is always steam
     const x = 71 - push(t),
-      big = t > 1.9 && t < 4.2 ? 3.2 : 1.3;
-    return { ...n, ...pane(C, t > 1.7 && t < 4.25 ? 24 : 7.5, a.s! * 1), unit: 0.5 * a.s!, t, list: [{ at: [x + 1.5, -1, 10], size: big * 1.4, much: 1.2 }, { at: [x + 7, -1, 14], size: big * 1.8, much: 1.2 }, { at: [x + 24, -1, 27], size: big * 2, much: 1 }] };
+      air = ramp(t, 1.45, 2.1) * (1 - ramp(t, 3.95, 4.6)), // much more of it seen from above; it swells and goes down, never at once
+      big = 1.3 + 1.9 * air,
+      vents: V3[] = [[x + 1.5, -1, 10], [x + 7, -1, 14], [x + 24, -1, 27]],
+      from = Math.min(deep(C, vents[0]), deep(C, vents[1])) + 1, // it rises where the lava meets the water, not behind the front
+      far = mix(7.5, Math.min(24, Math.max(7.5, from)), ramp(t, 1.55, 1.8) * (1 - ramp(t, 4.2, 4.5)));
+    return { ...n, ...pane(C, far, a.s!), before: -3, unit: 0.5 * a.s!, t, list: vents.map((at, k) => ({ at, size: big * [1.4, 1.8, 2][k], much: k < 2 ? 1.2 : 1 })) };
   }
   if (i === 7) return { ...n, at: down(t) ? [46.5, 0, 5] : [65.5, 0, 0.5], s: t + 5 };
   if (down(t)) {

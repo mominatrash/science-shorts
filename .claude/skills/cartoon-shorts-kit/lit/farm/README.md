@@ -19,7 +19,7 @@ One minute of film takes a computer with four cores a day and a half; twenty Git
    - `machines 20`: how many at once (20 is what a free account gets);
    - `do light` or `do frames`: only this part;
    - `from 123456789`: take plan and light from that earlier run. **After a change of acting, faces or things in hands this saves the hours of light**: `do frames` with `from`;
-   - `frames 600-700`: only these pictures of the film.
+   - `frames 600-700` or `frames 460-565,600-700`: only these pictures of the film.
 4. The run leaves an artifact `film` with `picture.mp4` (subtitles in, no sound) and contact sheets.
 5. Put the sound under it and run both checkers on the result.
 

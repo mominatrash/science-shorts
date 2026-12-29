@@ -36,7 +36,7 @@ export function act(i: number, t: number): Now {
     C = cam(t),
     P = n.pose;
   if (i === 6) return { ...n, ...pane(C, 190, a.s!), t, vent: VENT, high: 125 };
-  if (i === 4) return { ...n, ...pane(C, t < 2.4 ? 3.0 : 5.2, a.s!), t, list: JETS };
+  if (i === 4) return { ...n, ...pane(C, t < 2.4 ? 3.0 : 5.2, a.s!), before: -1.8, t, list: JETS };
   if (i === 5) {
     const list: Vent[] = [
       { at: [69.7, 1.6, 0.6], from: 0.7, to: 2.0, size: 0.8, much: 1.5, wind: [-0.1, -0.5], thick: 0.8 },
@@ -44,7 +44,7 @@ export function act(i: number, t: number): Now {
       { at: [70.8, 3.7, 2.6], from: 3.3, size: 1.5, much: 1.1, wind: [0.2, -0.2] },
       { at: [71.2, 4.2, -3.6], from: 3.3, size: 1.6, much: 1.1, wind: [0.2, -0.3] },
     ];
-    return { ...n, ...pane(C, t < 2.4 ? 3.2 : 5.6, a.s!), t, list };
+    return { ...n, ...pane(C, t < 2.4 ? 3.2 : 5.6, a.s!), before: -1.8, t, list };
   }
   n.at = [a.p[0], stand(a.p[0], a.p[2]), a.p[2]];
   if (i === 0) {

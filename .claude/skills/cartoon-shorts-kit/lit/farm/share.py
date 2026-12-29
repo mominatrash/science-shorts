@@ -2,7 +2,7 @@
 
     python share.py takes  takes.json                             the scenes, for the plan
     python share.py light  takes.json <plans folder> <machines>   every light plate and every place where people stand
-    python share.py frames takes.json <machines> [from-to]        every picture
+    python share.py frames takes.json <machines> [from-to,...]    every picture, or only these
 
 Prints a JSON list for GitHub Actions; each entry is what one machine does: { i, take, work: "light:0,1,2 points:3" }.
 """
@@ -62,9 +62,9 @@ def main():
             work[take] += [('points', i, 0.03) for i in range(len(read('film', 'points.json')))]
     else:
         machines = int(sys.argv[3])
-        a, b = map(int, sys.argv[4].split('-')) if len(sys.argv) > 4 else (0, math.inf)
+        parts = [tuple(map(int, p.split('-'))) for p in sys.argv[4].split(',')] if len(sys.argv) > 4 else [(0, math.inf)]
         for take, first, n in takes:
-            work[take] = [('frames', f, 1) for f in range(n) if a <= first + f <= b]
+            work[take] = [('frames', f, 1) for f in range(n) if any(a <= first + f <= b for a, b in parts)]
     return spread(work, machines)
 
 

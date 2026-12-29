@@ -22,6 +22,12 @@ export const pane = (cam: Cam, far: number, size: number) => {
     unit = 0.5 * size;
   return { at: [cam.eye[0] + view[0] * far, cam.eye[1] + (d[1] / l) * far - 1.95 * unit, cam.eye[2] + view[1] * far] as V3, front: [-view[0], -view[1]], view, unit, eye: cam.eye };
 };
+/** how far before the camera a point of the room lies, measured as pane() measures it. A pane cuts through whatever is as far
+ *  as itself: put it clear before or clear behind a person, a bucket, a machine */
+export const deep = (cam: Cam, p: number[]) => {
+  const v = [cam.look[0] - cam.eye[0], cam.look[2] - cam.eye[2]];
+  return ((p[0] - cam.eye[0]) * v[0] + (p[2] - cam.eye[2]) * v[1]) / (Math.hypot(v[0], v[1]) || 1);
+};
 /** how large the actor must be so that the pane covers the picture at that distance and lens */
 export const cover = (far: number, fov: number, tilt = 0) => (far * (Math.tan((fov / 2 + 4) * (Math.PI / 180)) + tilt)) / (2.05 * 0.5);
 
@@ -73,7 +79,37 @@ export const jets: Who = {
         };
       const first = Math.max(0, t - off),
         last = Math.min(T, t - on);
-      if (last <= first) return;
+      // it bursts where it hits: a mist, a crown of short threads, fine drops; it grows from the first drop that lands
+      const burst = () => {
+        const lands = (age: number) => t - age > on + T && t - age < off + T;
+        if (t < on + T || t > off + T + 1) return;
+        for (let i = 0; i < 16; i++) {
+          const q = i + n * 71 + 900,
+            life = 0.55 + 0.4 * h1(q),
+            u = (((t / life + h1(q * 1.7)) % 1) + 1) % 1,
+            a = 6.283 * h1(q * 3.3),
+            d = (0.15 + 1.0 * u) * (w / 0.06) ** 0.5,
+            x = put([j.to[0] + Math.cos(a) * d * 0.7, j.to[1] + d * (0.25 + 0.5 * h1(q * 5)), j.to[2] + Math.sin(a) * d * 0.7]);
+          if (x && lands(u * life)) puff(c, x[0], x[1], x[2] * (0.16 + 0.42 * u) * (w / 0.06) ** 0.5, { kind: q, alpha: 0.42 * (1 - u) * soft(0, 0.15, u), dark: [186, 208, 226] });
+        }
+        for (let i = 0; i < 260; i++) {
+          const q = i + n * 311 + 5000,
+            life = 0.3 + 0.36 * h1(q),
+            s = (((t / life + h1(q * 1.7)) % 1) + 1) % 1 * life,
+            a = 6.283 * h1(q * 3.3),
+            sp = 0.8 + 4.4 * h1(q * 6.1),
+            fly = (z: number) => put([j.to[0] + (v[0] * -0.22 + Math.cos(a) * sp) * z, j.to[1] + (1.4 + 3.4 * h1(q * 4.7)) * z - (G / 2) * z * z, j.to[2] + (v[2] * -0.22 + Math.sin(a) * sp) * z]),
+            [x, y] = [fly(s), fly(Math.max(0, s - 0.022))];
+          if (!x || !y || !lands(s)) continue;
+          c.beginPath();
+          c.moveTo(y[0], y[1]);
+          c.lineTo(x[0], x[1]);
+          c.lineWidth = Math.max(0.0016, x[2] * (0.008 + 0.026 * h1(q * 8.3) ** 3) * (w / 0.06) ** 0.6);
+          c.strokeStyle = h1(q * 2.2) > 0.3 ? `rgba(255,255,255,${0.95 * (1 - s / life)})` : `rgba(140,190,222,${0.85 * (1 - s / life)})`;
+          c.stroke();
+        }
+      };
+      if (last <= first) return burst();
       // the body of the jet: a rope of water that widens, its edges torn into lobes that travel with it
       const N = 110,
         L: number[][] = [],
@@ -105,7 +141,7 @@ export const jets: Who = {
         R.push([a[0] - nx * q, a[1] - ny * q, u]);
         M.push([a[0], a[1], e, nx, ny]);
       }
-      if (L.length < 3) return;
+      if (L.length < 3) return burst();
       const run = (A: number[][], start: boolean) => {
         if (start) c.moveTo(A[0][0], A[0][1]);
         else c.lineTo(A[0][0], A[0][1]);
@@ -147,34 +183,7 @@ export const jets: Who = {
         c.strokeStyle = bright > 0.35 ? `rgba(255,255,255,${0.9 - 0.35 * u})` : `rgba(104,160,202,${0.7 - 0.25 * u})`;
         c.stroke();
       }
-      // it bursts where it hits: a mist, a crown of short threads, fine drops
-      if (last >= T - 1e-6) {
-        for (let i = 0; i < 16; i++) {
-          const q = i + n * 71 + 900,
-            life = 0.55 + 0.4 * h1(q),
-            u = (((t / life + h1(q * 1.7)) % 1) + 1) % 1,
-            a = 6.283 * h1(q * 3.3),
-            d = (0.15 + 1.0 * u) * (w / 0.06) ** 0.5,
-            x = put([j.to[0] + Math.cos(a) * d * 0.7, j.to[1] + d * (0.25 + 0.5 * h1(q * 5)), j.to[2] + Math.sin(a) * d * 0.7]);
-          if (x) puff(c, x[0], x[1], x[2] * (0.16 + 0.42 * u) * (w / 0.06) ** 0.5, { kind: q, alpha: 0.42 * (1 - u) * soft(0, 0.15, u), dark: [186, 208, 226] });
-        }
-        for (let i = 0; i < 260; i++) {
-          const q = i + n * 311 + 5000,
-            life = 0.3 + 0.36 * h1(q),
-            s = (((t / life + h1(q * 1.7)) % 1) + 1) % 1 * life,
-            a = 6.283 * h1(q * 3.3),
-            sp = 0.8 + 4.4 * h1(q * 6.1),
-            fly = (z: number) => put([j.to[0] + (v[0] * -0.22 + Math.cos(a) * sp) * z, j.to[1] + (1.4 + 3.4 * h1(q * 4.7)) * z - (G / 2) * z * z, j.to[2] + (v[2] * -0.22 + Math.sin(a) * sp) * z]),
-            [x, y] = [fly(s), fly(Math.max(0, s - 0.022))];
-          if (!x || !y) continue;
-          c.beginPath();
-          c.moveTo(y[0], y[1]);
-          c.lineTo(x[0], x[1]);
-          c.lineWidth = Math.max(0.0016, x[2] * (0.008 + 0.026 * h1(q * 8.3) ** 3) * (w / 0.06) ** 0.6);
-          c.strokeStyle = h1(q * 2.2) > 0.3 ? `rgba(255,255,255,${0.95 * (1 - s / life)})` : `rgba(140,190,222,${0.85 * (1 - s / life)})`;
-          c.stroke();
-        }
-      }
+      burst();
     });
     c.restore();
   },
