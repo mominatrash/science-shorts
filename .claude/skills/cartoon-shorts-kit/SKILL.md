@@ -59,6 +59,7 @@ Between stops, decide with the references and keep going.
 | `references/character_sheet.md` | the measured character: proportions in head widths, line, colour, shading, movement |
 | `references/character_techniques.md` | face shade that follows the light, clothes on a cylinder, skeleton with planted feet |
 | `references/lit_world_lessons.md` | **read before drawing a head or lighting a set**: measured head outline, features, caps, face colour per light, scale of people and cars, what goes wrong and why |
+| `references/rich_world.md` | **read before building any set**: every object like the hero, what fills a town, real fire and lava, the two lists before a render |
 | `references/lit_film.md` | **read first**: the quality floor, the commands from nothing to a finished film, what to change for a new video |
 | `references/quality_floor/` | approved crops and the measured limits |
 | `references/acting_and_poses.md` | poses, faces, emotions, chain reactions, the big exaggeration |
@@ -71,6 +72,7 @@ Between stops, decide with the references and keep going.
 | `lit/people/` | thirteen characters, eight of them Arab, all in one drawing style |
 | `lit/scenes/harbour/` | the reference scene by day, people about in their places: copy it, never change it |
 | `lit/scenes/camp/` | night, a fire, one sits, one walks in: copy it when people walk or lamps light the scene |
+| `lit/objects/` | ready-made objects: fetch, pack, look at them, use them, credit them |
 | `lit/farm/` | one film on twenty machines at once |
 | `examples/pirate_ship/` | a complete 10 s shot to copy: set, lights, cast, acting, camera, checks |
 | `checkers/quality_floor.py` | the last gate: PASS or FAIL against the approved film |
@@ -105,7 +107,8 @@ Between stops, decide with the references and keep going.
 ### Step 2. Production sheet → `references/production_sheet.md`
 - One row per sentence: what the character does (one complete action), a face to camera in every beat, something happening every second, the camera move, the transition.
 
-### Step 3. The set, with an approved still → `references/lit_film.md`, `references/look_and_light.md`
+### Step 3. The set, with an approved still → `references/rich_world.md`, `references/lit_film.md`, `references/look_and_light.md`
+- **Every object is built as if it were the hero**, also the small ones, and the world is full near, in the middle and far away, without being asked. Both lists at the end of `rich_world.md` are ticked before any long render.
 - Build the set in the lit world and render the still with `node film.mjs still`. The user approves that picture; the film must then look like it.
 - Write the set's level spec first: every part with its detail, materials, lights and living elements. Then build it complete, once. Never build a basic version to improve later.
 - Build it from functions you can reuse (see `examples/pirate_ship/ship.ts`, `world.ts`, `props.ts`): `Builder`, `paintedWood`, `Ropes`, `cloth`, `inkOutline`, `Sea`.
@@ -156,10 +159,11 @@ Between stops, decide with the references and keep going.
 1. `quality_floor.py`: PASS. `film_flaws.py`: PASS, and every sudden change looked at.
 2. `film.mjs clash` for every scene: nothing runs into anything, no foot in the floor. `film.mjs heads`: every head and face whole, from every side.
 3. Eight neighbouring pictures of every walk, run, hand-over, blow and fall: feet go forward, nothing vanishes, things fall like things.
-4. A contact sheet of the whole film: no scene rushed, faces in the light of their place, no line of light on a closed wall.
-5. Text: spelling, digits, one word at a time, the cover does not tell the idea.
-6. Sound: −14 LUFS, peak at most −1.5 dBTP, every effect on its picture.
-7. If anything was rendered again: compare with the version before, and check the file you hand over is the new one (size and hash).
+4. The object sheet and the world sheet of `references/rich_world.md` 5: nothing plain, nothing empty, nothing cheap.
+5. A contact sheet of the whole film: no scene rushed, faces in the light of their place, no line of light on a closed wall.
+6. Text: spelling, digits, one word at a time, the cover does not tell the idea.
+7. Sound: −14 LUFS, peak at most −1.5 dBTP, every effect on its picture.
+8. If anything was rendered again: compare with the version before, and check the file you hand over is the new one (size and hash).
 
 ## Rules that are never broken
 - **Nothing below the quality floor leaves the house** (`references/lit_film.md`).
