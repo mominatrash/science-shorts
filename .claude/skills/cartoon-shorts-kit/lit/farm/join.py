@@ -33,9 +33,14 @@ def picture(k, f):
 
 filters = 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p'
 if conf.get('words'):
-    words = json.load(open(os.path.join(os.path.dirname(os.path.abspath(spec)), conf['words']), encoding='utf-8'))
+    beside = os.path.dirname(os.path.abspath(spec))
+    words = json.load(open(os.path.join(beside, conf['words']), encoding='utf-8'))
+    if conf.get('cards'):
+        counts = short.by_hand(words, open(os.path.join(beside, conf['cards']), encoding='utf-8').read())
+    else:
+        counts = short.together(words, conf.get('together', 1))
     shutil.copy(os.path.realpath(f"{folder}/{takes[0][0]}/pub/{conf['font']}.ttf"), os.path.join(out, 'fonts'))
-    open(os.path.join(out, 'words.ass'), 'w', encoding='utf-8').write(short.subtitles(words, conf['font'], conf['size'], conf['seconds']))
+    open(os.path.join(out, 'words.ass'), 'w', encoding='utf-8').write(short.subtitles(words, conf['font'], conf['size'], conf['seconds'], counts, conf.get('outline', 6)))
     filters = 'ass=words.ass:fontsdir=fonts,' + filters
 h, w = picture(0, 0).shape[:2]
 colour = '-colorspace bt709 -color_primaries bt709 -color_trc bt709'.split()

@@ -162,7 +162,7 @@ Between stops, decide with the references and keep going.
 3. Eight neighbouring pictures of every walk, run, hand-over, blow and fall: feet go forward, nothing vanishes, things fall like things.
 4. The object sheet and the world sheet of `references/rich_world.md` 5: nothing plain, nothing empty, nothing cheap.
 5. A contact sheet of the whole film: no scene rushed, faces in the light of their place, no line of light on a closed wall.
-6. Text: spelling, digits, one word at a time, the cover does not tell the idea.
+6. Text: spelling, digits, two or three words on a card that belong together, the cover does not tell the idea.
 7. Sound: −14 LUFS, peak at most −1.5 dBTP, every effect on its picture.
 8. If anything was rendered again: compare with the version before, and check the file you hand over is the new one (size and hash).
 

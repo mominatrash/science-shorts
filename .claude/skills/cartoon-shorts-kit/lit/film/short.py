@@ -1,10 +1,12 @@
-"""Joins finished scenes to one short, with the voice and word-by-word subtitles.
+"""Joins finished scenes to one short, with the voice and the subtitles.
 
     python short.py out.mp4 scene1.mp4 scene2.mp4 ... [--voice voice.wav] [--words words.json] [--font Montserrat]
-                    [--fonts folder] [--dissolve 6]
+                    [--fonts folder] [--dissolve 6] [--together 2] [--cards cards.txt]
 
 words.json is what audio/voice_prep.py writes: [{"w": word, "a": start in seconds, "b": end in seconds}, ...].
-One white word at a time with a black outline, 70 % down the picture. Arabic is joined and ordered by libass.
+White with a thin black outline, 70 % down the picture. Arabic is joined and ordered by libass.
+--together 1 shows one word at a time; 2 shows two that are said in one breath, three when they are short.
+--cards takes a text with the whole script, one card a line: the best way, since you know which words belong together.
 --dissolve N lets each scene melt into the next over N pictures; without it they are cut.
 The picture is encoded once, from the scenes' masters: give the large files, not the ones for the phone.
 """
@@ -22,7 +24,7 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, Encoding
-Style: word,{font},{size},&H00FFFFFF,&H00000000,&H00000000,-1,1,9,0,5,1
+Style: word,{font},{size},&H00FFFFFF,&H00000000,&H00000000,-1,1,{outline},0,5,-1
 
 [Events]
 Format: Layer, Start, End, Style, MarginL, MarginR, MarginV, Text
@@ -34,14 +36,43 @@ def clock(t):
     return f'{c // 360000}:{c // 6000 % 60:02}:{c // 100 % 60:02}.{c % 100:02}'
 
 
-def subtitles(words, font, size, end):
-    """each word stays until the next one comes, or half a second into a pause"""
-    lines = []
-    for i, w in enumerate(words):
-        stop = min(words[i + 1]['a'] if i + 1 < len(words) else end, w['b'] + 0.5)
-        text = w['w'].strip().replace('{', '(').replace('}', ')')
-        lines.append(f'Dialogue: 0,{clock(w["a"])},{clock(max(stop, w["a"] + 0.05))},word,0,0,0,{{\\pos(540,1344)}}{text}')
-    return HEAD.format(font=font, size=size) + '\n'.join(lines) + '\n'
+def together(words, most):
+    """how many words each card has: `most`, or one more when they are short; a pause always ends a card"""
+    counts, i = [], 0
+    while i < len(words):
+        n = 1
+        while most > 1 and i + n < len(words) and n <= most and words[i + n]['a'] - words[i + n - 1]['b'] < 0.2:
+            size = len(' '.join(w['w'] for w in words[i : i + n + 1]))
+            if size > (18 if n < most else 12):
+                break
+            n += 1
+        counts.append(n)
+        i += n
+    return counts
+
+
+def by_hand(words, text):
+    """the cards somebody wrote, one a line: they must hold exactly the words that are said"""
+    lines = [q.split() for q in text.splitlines() if q.strip()]
+    said, written = [w['w'].strip() for w in words], [q for line in lines for q in line]
+    for n, (a, b) in enumerate(zip(said, written)):
+        if a != b:
+            raise SystemExit(f'cards: word {n + 1} is "{b}", but "{a}" is said')
+    if len(said) != len(written):
+        raise SystemExit(f'cards: {len(written)} words, but {len(said)} are said')
+    return [len(q) for q in lines]
+
+
+def subtitles(words, font, size, end, counts=None, outline=6):
+    """each card stays until the next one comes, or half a second into a pause; counts: the number of words on each"""
+    lines, i = [], 0
+    for n in counts or [1] * len(words):
+        first, last = words[i], words[i + n - 1]
+        stop = min(words[i + n]['a'] if i + n < len(words) else end, last['b'] + 0.5)
+        text = ' '.join(w['w'].strip() for w in words[i : i + n]).replace('{', '(').replace('}', ')')
+        lines.append(f'Dialogue: 0,{clock(first["a"])},{clock(max(stop, first["a"] + 0.05))},word,0,0,0,{{\\pos(540,1344)}}{text}')
+        i += n
+    return HEAD.format(font=font, size=size, outline=outline) + '\n'.join(lines) + '\n'
 
 
 def length(f):
@@ -59,6 +90,9 @@ def main():
     p.add_argument('--fonts', help='folder with the font file, when the font is not installed')
     p.add_argument('--size', type=int, default=110)
     p.add_argument('--dissolve', type=int, default=0)
+    p.add_argument('--outline', type=float, default=6)
+    p.add_argument('--together', type=int, default=1)
+    p.add_argument('--cards')
     a = p.parse_args()
 
     fade, lengths = a.dissolve / 30, [length(s) for s in a.scenes]
@@ -76,7 +110,9 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         if a.words:
             with open(os.path.join(tmp, 'words.ass'), 'w', encoding='utf-8') as f:
-                f.write(subtitles(json.load(open(a.words, encoding='utf-8')), a.font, a.size, total))
+                words = json.load(open(a.words, encoding='utf-8'))
+                counts = by_hand(words, open(a.cards, encoding='utf-8').read()) if a.cards else together(words, a.together)
+                f.write(subtitles(words, a.font, a.size, total, counts, a.outline))
             where = ''
             if a.fonts:
                 # a copy beside the subtitles: a path with a colon, as on Windows, would confuse the filter

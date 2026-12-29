@@ -5,7 +5,7 @@ One minute of film takes a computer with four cores a day and a half; twenty Git
 1. The film is described in one file, `takes.json`, in a folder of your repository:
    ```json
    {
-     "seconds": 49.0, "fps": 30, "words": "words.json", "font": "Cairo", "size": 118,
+     "seconds": 49.0, "fps": 30, "words": "words.json", "cards": "cards.txt", "font": "Cairo", "size": 118,
      "takes": [
        { "scene": "hall", "start": 0 },
        { "scene": "cell", "start": 20.9 },

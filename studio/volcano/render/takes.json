@@ -2,8 +2,10 @@
  "seconds": 51.0,
  "fps": 30,
  "words": "../words.json",
+ "cards": "../cards.txt",
  "font": "Cairo",
  "size": 118,
+ "outline": 5.5,
  "takes": [
   {
    "scene": "volcano1",

@@ -216,5 +216,5 @@ Of the moves below at most one in a take, and none in most of them. A zoom count
 
 ### Letters
 - Signs and numbers in the script of the place where the story happens; digits Latin (1, 2, 3).
-- Subtitles in Cairo, one word at a time, in the middle, size 118 at 1080 wide.
+- Subtitles in Cairo, two words at a time (three short ones), in the middle, size 118 and outline 5.5 at 1080 wide.
 - The cover shows a strong picture of the film and a title that makes curious. **It never gives the idea away**, and neither does the first sentence.
