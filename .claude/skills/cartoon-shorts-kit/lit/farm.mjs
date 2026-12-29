@@ -4,7 +4,7 @@
  *   node farm.mjs plan   scene work        the camera, the people, which light plates are needed: small files in work/film
  *   node farm.mjs light  scene work 0,3,7  traces these light plates           (work/film/L*.npz, .json)
  *   node farm.mjs points scene work 0,1,2  the light at these places where people stand   (work/film/Q*)
- *   node farm.mjs people scene work        only the acting has changed since the plan: before `frames`
+ *   node farm.mjs people scene work        only the acting has changed since the plan, or the camera by a hair: before `frames`
  *   node farm.mjs ready  scene work        after all light: the light people stand in      (work/film/around.json)
  *   node farm.mjs frames scene work 0-41   these pictures                      (work/frames)
  *
@@ -81,10 +81,28 @@ const steps = {
     await points(work, numbers);
     say('places ready');
   },
-  /** the acting has changed, the camera and the light have not: where people are now, how large they are drawn */
+  /** the acting has changed, the light has not: where people are now, how large they are drawn. The camera may differ by a hair from
+   *  the one the light was made for (no shake any more, a softer turn): the light plates reach a little beyond every picture */
   async people() {
+    const { KEYS, KICKS, FEEL } = await import(pathToFileURL(path.join(KIT, 'scenes', scene, 'camera.mjs')).href),
+      { fps, seconds } = read('scene.json').film,
+      planned = read('film/cams.json'),
+      cams = flight(KEYS, seconds, fps, { kicks: KICKS, ...FEEL }),
+      way = (c) => c.look.map((x, i) => x - c.eye[i]),
+      far = Math.max(
+        ...cams.map((c, f) => {
+          const p = planned[f] ?? { eye: [0, 1e3, 0], look: [0, 0, 0], roll: 0 },
+            [a, b] = [way(c), way(p)],
+            cos = a.reduce((s, x, i) => s + x * b[i], 0) / Math.hypot(...a) / Math.hypot(...b),
+            turn = (Math.acos(Math.min(1, cos)) * 180) / Math.PI,
+            step = Math.hypot(...c.eye.map((x, i) => x - p.eye[i]));
+          return Math.max(turn / 1.2, step / 0.06, Math.abs(c.roll - p.roll) / 1.5, Math.abs(c.fov - p.fov) / 1.5);
+        }),
+      );
+    if (cams.length !== planned.length || far > 1) throw new Error('the camera goes another way than in the plan: plan and light have to be made again');
+    fs.writeFileSync(at('film/cams.json'), JSON.stringify(cams));
     const n = (await about(work)).frames;
-    if (n !== read('film/cams.json').length) throw new Error(`acting.ts makes ${n} frames, the plan has ${read('film/cams.json').length}`);
+    if (n !== cams.length) throw new Error(`acting.ts makes ${n} frames, the plan has ${cams.length}`);
     compose(['sizes']);
     say('people as they act now');
   },

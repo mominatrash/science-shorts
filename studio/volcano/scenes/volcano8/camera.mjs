@@ -11,4 +11,4 @@ export const KEYS = [
   [9.7, [41.7, 1.4, 12.85], [45.4, 1.75, 10.85], 59, 0],
 ];
 export const KICKS = [];
-export const FEEL = { tension: 0.95, human: 0.6, crane: true };
+export const FEEL = { tension: 0.95, hand: 0, crane: true };
