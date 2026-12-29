@@ -1,5 +1,5 @@
-machines 20
+machines 6
 do frames
 from 52481508494
-frames 460-562,600-1241
-# 2026-12-29T11:25:39Z
+frames 1047-1092
+# 2026-12-29T11:35:00Z
