@@ -30,7 +30,7 @@ jobs:
         run: |
           pip install -q opencv-python-headless numpy imageio-ffmpeg==0.8.2
           sudo ln -sf "$(python -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
-          get() { awk -v k=$1 '$1==k{$1="";print}' $D/join.txt; }
+          get() { awk -v k=$1 '$1==k{sub(/^[^ ]+ +/, ""); print}' $D/join.txt; }
           mkdir -p /tmp/all
           for r in $(get runs); do
             gh run download $r -p 'frames-*' -D /tmp/get
