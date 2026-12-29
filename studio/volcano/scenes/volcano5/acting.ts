@@ -6,6 +6,7 @@ import { mix, mix2, ramp, sin, V3 } from '../../people/moves';
 import { acts, beats, blink, Now, reach, shiver, start } from '../../people/play';
 import { berths, ember, hand, path, Roll, rolls } from '../volcano/play';
 import { stand } from '../volcano/flows.js';
+import { VENT } from '../volcano/places.js';
 import { flight, Jet, pane, Vent } from '../volcano/water';
 import { CAST } from './actors';
 import { FEEL, KEYS, KICKS } from './camera.mjs';
@@ -95,7 +96,7 @@ export function act(i: number, t: number): Now {
     F = n.face,
     C = cam(t),
     P = n.pose;
-  if (i === 7) return { ...n, ...pane(C, 30, a.s!), t, vent: [165, 20, -190], high: 130 };
+  if (i === 7) return { ...n, ...pane(C, 190, a.s!), t, vent: VENT, high: 125 };
   if (i === 8) return { ...n, at: [65.5, 0, 0.5], s: t + 5 };
   if (i === 3) return t < ON[0] ? { ...n, at: [0, -40, 0] } : { ...n, ...pane(C, 6.4, a.s!), t, list: JETS(t) };
   if (i === 4) {

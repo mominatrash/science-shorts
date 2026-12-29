@@ -57,6 +57,10 @@ class Film:
         if not self.points:
             self.shade, self.lit = light_.shade_and_sun(self.world, self.conf['ground'])
         self.lights = self.read('around.json' if self.points else 'people.json')
+        if self.conf.get('open'):  # what a level place under the whole sky gets from it, without the sun's own disc
+            h, w = self.world.around.shape[:2]
+            up = (0.5 - (np.arange(h) + 0.5) / h) * np.pi
+            self.dome = (np.minimum(self.world.around, 4) * np.maximum(np.sin(up) * np.cos(up), 0)[:, None, None]).sum((0, 1)) * 2 * np.pi / h / w
 
     def frame(self, f, out):
         cam, colour, normal, cover, lacquer, dist = read_raster(self.folder, f, self.w, self.h)
@@ -68,6 +72,7 @@ class Film:
         home = self.home(points, f)
         light, unseen = self.world.light(cam, fov, home, dist, cover, normal=unit(normal))
         light = self.later(self.seams(light, points, dist, cover, fov), points, dist, cover, fov)
+        light = self.under_the_sky(light, points, unit(normal), f, colour)
         reach = lambda q: light_.sunlit(q, self.folder)
         lamps = lamps_.lamps_of(f, self.folder, self.conf, self.cast)
         portrait = self.conf.get('portrait')
@@ -195,6 +200,24 @@ class Film:
         later = lambda name, e: pose((np.array(rides[f][name], float) + (np.array(b[name], float) - np.array(a[name], float)) * e / step).tolist())
         return lambda points, e: self.shift(points, f, lambda name: later(name, e))
 
+    def under_the_sky(self, light, points, n, f, colour):
+        """conf 'open': travelling things that lay where no plate could see them at 0 s (a wake under the quay, a sign that rises out of
+        the sea) and are out in the open when they are in the picture: sun and sky, worked out, not looked up"""
+        names = [a for a in (self.cast or {}).get('rides', [{}])[0] if a.startswith(tuple(self.conf.get('open', [])))] if self.conf.get('open') else []
+        if not names:
+            return light
+        self.shift(points[:1, :1], f, lambda name: pose(self.cast['rides'][f][name]))  # reads the boxes
+        for name in names:
+            if name not in self.boxes:
+                continue
+            (lo, hi), now = self.boxes[name], pose(self.cast['rides'][f][name])
+            q = (points - now[:3, 3]) @ now[:3, :3]
+            on = ((q > np.array(lo) - 0.03) & (q < np.array(hi) + 0.03)).all(-1)
+            if on.any():
+                light = light.copy()
+                light[on] = (self.sunlight * np.maximum(n[on] @ self.sun, 0)[:, None] + self.dome * (0.5 + 0.5 * n[on][:, 1:2])) * colour[on] / (colour[on] + 0.05)  # like the plates, see prepare() in light.py
+        return light
+
     def shift(self, points, f, to):
         """points of travelling things in frame f, as they lie when each thing stands at to(name)"""
         rides = self.cast['rides']
@@ -312,7 +335,7 @@ class Film:
         self.flow = lava > 0.03 if self.conf.get('lava') else None
         home = self.home(points, f)
         light, _ = self.world.light(cam, self.cams[f]['fov'], home, dist, cover)
-        light = self.seams(light, points, dist, cover, self.cams[f]['fov'])
+        light = self.under_the_sky(self.seams(light, points, dist, cover, self.cams[f]['fov']), points, n, f, colour)
         if self.points:
             light = self.under_people(light, points, n, cover, dist, lamps, crowd, home)
         light = lamps_.shine(light.astype(np.float32), points, n, cover > 0.3, lamps, crowd)

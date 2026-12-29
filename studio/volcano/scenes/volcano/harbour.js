@@ -5,6 +5,7 @@ import { Timber, woods } from '../../parts/timber.js';
 import { terrain } from '../../parts/winter.js';
 import { boat } from './boat.js';
 import { isle, wake } from './isle.js';
+import { buried } from './cone.js';
 import { inside } from './flows.js';
 import { props } from '../../parts/props.js';
 import { lava } from './lava.js';
@@ -108,5 +109,5 @@ export async function harbour(s, add, o) {
     const [dx, dz, c, k] = [x - o.ship.at[0], z - o.ship.at[2], Math.cos(o.ship.turn), Math.sin(o.ship.turn)];
     return Math.abs(dx * c - dz * k) < 6.2 && Math.abs(dx * k + dz * c) < 12.6;
   };
-  await isle(s, add, m, [[-13.6, 7.4], [11.6, 7.6]], o.lava ? (x, z) => inside(o.lava, x, z) > -8 || (x > 47 && x < 80 && z > -9) : undefined, { free: o.ship && inShip });
+  await isle(s, add, m, [[-13.6, 7.4], [11.6, 7.6]], o.lava ? (x, z) => inside(o.lava, x, z) > -8 || (x > 47 && x < 80 && z > -9) || buried(x, z) : undefined, { free: o.ship && inShip });
 }

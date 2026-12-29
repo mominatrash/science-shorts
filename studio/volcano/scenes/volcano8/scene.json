@@ -215,6 +215,7 @@
  ],
  "water": -1.25,
  "planar": 1,
+ "open": ["gauge", "wake_"],
  "puddles": [],
  "probes": []
 }

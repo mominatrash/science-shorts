@@ -14,3 +14,7 @@ export const BOATS = [
   { ride: 'big1', at: [42, LEVEL, 96, 0, -0.8, 0], model: 'trawler', deep: 2.6, size: 0.88, tint: '#ffd9a8' },
   { ride: 'red', at: [9.6, LEVEL, 21.8, 0, -0.06, 0], hull: '#a8382c', band: '#f3ead8', house: '#dfe8ea', seed: 9 },
 ];
+/** Eldfell, the new volcano, on the foot of the old one: its middle, the height of its rim (above the sea), how wide it spreads, its crater */
+export const CONE = { x: 165, z: -190, rim: 56, wide: 84, crater: 13 };
+/** where its plume comes out of the crater */
+export const VENT = [CONE.x, CONE.rim - 9, CONE.z];

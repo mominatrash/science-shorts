@@ -6,6 +6,7 @@ import { along, mix, ramp, sin, stride, V3, Way } from '../../people/moves';
 import { acts, beats, Now, shiver, start } from '../../people/play';
 import { berths, ember, path, Roll, rolls } from '../volcano/play';
 import { stand } from '../volcano/flows.js';
+import { VENT } from '../volcano/places.js';
 import { pane } from '../volcano/water';
 import { CAST } from './actors';
 import { FEEL, KEYS, KICKS } from './camera.mjs';
@@ -62,7 +63,7 @@ export function act(i: number, t: number): Now {
     k = 0.5 * (a.s ?? 1),
     C = cam(t),
     P = n.pose;
-  if (i === 5) return { ...n, ...pane(C, 30, a.s!), t, vent: [150 - 0 * t, 26, -190], high: 120 };
+  if (i === 5) return { ...n, ...pane(C, 190, a.s!), t, vent: VENT, high: 125 };
   if (i === 6) {
     // where it reaches the sea there is always steam
     const x = 71 - push(t),

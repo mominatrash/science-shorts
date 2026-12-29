@@ -4,7 +4,7 @@
  */
 import { ramp, sin } from '../../people/moves';
 import { acts, beats, blink, Now, shiver, start } from '../../people/play';
-import { LEVEL } from '../volcano/places.js';
+import { LEVEL, VENT } from '../volcano/places.js';
 import { berths, ember, path } from '../volcano/play';
 import { pane, Vent } from '../volcano/water';
 import { CAST } from './actors';
@@ -48,7 +48,7 @@ export function act(i: number, t: number): Now {
     F = n.face,
     C = cam(t),
     P = n.pose;
-  if (i === 5) return { ...n, ...pane(C, 36, a.s!), t, vent: [185, 14, -120], high: 120 };
+  if (i === 5) return { ...n, ...pane(C, 190, a.s!), t, vent: VENT, high: 125 };
   if (i === 6) {
     const low = C.eye[1] < 8;
     return { ...n, ...pane(C, low ? 31 : 26, a.s! * 1), t, list: low ? [{ at: [73, 4.5, -7], size: 2.4, much: 1, wind: [0.3, -0.2] }, { at: [76, 7.5, 0], size: 2.8, much: 1, wind: [0.3, -0.2] }, { at: [80, 7, 10], size: 3, much: 1, wind: [0.3, -0.2] }] : VENTS };

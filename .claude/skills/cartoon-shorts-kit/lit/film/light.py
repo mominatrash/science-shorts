@@ -245,7 +245,7 @@ class World:
         s[m] = np.minimum(s[m], most[m])
         hole = g < 1e-4
         if hole.any():  # what nobody saw takes the light next to it
-            for width, part in ((3, 1), (12, 4), (60, 12)):  # the wide ones on a small picture: the same, many times faster
+            for width, part in ((3, 1), (12, 4), (60, 12), (300, 60)):  # the wide ones on a small picture: the same, many times faster
                 blur = lambda q: cv2.GaussianBlur(cv2.resize(q, (w // part, h // part), interpolation=cv2.INTER_AREA) if part > 1 else q, (0, 0), width / part)
                 back = lambda q: cv2.resize(q, (w, h), interpolation=cv2.INTER_LINEAR) if part > 1 else q
                 known = blur((g > 1e-4).astype(np.float32))

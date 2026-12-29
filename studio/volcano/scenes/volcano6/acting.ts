@@ -7,6 +7,7 @@ import { acts, beats, blink, Now, reach, shiver, start } from '../../people/play
 import { seated } from '../../people/moves';
 import { top } from '../volcano/flows.js';
 import { berths, ember, path } from '../volcano/play';
+import { VENT } from '../volcano/places.js';
 import { flight, Jet, pane } from '../volcano/water';
 import { CAST } from './actors';
 import { FEEL, KEYS, KICKS } from './camera.mjs';
@@ -75,7 +76,7 @@ export function act(i: number, t: number): Now {
     F = n.face,
     C = cam(t),
     P = n.pose;
-  if (i === 7) return { ...n, ...pane(C, 34, a.s!), t, vent: [175, 14, -170], high: 130 };
+  if (i === 7) return { ...n, ...pane(C, 190, a.s!), t, vent: VENT, high: 125 };
   if (i === 4) return t > 2.9 ? { ...n, at: [0, -40, 0] } : { ...n, ...pane(C, t < 1.6 ? 9.5 : 11, a.s!), t, list: [MAIN] };
   if (i === 5) {
     if (t < BURST || t > NEW + 0.8) return { ...n, at: [0, -40, 0] };
@@ -114,14 +115,14 @@ export function act(i: number, t: number): Now {
     // the driver on his seat; it goes with the machine
     if (t < 1.5) return { ...n, at: [0, -40, 0] };
     const [x, y, z, rx, ry, rz] = dozer(t),
-      b = [-1.05, 1.5];
+      b = [-1.05, 1.31]; // his feet on the floor of the cab
     n.at = [x + b[0] * Math.cos(rz) - b[1] * Math.sin(rz), y + b[0] * Math.sin(rz) + b[1] * Math.cos(rz) * Math.cos(rx), z + b[1] * Math.sin(rx)];
     const s = slip(t);
-    n.pose = acts(seated(P, 0.92), t, [
-      [-1, { handR: [-0.4, 1.75], handL: [0.42, 1.75], lean: 0.03, yaw: 0 }],
-      [3.55, { handR: [-0.72, 2.2], handL: [0.44, 1.7], lean: -0.16, head: { tilt: -0.12 } }, 0.12],
-      [3.95, { handR: [-0.42, 1.75], handL: [0.75, 2.15], lean: 0.16, head: { tilt: 0.14 } }, 0.16],
-      [4.35, { handR: [-0.42, 1.72], handL: [0.42, 1.72], lean: 0.02, head: { tilt: 0, dy: -0.04 } }, 0.2],
+    n.pose = acts(seated(P, 1.11), t, [
+      [-1, { handR: [-0.4, 1.94], handL: [0.42, 1.94], lean: 0.03, yaw: 0 }],
+      [3.55, { handR: [-0.72, 2.39], handL: [0.44, 1.89], lean: -0.16, head: { tilt: -0.12 } }, 0.12],
+      [3.95, { handR: [-0.42, 1.94], handL: [0.75, 2.34], lean: 0.16, head: { tilt: 0.14 } }, 0.16],
+      [4.35, { handR: [-0.42, 1.91], handL: [0.42, 1.91], lean: 0.02, head: { tilt: 0, dy: -0.04 } }, 0.2],
     ]);
     n.pose.lean += 0.02 * sin(t, 4.3) - rx * 0.6;
     shiver(n.pose, t, 0.01 + 0.012 * s);

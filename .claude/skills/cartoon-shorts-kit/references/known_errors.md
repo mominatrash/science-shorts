@@ -90,6 +90,13 @@ Purpose: every row came from a real failure; read it when setting up a project a
 | Fixed pictures jump against the old ones | only the faulty pictures were rendered again | render the whole stretch the fix touches |
 | "The textures do not fit into memory" | too many pictures times their size | lower `light.textures` (768); see `rich_world.md`, traps |
 | Something drawn is in no picture | its place lies far below the ground and counts as "not here" | a pane must hand over `front`; look for it in the draft |
+| People, machines and stones float a hand's breadth over the ground; no draft shows it, only the shadow does | they were placed by a formula, the ground is built a little lower | `clash` now says "person 2 floats over ..."; build the ground at the very height they are placed by (`even` in `parts/lava.js`) |
+| A thing that travels looks like smeared brass beside its twin | it was packed as if far away: at 0, 0, 0 no camera is near | `b.near = metres` on its Builder before `props.put` |
+| Foam, a sign or a boat is dark or half in shade although it is out in the open | it travels and was hidden (under water, under the quay) at 0 s, where the light plates saw it | name it in `open` in `scene.json` (the first letters of its ride are enough): sun and sky are worked out for it |
+| Smoke hangs in the air before a mountain | nothing in the set it could come from | build the crater, the chimney; see `physics.md` |
+| The place where the work is done is black, only its rim is bright | the camera looks into the sun | choose `sun.azimuth` for each take so that the sun stands behind the camera's shoulder where people work; turn `portrait.from` with it |
+| A board that is held up cannot be read | the subtitle lies over it (its middle is at 0.70 of the height) | whatever is to be read stays above 0.64 of the height: let the camera look lower |
+| Faults in the finished film that no draft showed | shade, foam and dark things look different in the real light | one test film of all takes in the final light, joined and looked at from end to end, before the last render |
 | Black hole at the edge of the land | one looks under the ground | stones or a wall along the edge |
 | Machine waits for ever while installing ffmpeg | the system's package mirror hangs | `farm/machine.sh` takes it from PyPI |
 

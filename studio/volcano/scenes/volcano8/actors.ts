@@ -12,8 +12,8 @@ export const CAST: Actor[] = [
   { w: THOR, p: [45.2, 0, 10.9], s: 1.03, ...on },
   { w: SKIPPER, p: [44.62, 0, 10.0], s: 1.04, ...on },
   { w: EMMA, p: [45.72, 0, 11.75], ...on },
-  { w: GRANDPA, p: [45.92, 0, 11.15], s: 1.02, ...on, held: [{ side: 'L', ang: 0, draw: mug, front: true }] },
+  { w: GRANDPA, p: [45.6, 0, 11.2], s: 1.02, ...on, held: [{ side: 'L', ang: 0, draw: mug, front: true }] },
   { w: BOY, p: [44.35, 0, 10.8], s: 0.72, ...on },
-  { w: plume, p: [60, 0, -60], s: cover(34, 74, 0.9), flat: true, ...on },
+  { w: plume, p: [60, 0, -60], s: cover(190, 74, 0.9), flat: true, ...on },
   { w: steam, p: [70, 0, 30], s: cover(22, 72, 0.9), flat: true, ...on },
 ];

@@ -116,6 +116,25 @@ window.test = (cam, t) => {
         found.set(what, g);
       }
     out.push(...[...found.values()].filter((g) => g.size > 2));
+    // what carries him: the ground right under the sole of his lower foot, and of the other when it is down too.
+    // Who runs is off the ground for a moment at every step; who jumps has `lift`, or flies further than a step
+    const n = acting.act(q.i, t);
+    if (!(n.lift > 0.01) && n.pose.rests === undefined) {
+      const low = Math.min(n.pose.footR[1], n.pose.footL[1]),
+        [was, will] = [-0.05, 0.05].map((d) => acting.act(q.i, Math.max(0, t + d)).at ?? CAST[q.i].p),
+        fast = Math.hypot(will[0] - was[0], will[2] - was[2]) > 0.15;
+      for (const [name, foot] of [['right', n.pose.footR], ['left', n.pose.footL]]) {
+        if (foot[1] > low + 0.03) continue;
+        const p = q.o.clone().addScaledVector(q.r, foot[0] * q.k).setY(q.o.y + foot[1] * q.k);
+        if (!seen(p)) continue;
+        let [gap, over] = [9, 'nothing'];
+        for (const [a, b] of [[0, 0], [0.07, 0], [-0.07, 0], [0, 0.07], [0, -0.07]]) { // a foot is wider than a gap between boards
+          const h = hit(p.clone().add(v.set(a, 0.3, b)), DOWN, t, 9);
+          if (h && h.distance - 0.3 < gap) [gap, over] = [h.distance - 0.3, h.name];
+        }
+        if (gap > (fast ? 0.17 : 0.05)) out.push({ what: `person ${q.i} floats: under his ${name} foot is ${over}`, size: gap, deep: gap, at: p.toArray() });
+      }
+    }
     const away = Math.hypot(eye.x - q.o.x, eye.z - q.o.z);
     if (away < 0.35 && eye.y < q.o.y + 4 * q.k) out.push({ what: `the camera flies through person ${q.i}`, size: 1, deep: 0, at: cam.eye });
   }

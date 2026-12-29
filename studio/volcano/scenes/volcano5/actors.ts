@@ -16,6 +16,6 @@ export const CAST: Actor[] = [
   { w: jets, p: [62.5, 0, 3], s: 3, flat: true, ...on },
   { w: steam, p: [66, 0, 2], s: cover(8, 78, 0.9), flat: true, ...on },
   { w: steam, p: [63, 0, 3], s: 5, flat: true, ...on },
-  { w: plume, p: [60, 0, -60], s: cover(30, 78, 0.9), flat: true, ...on },
+  { w: plume, p: [60, 0, -60], s: cover(190, 78, 0.9), flat: true, ...on },
   { w: crumbs, p: [66, 0, 1], s: 4, glow: 1.6, ...on },
 ];

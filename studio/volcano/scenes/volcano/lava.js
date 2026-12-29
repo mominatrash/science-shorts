@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { boxUV, Builder, M, lin, n2, rnd, rope, ss } from '../../engine/kit.js';
 import { blocks, crust, flow, heap } from '../../parts/lava.js';
 import { terrain } from '../../parts/winter.js';
-import { FLOWS, free, inside, ROLLS, top, yard } from './flows.js';
+import { even, FLOWS, free, inside, ROLLS, top, yard } from './flows.js';
+import { eldfell } from './cone.js';
 import { CREAM, NAVY, ORANGE, sign } from './mark.js';
 import { LEVEL } from './places.js';
 import { deliver, house, paintOver } from './town.js';
@@ -27,7 +28,8 @@ export async function lava(s, add, m, o) {
     s.add(g);
     into = (geo, mt) => (g.add(new THREE.Mesh(geo, mt)), g);
   }
-  flow(into, mat, { top: (x, z) => top(name, x, z), inside: (x, z) => inside(name, x, z), free: (x, z) => free(name, x, z), near: f.near, rubble: f.rubble, box: o.wide ? [66, 215, -110, 96] : [66, 150, -60, 44], fine: 2 });
+  flow(into, mat, { top: (x, z) => top(name, x, z), inside: (x, z) => inside(name, x, z), free: (x, z) => free(name, x, z), even: (x, z) => even(name, x, z), near: f.near, rubble: f.rubble, box: o.wide ? [66, 215, -110, 96] : [66, 160, -110, 44], fine: 2 });
+  eldfell(add, m, mat);
   // blocks that came down first and lie before it
   const kinds = blocks(3, 6, 12),
     lie = [];
@@ -45,7 +47,8 @@ export async function lava(s, add, m, o) {
     // the road over it: rubble pushed aside, small stones, the marks of the tracks
     const road = [],
       B = new Builder(),
-      dark = paint('#191517', 0.95);
+      dark = paint('#4a423d', 0.98),
+      worn = paint('#574e48', 0.98);
     const z0 = (x) => {
       let k = 0;
       while (k < f.lane.length - 2 && x > f.lane[k + 1][0]) k++;
@@ -63,9 +66,12 @@ export async function lava(s, add, m, o) {
       road.push([i, [x, top(name, x, z) + r * 0.3, z], [q() * 6, q() * 6, q() * 6], r, q(), i < 420 ? 0.5 * q() : 0]);
     }
     into(heap(kinds, road), mat);
-    for (let x = 69; x < 103; x += 0.19) for (const e of [-1, 1]) {
-      const z = z0(x) + e * 0.86 + 0.05;
-      B.box(0.07, 0.03, 0.46, dark, x, top(name, x, z) - 0.002, z + 0.012 * (q() - 0.5), 0.01, [0, 0.04 * (q() - 0.5), Math.atan2(top(name, x + 0.5, z) - top(name, x - 0.5, z), 1)]);
+    // the prints of the tracks: shallow bars, broken, worn off here and there, no two alike
+    for (let x = 69; x < 103; x += 0.19) for (const e of [-1, 1]) for (const part of [-1, 0, 1]) {
+      if (q() < 0.3) continue;
+      const z = z0(x) + e * 0.86 + 0.05 + part * 0.145 + 0.03 * (q() - 0.5),
+        at = x + 0.02 * (q() - 0.5);
+      B.box(0.028 + 0.03 * q(), 0.02, 0.09 + 0.06 * q(), q() < 0.5 ? dark : worn, at, top(name, at, z) - 0.006, z, 0.008, [0, 0.16 * (q() - 0.5), Math.atan2(top(name, x + 0.5, z) - top(name, x - 0.5, z), 1)]);
     }
     deliver(s, B);
   }
@@ -193,6 +199,16 @@ function extras(s, B, m, o, q, P) {
       mid = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 - 1.2];
     b.box(w + 0.7, h + 0.7, 0.5, paint(ORANGE, 0.45), mid[0], h / 2 + 1.3, mid[1] - 0.3, 0.3, [-0.42, 0, 0]);
     b.put(new THREE.PlaneGeometry(w, h), sign(w, h, { show: words, rim: false }), [mid[0], h / 2 + 1.42, mid[1] - 0.02], [-0.42, 0, 0]);
+    // what carries it: two floats, a post on each, a bar across and a strut against the wind
+    for (const e of [-1, 1]) {
+      const x = mid[0] + e * w * 0.33,
+        z = mid[1] - 0.95;
+      b.box(2.6, 0.62, 2.4, paint(ORANGE, 0.45), x, 0.16, z, 0.2);
+      b.box(2.62, 0.16, 2.42, pale, x, 0.2, z, 0.06);
+      b.cyl(0.15, 4.5, pale, x, 2.6, z, [0, 0, 0], 16);
+      b.cyl(0.09, 2.6, pale, x, 1.5, z - 0.62, [0.42, 0, 0], 12);
+    }
+    b.cyl(0.1, w * 0.66, pale, mid[0], 1.15, mid[1] - 0.95, [0, 0, PI / 2], 12);
     g.userData.ride = 'gauge';
     deliver(g, b);
     g.position.set(0, -30, 0);
@@ -301,6 +317,7 @@ function extras(s, B, m, o, q, P) {
     for (const [i, p] of [[0], [1]].entries()) {
       const b = new Builder(),
         g = new THREE.Group();
+      b.near = 2.5; // it travels: without this the packer takes the coarse version for things far away
       laid(b, new V(-1.27, 0, 0), new V(2.54, 0, 0), i ? { ...PIPE, tint: '#ffffff' } : PIPE);
       g.userData.ride = i ? 'fresh' : 'burst';
       deliver(g, b);

@@ -354,18 +354,34 @@ export function kerbs(B, m, cross = []) {
 }
 /** Helgafell, the old volcano beside the town, and the sea behind the hill */
 export function beyond(add, sheet = true) {
-  const h = (x, z) => {
-      const r = Math.hypot(x - 150, z + 330) / 210;
-      return -16 + 150 * Math.max(0, 1 - r) ** 1.25 * (1 + 0.05 * n2(x * 0.03, z * 0.03)) - 16 * ss(0.16, 0.02, r) - 5 * ss(0.9, 1, r);
+  // ribs of rock run down from the rim, between them gullies that hold the snow; it is worn: no two alike, the ribs fork on the way
+  const rib = (x, z) => {
+      const d = Math.hypot(x - 150, z + 330) || 1,
+        [a, b] = [(x - 150) / d, (z + 330) / d],
+        bent = 0.5 * n2(x * 0.018 + 5, z * 0.018);
+      return Math.min(1, Math.abs(n2(a * 3.4 + bent, b * 3.4 + 0.004 * d)) * 1.7) * 0.62 + Math.min(1, Math.abs(n2(a * 9 + bent * 2, b * 9 + 0.012 * d)) * 1.7) * 0.38; // 0 in a gully, 1 on a rib
     },
-    g = terrain([-70, 370], [-560, -110], 1.6, (x, z) => h(x, z) + 1.4 * n2(x * 0.09, z * 0.09)),
+    h = (x, z) => {
+      const r = Math.hypot(x - 150, z + 330) / 210,
+        worn = ss(0.1, 0.3, r) * ss(1, 0.62, r);
+      return -16 + 150 * Math.max(0, 1 - r) ** 1.25 * (1 + 0.05 * n2(x * 0.03, z * 0.03)) - 16 * ss(0.16, 0.02, r) - 5 * ss(0.9, 1, r) + worn * (13 * rib(x, z) - 7);
+    },
+    crag = (x, z) => n2(x * 0.09, z * 0.09) + 0.7 * n2(x * 0.31, z * 0.31) + 0.4 * n2(x * 0.83, z * 0.83),
+    g = terrain([-62, 362], [-500, -112], 1.15, (x, z) => h(x, z) + 1.3 * crag(x, z)),
     p = g.attributes.position,
     C = new Float32Array(p.count * 4);
   for (let i = 0; i < p.count; i++) {
     const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)],
-      s = ss(0.2, 0.7, n2(x * 0.05, z * 0.05) + 0.5 * n2(x * 0.16, z * 0.16) + y / 260);
-    const d = 0.6 + 0.35 * n2(x * 0.11, z * 0.11) + 0.3 * n2(x * 0.3, z * 0.24);
-    C.set([d * (0.045 + 0.4 * s), d * (0.045 + 0.45 * s), d * (0.05 + 0.54 * s), 1], 4 * i);
+      deep = rib(x, z),
+      loose = 0.5 * n2(x * 0.05, z * 0.05) + 0.28 * n2(x * 0.22, z * 0.22) + 0.2 * n2(x * 0.7, z * 0.7),
+      s = ss(0.3, 0.42, 0.62 - deep + 0.75 * loose + y / 330) * (0.88 + 0.12 * n2(x * 0.4, z * 0.4)), // snow has an edge
+      turf = (1 - s) * ss(46, 12, y + 16 * loose) * ss(-0.3, 0.2, loose), // grass on its foot
+      bands = 0.84 + 0.22 * Math.sin(y * 0.55 + 3 * n2(x * 0.04, z * 0.04)) * ss(20, 50, y), // layers of old lava
+      d = (0.72 + 0.4 * crag(x, z) * 0.6) * bands,
+      rock = [0.062, 0.053, 0.05],
+      grass = [0.075, 0.085, 0.036],
+      white = [0.52, 0.57, 0.66];
+    C.set([...rock.map((v, k) => Math.max(0.012, (1 - s) * d * (v * (1 - turf) + grass[k] * turf) + s * white[k])), 1], 4 * i);
   }
   g.setAttribute('color', new THREE.BufferAttribute(C, 4));
   add(g, M({ vertexColors: true, roughness: 0.95 }));

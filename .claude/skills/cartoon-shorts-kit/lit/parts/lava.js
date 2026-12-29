@@ -93,7 +93,8 @@ export function heap(kinds, list) {
 
 /**
  * The flow itself. o.top(x, z): its height, below o.off where there is none; o.inside(x, z): metres behind its front;
- * o.near: [x, z, radius] where the camera comes close (small blocks there); o.box: [x0, x1, z0, z1]; o.rubble: [x, z, radius] where its front is seen from some way off; o.free(x, z): true where nothing may lie
+ * o.near: [x, z, radius] where the camera comes close (small blocks there); o.box: [x0, x1, z0, z1]; o.rubble: [x, z, radius] where its front is seen from some way off; o.free(x, z): true where nothing may lie;
+ * o.even(x, z): 1 where somebody stands or drives. Between its blocks the melt lies about 0.3 m lower than o.top: there it is exactly at o.top
  */
 export function flow(add, mat, o) {
   const q = rnd(o.seed ?? 9),
@@ -125,7 +126,7 @@ export function flow(add, mat, o) {
           z -= (d * gz) / l;
         }
         id.set(k, P.length / 3);
-        P.push(x, o.top(x, z) - 0.28 * (o.lump ?? 1) + 0.12 * n2(x * 2.2, z * 2.2), z);
+        P.push(x, o.top(x, z) - (0.28 * (o.lump ?? 1) - 0.12 * n2(x * 2.2, z * 2.2)) * (1 - (o.even?.(x, z) ?? 0)), z);
         H.push(hot(x, z));
       }
       return id.get(k);

@@ -52,4 +52,7 @@ the air: they may not know what it was, but the picture feels off. This page is 
 - **Water** leaves a nozzle in the direction the nozzle looks: work out the jet first and give its first direction to the cannon. When a jet begins or ends in the air it is torn, never cut off straight (`jets` does it).
 - Splash and mist belong on the ground, not half a metre below it; the pane they are drawn on must stand before the place where they fall, or the ground cuts a straight edge into them.
 - **Vehicles and boats** keep clear of what stands in their way: buoys, trestles, each other. Work out the smallest distance over the whole take (a few lines of node over `rides(t)`); a boat of 9 m needs 4 m to the next. Their wakes stay after them.
+- **Smoke needs its fire.** A column of smoke starts in a crater, a chimney or a hole that can be seen in the set, also in the shots from far away; without it the smoke hangs in the air before the mountain. Give the source one place in one file (`VENT` in `studio/volcano/scenes/volcano/places.js`) and draw the smoke on a pane at that distance, so that houses and hills stand before it.
+- **Prints and marks lie in the ground.** Tracks, tyres and steps: shallow, nearly the colour of the ground, broken, some worn away. Dark clean bars at even distances look like boards that float.
+- Who works on hot or wet ground stands on the part that is dark and dry: people do not stand on glowing lava.
 - A crack, a hose or a pipe that ends in the picture must end somewhere sensible: its tip beside somebody's elbow looks as if he burned.

@@ -36,6 +36,8 @@ export const top = (name, x, z) => {
     [k, h] = lane(f, x, z);
   return y + (h - y) * k;
 };
+/** 1 on the lane, where people and machines stand: there the ground is exactly at top() */
+export const even = (name, x, z) => lane(FLOWS[name], x, z)[0];
 /** nothing may lie on the lane */
 export const free = (name, x, z) => lane(FLOWS[name], x, z)[0] > 0.5;
 /** radius of the blocks that roll by themselves */
