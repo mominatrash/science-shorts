@@ -88,6 +88,15 @@ export async function lava(s, add, m, o) {
   const B = new Builder(),
     stones = ['#4a474a', '#5f5a55', '#3b393d'].map((c) => paint(c, 0.95, { normalMap: m.rough }));
   for (let i = 0; i < 90; i++) B.put(blocks_[i % 4], stones[i % 3], [49 + i * 0.33, -0.35 + 0.15 * q(), 8.3 + 0.7 * q()], [q() * 6, q() * 6, q() * 6], 0.35 + 0.3 * q());
+  // what lies on the yard: crumbs of basalt and pumice that rained down, thicker towards the flow
+  const crumbs = blocks(1, 5, 21).map((g) => boxUV(g)),
+    kindsOf = ['#2a2628', '#3a3331', '#56463c', '#1f1c1f', '#6b5a4c'].map((c) => paint(c, 0.95));
+  for (let i = 0; i < 1500; i++) {
+    const x = 78 - 27 * q() ** 0.75,
+      z = -3 + 11 * q(),
+      r = 0.012 + 0.05 * q() ** 4 + (x > 64 ? 0.012 : 0);
+    B.put(crumbs[i % 5], kindsOf[Math.floor(q() * 5)], [x, yard(x, z) + r * 0.3, z], [q() * 6, q() * 6, q() * 6], r);
+  }
   extras(s, B, m, o, q, P);
   deliver(s, B);
 }

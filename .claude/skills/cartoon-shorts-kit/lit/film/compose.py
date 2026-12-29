@@ -131,10 +131,11 @@ class Film:
             q = np.clip((1.05 - far) / 0.3, 0, 1)
             dead[lava] = np.maximum(dead[lava], q * q * (3 - 2 * q))
         # wet black at first, then the pale grey of cold rock
-        grey = np.array([0.135, 0.133, 0.137], np.float32) * (0.75 + 0.5 * np.minimum(colour.mean(-1, keepdims=True) * 9, 1))
+        grey = np.array([0.105, 0.104, 0.109], np.float32) * (0.75 + 0.5 * np.minimum(colour.mean(-1, keepdims=True) * 9, 1))
         x = x + light * (grey - 0.6 * colour) * (0.62 * dead * lava)[..., None]
+        x = x - light * (0.036 * lava * (1 - dead))[..., None]  # fresh lava is black: without the floor that every colour gets
         k = heat * (1 - dead) * (0.94 + 0.06 * np.sin(t * 3.1 + points[..., 0] * 0.7 + points[..., 2] * 0.9))
-        shine = c.get('glow', 1) * (np.clip(k * 1.6, 0, 1)[..., None] ** 1.6 * np.array([1.9, 0.27, 0.022]) + np.clip((k - 0.42) / 0.58, 0, 1)[..., None] ** 1.5 * np.array([3.4, 2.1, 0.32])) / 2**self.ev
+        shine = c.get('glow', 1) * (np.clip(k * 1.6, 0, 1)[..., None] ** 1.6 * np.array([1.75, 0.19, 0.012]) + np.clip((k - 0.42) / 0.58, 0, 1)[..., None] ** 1.5 * np.array([2.9, 1.55, 0.14])) / 2**self.ev
         shine = shine.astype(np.float32)
         x = x + shine
         if halo:  # hot air and dust round it take the light

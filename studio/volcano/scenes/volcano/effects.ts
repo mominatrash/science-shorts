@@ -1,5 +1,6 @@
 /** What moves by itself in this film: the hill that opens with its curtain of fire, the cloud over it, steam. Each is a `Who` with `thing`. */
 import { C2, rg, Who } from '../../people/draw';
+import { puff } from '../../people/puffs';
 
 const h1 = (n: number) => {
   const x = Math.sin(n * 127.1 + 3.7) * 43758.5453;
@@ -215,18 +216,10 @@ export const cloud: Who = {
     list.sort((a, b) => b[1] - a[1]);
     for (const [x, y, r, k, p] of list) {
       const red = Math.exp(-y * 0.95) * 1.15,
-        al = 0.34 * Math.min(1, k * 6) * (1 - soft(0.65, 1, k)),
-        lit = [46 + 200 * red, 34 + 74 * red, 36 + 22 * red],
-        dim = lit.map((v) => v * (0.3 + 0.12 * p));
-      const g = rg(c, x - 0.12 * r, -y + 0.45 * r, 0.05 * r, 1.15 * r, [
-        [0, `rgba(${lit.map((v) => v | 0).join(',')},${al})`],
-        [0.55, `rgba(${dim.map((v) => (v * 1.5) | 0).join(',')},${al * 0.8})`],
-        [1, `rgba(${dim.map((v) => v | 0).join(',')},0)`],
-      ]);
-      c.fillStyle = g;
-      c.beginPath();
-      c.arc(x, -y, 1.25 * r, 0, 7);
-      c.fill();
+        al = 0.62 * Math.min(1, k * 6) * (1 - soft(0.65, 1, k)),
+        lit = [58 + 215 * red, 40 + 92 * red, 40 + 26 * red],
+        dark = [20 + 60 * red, 14 + 12 * red, 18 + 6 * red];
+      puff(c, x, -y, 1.15 * r, { kind: p * 14, alpha: al, lit, dark, light: [-0.25 * Math.sign(x + 0.01) * Math.min(1, Math.abs(x)), 1] });
     }
   },
 };

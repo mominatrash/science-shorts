@@ -2,6 +2,7 @@
  *  drawn on a pane before the camera, but worked out in the room: a jet flies its parabola through three dimensions. */
 import type { C2, Who } from '../../people/draw';
 import type { V3 } from '../../people/moves';
+import { puff } from '../../people/puffs';
 
 const h1 = (n: number) => {
   const x = Math.sin(n * 127.1 + 3.7) * 43758.5453;
@@ -73,10 +74,19 @@ export const jets: Who = {
       const first = Math.max(0, t - off),
         last = Math.min(T, t - on);
       if (last <= first) return;
-      // the body of the jet: a band that widens, white with a cool shade, pulsing lumps in it
-      const N = 40,
+      // the body of the jet: a rope of water that widens, its edges torn into lobes that travel with it
+      const N = 110,
         L: number[][] = [],
-        R: number[][] = [];
+        R: number[][] = [],
+        M: number[][] = [];
+      const lobe = (s: number, k: number) => {
+        // the same piece of water keeps its form while it flies
+        const z = (s - t) * 23 + n * 7 + k,
+          i = Math.floor(z),
+          f = z - i,
+          g = f * f * (3 - 2 * f);
+        return h1(i * 1.9 + k) * (1 - g) + h1(i * 1.9 + 1.9 + k) * g;
+      };
       for (let i = 0; i <= N; i++) {
         const s = first + ((last - first) * i) / N,
           a = put(at(s)),
@@ -86,60 +96,82 @@ export const jets: Who = {
           nx = -(b[1] - a[1]) / l,
           ny = (b[0] - a[0]) / l,
           u = s / T,
-          e = a[2] * w * (0.55 + 1.9 * u) * (1 + 0.16 * Math.sin((s - t) * 34 + n) + 0.1 * Math.sin((s - t) * 71));
-        L.push([a[0] + nx * e, a[1] + ny * e, u]);
-        R.push([a[0] - nx * e, a[1] - ny * e, u]);
+          e = a[2] * w * (0.5 + 1.5 * u),
+          [p, q] = [e * (1 + u * 1.1 * (lobe(s, 3) - 0.4)), e * (1 + u * 1.1 * (lobe(s, 57) - 0.4))];
+        L.push([a[0] + nx * p, a[1] + ny * p, u]);
+        R.push([a[0] - nx * q, a[1] - ny * q, u]);
+        M.push([a[0], a[1], e, nx, ny]);
       }
-      for (let i = 0; i < L.length - 1; i++) {
-        const al = 0.9 - 0.62 * L[i][2];
+      if (L.length < 3) return;
+      const run = (A: number[][], start: boolean) => {
+        if (start) c.moveTo(A[0][0], A[0][1]);
+        else c.lineTo(A[0][0], A[0][1]);
+        for (let i = 1; i < A.length - 1; i++) c.quadraticCurveTo(A[i][0], A[i][1], (A[i][0] + A[i + 1][0]) / 2, (A[i][1] + A[i + 1][1]) / 2);
+        c.lineTo(A[A.length - 1][0], A[A.length - 1][1]);
+      };
+      const band = (wide: number, shift: number, near: string, far: string) => {
+        const at0 = (A: number[][]) => A.map((v, i) => [M[i][0] + (v[0] - M[i][0]) * wide + M[i][3] * M[i][2] * shift, M[i][1] + (v[1] - M[i][1]) * wide + M[i][4] * M[i][2] * shift]);
+        const g = c.createLinearGradient(M[0][0], M[0][1], M[M.length - 1][0], M[M.length - 1][1]);
+        g.addColorStop(0, near);
+        g.addColorStop(1, far);
         c.beginPath();
-        c.moveTo(L[i][0], L[i][1]);
-        c.lineTo(L[i + 1][0], L[i + 1][1]);
-        c.lineTo(R[i + 1][0], R[i + 1][1]);
-        c.lineTo(R[i][0], R[i][1]);
+        run(at0(L), true);
+        run(at0(R).reverse(), false);
         c.closePath();
-        c.fillStyle = `rgba(206,228,240,${al})`;
+        c.fillStyle = g;
         c.fill();
-      }
-      // streaks and drops that fly in it and round it
-      const count = 260;
-      for (let i = 0; i < count; i++) {
+      };
+      const low = R[Math.floor(R.length / 2)][1] > L[Math.floor(L.length / 2)][1] ? -1 : 1; // the side that looks down lies in shade
+      band(1.0, 0, 'rgba(120,176,214,0.92)', 'rgba(150,196,224,0.42)');
+      band(0.74, -0.2 * low, 'rgba(196,226,242,0.95)', 'rgba(214,234,246,0.5)');
+      band(0.36, -0.38 * low, 'rgba(255,255,255,0.95)', 'rgba(255,255,255,0.6)');
+      // threads that run in it, drops that fly round it, finer the farther out
+      for (let i = 0; i < 720; i++) {
         const q = i + n * 997,
-          rate = 1 / T,
           ph = h1(q * 1.37),
-          s = ((((t - 0) * rate + ph) % 1) + 1) % 1 * T;
+          s = ((((t / T + ph) % 1) + 1) % 1) * T;
         if (s < first || s > last) continue;
-        const out = h1(q * 5.3) ** 1.5 * 1.6,
+        const out = h1(q * 5.3) ** 2 * 1.5,
           a = put(at(s, out, q)),
-          b = put(at(Math.max(0, s - 0.028 - 0.03 * h1(q)), out, q));
+          b = put(at(Math.max(0, s - (out > 0.6 ? 0.012 : 0.03) - 0.03 * h1(q)), out, q));
         if (!a || !b) continue;
         const u = s / T,
           bright = h1(q * 2.9);
         c.beginPath();
         c.moveTo(b[0], b[1]);
         c.lineTo(a[0], a[1]);
-        c.lineWidth = Math.max(0.0025, a[2] * w * (0.16 + 0.36 * h1(q * 9.1)) * (out > 0.7 ? 0.7 : 1));
-        c.strokeStyle = bright > 0.35 ? `rgba(255,255,255,${0.85 - 0.3 * u})` : `rgba(126,170,204,${0.75 - 0.25 * u})`;
+        c.lineWidth = Math.max(0.0018, a[2] * w * (0.05 + 0.2 * h1(q * 9.1) ** 2) * (out > 0.6 ? 0.75 : 1));
+        c.strokeStyle = bright > 0.35 ? `rgba(255,255,255,${0.9 - 0.35 * u})` : `rgba(104,160,202,${0.7 - 0.25 * u})`;
         c.stroke();
       }
-      // it bursts where it hits
-      if (last >= T - 1e-6)
-        for (let i = 0; i < 90; i++) {
-          const q = i + n * 311 + 5000,
-            life = 0.32 + 0.3 * h1(q),
-            s = ((t / life + h1(q * 1.7)) % 1) * life,
+      // it bursts where it hits: a mist, a crown of short threads, fine drops
+      if (last >= T - 1e-6) {
+        for (let i = 0; i < 16; i++) {
+          const q = i + n * 71 + 900,
+            life = 0.55 + 0.4 * h1(q),
+            u = (((t / life + h1(q * 1.7)) % 1) + 1) % 1,
             a = 6.283 * h1(q * 3.3),
-            sp = 1.2 + 4.2 * h1(q * 6.1),
-            back = -0.22,
-            p = [j.to[0] + (v[0] * back + Math.cos(a) * sp) * s, j.to[1] + (1.6 + 3 * h1(q * 4.7)) * s - (G / 2) * s * s, j.to[2] + (v[2] * back + Math.sin(a) * sp) * s],
-            x = put(p);
-          if (!x) continue;
-          const r = Math.max(0.002, x[2] * (0.02 + 0.045 * h1(q * 8.3)) * (w / 0.06) ** 0.6);
-          c.beginPath();
-          c.ellipse(x[0], x[1], r, r * 1.3, 0, 0, 7);
-          c.fillStyle = `rgba(240,248,255,${0.8 * (1 - s / life)})`;
-          c.fill();
+            d = (0.15 + 1.0 * u) * (w / 0.06) ** 0.5,
+            x = put([j.to[0] + Math.cos(a) * d * 0.7, j.to[1] + d * (0.25 + 0.5 * h1(q * 5)), j.to[2] + Math.sin(a) * d * 0.7]);
+          if (x) puff(c, x[0], x[1], x[2] * (0.16 + 0.42 * u) * (w / 0.06) ** 0.5, { kind: q, alpha: 0.42 * (1 - u) * soft(0, 0.15, u), dark: [186, 208, 226] });
         }
+        for (let i = 0; i < 260; i++) {
+          const q = i + n * 311 + 5000,
+            life = 0.3 + 0.36 * h1(q),
+            s = (((t / life + h1(q * 1.7)) % 1) + 1) % 1 * life,
+            a = 6.283 * h1(q * 3.3),
+            sp = 0.8 + 4.4 * h1(q * 6.1),
+            fly = (z: number) => put([j.to[0] + (v[0] * -0.22 + Math.cos(a) * sp) * z, j.to[1] + (1.4 + 3.4 * h1(q * 4.7)) * z - (G / 2) * z * z, j.to[2] + (v[2] * -0.22 + Math.sin(a) * sp) * z]),
+            [x, y] = [fly(s), fly(Math.max(0, s - 0.022))];
+          if (!x || !y) continue;
+          c.beginPath();
+          c.moveTo(y[0], y[1]);
+          c.lineTo(x[0], x[1]);
+          c.lineWidth = Math.max(0.0016, x[2] * (0.008 + 0.026 * h1(q * 8.3) ** 3) * (w / 0.06) ** 0.6);
+          c.strokeStyle = h1(q * 2.2) > 0.3 ? `rgba(255,255,255,${0.95 * (1 - s / life)})` : `rgba(140,190,222,${0.85 * (1 - s / life)})`;
+          c.stroke();
+        }
+      }
     });
     c.restore();
   },
@@ -180,17 +212,7 @@ export const steam: Who = {
     });
     puffs.sort((a, b) => a[5] - b[5]);
     c.save();
-    for (const [x, y, r, al, q] of puffs) {
-      const g = c.createRadialGradient(x - r * 0.25, y - r * 0.3, r * 0.05, x, y, r),
-        v = 236 + 19 * q;
-      g.addColorStop(0, `rgba(${v},${v},${v + 2},${0.5 * al})`);
-      g.addColorStop(0.55, `rgba(${v - 18},${v - 14},${v - 6},${0.3 * al})`);
-      g.addColorStop(1, 'rgba(200,206,216,0)');
-      c.fillStyle = g;
-      c.beginPath();
-      c.arc(x, y, r, 0, 7);
-      c.fill();
-    }
+    for (const [x, y, r, al, q] of puffs) puff(c, x, y, r * 1.12, { kind: q * 14, alpha: 0.8 * al, lit: [226, 229, 234], dark: [112, 126, 152] });
     c.restore();
   },
 };
@@ -219,17 +241,9 @@ export const plume: Who = {
     for (const [x, y, r, u, q] of list) {
       const al = 0.55 * soft(0, 0.04, u) * (1 - soft(0.55, 1, u)),
         red = Math.exp(-u * 16),
-        a = [150 + 60 * q + 60 * red, 140 + 55 * q - 20 * red, 142 + 55 * q - 60 * red],
-        b = [70 + 24 * q + 150 * red, 64 + 22 * q + 10 * red, 74 + 24 * q - 30 * red],
-        g = c.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.05, x, y, r),
-        s = (v: number[], o: number) => `rgba(${v.map((e) => Math.max(0, Math.min(255, e)) | 0).join(',')},${o})`;
-      g.addColorStop(0, s(a, al));
-      g.addColorStop(0.55, s(b, al * 0.9));
-      g.addColorStop(1, s(b, 0));
-      c.fillStyle = g;
-      c.beginPath();
-      c.arc(x, y, r, 0, 7);
-      c.fill();
+        lit = [176 + 50 * q + 40 * red, 166 + 48 * q - 10 * red, 166 + 48 * q - 60 * red],
+        dark = [62 + 24 * q + 150 * red, 56 + 22 * q + 10 * red, 66 + 24 * q - 30 * red];
+      puff(c, x, y, r, { kind: q * 14, alpha: 1.5 * al, lit, dark, light: [-0.75, -0.5] });
     }
   },
 };
