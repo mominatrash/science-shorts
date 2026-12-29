@@ -143,7 +143,7 @@ near.put(shape(R['bucket'], 120, 8000), 22.28, -15, 0.05, 0.01, 0.5)
 near.put(shape(R['hiss'], 400, 9000), 22.47, -18, 0.1, 0.03, 1.8)
 for t, n in ((22.85, 'cool_a'), (23.1, 'cool_c'), (23.35, 'cool_b')):
     near.put(shape(R[n], 300, 7000), t, -20, 0.1)
-near.put(shape(R['clank_b'], 300, 5000, 1.2), 23.5, -27, -0.1)
+near.put(shape(R['clank_b'], 300, 5000, 1.2), 23.6, -24, -0.1)  # the empty bucket stands
 bed(near, 'hose', 23.95, 28.95, -25, 250, 6500, 0.2, inn=0.15, out=0.3)
 bed(out_, 'hiss', 24.5, 28.9, -30, 500, 6000, 0.25, 0.9, inn=0.5, out=0.4, calm=0.9)
 deep.put(shape(R['quake'], 30, 300, 0.8), 26.7, -25, 0.1, 0.8, 1.5)  # the lava is higher
@@ -162,15 +162,18 @@ near.put(shape(R['clank'], 150, 5500, 0.95), 34.3, -23, 0.1)
 near.put(shape(R['clank_b'], 90, 5000, 0.7), 34.96, -12, 0)  # the pipe breaks
 near.put(even(shape(R['jet'][: int(1.1 * RATE)], 250, 7000), 0.5), 34.97, -18, 0, 0.01, 0.45)
 near.put(shape(R['steam'], 800, 9000), 34.9, -23, 0.1, 0.05, 0.6)
-near.put(shape(R['clank'], 100, 5000, 0.8), 35.45, -16, 0)  # the new one falls into place
-for t, db in ((35.68, -18), (35.9, -19), (36.12, -21)):
-    near.put(shape(R['hammer'], 250, 6000, 0.95), t, db, 0.1)
+near.put(shape(R['clank_b'], 70, 3000, 0.62), 35.26, -19, -0.05)  # it lies on the ground
+near.put(shape(R['clank'], 150, 5000, 1.05), 35.33, -25, 0.1)  # two men take up the new one
+near.put(shape(R['clank'], 100, 5000, 0.8), 35.87, -15, 0)  # and let it down between the flanges
+near.put(shape(R['hammer'], 250, 5000, 0.8), 35.95, -22, 0.1)
 # ------------------------------------------------ 36.3-41.4 water turns it to stone, all of them together
 bed(out_, 'lava', 36.2, 49.0, -28, 40, 2500, 0.1, inn=0.4, out=2.0)
 bed(near, 'jet', 36.35, 38.1, -22, 200, 5500, 0.1, inn=0.2, out=0.5)
 near.put(shape(R['hiss'], 400, 8500, 0.95), 37.0, -18, 0.1, 0.08, 2.2)
-for t, n, db in ((37.62, 'cool_a', -18), (37.86, 'cool_b', -19), (38.1, 'cool_c', -18), (38.46, 'cool_a', -21), (38.62, 'stone', -21)):
+for t, n, db in ((37.62, 'cool_a', -18), (37.86, 'cool_b', -19), (38.1, 'cool_c', -20)):
     near.put(shape(R[n], 200, 7000, 0.85 + 0.2 * rng.random()), t, db, 0.1)
+for t, db in ((38.47, -17), (38.67, -17), (38.87, -16)):  # he knocks: stone
+    near.put(shape(R['stone'][: int(0.3 * RATE)], 250, 6000, 1.35), t, db, 0.05, 0.002, 0.12)
 bed(near, 'jet', 38.95, 41.6, -24, 200, 5000, 0, inn=0.3, out=0.4)
 bed(out_, 'water', 39.0, 41.6, -28, 120, 3500, 0, inn=0.4, out=0.4)
 near.put(even(shape(R['hiss'], 500, 7000), 0.8), 39.5, -25, 0.2, 0.3, 1.5)
