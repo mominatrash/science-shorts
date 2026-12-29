@@ -13,17 +13,28 @@ import { FEEL, KEYS, KICKS } from './camera.mjs';
 export const FPS = 30,
   LEN = 9.6;
 const cam = path(KEYS, LEN, { kicks: KICKS, ...FEEL });
+/** the way home: metres sailed -> x, z, the way the bow looks */
+const HOME = [[86, 57], [77, 57.5], [68, 61.5], [58, 70], [46, 79], [34, 84], [20, 86]];
+const course = (d: number) => {
+  let i = 0,
+    l = 0;
+  const long = (k: number) => Math.hypot(HOME[k + 1][0] - HOME[k][0], HOME[k + 1][1] - HOME[k][1]);
+  while (i < HOME.length - 2 && d > l + long(i)) l += long(i++);
+  const u = (d - l) / long(i),
+    p = (k: number, c: number) => HOME[Math.max(0, Math.min(HOME.length - 1, k))][c],
+    at = (c: number) => 0.5 * (2 * p(i, c) + (p(i + 1, c) - p(i - 1, c)) * u + (2 * p(i - 1, c) - 5 * p(i, c) + 4 * p(i + 1, c) - p(i + 2, c)) * u * u + (3 * p(i, c) - p(i - 1, c) - 3 * p(i + 1, c) + p(i + 2, c)) * u ** 3),
+    by = (c: number) => 0.5 * (p(i + 1, c) - p(i - 1, c) + 2 * (2 * p(i - 1, c) - 5 * p(i, c) + 4 * p(i + 1, c) - p(i + 2, c)) * u + 3 * (3 * p(i, c) - p(i - 1, c) - 3 * p(i + 1, c) + p(i + 2, c)) * u * u);
+  return [at(0), at(1), Math.atan2(by(0), by(1))];
+};
 export const rides = (t: number) => {
   const k = ramp(t, 3.05, 3.4),
     over = 0.35 * Math.sin(Math.PI * ramp(t, 3.2, 3.62));
-  // three come home with their catch, round the end of the mole
-  const back = (n: number, x: number, z: number): Record<string, number[]> => {
-    const d = 3.1 * t,
-      turn = 0.55 * ramp(t, 1, 6) + 2.55,
-      p = [x + d * 0.1 - 0.35 * d, LEVEL + 0.05 * sin(t, 0.4, n * 0.3), z - d * 0.85];
-    return { ['fleet' + n]: [p[0], p[1], p[2], 0, turn + 0.95, 0.03 * sin(t, 0.33, n * 0.2)], ['wake_fleet' + n]: [p[0], LEVEL + 0.09, p[2], 0, turn + 0.95, 0] };
+  // three come home with their catch, one behind the other, clear of the mole and round its end
+  const back = (n: number, ahead: number): Record<string, number[]> => {
+    const [x, z, way] = course(ahead + 2.4 * t);
+    return { ['fleet' + n]: [x, LEVEL + 0.05 * sin(t, 0.4, n * 0.3), z, 0, way, 0.03 * sin(t, 0.33, n * 0.2)], ['wake_fleet' + n]: [x, LEVEL + 0.09, z, 0, way, 0] };
   };
-  const home = t < 6.9 ? { ...back(3, 71, 74), ...back(4, 80, 66), ...back(5, 61, 66) } : {};
+  const home = t < 6.9 ? { ...back(3, 0), ...back(4, 15), ...back(5, 30) } : {};
   return { ...berths(t), ...home, gauge: [0, -1.25 - 9 * (1 - k) + over + 0.07 * sin(t, 0.4), 0, 0, 0, 0] };
 };
 export const glows = (t: number) => {

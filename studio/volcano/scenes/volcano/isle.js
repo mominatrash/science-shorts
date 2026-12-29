@@ -334,6 +334,15 @@ export async function isle(s, add, m, taken, gone, { port = true, free = () => f
   for (const [x, z, n, a] of [[-20.5, 11.8, 5, 0], [-34, 11.6, 4, 0.1], [-38, 12, 5, -0.05], [17.8, 11.8, 5, 0.04], [21, 12.2, 3, 0], [34, 11.8, 5, 0.06], ...(gone ? [] : [[42, 11.6, 4, 0]])]) T.crates(x, z, a, n);
   for (const [x, z, n] of [[-17.5, 9.2, 5], [-31.4, 11.8, 4], [-44.4, 11, 5], [19.4, 9.4, 4], [31.6, 9.2, 6]]) T.barrels(x, z, n);
   T.nets(-17.6, 11.4, 1.2);
+  if (gone) {
+    // the end of the quay, where people stand and look at the lava: what the fishermen left
+    T.crates(43.4, 8.0, 0.1, 5);
+    T.barrels(41.2, 8.2, 3);
+    T.nets(40.2, 10.6, 0.9);
+    T.coil(43.2, 13.0, 0.34);
+    T.put('anchor', 46.6, 8.0, 0.8, 0.8);
+    T.put('lifebuoy', 42.4, 12.5, 0.4, 0.8, { rot: [PI / 2, 0, 0.4], up: 0.06 });
+  }
   T.nets(38.6, 11.6, 1.5);
   T.nets(-42.2, 12, 1.2, '#b8653a');
   T.pots(-36.6, 10.4, 6);

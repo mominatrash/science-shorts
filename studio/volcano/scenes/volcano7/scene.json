@@ -183,6 +183,7 @@
   "keys": [],
   "lava": "creep",
   "racks": true,
+  "tools": true,
   "rolls": 6,
   "hoses": [
    [

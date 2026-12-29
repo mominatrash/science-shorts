@@ -230,6 +230,19 @@ function extras(s, B, m, o, q, P) {
     });
   }
   if (o.dozer) dozer(s, m, P);
+  if (o.tools) {
+    // what lies about where men have worked all night
+    const b = new Builder(),
+      lay = (n, x, z, ry, k = 1, more = {}) => P.put(b, n, [x, yard(x, z) + (more.up ?? 0), z], more.rot ?? [0, ry, 0], k, more);
+    lay('wheelbarrow', 65.1, 0.2, 0.9, 1);
+    lay('rusted_spade_01', 65.9, -0.5, 0.4, 1, { rot: [0, 0.4, 1.35] });
+    lay('Barrel_02', 64.1, -1.2, 0.3);
+    lay('barrel_03', 64.8, -1.6, 1.3);
+    lay('metal_jerrycan', 63.9, -0.2, 0.8);
+    lay('metal_toolbox', 65.35, 5.15, 0.6);
+    lay('wooden_bucket_01', 64.75, 5.0, 0.2);
+    deliver(s, b);
+  }
   {
     // a second machine that waits by the road, and a lorry with pipes
     const b = new Builder();
