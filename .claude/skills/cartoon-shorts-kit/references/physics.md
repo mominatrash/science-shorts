@@ -22,7 +22,7 @@ the air: they may not know what it was, but the picture feels off. This page is 
 | He holds something small | `held: [{ side, ang, draw }]`: it is drawn in his hand and goes with it |
 | The thing is a real object of the set | the thing leads: work out where it is (`rides`), then put the hand on it: `P.handR = reach(at, eye, point, k)` (people/play.ts). `k` = 0.5 * his `s` |
 | Two carry one thing, or go hand in hand | one shared point in the world, `reach` for each of them |
-| The thing is nearer to the camera than he is (a pipe carried before the body) | his arms end behind it. Draw the fists again on a pane before it: `fists` in `studio/volcano/scenes/volcano/effects.ts` |
+| The thing is nearer to the camera than he is (a pipe carried before the body) | his arms end behind it. Draw the fists again on a pane before it: `fists` in `lit/people/water.ts` |
 | He carries it behind his back | `pose.behind: 'R'`: that arm and what it holds are drawn behind the body |
 | A board, a letter, a sign that he is going to show | he has it all the time, held low or behind his back, and its edge shows. Then out to his side, round before his chest, second hand on it. Never let it grow out of nothing |
 | He takes something up | he goes down to it (`hip`), the hands close, a moment, then both rise together. Something heavy hangs a little and trembles |

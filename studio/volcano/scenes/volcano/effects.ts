@@ -1,6 +1,7 @@
 /** What moves by itself in this film: the hill that opens with its curtain of fire, the cloud over it, steam. Each is a `Who` with `thing`. */
-import { C2, LIMB, rg, Who } from '../../people/draw';
+import { C2, rg, Who } from '../../people/draw';
 import { puff } from '../../people/puffs';
+export { fists } from '../../people/water';
 import { onto } from './water';
 
 const h1 = (n: number) => {
@@ -414,30 +415,5 @@ export const splash: Who = {
       c.restore();
     }
     c.restore();
-  },
-};
-/**
- * Fists that close round a thing which is nearer to the camera than its bearers: their arms end behind it, this draws the hands on
- * it. On a pane just before the thing; list: [x, y, z, his scale] in the room.
- */
-export const fists: Who = {
-  look: { seed: 1 },
-  body: () => {},
-  thing: (c: C2, now: any) => {
-    if (!now.eye) return;
-    const put = onto(now);
-    for (const [x, y, z, k = 1] of now.list ?? []) {
-      const p = put([x, y, z]);
-      if (!p) continue;
-      const r = 0.05 * k * p[2];
-      c.beginPath();
-      c.ellipse(p[0], p[1], r * 1.04, r * 1.12, 0, 0, 7);
-      c.fillStyle = LIMB;
-      c.fill();
-      c.beginPath();
-      c.arc(p[0] - 0.3 * r, p[1] - 0.36 * r, 0.27 * r, 0, 7);
-      c.fillStyle = 'rgba(150,136,146,0.38)';
-      c.fill();
-    }
   },
 };

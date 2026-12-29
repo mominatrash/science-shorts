@@ -1,12 +1,12 @@
 /**
  * Water, steam and smoke: `jets` from hoses, pipes and buckets with the splash where they hit, `steam`, the `plume` of a volcano or
  * a chimney far behind. Each is a `Who` with `thing`, drawn on a pane before the camera, but worked out in the room: a jet flies
- * its parabola through three dimensions.
+ * its parabola through three dimensions. `fists` closes hands round a thing on the same kind of pane.
  *
  *   actors.ts   { w: steam, p: [0, 0, 0], s: cover(9, 40) }            // so large that its pane fills the picture at 9 m, lens 40 degrees
  *   acting.ts   return { ...n, ...pane(C, 9, a.s!), t, list: [{ at: [4, 0, 7], size: 1.4, from: 0.5, to: 3 }] };   // C: the camera at t
  */
-import type { C2, Who } from './draw';
+import { C2, LIMB, Who } from './draw';
 import type { V3 } from './moves';
 import { puff } from './puffs';
 
@@ -262,6 +262,31 @@ export const plume: Who = {
         lit = [128 + 40 * q + 80 * red, 118 + 38 * q + 6 * red, 118 + 38 * q - 40 * red],
         dark = [38 + 18 * q + 150 * red, 33 + 16 * q + 14 * red, 40 + 18 * q - 20 * red];
       puff(c, x, y, r, { kind: q * 14, alpha: 1.5 * al, lit, dark, light: [-0.75, -0.5] });
+    }
+  },
+};
+/**
+ * Fists that close round a thing which is nearer to the camera than its bearers: their arms end behind it, this draws the hands on
+ * it. On a pane just before the thing; list: [x, y, z, his scale] in the room.
+ */
+export const fists: Who = {
+  look: { seed: 1 },
+  body: () => {},
+  thing: (c: C2, now: any) => {
+    if (!now.eye) return;
+    const put = onto(now);
+    for (const [x, y, z, k = 1] of now.list ?? []) {
+      const p = put([x, y, z]);
+      if (!p) continue;
+      const r = 0.05 * k * p[2];
+      c.beginPath();
+      c.ellipse(p[0], p[1], r * 1.04, r * 1.12, 0, 0, 7);
+      c.fillStyle = LIMB;
+      c.fill();
+      c.beginPath();
+      c.arc(p[0] - 0.3 * r, p[1] - 0.36 * r, 0.27 * r, 0, 7);
+      c.fillStyle = 'rgba(150,136,146,0.38)';
+      c.fill();
     }
   },
 };
