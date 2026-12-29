@@ -26,7 +26,7 @@ export async function build(o) {
       const n = acting.act(i, t),
         p = [...(n.at ?? a.p)];
       p[1] += (n.lift ?? 0) * scaleOf(a);
-      if (p[1] > -20) card(add, { ...a, p, flip: n.flip ?? !!a.flip, front: n.front }, cam.eye, o.glow, n);
+      if (p[1] > -20 || (a.flat && n.front)) card(add, { ...a, p, flip: n.flip ?? !!a.flip, front: n.front }, cam.eye, o.glow, n);
     }
   if (o.at !== undefined) moment(s, t);
   if (acting.rides) ride(s, acting.rides(t));

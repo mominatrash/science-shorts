@@ -338,8 +338,14 @@ export async function isle(s, add, m, taken, gone, { port = true, free = () => f
     // the end of the quay, where people stand and look at the lava: what the fishermen left
     T.crates(43.4, 8.0, 0.1, 5);
     T.barrels(41.2, 8.2, 3);
-    T.coil(43.2, 13.0, 0.34);
+    T.coil(43.2, 13.2, 0.34);
     T.put('anchor', 46.6, 8.0, 0.8, 0.8);
+    // round those who stand there: a cat's supper, floats, a lantern, small gear
+    T.barrels(46.9, 9.0, 2);
+    T.coil(43.0, 10.3, 0.3);
+    T.put('wooden_bucket_01', 43.75, 9.35, 0.4, 1);
+    T.nets(47.2, 12.9, 0.75, '#b8653a');
+    T.pots(43.3, 14.1, 3);
     T.put('lifebuoy', 42.4, 12.5, 0.4, 0.8, { rot: [PI / 2, 0, 0.4], up: 0.06 });
   }
   T.nets(38.6, 11.6, 1.5);

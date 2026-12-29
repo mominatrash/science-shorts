@@ -27,7 +27,7 @@ export async function lava(s, add, m, o) {
     s.add(g);
     into = (geo, mt) => (g.add(new THREE.Mesh(geo, mt)), g);
   }
-  flow(into, mat, { top: (x, z) => top(name, x, z), inside: (x, z) => inside(name, x, z), free: (x, z) => free(name, x, z), near: f.near, box: o.wide ? [66, 215, -110, 96] : [66, 150, -60, 44], fine: 2 });
+  flow(into, mat, { top: (x, z) => top(name, x, z), inside: (x, z) => inside(name, x, z), free: (x, z) => free(name, x, z), near: f.near, rubble: f.rubble, box: o.wide ? [66, 215, -110, 96] : [66, 150, -60, 44], fine: 2 });
   // blocks that came down first and lie before it
   const kinds = blocks(3, 6, 12),
     lie = [];
@@ -88,6 +88,8 @@ export async function lava(s, add, m, o) {
   const B = new Builder(),
     stones = ['#4a474a', '#5f5a55', '#3b393d'].map((c) => paint(c, 0.95, { normalMap: m.rough }));
   for (let i = 0; i < 90; i++) B.put(blocks_[i % 4], stones[i % 3], [49 + i * 0.33, -0.35 + 0.15 * q(), 8.3 + 0.7 * q()], [q() * 6, q() * 6, q() * 6], 0.35 + 0.3 * q());
+  // its edge to the harbour basin on the west: the ground must not end in the air
+  for (let i = 0; i < 64; i++) B.put(blocks_[i % 4], stones[i % 3], [48.75 + 0.75 * q(), -1.15 + 1.05 * (i % 3) / 2 - 0.1 * q(), 1.2 + 7.4 * q()], [q() * 6, q() * 6, q() * 6], 0.42 + 0.3 * q());
   // what lies on the yard: crumbs of basalt and pumice that rained down, thicker towards the flow
   const crumbs = blocks(1, 5, 21).map((g) => boxUV(g)),
     kindsOf = ['#2a2628', '#3a3331', '#56463c', '#1f1c1f', '#6b5a4c'].map((c) => paint(c, 0.95));

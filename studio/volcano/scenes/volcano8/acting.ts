@@ -51,7 +51,7 @@ export function act(i: number, t: number): Now {
   if (i === 5) return { ...n, ...pane(C, 36, a.s!), t, vent: [185, 14, -120], high: 120 };
   if (i === 6) {
     const low = C.eye[1] < 8;
-    return { ...n, ...pane(C, low ? 12 : 26, a.s! * 1), t, list: low ? [{ at: [70, 1, 1], size: 1.4, much: 0.8 }, { at: [72, 3.5, -5], size: 1.6, much: 0.8 }, { at: [78, -1, 15], size: 2, much: 1 }] : VENTS };
+    return { ...n, ...pane(C, low ? 31 : 26, a.s! * 1), t, list: low ? [{ at: [73, 4.5, -7], size: 2.4, much: 1, wind: [0.3, -0.2] }, { at: [76, 7.5, 0], size: 2.8, much: 1, wind: [0.3, -0.2] }, { at: [80, 7, 10], size: 3, much: 1, wind: [0.3, -0.2] }] : VENTS };
   }
   if (t < 6.3) return { ...n, at: [0, -40, 0] };
   const poses: Record<number, any[]> = {

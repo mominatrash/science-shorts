@@ -48,9 +48,9 @@ export async function draw(work, ids = null, hands = Math.min(4, os.cpus().lengt
     sizes = JSON.parse(fs.readFileSync(path.join(work, 'film/sizes.json'), 'utf8'));
   fs.mkdirSync(dir, { recursive: true });
   const wanted = ids && new Set(ids),
-    { place } = JSON.parse(fs.readFileSync(path.join(work, 'film/actors.json'), 'utf8')),
+    { place, actors } = JSON.parse(fs.readFileSync(path.join(work, 'film/actors.json'), 'utf8')),
     cams = JSON.parse(fs.readFileSync(path.join(work, 'film/cams.json'), 'utf8')),
-    away = (i, f) => place[f]?.[i]?.[0][1] < -10; // he is not in this part of the scene
+    away = (i, f) => place[f]?.[i]?.[0][1] < -10 && !(actors[i].flat && place[f][i][2]); // he is not in this part of the scene (the lower edge of a pane far off lies as deep)
   const todo = sizes
     .flatMap((row, f) => (!wanted || wanted.has(f) ? row.map((n, i) => [i, f, n]) : []))
     .filter(([i, f]) => !away(i, f) && !fs.existsSync(`${dir}/${i}_${f}.png`));

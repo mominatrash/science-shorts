@@ -93,7 +93,7 @@ export function heap(kinds, list) {
 
 /**
  * The flow itself. o.top(x, z): its height, below o.off where there is none; o.inside(x, z): metres behind its front;
- * o.near: [x, z, radius] where the camera comes close (small blocks there); o.box: [x0, x1, z0, z1]; o.free(x, z): true where nothing may lie
+ * o.near: [x, z, radius] where the camera comes close (small blocks there); o.box: [x0, x1, z0, z1]; o.rubble: [x, z, radius] where its front is seen from some way off; o.free(x, z): true where nothing may lie
  */
 export function flow(add, mat, o) {
   const q = rnd(o.seed ?? 9),
@@ -169,5 +169,10 @@ export function flow(add, mat, o) {
   layer(blocks(3, 7, 15), 2.6, 1.15, (x, z, d, k) => close(x, z) && k > 0.35);
   layer(fine, 0.42, 0.24, (x, z, d) => close(x, z) && d < 2.4 && q() < 0.8); // rubble along its foot: the melt never shows a smooth lip
   layer(rough, 1.9, 1.2, (x, z) => !close(x, z) && Math.hypot(x - cx, z - cz) < cr + 45);
+  if (o.rubble) {
+    const by = (x, z, d) => !close(x, z) && d < 16 && Math.hypot(x - o.rubble[0], z - o.rubble[1]) < o.rubble[2];
+    layer(rough, 0.95, 0.62, by);
+    layer(blocks(1, 7, 19), 0.6, 0.34, (x, z, d) => by(x, z, d) && d < 9 && q() < 0.8);
+  }
   layer(rough, 3.6, 2.3, (x, z) => Math.hypot(x - cx, z - cz) >= cr + 45);
 }

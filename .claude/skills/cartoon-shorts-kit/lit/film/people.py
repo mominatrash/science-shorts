@@ -312,7 +312,7 @@ def people_around(frame, cam, folder, cast, lights, sun, reach, lamps, portrait=
     out = []
     for i in range(len(cast['actors'])):
         actor = now(cast, frame, i)
-        if actor['p'][1] < -10:
+        if actor['p'][1] < -10 and not (actor.get('flat') and actor.get('front')):  # a pane far off reaches as deep, and is there
             continue
         image = cv2.imread(f'{folder}cast/{i}_{frame}.png', cv2.IMREAD_UNCHANGED)
         d = np.linalg.norm(at - (np.array(actor['p']) + [0, 1.9 * actor['k'], 0]), axis=1)
