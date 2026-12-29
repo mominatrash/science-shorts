@@ -1,5 +1,6 @@
 /** Walking, sitting down, getting up: ready movements for act(). All work on a copy of the pose and are pure functions of time. */
 import type { P2, Pose } from './draw';
+import { facing } from './feet';
 
 export type V3 = [number, number, number];
 const cl = (x: number) => Math.min(1, Math.max(0, x));
@@ -27,6 +28,7 @@ export const blend = (a: Pose, b: Pose, k: number): Pose => {
     n = (x: number | undefined, y: number | undefined, d: number) => mix(x ?? d, y ?? d, k),
     bent = (x?: [number, number, number], y?: [number, number, number]) =>
       x || y ? ([mix((x ?? y)![0], (y ?? x)![0], k), mix((x ?? y)![1], (y ?? x)![1], k), mix(x?.[2] ?? 0, y?.[2] ?? 0, k)] as [number, number, number]) : undefined,
+    way = (x?: number, y?: number) => (x === undefined && y === undefined ? undefined : mix(x ?? facing(a.yaw), y ?? facing(b.yaw), k)), // feet follow the body
     A = h(a),
     B = h(b);
   return {
@@ -45,8 +47,8 @@ export const blend = (a: Pose, b: Pose, k: number): Pose => {
     kneeL: n(a.kneeL, b.kneeL, -1),
     toeR: n(a.toeR, b.toeR, 0),
     toeL: n(a.toeL, b.toeL, 0),
-    turnR: n(a.turnR, b.turnR, 0.3),
-    turnL: n(a.turnL, b.turnL, 0.3),
+    turnR: way(a.turnR, b.turnR),
+    turnL: way(a.turnL, b.turnL),
     head: { dx: mix(A.dx, B.dx, k), dy: mix(A.dy, B.dy, k), tilt: mix(A.tilt, B.tilt, k) },
     yaw: mix(a.yaw ?? 0, b.yaw ?? 0, k),
     sits: mix(a.sits ?? 0, b.sits ?? 0, k),
@@ -214,9 +216,9 @@ export function stride(P: Pose, s: Stride, k = 0.5, { gait = 'walk' as keyof typ
   const pitch = deep ? 0.2 + 0.8 * sd : 1; // from the front a boot does not tip sideways
   P.toeR = mix(P.toeR ?? 0, R[2] * pitch, on);
   P.toeL = mix(P.toeL ?? 0, L[2] * pitch, on);
-  const turn = go * (toward < 0 ? Math.max(0.6, sd) : Math.max(0.25, Math.min(0.97, 1.15 * sd))); // feet point where he goes
-  P.turnR = mix(P.turnR ?? 0.3, turn, on);
-  P.turnL = mix(P.turnL ?? 0.3, turn, on);
+  const turn = go * (toward < 0 ? Math.max(0.6, sd) : Math.min(0.97, 1.15 * sd)); // feet point where he goes: at the viewer when he comes towards him
+  P.turnR = mix(P.turnR ?? facing(P.yaw), turn, on);
+  P.turnL = mix(P.turnL ?? facing(P.yaw), turn, on);
   P.yaw = mix(P.yaw ?? 0, go * ramp(sd, 0.15, 0.75), on); // he looks where he goes: only crabs walk sideways
   const knee = -go * (0.14 + 0.86 * sd);
   P.kneeR = mix(P.kneeR ?? -1, knee, on);
@@ -274,8 +276,6 @@ export const seated = (P: Pose, seat: number, aside = 0.06, swing = 0): Pose => 
   footL: [P.hip[0] + 0.17 + aside, swing * 0.6],
   kneeR: 0.7,
   kneeL: -0.7,
-  turnR: -0.5,
-  turnL: 0.5,
 });
 /** Sitting on the floor, seen from the side: the body rests on it, both knees are drawn up, the feet stand on `side` (1 right, -1 left) */
 export const onfloor = (P: Pose, side = 1, reach = 0.95): Pose => ({

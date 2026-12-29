@@ -3,7 +3,7 @@
  *   drawToon(c, who, pose, face, held)
  * A pose is given with y up and the ground at 0; a figure is about 3.3 units tall and its head 1 unit wide. Inside the parts y points down.
  */
-import { Boots, ankle, boot, foot } from './feet';
+import { Boots, ankle, boot, facing, foot } from './feet';
 import { drawHead, Look } from './head';
 
 export type C2 = CanvasRenderingContext2D;
@@ -49,7 +49,7 @@ export type Pose = {
   toeR?: number;
   toeL?: number; // knees: sign of the bend; toes: > 0 pressed down, the heel is up
   turnR?: number;
-  turnL?: number; // where a foot points: 1 right, -1 left, 0 at the viewer; standing, both point the same way, at the viewer
+  turnL?: number; // where a foot points: 1 right, -1 left, 0 at the viewer; left out: where the body points (`yaw`), both alike
   /** who sits: his legs come before the body; `sits` = 0..1, `thigh` and `shin` = their lengths as seen (a thigh that points at the viewer is short) */
   sits?: number;
   thigh?: number;
@@ -345,9 +345,9 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
     if (w.skirt || w.robe) return;
     const hl = rot(0.15 * thin + (p.hips ?? 0), -0.06 - 0.09 * (p.sits ?? 0)),
       hr = rot(-0.15 * thin + (p.hips ?? 0), -0.06 - 0.09 * (p.sits ?? 0));
-    const left = () => leg(hl, p.footL, p.kneeL ?? -1, p.turnL ?? 0.3, p.toeL ?? 0);
+    const left = () => leg(hl, p.footL, p.kneeL ?? -1, p.turnL ?? facing(yaw), p.toeL ?? 0);
     if (yaw >= -0.3) left();
-    leg(hr, p.footR, p.kneeR ?? -1, p.turnR ?? 0.3, p.toeR ?? 0);
+    leg(hr, p.footR, p.kneeR ?? -1, p.turnR ?? facing(yaw), p.toeR ?? 0);
     if (yaw < -0.3) left();
   };
   if ((p.sits ?? 0) < 0.5) legs();
