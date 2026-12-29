@@ -1,0 +1,51 @@
+# Joins the pictures of several render runs and brings the film back to the branch, in pieces under 95 MB.
+# studio/volcano/render/join.txt starts it; its lines:
+#   film film.json         which list of takes (beside this file)
+#   runs 123 456           where their pictures are; a later run wins
+#   quality 14             crf of the film; small ones to look at: 27
+name: volcano join
+on:
+  push:
+    branches: [claude/funny-wright-wioeoc]
+    paths: [studio/volcano/render/join.txt]
+permissions:
+  contents: write
+  actions: read
+env:
+  D: studio/volcano/render
+  LIT: .claude/skills/cartoon-shorts-kit/lit
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .claude/skills/cartoon-shorts-kit/lit
+            studio/volcano
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          pip install -q opencv-python-headless numpy imageio-ffmpeg==0.8.2
+          sudo ln -sf "$(python -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
+          get() { awk -v k=$1 '$1==k{$1="";print}' $D/join.txt; }
+          mkdir -p /tmp/all
+          for r in $(get runs); do
+            gh run download $r -p 'frames-*' -D /tmp/get
+            for a in /tmp/get/*/; do cp -r "$a". /tmp/all/; done
+            rm -rf /tmp/get
+          done
+          first=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['takes'][0]['scene'])" $D/$(get film))
+          mkdir -p /tmp/all/$first/pub && curl -sfL -o /tmp/all/$first/pub/Cairo.ttf 'https://raw.githubusercontent.com/google/fonts/main/ofl/cairo/Cairo%5Bslnt,wght%5D.ttf'
+          CRF=$(get quality) python $LIT/farm/join.py $D/$(get film) /tmp/all /tmp/film
+          ls -la /tmp/film
+          mkdir -p $D/film && rm -f $D/film/*
+          split -b 90m -d /tmp/film/picture.mp4 $D/film/picture.mp4.
+          cp /tmp/film/sheet*.jpg $D/film/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git add -f --sparse $D/film
+          git commit -qm "volcano pictures [skip ci]"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin claude/funny-wright-wioeoc && git push -q origin HEAD:claude/funny-wright-wioeoc && exit 0; sleep $((i*4)); done; exit 1

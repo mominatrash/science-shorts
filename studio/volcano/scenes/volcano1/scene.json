@@ -1,5 +1,6 @@
 {
-  "sun": { "azimuth": -62, "elevation": 38, "strength": 0.5, "colour": [0.62, 0.86, 1.3], "size": 0.7, "round": 0.62, "shade": 0.35 },
+  "props": "volcano",
+ "sun": { "azimuth": -62, "elevation": 38, "strength": 0.5, "colour": [0.62, 0.86, 1.3], "size": 0.7, "round": 0.62, "shade": 0.35 },
   "sky": "night",
   "skylight": 1.5,
   "exposure": 1.0,

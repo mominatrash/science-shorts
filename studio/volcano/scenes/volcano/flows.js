@@ -5,8 +5,8 @@ import { n2, ss } from '../../engine/kit.js';
  *  lane: a way that was levelled over it, [x, y, z] ..., wide: half its width; near: [x, z, radius] small blocks there */
 export const FLOWS = {
   creep: { edge: [[-150, 118], [-70, 96], [-30, 80], [-8, 72], [2, 70.5], [9, 73], [18, 98], [40, 132], [80, 150], [120, 175]], tall: 9.5, run: 8, near: [77, 0, 15] },
-  wall: { edge: [[-150, 110], [-70, 90], [-30, 76], [-8, 70.5], [2, 70], [9, 71.5], [18, 90], [40, 118], [80, 140], [120, 170]], tall: 18.5, run: 9.5, near: [77, 0, 15] },
-  road: { edge: [[-150, 110], [-70, 90], [-30, 76], [-8, 71], [2, 70], [9, 71], [18, 84], [40, 112], [80, 136], [120, 170]], tall: 11, run: 8, near: [84, 0, 17], lane: [[66, 0.1, 1.2], [70, 1.0, 1.1], [76, 4.4, 0.6], [82, 7.4, 0], [88, 8.4, -0.4], [104, 9.0, -1.5]], wide: 2.7 },
+  wall: { edge: [[-150, 110], [-70, 90], [-30, 76], [-8, 70.5], [2, 70], [9, 71.5], [18, 90], [40, 118], [80, 140], [120, 170]], tall: 25, run: 6.6, near: [77, 0, 15] },
+  road: { edge: [[-150, 110], [-70, 90], [-30, 76], [-8, 71], [2, 70], [9, 71], [18, 84], [40, 112], [80, 136], [120, 170]], tall: 11, run: 8, near: [84, 0, 17], lane: [[66, 0.1, 1.2], [70, 1.0, 1.1], [76, 4.4, 0.6], [82, 7.4, 0], [88, 8.4, -0.4], [104, 9.0, -1.0]], wide: 3.5 },
   end: { edge: [[-150, 104], [-70, 84], [-30, 74], [-8, 70.5], [2, 70], [9, 71], [18, 80], [40, 92], [60, 97], [85, 112], [120, 150]], tall: 13, run: 9, near: [100, 50, 22] },
 };
 const along = (list, v, i, j) => {
@@ -38,3 +38,9 @@ export const top = (name, x, z) => {
 };
 /** nothing may lie on the lane */
 export const free = (name, x, z) => lane(FLOWS[name], x, z)[0] > 0.5;
+/** radius of the blocks that roll by themselves */
+export const ROLLS = [0.62, 0.36, 0.8, 0.46, 0.3, 0.55, 0.24, 0.7, 0.4, 0.28, 0.5, 0.33];
+/** the ground of the yard before the lava: black ash with wheel tracks */
+export const yard = (x, z) => 0.03 + 0.03 * n2(x * 0.9, z * 0.9) + 0.012 * n2(x * 4, z * 4) - 0.035 * ss(0.3, 0.12, Math.abs(Math.abs(z - 1.1) - 0.95)) - 0.5 * ss(6.6, 8.4, z);
+/** where a foot rests there: the highest point under both */
+export const stand = (x, z) => Math.max(...[-0.22, 0, 0.22].flatMap((a) => [-0.12, 0, 0.12].map((b) => yard(x + a, z + b))));

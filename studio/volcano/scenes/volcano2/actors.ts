@@ -2,6 +2,7 @@
 import type { Pose } from '../../people/draw';
 import type { Actor } from '../../people/effects';
 import { BOY, FIREMAN, FRIEND, GRANDPA, MOTHER, SLEEPER, WALKER } from '../volcano/cast';
+import { rises } from '../volcano/town.js';
 import { cloud, crumbs, curtain, rift } from '../volcano/effects';
 import { bubble, mug } from '../volcano/props';
 
@@ -23,4 +24,7 @@ export const CAST: Actor[] = [
   { w: crumbs, p: [0, 0, -7.5], s: 3.4, glow: 1.6, ...on },
   { w: bubble, p: BED, ...on },
   { w: rift, p: [0, 0, -14], s: 7, glow: 1.1, flat: true, ...on },
+  // two more rows of jets, before and behind the first
+  { w: curtain, p: [-9, rises(-9, -63.5) - 0.2, -63.5], s: 30, glow: 2.4, ...on },
+  { w: curtain, p: [17, 9.3, -79], s: 46, glow: 2.2, ...on },
 ];

@@ -81,7 +81,7 @@ export function act(i: number, t: number): Now {
     air = lungs(t),
     late = lungs(t - 0.07);
   if (i === 1) return { ...n, at: [-0.26, 3.76 + 0.03 * late, 4.1], big: 0.1 + 0.9 * (1 - air) ** 1.4, zzz: t + 3, faint: ramp(t, 1.3, 1.6) };
-  if (i === 10 || i === 11) return { ...n, s: 1.7 * (t - FIRE), t: t - FIRE, air: 0.6 }; // it stands up fast
+  if (i === 10 || i === 11 || i > 12) return { ...n, s: 1.7 * (t - FIRE), t: t - FIRE, air: 0.6, row: Math.max(1, i - 11) }; // it stands up fast
   if (i === 12) {
     // the crack: on a card just behind them
     const eye = eyeAt(t);

@@ -159,7 +159,7 @@ export function act(i: number, t: number): Now {
   }
   if (i === 13 && eye[1] > 7) return { ...n, at: [0, -40, 0] };
   if (i === 13) return { ...n, at: [eye[0], -0.6, -12.1], front: [0, 1], s: t + BURNS, eye, view: [0, -1], unit: 0.5 * a.s!, lines: DOWN, near: eye[2] + 11.7, far: 1e3 };
-  if (i >= 10) return { ...n, s: t + BURNS, t: t + BURNS };
+  if (i >= 10) return { ...n, s: t + BURNS, t: t + BURNS, row: Math.max(1, i - 13) };
   if (i === 0) {
     const { land, q, up, turn } = comes(0, t, n, eye, [0, 0]);
     P = n.pose;

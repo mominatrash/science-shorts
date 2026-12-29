@@ -64,6 +64,7 @@ class Film:
         points = (eye + d * dist[..., None]).astype(np.float32)
         keys = self.conf.get('expose')  # like an eye getting used to a dark room: [[frame, stops], ...] on top of the scene's exposure
         self.ev = self.conf['exposure'] + (float(np.interp(f, *zip(*keys))) if keys else 0)
+        self.flow = lacquer > 0.03 if self.conf.get('lava') else None  # what of the picture is lava
         home = self.home(points, f)
         light, unseen = self.world.light(cam, fov, home, dist, cover, normal=unit(normal))
         light = self.later(self.seams(light, points, dist, cover, fov), points, dist, cover, fov)
@@ -98,6 +99,7 @@ class Film:
         x = (x * (1 - k) + k * to_linear(np.array(haze['colour']))) * np.where(cover > 0.3, 1, 0)[..., None]
         above = self.gulls(self.world.sky(d) * 2**self.ev, t, cam)
         x = x * cover[..., None] + above * (1 - cover)[..., None]
+        self.flow = lacquer > 0.03 if self.conf.get('lava') else None  # below() asked for the mirrored picture
         blur = Shutter(self.cams, f, self.shutter, cam, eye + d * np.where(cover > 0.3, dist, 1e3)[..., None], np.where(cover > 0.3, dist, 1e3), self.drift(f)) if self.shutter else None
         if blur:
             x = blur.world(x)
@@ -129,7 +131,7 @@ class Film:
             q = np.clip((1.05 - far) / 0.3, 0, 1)
             dead[lava] = np.maximum(dead[lava], q * q * (3 - 2 * q))
         # wet black at first, then the pale grey of cold rock
-        grey = np.array([0.20, 0.20, 0.205], np.float32) * (0.75 + 0.5 * np.minimum(colour.mean(-1, keepdims=True) * 9, 1))
+        grey = np.array([0.135, 0.133, 0.137], np.float32) * (0.75 + 0.5 * np.minimum(colour.mean(-1, keepdims=True) * 9, 1))
         x = x + light * (grey - 0.6 * colour) * (0.62 * dead * lava)[..., None]
         k = heat * (1 - dead) * (0.94 + 0.06 * np.sin(t * 3.1 + points[..., 0] * 0.7 + points[..., 2] * 0.9))
         shine = c.get('glow', 1) * (np.clip(k * 1.6, 0, 1)[..., None] ** 1.6 * np.array([1.9, 0.27, 0.022]) + np.clip((k - 0.42) / 0.58, 0, 1)[..., None] ** 1.5 * np.array([3.4, 2.1, 0.32])) / 2**self.ev
@@ -198,12 +200,17 @@ class Film:
         if not hasattr(self, 'boxes'):
             self.boxes = self.read('rides.json') or {}
         out = points
-        for name, (lo, hi) in self.boxes.items():
+        for name, (lo, hi) in sorted(self.boxes.items(), key=lambda b: b[0] != 'lava'):
             now, then = pose(rides[f][name]), to(name)
             if np.allclose(now, then):
                 continue
             q = (points - now[:3, 3]) @ now[:3, :3]
             on = ((q > np.array(lo) - 0.03) & (q < np.array(hi) + 0.03)).all(-1)
+            if name == 'lava':  # a creeping flow lies in a box as large as the shore: only the lava in it moves
+                flow = getattr(self, 'flow', None)
+                if flow is None or flow.shape != on.shape:
+                    continue
+                on &= flow
             if on.any():
                 out = out.copy() if out is points else out
                 out[on] = (q[on] @ then[:3, :3].T + then[:3, 3]).astype(np.float32)
@@ -301,6 +308,7 @@ class Film:
         cam, colour, normal, cover, lava, dist = read_raster(self.folder, f'{f}m', self.w, self.h)
         d, eye = rays(cam, self.w, self.h), eye_of(cam)
         points, n = (eye + d * dist[..., None]).astype(np.float32), unit(normal)
+        self.flow = lava > 0.03 if self.conf.get('lava') else None
         home = self.home(points, f)
         light, _ = self.world.light(cam, self.cams[f]['fov'], home, dist, cover)
         light = self.seams(light, points, dist, cover, self.cams[f]['fov'])

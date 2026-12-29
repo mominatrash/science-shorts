@@ -3,17 +3,19 @@ import * as THREE from 'three';
 import { Builder, M, lin, n2, rnd, rope, ss } from '../../engine/kit.js';
 import { blocks, crust, flow, heap } from '../../parts/lava.js';
 import { terrain } from '../../parts/winter.js';
-import { boat } from './boat.js';
-import { FLOWS, free, inside, top } from './flows.js';
+import { FLOWS, free, inside, ROLLS, top, yard } from './flows.js';
 import { CREAM, NAVY, ORANGE, sign } from './mark.js';
 import { LEVEL } from './places.js';
 import { deliver, house, paintOver } from './town.js';
+import { props } from '../../parts/props.js';
+import { boxed, worn } from '../../parts/worn.js';
 
 const PI = Math.PI,
   V = THREE.Vector3,
   paint = (c, r = 0.5, more = {}) => M({ color: new THREE.Color(c), roughness: r, ...more });
 /** o.lava: which flow; o.rolls: so many blocks that roll by themselves (rides roll0, roll1, …); o.creeps: the flow itself is a ride, 'lava' */
-export function lava(s, add, m, o) {
+export async function lava(s, add, m, o) {
+  const P = await props('props');
   const name = o.lava,
     f = FLOWS[name],
     mat = crust(m.rough),
@@ -37,17 +39,44 @@ export function lava(s, add, m, o) {
     const r = 0.08 + 0.42 * q() ** 2.5;
     lie.push([i, [x, 0.03 + r * 0.42, z], [q() * 6, q() * 6, q() * 6], r, q(), 0.35 * (r > 0.25 ? 1 : 0)]);
   }
+  for (const [x, y, z, size, heat] of o.stones ?? []) lie.push([2, [x, y, z], [0.4, x, 0.2], size, 0.4, heat, heat]); // glowing blocks that somebody cools
   into(heap(kinds, lie), mat);
+  if (f.lane) {
+    // the road over it: rubble pushed aside, small stones, the marks of the tracks
+    const road = [],
+      B = new Builder(),
+      dark = paint('#191517', 0.95);
+    const z0 = (x) => {
+      let k = 0;
+      while (k < f.lane.length - 2 && x > f.lane[k + 1][0]) k++;
+      const [a, b] = [f.lane[k], f.lane[k + 1]];
+      return a[2] + ((b[2] - a[2]) * (x - a[0])) / (b[0] - a[0]);
+    };
+    for (let i = 0; i < 900; i++) {
+      const x = 69 + 34 * q(),
+        e = q() < 0.5 ? -1 : 1,
+        u = q(),
+        off = i < 420 ? 2.75 + 1.1 * u : 3.2 * u,
+        z = z0(x) + e * off,
+        r = i < 420 ? 0.1 + 0.3 * q() ** 2 : 0.02 + 0.075 * q() ** 3;
+      if (i < 420 && e > 0 && x > 90.5 && x < 96) continue; // two men stand there
+      road.push([i, [x, top(name, x, z) + r * 0.3, z], [q() * 6, q() * 6, q() * 6], r, q(), i < 420 ? 0.5 * q() : 0]);
+    }
+    into(heap(kinds, road), mat);
+    for (let x = 69; x < 103; x += 0.19) for (const e of [-1, 1]) {
+      const z = z0(x) + e * 0.86 + 0.05;
+      B.box(0.07, 0.03, 0.46, dark, x, top(name, x, z) - 0.002, z + 0.012 * (q() - 0.5), 0.01, [0, 0.04 * (q() - 0.5), Math.atan2(top(name, x + 0.5, z) - top(name, x - 0.5, z), 1)]);
+    }
+    deliver(s, B);
+  }
   for (let i = 0; i < (o.rolls ?? 0); i++) {
     const g = new THREE.Group();
-    g.add(new THREE.Mesh(heap(kinds, [[i, [0, 0, 0], [0, 0, 0], 1, 0.3 + 0.4 * q(), 1.1, 0.5]]), mat));
-    g.scale.setScalar(1);
+    g.add(new THREE.Mesh(heap(kinds, [[i, [0, 0, 0], [0, 0, 0], ROLLS[i % ROLLS.length], 0.3 + 0.4 * q(), 1.1, 0.42]]), mat));
     g.userData.ride = 'roll' + i;
     g.position.set(0, -20, 0);
     s.add(g);
   }
   // the yard before it: black ash with wheel tracks, thin snow at its rim
-  const yard = (x, z) => 0.03 + 0.03 * n2(x * 0.9, z * 0.9) + 0.012 * n2(x * 4, z * 4) - 0.035 * (ss(0.3, 0.12, Math.abs(Math.abs(z - 1.1) - 0.95)) + 0) - 0.5 * ss(6.6, 8.4, z);
   add(
     paintOver(terrain([49, 78], [-3.2, 8.4], 0.09, yard), (x, z) => {
       const snow = ss(0.28, 0.52, n2(x * 0.32 + 11, z * 0.4) + 0.4 * n2(x * 1.7, z * 1.7) - 0.6 * ss(3, 0.8, Math.abs(z - 1.1)) - 0.8 * ss(63, 68, x)),
@@ -59,16 +88,16 @@ export function lava(s, add, m, o) {
   const B = new Builder(),
     stone = paint('#4a474a', 0.95, { normalMap: m.rough });
   for (let i = 0; i < 90; i++) B.put(blocks_[i % 4], stone, [49 + i * 0.33, -0.35 + 0.15 * q(), 8.3 + 0.7 * q()], [q() * 6, q() * 6, q() * 6], 0.35 + 0.3 * q());
-  extras(s, B, m, o, q);
+  extras(s, B, m, o, q, P);
   deliver(s, B);
 }
-const blocks_ = blocks(1, 4, 3);
-const yellow = '#f0ac22';
+const blocks_ = blocks(1, 4, 3),
+  FISH = 1.75, // a herring is made a cod
+  PUMP = { sign: [0, 0.62, 0.42] };
 
-function extras(s, B, m, o, q) {
-  const wood = paint('#a98456', 0.9),
-    board = paint('#8a6a48', 0.9),
-    fish = paint('#a89a72', 0.8),
+function extras(s, B, m, o, q, P) {
+  const wood = worn('#a98456', { chips: 0.15, dirt: 0.45, seed: 12, rough: 0.8, under: '#4a3424' }),
+    board = worn('#8a6a48', { chips: 0.2, dirt: 0.6, seed: 13, rough: 0.85, under: '#3c2a1c' }),
     red = paint('#b8342a', 0.4),
     black = paint('#1d1c20', 0.7);
   /** cod drying on a rack, along x */
@@ -81,12 +110,8 @@ function extras(s, B, m, o, q) {
         for (const e of [-1, 1]) {
           const z = z0 + e * (1.32 - h * 0.52);
           b.cyl(0.035, 2.2, wood, x + 1.05, h, z, [0, 0, PI / 2], 8);
-          for (let k = 0; k < 7; k++) {
-            const X = x + 0.17 + k * 0.29,
-              a = 0.15 * (q() - 0.5);
-            b.put(new THREE.SphereGeometry(1, 12, 8).scale(0.085, 0.24, 0.045), fish, [X, h - 0.27, z], [0, 0, a]);
-            b.put(new THREE.ConeGeometry(0.09, 0.13, 4).scale(1, 1, 0.3), fish, [X, h - 0.52, z], [0, 0, a]);
-          }
+          // whole fish, two and two over the pole, dried to leather
+          for (let k = 0; k < 7; k++) P.put(b, 'herring', [x + 0.17 + k * 0.29, h - 0.29 - 0.02 * q(), z + 0.03 * (k % 2 ? 1 : -1)], [PI / 2 + 0.08 * (q() - 0.5), 0, 0.2 * (q() - 0.5)], FISH * (0.88 + 0.24 * q()), { tint: ['#e8cf9c', '#d9b987', '#f0dcb0'][k % 3] });
         }
     }
   };
@@ -107,7 +132,7 @@ function extras(s, B, m, o, q) {
         g = new THREE.Group();
       for (const e of [-1, 1]) for (const h of [0.07, 0.19]) (b.box(0.78, 0.09, 0.02, wood, 0, h, e * 0.24, 0.004), b.box(0.02, 0.09, 0.46, wood, e * 0.38, h, 0, 0.004));
       b.box(0.76, 0.018, 0.46, wood, 0, 0.015, 0, 0);
-      for (let k = 0; k < 9; k++) b.put(new THREE.SphereGeometry(1, 12, 8).scale(0.19, 0.05, 0.075), paint('#9fb4c4', 0.25, { clearcoat: 1 }), [0.36 * (q() - 0.5), 0.12 + 0.012 * k, 0.24 * (q() - 0.5)], [0, 3 * q(), 0.2 * (q() - 0.5)]);
+      for (let k = 0; k < 9; k++) P.put(b, 'herring', [0.2 * (q() - 0.5), 0.05 + 0.016 * k, 0.24 * (q() - 0.5)], [0, PI / 2 + PI * (k % 2) + 0.4 * (q() - 0.5), PI / 2 + 0.25 * (q() - 0.5)], FISH * 0.95);
       g.userData.ride = 'crate' + i;
       deliver(g, b);
       g.position.set(x, y, z);
@@ -115,47 +140,112 @@ function extras(s, B, m, o, q) {
     }
   if (o.hoses) {
     // a small fire pump, and hoses that run from it to the men
-    B.at([57.6, 0.05, 4.6], [0, 0.3, 0], 1, () => {
-      B.box(1.7, 0.75, 0.95, red, 0, 0.75, 0, 0.06);
-      B.box(1.2, 0.3, 0.7, black, 0, 1.24, 0, 0.05);
-      B.put(new THREE.PlaneGeometry(1.0, 0.42), sign(1.0, 0.42, { show: 'logo' }), [0, 0.78, 0.49]);
-      for (const x of [-0.62, 0.62]) for (const e of [-1, 1]) B.cyl(0.32, 0.14, black, x, 0.32, e * 0.52, [PI / 2, 0, 0], 22);
-      for (const x of [-0.4, 0.1, 0.6]) B.cyl(0.1, 0.22, m.steel, x, 0.85, -0.56, [PI / 2, 0, 0], 16);
-      B.cyl(0.05, 0.7, m.steel, 0.4, 1.7, 0.1, [0, 0, 0], 12);
+    B.at([57.5, 0.04, 4.4], [0, 0.3, 0], 1, () => {
+      P.put(B, 'old_military_compressor', [0, 0, 0], [0, 0, 0], 1.25);
+      B.put(new THREE.PlaneGeometry(0.62, 0.26), sign(0.62, 0.26, { show: 'logo' }), PUMP.sign, [0, 0, 0]);
+      // where the hoses leave it: a block of brass with its valves
+      const brass = worn('#b98a32', { chips: 0.1, dirt: 0.3, seed: 15, rough: 0.28, metal: 0.9, under: '#4b3a1a' });
+      B.box(0.9, 0.16, 0.16, brass, 0.75, 0.16, 0.5, 0.04);
+      for (const x of [0.5, 0.95]) (B.cyl(0.06, 0.2, brass, x, 0.16, 0.62, [PI / 2, 0, 0], 18), B.cyl(0.016, 0.16, brass, x, 0.3, 0.5, [0, 0, 0], 8), B.put(new THREE.TorusGeometry(0.06, 0.014, 8, 20), red, [x, 0.38, 0.5], [PI / 2, 0, 0]));
     });
-    for (const list of o.hoses) B.put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(list.map((p) => new V(...p))), 60, 0.055, 10), paint('#c9bfa4', 0.85));
+    P.put(B, 'portable_generator', [55.9, 0.04, 5.0], [0, 0.6, 0], 1.1);
+    P.put(B, 'metal_jerrycan', [55.2, 0.04, 4.4], [0, 1.1, 0], 1);
+    P.put(B, 'metal_jerrycan_green', [55.25, 0.04, 3.9], [0, 0.4, 0], 1);
+    P.put(B, 'metal_toolbox', [56.4, 0.04, 5.7], [0, 0.3, 0], 1);
+    P.put(B, 'Barrel_02', [54.4, 0.04, 4.6], [0, 1, 0], 1);
+    P.put(B, 'barrel_03', [53.7, 0.04, 4.2], [0, 2, 0], 1);
+    // a brass nozzle at the end of each, pointing where it sprays
+    for (const [i, list] of o.hoses.entries()) {
+      const a = new V(...list.at(-1)),
+        v = new V(...(o.aims?.[i] ?? [1, 0.4, 0])).normalize(),
+        turn = new THREE.Quaternion().setFromUnitVectors(new V(0, 1, 0), v).normalize();
+      B.put(new THREE.CylinderGeometry(0.035, 0.062, 0.5, 18).applyQuaternion(turn), worn('#c9973a', { chips: 0.1, dirt: 0.2, seed: 16, rough: 0.24, metal: 0.95, under: '#4b3a1a' }), a.clone().addScaledVector(v, 0.2).toArray());
+      B.put(new THREE.CylinderGeometry(0.052, 0.052, 0.06, 18).applyQuaternion(turn), red, a.clone().addScaledVector(v, 0.44).toArray());
+    }
+    for (const list of o.hoses) B.put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(list.map((p) => new V(...p))), 60, 0.043, 10), worn('#b9ab8a', { chips: 0, dirt: 0.7, seed: 17, rough: 0.88 }));
+  }
+  if (o.gauge) {
+    // how far it still is: a dashed line on the water and a board that says it. o.gauge: [from, to, words]; both rise out of the sea (ride 'gauge')
+    const [a, c, words] = o.gauge,
+      b = new Builder(),
+      g = new THREE.Group(),
+      d = [c[0] - a[0], c[1] - a[1]],
+      l = Math.hypot(...d),
+      turn = -Math.atan2(d[1], d[0]),
+      pale = paint('#fff6e2', 0.5),
+      n = Math.round(l / 2.6);
+    for (let i = 0; i < n; i++) b.box(1.5, 0.3, 0.75, i % 2 ? pale : paint(ORANGE, 0.45), a[0] + (d[0] * (i + 0.5)) / n, 0.18, a[1] + (d[1] * (i + 0.5)) / n, 0.12, [0, turn, 0]);
+    for (const p of [a, c]) b.box(0.7, 0.42, 5.4, pale, p[0], 0.24, p[1], 0.16, [0, turn, 0]);
+    const w = 13,
+      h = 5.4,
+      mid = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 - 1.2];
+    b.box(w + 0.7, h + 0.7, 0.5, paint(ORANGE, 0.45), mid[0], h / 2 + 1.3, mid[1] - 0.3, 0.3, [-0.42, 0, 0]);
+    b.put(new THREE.PlaneGeometry(w, h), sign(w, h, { show: words, rim: false }), [mid[0], h / 2 + 1.42, mid[1] - 0.02], [-0.42, 0, 0]);
+    g.userData.ride = 'gauge';
+    deliver(g, b);
+    g.position.set(0, -30, 0);
+    s.add(g);
+  }
+  if (o.bucket) {
+    // a zinc bucket with sea water; its middle is where the hand holds the bail
+    const b = new Builder(),
+      g = new THREE.Group(),
+      zinc = worn('#aeb6bf', { chips: 0.12, dirt: 0.35, seed: 18, rough: 0.34, metal: 0.85, under: '#6b4a34' }).clone();
+    zinc.side = THREE.DoubleSide;
+    b.put(new THREE.CylinderGeometry(0.17, 0.125, 0.3, 32, 1, true), zinc, [0, -0.36, 0]);
+    b.cyl(0.125, 0.012, zinc, 0, -0.505, 0, [0, 0, 0], 28);
+    b.put(new THREE.TorusGeometry(0.17, 0.011, 8, 36).rotateX(PI / 2), zinc, [0, -0.21, 0]);
+    b.put(new THREE.TorusGeometry(0.152, 0.007, 8, 36).rotateX(PI / 2), zinc, [0, -0.36, 0]);
+    b.put(new THREE.TorusGeometry(0.17, 0.008, 8, 24, PI).scale(1, 1.2, 1), black, [0, -0.21, 0]);
+    b.put(new THREE.PlaneGeometry(0.2, 0.09), sign(0.2, 0.09, { show: 'logo' }), [0, -0.36, 0.158], [-0.14, 0, 0]);
+    b.put(new THREE.CircleGeometry(0.155, 28).rotateX(-PI / 2), M({ color: lin(0.03, 0.1, 0.14), roughness: 0.05 }), [0, -0.245, 0]);
+    g.userData.ride = 'bucket';
+    deliver(g, b);
+    g.position.set(0, -20, 0);
+    s.add(g);
   }
   if (o.ship) {
     // the ship with the great pump: a fishing boat's larger sister, a cannon for water at her bow
-    const g = boat(s, m, { ride: undefined, at: [0, 0, 0, 0, 0, 0], hull: NAVY, name: true, seed: 6 }),
+    const g = new THREE.Group(),
       b = new Builder();
-    b.box(1.5, 1.0, 1.7, red, 0, 1.55, 2.1, 0.1);
-    b.cyl(0.52, 0.5, m.steel, 0, 2.05, 2.1, [0, 0, 0], 28, 0.42);
-    b.cyl(0.13, 1.3, m.steel, 0, 2.6, 2.1, [0, 0, 0], 18);
-    for (const e of [-1, 1]) (b.put(new THREE.PlaneGeometry(1.1, 0.46), sign(1.1, 0.46, { show: 'logo' }), [e * 0.77, 1.55, 2.1], [0, (e * PI) / 2, 0]), b.cyl(0.1, 1.5, m.steel, e * 0.5, 1.2, 3.2, [PI / 2, 0, 0], 14));
-    b.put(new THREE.TorusGeometry(0.24, 0.035, 10, 28), black, [0.34, 2.15, 1.35], [0.3, 0, 0]);
+    P.put(b, 'tug', [0, SHIP.y, 0], [0, 0, 0], SHIP.s, { tint: { TugBoatT2Hull: '#ffffff' } });
+    for (const e of [-1, 1]) {
+      // her name along the wheelhouse, the page's sign beside it
+      b.put(new THREE.PlaneGeometry(1.7, 0.72), sign(1.7, 0.72, { show: 'logo' }), [e * SHIP.side[0], SHIP.side[1] - 1.75, SHIP.side[2]], [0, (e * PI) / 2, 0]);
+    }
     deliver(g, b);
-    g.scale.setScalar(o.ship.size);
+    s.add(g);
     g.position.set(...o.ship.at);
     g.rotation.set(0, o.ship.turn, 0);
     // the cannon turns with the jet
     B.at(o.ship.gun, [0, 0, 0], 1, () => {
       const v = new V(...o.ship.aim).normalize();
-      B.put(new THREE.CylinderGeometry(0.09, 0.17, 1.7, 18).translate(0, 0.45, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V(0, 1, 0), v)), paint(ORANGE, 0.35), [0, 0, 0]);
+      B.put(new THREE.CylinderGeometry(0.09, 0.17, 1.7, 18).translate(0, 0.45, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V(0, 1, 0), v)), worn(ORANGE, { chips: 0.3, dirt: 0.2, seed: 21, rough: 0.3, clear: 0.4 }), [0, 0, 0]);
       B.ball(0.24, m.steel, 0, 0, 0);
+      B.cyl(0.16, 1.5, m.steel, 0, -0.78, 0, [0, 0, 0], 20, 0.13);
+      B.cyl(0.42, 0.1, m.steel, 0, -1.45, 0, [0, 0, 0], 24);
+      for (let i = 0; i < 8; i++) B.cyl(0.03, 0.05, m.dark, 0.34 * Math.cos(i * 0.785), -1.38, 0.34 * Math.sin(i * 0.785), [0, 0, 0], 6);
+      B.put(new THREE.TorusGeometry(0.26, 0.024, 8, 28), red, [0.2, -0.3, 0.2], [0, 0.8, 0]);
+      for (const e of [-1, 1]) B.box(0.05, 0.5, 0.12, m.steel, e * 0.26, -0.1, 0, 0.02);
     });
   }
-  if (o.dozer) dozer(s, m);
+  if (o.dozer) dozer(s, m, P);
   if (o.pipes) {
     const y = (x, z) => top(o.lava, x, z),
-      pipe = paint('#8b929b', 0.32, { metalness: 0.7 });
+      PIPE = { sub: /pipe02/ },
+      /** a pipe with its flanges from a to b, `wide` times as thick as it is long-scaled */
+      laid = (b, a, d, o = PIPE) => {
+        const L = P.shape('modular_industrial_pipes_01', o).size.y,
+          e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new V(0, 1, 0), d.clone().normalize()));
+        P.put(b, 'modular_industrial_pipes_01', a.toArray(), [e.x, e.y, e.z], [1.75, d.length() / L, 1.75], o);
+      };
     for (const [z0, from, to, gap] of o.pipes) {
       for (let x = from; x < to; x += 2.6) {
         if (gap && Math.abs(x - gap) < 0.1) continue;
         const [a, b] = [new V(x, y(x, z0) + 0.42, z0), new V(x + 2.6, y(x + 2.6, z0) + 0.42, z0)],
           d = b.clone().sub(a);
-        B.put(new THREE.CylinderGeometry(0.15, 0.15, d.length() - 0.02, 22).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V(0, 1, 0), d.clone().normalize())), pipe, a.clone().add(b).multiplyScalar(0.5).toArray());
-        B.put(new THREE.CylinderGeometry(0.23, 0.23, 0.12, 22).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V(0, 1, 0), d.normalize())), pipe, a.toArray());
+        laid(B, a, d);
+        if (Math.round((x - from) / 2.6) % 4 === 2) P.put(B, 'modular_industrial_pipes_01', [a.x, a.y + 0.16, a.z], [0, 0.4, 0], 1.3, { sub: /pipe08/ }); // a valve with its wheel
         // wooden trestles
         for (const e of [-1, 1]) B.box(0.09, 0.75, 0.09, board, x + 0.4, a.y - 0.25, z0 + e * 0.2, 0.01, [e * 0.35, 0, 0]);
         B.box(0.1, 0.09, 0.62, board, x + 0.4, a.y - 0.2, z0, 0.01);
@@ -164,8 +254,7 @@ function extras(s, B, m, o, q) {
     for (const [i, p] of [[0], [1]].entries()) {
       const b = new Builder(),
         g = new THREE.Group();
-      b.cyl(0.15, 2.5, i ? paint('#aab1ba', 0.25, { metalness: 0.7 }) : pipe, 0, 0, 0, [0, 0, PI / 2], 22);
-      for (const e of [-1, 1]) b.cyl(0.23, 0.1, pipe, e * 1.2, 0, 0, [0, 0, PI / 2], 22);
+      laid(b, new V(-1.27, 0, 0), new V(2.54, 0, 0), i ? { ...PIPE, tint: '#ffffff' } : PIPE);
       g.userData.ride = i ? 'fresh' : 'burst';
       deliver(g, b);
       g.position.set(0, -20, 0);
@@ -173,35 +262,25 @@ function extras(s, B, m, o, q) {
     }
   }
 }
-/** a yellow bulldozer, its nose along +x, built round the middle of its tracks on the ground */
-function dozer(s, m) {
+/** the tug with the pumps: how large, how deep she lies, where her signs hang */
+const SHIP = { s: 0.66, y: -3.0, side: [2.18, 2.36 + 3.0, 3.0] };
+/** the bulldozer, its nose along +x, built round the middle of its tracks on the ground: yellow paint that has worked, a blade worn bright */
+function dozer(s, m, P) {
   const b = new Builder(),
     g = new THREE.Group(),
-    y = paint(yellow, 0.35),
-    dark = paint('#222127', 0.6),
-    steel = paint('#8a8f97', 0.35, { metalness: 0.6 });
-  for (const e of [-1, 1]) {
-    // tracks
-    const t = new THREE.Shape();
-    t.absarc(-1.1, 0.42, 0.42, PI / 2, (3 * PI) / 2);
-    t.absarc(1.1, 0.42, 0.42, -PI / 2, PI / 2);
-    b.put(new THREE.ExtrudeGeometry(t, { depth: 0.46, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2 }).translate(0, 0, -0.23), dark, [0, 0, e * 0.86]);
-    for (let i = 0; i < 12; i++) for (const h of [0.0, 0.86]) b.box(0.05, 0.06, 0.5, steel, -1.05 + i * 0.19, h, e * 0.86, 0.01);
-    for (const x of [-1.1, 1.1]) b.cyl(0.29, 0.08, y, x, 0.42, e * 1.13, [PI / 2, 0, 0], 24);
-    for (const x of [-0.5, 0, 0.5]) b.cyl(0.15, 0.08, steel, x, 0.27, e * 1.13, [PI / 2, 0, 0], 18);
-    b.box(2.5, 0.12, 0.16, y, 0.9, 0.62, e * 1.24, 0.03);
-  }
-  b.box(1.75, 0.85, 1.05, y, 0.55, 1.25, 0, 0.09); // the engine under its hood
-  for (let i = 0; i < 6; i++) b.box(0.04, 0.55, 0.85, dark, 1.44, 1.25, -0.0, 0.01);
-  for (const e of [-1, 1]) (b.put(new THREE.PlaneGeometry(1.05, 0.44), sign(1.05, 0.44, { show: 'logo' }), [0.55, 1.3, e * 0.54], [0, e > 0 ? 0 : PI, 0]), b.ball(0.11, M({ color: lin(1, 0.95, 0.8), emissive: lin(1, 0.86, 0.6), emissiveIntensity: 3 }), 1.45, 1.55, e * 0.36, [0.5, 1, 1]));
-  b.cyl(0.07, 0.9, dark, 0.85, 2.05, 0.25, [0, 0, 0], 14);
-  b.box(1.0, 0.5, 1.35, y, -0.85, 1.05, 0, 0.06); // the seat and its floor
-  b.box(0.2, 0.75, 0.85, dark, -1.25, 1.6, 0, 0.06);
-  b.box(0.6, 0.16, 0.8, dark, -0.95, 1.36, 0, 0.05);
-  for (const e of [-1, 1]) b.cyl(0.03, 0.75, steel, -0.35, 1.6, e * 0.2, [0, 0, 0.25], 8);
-  // the blade
-  b.put(new THREE.CylinderGeometry(1.0, 1.0, 3.1, 24, 1, true, -0.62, 1.15).rotateX(PI / 2), y, [1.25, 0.72, 0]);
-  b.box(0.1, 0.16, 3.14, steel, 2.12, 0.14, 0, 0.02);
+    k = 1.0,
+    lamp = M({ color: lin(1, 0.95, 0.8), emissive: lin(1, 0.86, 0.6), emissiveIntensity: 5 }),
+    looks = {
+      yellow: worn('#eda41c', { chips: 0.62, dirt: 0.5, seed: 4, rough: 0.34, clear: 0.35 }),
+      black: worn('#2a2a2e', { chips: 0.3, dirt: 0.75, seed: 7, rough: 0.6 }),
+      grey: worn('#8b8f95', { chips: 0.5, dirt: 0.55, seed: 9, rough: 0.34, metal: 0.85 }),
+      orange: M({ color: lin(1, 0.33, 0.04), emissive: lin(1, 0.3, 0.03), emissiveIntensity: 1.2, roughness: 0.15, clearcoat: 1 }),
+      white: lamp,
+    };
+  const L = P.shape('bulldozer', { not: /steering/ }); // it is steered with levers
+  for (const [geo, , mat] of L) b.put(boxed(geo, 1.5), looks[mat] ?? looks.black, [0, 0, 0], [0, PI / 2, 0], k);
+  // the page's sign on both sides of the hood
+  for (const e of [-1, 1]) b.put(new THREE.PlaneGeometry(1.0, 0.42), sign(1.0, 0.42, { show: 'logo' }), [0.4, 1.78, e > 0 ? 0.655 : -0.555], [0, e > 0 ? 0 : PI, 0]);
   g.userData.ride = 'dozer';
   deliver(g, b);
   s.add(g);

@@ -131,6 +131,16 @@ export function dress(work, scene) {
     old = fs.existsSync(conf) ? JSON.parse(fs.readFileSync(conf, 'utf8')) : {},
     c = JSON.parse(now);
   fs.writeFileSync(conf, now);
+  // ready-made objects: "props": "volcano" in scene.json takes them from scenes/volcano/objects (packed by textures/props.mjs)
+  if (c.props) {
+    const [from, to] = [path.join(KIT, 'scenes', c.props, 'objects'), path.join(work, 'pub/props')],
+      list = path.join(from, 'props.json');
+    if (!fs.existsSync(list)) throw new Error(`${conf}: no packed objects in ${from}`);
+    if (!fs.existsSync(path.join(to, 'props.json')) || !fs.readFileSync(list).equals(fs.readFileSync(path.join(to, 'props.json')))) {
+      fs.rmSync(to, { recursive: true, force: true });
+      fs.cpSync(from, to, { recursive: true });
+    }
+  }
   const signs = path.join(dir, 'signs.json');
   if (fs.existsSync(signs)) run(PYTHON, [path.join(KIT, 'textures/letters.py'), work, signs]);
   const same = JSON.stringify([old.sun, old.exposure, old.skylight, old.sky]) === JSON.stringify([c.sun, c.exposure, c.skylight, c.sky]);

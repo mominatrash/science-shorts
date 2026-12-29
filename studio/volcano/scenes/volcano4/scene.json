@@ -1,0 +1,123 @@
+{
+ "props": "volcano",
+ "sun": {
+  "azimuth": -40,
+  "elevation": 27,
+  "strength": 6.0
+ },
+ "exposure": 0.62,
+ "skylight": 1.0,
+ "portrait": {
+  "level": 0.55,
+  "key": [
+   1.5,
+   1.2,
+   0.86
+  ],
+  "fill": [
+   1.35,
+   0.5,
+   0.2
+  ],
+  "from": [
+   -0.75,
+   0.5,
+   0.75
+  ],
+  "against": [
+   0.95,
+   0.1,
+   0.35
+  ]
+ },
+ "haze": {
+  "from": 60,
+  "depth": 1100,
+  "colour": [
+   0.9,
+   0.8,
+   0.7
+  ]
+ },
+ "still": {
+  "w": 2160,
+  "h": 3840,
+  "samples": 8,
+  "textures": 2048,
+  "fine": 1,
+  "at": 1.0,
+  "camera": {
+   "eye": [
+    58,
+    1.4,
+    3
+   ],
+   "look": [
+    70,
+    3,
+    0
+   ],
+   "fov": 70,
+   "roll": 0
+  }
+ },
+ "film": {
+  "w": 1080,
+  "h": 1920,
+  "fps": 30,
+  "seconds": 6.0,
+  "shutter": 0.3
+ },
+ "light": {
+  "w": 864,
+  "h": 1536,
+  "samples": 5,
+  "textures": 1280,
+  "points": true,
+  "plates": 16,
+  "steady": false
+ },
+ "lava": {
+  "glow": 1.0,
+  "cool": []
+ },
+ "set": {
+  "place": "harbour",
+  "level": -1.25,
+  "sea": true,
+  "swell": 1.2,
+  "deep": [
+   0.003,
+   0.017,
+   0.028
+  ],
+  "lava": "creep",
+  "keys": [],
+  "racks": true,
+  "crates": true,
+  "rolls": 12,
+  "creeps": true
+ },
+ "shadows": {
+  "half": 30,
+  "centre": [
+   60,
+   2,
+   2
+  ]
+ },
+ "ground": [
+  [
+   50,
+   64
+  ],
+  [
+   -2,
+   6
+  ]
+ ],
+ "water": -1.25,
+ "planar": 1,
+ "puddles": [],
+ "probes": []
+}

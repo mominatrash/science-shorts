@@ -10,118 +10,180 @@ const soft = (a: number, b: number, x: number) => {
   return q * q * (3 - 2 * q);
 };
 const wob = (x: number) => Math.sin(x * 1.7) * 0.5 + Math.sin(x * 4.1 + 1) * 0.3 + Math.sin(x * 9.7 + 2) * 0.2;
-/** the line of the crack: x and height in the card, u = 0..1 */
-export const crackAt = (u: number): [number, number] => [-1.72 + 3.44 * u, 0.02 * wob(u * 9)];
-/** how high the fire stands at u and t (seconds since the hill opened), in figure units */
-const tall = (u: number, t: number) => {
-  const comes = soft(0.4 + 0.3 * Math.abs(u - 0.46), 1.25 + 0.4 * Math.abs(u - 0.46), t),
-    shape = 0.5 + 0.5 * Math.exp(-(((u - 0.47) / 0.2) ** 2)) + 0.16 * wob(u * 21),
-    beat = 1 + 0.2 * Math.sin(t * 3.1 + u * 19) + 0.13 * Math.sin(t * 7.3 + u * 47);
-  return 1.3 * comes * shape * beat;
+/** a slow noise 0..1 along x */
+const vn = (x: number, id = 0) => {
+  const i = Math.floor(x),
+    f = x - i;
+  return h1(i + id * 57.3) + (h1(i + 1 + id * 57.3) - h1(i + id * 57.3)) * f * f * (3 - 2 * f);
+};
+const bell = (k: number) => Math.sqrt(-2 * Math.log(1 - 0.998 * h1(k))) * Math.cos(6.2832 * h1(k + 0.37)); // mostly near 0, seldom beyond 2
+/**
+ * One fountain of the fissure: where it stands, how high it can get, how thick it is, how it leans, when it starts, how fast it breathes.
+ * No two are alike, and between them there are gaps: a real curtain of fire is a row of single jets, high in the middle, low at the ends.
+ */
+type Jet = { x: number; h: number; w: number; lean: number; from: number; beat: number; id: number };
+const jet = (x: number, h: number, w: number, lean: number, from: number, beat: number, id: number): Jet => ({ x, h, w, lean, from, beat, id });
+const ROWS: Record<number, Jet[]> = {
+  1: [
+    jet(-1.36, 0.2, 0.016, -0.1, 1.5, 0.9, 1), jet(-1.13, 0.46, 0.022, 0.06, 1.2, 0.7, 2), jet(-0.94, 0.24, 0.02, -0.08, 1.05, 1.3, 3), jet(-0.67, 0.98, 0.034, -0.05, 0.8, 0.6, 4),
+    jet(-0.5, 0.5, 0.026, 0.1, 0.65, 1.1, 5), jet(-0.2, 1.72, 0.046, -0.035, 0.45, 0.5, 6), jet(0.03, 2.35, 0.055, 0.03, 0.35, 0.42, 7), jet(0.17, 1.1, 0.036, 0.11, 0.5, 0.8, 8),
+    jet(0.45, 0.6, 0.026, -0.09, 0.7, 1.0, 9), jet(0.71, 1.24, 0.036, 0.05, 0.85, 0.56, 10), jet(0.98, 0.36, 0.022, 0.12, 1.15, 1.2, 11), jet(1.3, 0.26, 0.017, 0.03, 1.4, 0.85, 12),
+  ],
+  // two shorter rows, nearer and farther: they stand before and behind the first one, so the fissure has depth
+  2: [jet(-0.8, 0.3, 0.02, -0.12, 1.3, 1.0, 21), jet(-0.45, 0.78, 0.034, 0.05, 1.0, 0.7, 22), jet(-0.08, 1.35, 0.046, -0.04, 0.7, 0.5, 23), jet(0.22, 0.5, 0.028, 0.12, 0.9, 1.1, 24), jet(0.66, 0.85, 0.032, 0.04, 1.2, 0.65, 25), jet(0.95, 0.22, 0.02, -0.06, 1.5, 1.2, 26)],
+  3: [jet(-0.9, 0.62, 0.03, 0.07, 1.1, 0.75, 31), jet(-0.36, 0.34, 0.024, -0.1, 1.3, 1.2, 32), jet(0.12, 1.15, 0.042, 0.04, 0.8, 0.55, 33), jet(0.6, 0.42, 0.024, 0.1, 1.2, 0.95, 34)],
+};
+/** how high a jet stands t seconds after the hill opened: it comes up, surges, sinks back, never twice the same */
+const tall = (j: Jet, t: number) => {
+  const slow = vn(t * j.beat, j.id),
+    fast = vn(t * j.beat * 4.3 + 9, j.id + 3),
+    shot = Math.max(0, vn(t * 1.1, j.id + 7) - 0.72) * 1.6; // now and then one shoots up
+  return j.h * soft(j.from, j.from + 0.9, t) * (0.42 + 0.52 * slow + 0.16 * fast + shot);
 };
 /** hot rock by its heat 0..1 */
 const heat = (k: number, a: number) => {
   const c = k > 0.75 ? [255, 236 + 14 * (k - 0.75) * 4, 150 + 60 * (k - 0.75) * 4] : k > 0.45 ? [255, 132 + 104 * ((k - 0.45) / 0.3), 24 + 126 * ((k - 0.45) / 0.3) ** 2] : [130 + 125 * (k / 0.45), 18 + 114 * (k / 0.45) ** 1.5, 6 + 18 * (k / 0.45)];
   return `rgba(${c.map((v) => v | 0).join(',')},${a})`;
 };
-const VENTS = 38,
-  EACH = 430;
-/** fountains of lava out of a crack; now.s = seconds since it opened (below 0: nothing yet) */
+/** a soft round light of one heat, painted once */
+const lights: Record<number, HTMLCanvasElement> = {};
+const light = (k: number) => {
+  const n = Math.max(0, Math.min(12, Math.round(k * 12)));
+  if (!lights[n]) {
+    const e = (lights[n] = document.createElement('canvas')),
+      q = e.getContext('2d')!;
+    e.width = e.height = 96;
+    const g = q.createRadialGradient(48, 48, 0, 48, 48, 48);
+    for (const [at, al] of [[0, 1], [0.2, 0.72], [0.45, 0.3], [0.72, 0.08], [1, 0]]) g.addColorStop(at, heat((n / 12) * (1 - 0.3 * at), al));
+    q.fillStyle = g;
+    q.fillRect(0, 0, 96, 96);
+  }
+  return lights[n];
+};
+/** fountains of lava out of a crack; now.s = seconds since it opened (below 0: nothing yet), now.row: which row of jets (ROWS) */
 export const curtain: Who = {
   look: { seed: 1 },
   body: () => {},
   plain: true,
-  thing: (c: C2, { s = -1, air = 1 }: any) => {
+  thing: (c: C2, { s = -1, air = 1, row = 1 }: any) => {
     if (s <= 0) return;
-    const open = soft(0, 0.55, s);
+    const jets = ROWS[row],
+      G = 0.62, // gravity in figure units (one unit is some 21 m), so the fall looks as large as it is
+      ground = (x: number) => 0.035 * wob(x * 2.3 + row) + 0.014 * wob(x * 8 + row * 3), // the crack climbs and dips with the hill
+      blob = (x: number, y: number, rx: number, ry: number, k: number, a: number, turn = 0) => {
+        c.save();
+        c.globalAlpha = Math.min(1, a);
+        c.translate(x, y);
+        if (turn) c.rotate(turn);
+        c.drawImage(light(k), -rx, -ry, 2 * rx, 2 * ry);
+        c.restore();
+      };
     c.save();
     c.globalCompositeOperation = 'lighter';
     c.lineCap = 'round';
-    // the glow in the air round it
-    for (let i = 0; i < 9; i++) {
-      const u = (i + 0.5) / 9,
-        h = tall(u, s),
-        [x] = crackAt(u);
-      if (h < 0.05) continue;
-      const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
-      g.addColorStop(0, 'rgba(255,110,24,.17)');
-      g.addColorStop(0.5, 'rgba(230,64,10,.06)');
-      g.addColorStop(1, 'rgba(160,30,4,0)');
-      c.save();
-      c.globalAlpha = air; // seen from near by, the whole picture lies in this glow: 0.15 there, or the night turns red
-      c.translate(x, -h * 0.45);
-      c.scale(Math.min(0.5, 1.79 - Math.abs(x)), 0.35 + h * 0.9); // it ends before the card does, or a straight edge shows
-      c.fillStyle = g;
-      c.fillRect(-1, -1, 2, 2);
-      c.restore();
+    // the glow in the air round each of them
+    for (const j of jets) {
+      const h = tall(j, s);
+      if (h > 0.05) blob(j.x + 0.1 * h * j.lean, -h * 0.5, Math.min(1.78 - Math.abs(j.x), 0.22 + 0.3 * h), 0.2 + h * 0.85, 0.42, 0.2 * air); // it ends before the card does
     }
-    // the crack itself, running from the middle to both sides
-    for (let pass = 0; pass < 3; pass++) {
-      c.beginPath();
-      for (let i = 0; i <= 160; i++) {
-        const u = 0.46 + (i / 160 - 0.5) * open * (i < 80 ? 0.92 : 1.08),
-          [x, y] = crackAt(u);
-        i ? c.lineTo(x, -y) : c.moveTo(x, -y);
-      }
-      c.lineWidth = [0.07, 0.03, 0.013][pass];
-      c.strokeStyle = [heat(0.35, 0.35), heat(0.62, 0.8), heat(1, 1)][pass];
-      c.stroke();
+    // the crack: melt that shows in some places and hides in others, thin at both ends
+    const open = soft(0, 0.7, s),
+      [l, r] = [jets[0].x - 0.12, jets[jets.length - 1].x + 0.14];
+    for (let i = 0; i < 230; i++) {
+      const u = (i + h1(i + row)) / 230,
+        x = l + (r - l) * u,
+        mid = Math.abs(u - 0.5) * 2;
+      if (mid > open) continue;
+      const near = jets.reduce((m, j) => Math.max(m, Math.exp(-(((x - j.x) / (0.05 + 0.6 * j.w)) ** 2)) * Math.min(1, tall(j, s) * 2.5)), 0),
+        some = Math.max(near, 0.75 * soft(0.45, 0.8, vn(u * 26, row * 5))) * (1 - soft(0.8, 1, mid)),
+        z = 0.75 + 0.25 * Math.sin(s * 5 + i * 2.1);
+      if (some < 0.04) continue;
+      blob(x, -ground(x) - 0.004, 0.02 + 0.045 * some, 0.012 + 0.03 * some * z, 0.55 + 0.45 * some, 0.75 * some);
+      // it spits: low splashes all along
+      if (i % 2) blob(x, -ground(x) - 0.03 * z, 0.012 + 0.02 * some, (0.02 + 0.12 * h1(i * 3)) * some * z, 0.7, 0.4 * some);
     }
-    // jets: every clot flies its own parabola, bright as it leaves, red as it falls. Clots leave in bursts, so a jet has knots and gaps
-    const G = 0.62; // gravity in figure units (one unit is some 21 m), so the fall looks as large as it is
-    for (let v = 0; v < VENTS; v++) {
-      const u0 = (v + 0.2 + 0.6 * h1(v * 3.1)) / VENTS,
-        slant = (h1(v * 5.3) - 0.5) * 0.12,
-        big = 0.62 + 0.5 * h1(v * 7.7);
-      if (Math.abs(u0 - 0.46) > 0.54 * open) continue;
-      for (let i = 0; i < EACH; i++) {
-        const id = v * 1000 + i,
-          rate = 0.28 + 0.14 * h1(id + 0.3),
-          phase = (Math.floor(h1(id + 0.7) * 14) + 0.45 * h1(id + 0.71)) / 14,
+    for (const j of jets) {
+      if (s < j.from) continue;
+      const y0 = ground(j.x),
+        // the body of a jet: hot matter so dense that it runs together; it leaves in gushes, spreads and tears apart
+        puffs = Math.round(150 + 260 * j.h);
+      for (let i = 0; i < puffs; i++) {
+        const id = j.id * 5000 + i,
+          rate = 0.5 + 0.25 * h1(id + 0.3),
+          phase = h1(id + 0.7),
           n = Math.floor(s * rate + phase),
           born = (n - phase) / rate,
-          far = h1(id + 2.6), // 0: in the middle of the jet, 1: at its edge
-          h = tall(u0, Math.max(0, born)) * big * (1 - 0.72 * far) * (0.62 + 0.38 * h1(id + n * 7.7)) * 1.25;
-        if (h < 0.015 || born < 0.3) continue;
+          h = tall(j, Math.max(0, born)) * (0.3 + 0.7 * h1(id + n * 7.7) ** 0.8) * (0.8 + 0.2 * Math.sin(born * 9 + j.id)); // it leaves in gushes
+        if (h < 0.02 || born < j.from) continue;
         const vy = Math.sqrt(2 * G * h),
+          a = s - born,
+          k = (a * G) / vy; // 0 at the crack, 1 at the top
+        if (k > 1.7) continue;
+        const g = bell(id + n * 3.1),
+          x = j.x + g * j.w * (0.3 + 1.15 * k * k + 0.5 * k) + (j.lean + 0.03) * vy * a,
+          y = y0 + vy * a - (G / 2) * a * a,
+          size = (0.009 + 0.024 * h1(id + 2.2) ** 2) * (0.7 + 1.1 * k) * (0.6 + 0.4 * Math.sqrt(j.h)),
+          v = vy - G * a;
+        blob(x, -y, size, size * (1.3 + 5 * Math.abs(v)), 0.9 - 0.4 * k - 0.12 * Math.abs(g) - 0.12 * h1(id + 6), (0.06 + 0.16 * h1(id + 8) ** 2) * (1 - soft(0.5, 1.7, k)), Math.atan2((j.lean + 0.03) * vy, Math.abs(v) + 0.05));
+      }
+      // the clots: each flies its own parabola, white as it leaves, red as it falls, dark when it is small; the big ones glow on the ground
+      const each = Math.round(420 + 1150 * j.h);
+      for (let i = 0; i < each; i++) {
+        const id = j.id * 9000 + i + 0.11,
+          rate = 0.26 + 0.12 * h1(id + 0.3),
+          phase = h1(id + 0.7),
+          n = Math.floor(s * rate + phase),
+          born = (n - phase) / rate;
+        if (born < j.from) continue;
+        const g = bell(id + n * 1.7),
+          far = Math.min(1, Math.abs(g) / 2.2), // 0: in the middle of the jet, 1: at its edge
+          h = tall(j, born) * (1 - 0.6 * far) * (0.35 + 0.8 * h1(id + n * 7.7) ** 0.7);
+        if (h < 0.012) continue;
+        const size = h1(id + 4.4) ** 4,
+          vy = Math.sqrt(2 * G * h),
           life = (2 * vy) / G,
-          a = s - born;
-        if (a > life) continue;
-        const [x0, y0] = crackAt(u0 + ((h1(id + 1.9) - 0.5) * (0.35 + 0.95 * far)) / VENTS),
-          vx = slant * vy + (h1(id + n * 3.3 + 5) - 0.5) * (0.05 + 0.2 * far) + 0.012 * a,
-          at = (q: number): [number, number] => [x0 + vx * q, -y0 - (vy * q - (G / 2) * q * q)],
-          cool = Math.max(0.05, 1.02 - 0.7 * (a / life) - 0.22 * far - 0.15 * h1(id + 9)),
-          w = (0.0035 + 0.0115 * h1(id + 4.4) ** 3) * (1.2 - 0.6 * (a / life)),
-          long = 0.055 + 0.05 * h1(id + 6.1),
+          a = s - born,
+          lies = a - life;
+        if (lies > 0.3 + 1.6 * size) continue;
+        const x0 = j.x + g * j.w * 0.55,
+          vx = j.lean * vy + g * (0.03 + 0.075 * Math.sqrt(h)) + (h1(id + n * 3.3 + 5) - 0.5) * 0.05,
+          drift = 0.02 + 0.035 * (1 - size), // the wind takes the small ones along
+          at = (q: number): [number, number] => [x0 + vx * q + drift * q * q, -y0 - (vy * q - (G / 2) * q * q)],
+          cool = Math.max(0.04, 1.05 - a * (0.62 - 0.36 * size) * (0.8 + 0.5 * h1(id + 9)) - 0.16 * far),
+          w = 0.0028 + 0.0125 * size + 0.0016 * h1(id + 5);
+        if (Math.abs(at(Math.min(a, life))[0]) > 1.72) continue;
+        if (lies > 0) {
+          const [x] = at(life);
+          c.fillStyle = heat(Math.max(0.05, cool * 0.8), 0.8 * (1 - lies / (0.3 + 1.6 * size)));
+          c.beginPath();
+          c.ellipse(x, -ground(x) + 0.05 * (h1(id + 8) - 0.3), w * 1.2, w * 0.55, 0, 0, 7);
+          c.fill();
+          continue;
+        }
+        const long = 0.03 + 0.035 * h1(id + 6.1),
           [px, py] = at(Math.max(0, a - long)),
           [qx, qy] = at(a);
-        c.strokeStyle = heat(cool * 0.6, 0.16);
-        c.lineWidth = w * 3;
+        if (size > 0.25) blob(qx, qy, w * 4, w * 4, cool * 0.7, 0.35);
+        c.strokeStyle = heat(cool, 0.35 + 0.6 * Math.min(1, cool * 1.4));
+        c.lineWidth = w * (size > 0.3 ? 0.8 + 0.4 * Math.sin(a * 17 + i) : 1); // the large ones tumble
         c.beginPath();
         c.moveTo(px, py);
         c.lineTo(qx, qy);
         c.stroke();
-        c.strokeStyle = heat(cool, 0.85);
-        c.lineWidth = w;
-        c.stroke();
       }
     }
-    // the white-hot foot of the fountains
-    for (let v = 0; v < VENTS * 2; v++) {
-      const u = (v + 0.5) / VENTS / 2,
-        h = Math.min(0.24 * Math.max(0, s - 0.35), tall(u, s) * (0.3 + 0.1 * Math.sin(s * 9 + v * 2.4))); // not higher than the first clots have got
-      if (h < 0.03 || Math.abs(u - 0.46) > 0.54 * open) continue;
-      const [x, y] = crackAt(u),
-        g = c.createLinearGradient(0, -y, 0, -y - h);
-      g.addColorStop(0, heat(0.95, 0.6));
-      g.addColorStop(0.45, heat(0.7, 0.3));
-      g.addColorStop(1, heat(0.4, 0));
-      c.fillStyle = g;
-      c.beginPath();
-      c.moveTo(x - 0.028, -y);
-      c.quadraticCurveTo(x - 0.02, -y - h * 0.6, x + 0.012 * wob(v + s * 6), -y - h);
-      c.quadraticCurveTo(x + 0.02, -y - h * 0.6, x + 0.028, -y);
-      c.fill();
+    // fume that drifts across: here and there it veils a jet
+    c.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 26; i++) {
+      const life = 3.2 + 2 * h1(i + 3),
+        u = (s / life + h1(i * 1.9)) % 1,
+        j = jets[i % jets.length],
+        x = j.x + 0.1 + 0.5 * u + 0.14 * (h1(i) - 0.5),
+        y = 0.03 + (0.25 + 0.8 * j.h) * u ** 0.8,
+        rr = 0.05 + 0.24 * u;
+      if (s < 1.6 || Math.abs(x) + rr > 1.76 || y > 0.9 * tall(j, s) + 0.5) continue;
+      c.fillStyle = rg(c, x, -y, 0, rr, [[0, `rgba(58,24,18,${0.13 * Math.sin(Math.PI * u)})`], [0.6, `rgba(40,18,16,${0.06 * Math.sin(Math.PI * u)})`], [1, 'rgba(30,14,14,0)']]);
+      c.fillRect(x - rr, -y - rr, 2 * rr, 2 * rr);
     }
     c.restore();
   },

@@ -79,7 +79,7 @@ export function act(i: number, t: number): Now {
   if (i === 10) return { ...n, at: [-0.26, 3.77, 4.1], big: 0.75 + 1.2 * ramp(t, 0, POP), pop: t < POP ? -1 : t - POP };
   if (i === 11) return { ...n, at: [eye[0], -0.6, -12.1], front: [0, 1], s: t + BURNS, eye, view: [0, -1], unit: 0.5 * a.s!, lines: DOWN, near: eye[2] + 11.7, far: 1e3 };
   if (i === 0) return waking(n, t, eye);
-  if (i >= 7) return { ...n, s: t + BURNS, t: t + BURNS };
+  if (i >= 7) return { ...n, s: t + BURNS, t: t + BURNS, row: Math.max(1, i - 10) };
   if (w) {
     const s = along(w, t);
     n.at = [s.at[0], ground(s.at[0]), s.at[2]];

@@ -41,7 +41,7 @@ h, w = picture(0, 0).shape[:2]
 colour = '-colorspace bt709 -color_primaries bt709 -color_trc bt709'.split()
 coder = subprocess.Popen(
     ['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{w}x{h}', '-r', str(fps), '-i', '-', '-vf', filters]
-    + '-c:v libx264 -preset slow -crf 14 -profile:v high -pix_fmt yuv420p'.split()
+    + f"-c:v libx264 -preset slow -crf {os.environ.get('CRF', '14').strip()} -profile:v high -pix_fmt yuv420p".split()
     + [*colour, '-movflags', '+faststart', 'picture.mp4'],
     stdin=subprocess.PIPE,
     cwd=out,

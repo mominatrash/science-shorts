@@ -54,7 +54,8 @@ export function sign(w, h, { ink = CREAM, paper = NAVY, show = 'handle', glow = 
   x.textAlign = 'center';
   x.textBaseline = 'middle';
   if (show === 'logo') mark(x, W / 2, H / 2, W * 0.74);
-  else x.fillText(HANDLE, W / 2, H * 0.5, W - 90);
+  else if (show === 'handle') x.fillText(HANDLE, W / 2, H * 0.5, W - 90);
+  else ((x.font = '900 210px Cairo, sans-serif'), x.fillText(show, W / 2, H * 0.53, W - 60));
   const map = canvasTex(c);
   return M({ map, roughness: 0.4, ...(glow ? { emissive: lin(1, 1, 1), emissiveMap: map, emissiveIntensity: glow } : {}) });
 }

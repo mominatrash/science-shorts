@@ -6,6 +6,7 @@ import { terrain } from '../../parts/winter.js';
 import { boat } from './boat.js';
 import { isle, wake } from './isle.js';
 import { inside } from './flows.js';
+import { props } from '../../parts/props.js';
 import { lava } from './lava.js';
 import { BOATS, LEVEL, PIER, QUAY } from './places.js';
 import { barrel, deliver, drift, house, lamp, stuffs, tarred } from './town.js';
@@ -15,7 +16,7 @@ import { street } from './street.js';
 const PI = Math.PI;
 const win = (cx, y, on = 'off', w = 1.15, h = 1.25) => [cx, y, w, h, on];
 export async function harbour(s, add, o) {
-  await street(s, add, { ...o, pud: [], room: false, engine: false });
+  await street(s, add, { ...o, pud: [], room: false, engine: false, town: true });
   const m = await stuffs(),
     B = new Builder(),
     T = new Timber(7),
@@ -77,8 +78,19 @@ export async function harbour(s, add, o) {
   T.done(add);
   const built = {};
   for (const b of BOATS) if (!b.like) built[b.ride] = boat(s, m, b);
+  const O = await props('props');
   for (const b of BOATS) {
-    if (b.like) {
+    if (b.model) {
+      // boats of another build
+      const g = new THREE.Group(),
+        c = new Builder();
+      O.put(c, b.model, [0, -b.deep, 0], [0, 0, 0], b.size ?? 1, { tint: b.tint });
+      g.userData.ride = b.ride;
+      deliver(g, c);
+      g.position.set(...b.at.slice(0, 3));
+      g.rotation.set(...b.at.slice(3));
+      s.add(g);
+    } else if (b.like) {
       const g = built[b.like].clone();
       g.userData.ride = b.ride;
       g.position.set(...b.at.slice(0, 3));
@@ -86,8 +98,8 @@ export async function harbour(s, add, o) {
       if (b.size) g.scale.setScalar(b.size);
       s.add(g);
     }
-    if (!b.size) wake(s, 'wake_' + b.ride);
+    if (!b.size || b.model === 'fishboat') wake(s, 'wake_' + b.ride);
   }
-  if (o.lava) lava(s, add, m, o);
-  isle(s, add, m, [[-19, -26], [-20, -41], [19.5, -24], [20, -39], [-31, -36], [32, -33], [-13, -58], [14, -57], [-13.6, 7.4], [11.6, 7.6]], o.lava ? (x, z) => inside(o.lava, x, z) > -8 || (x > 47 && x < 80 && z > -9) : undefined);
+  if (o.lava) await lava(s, add, m, o);
+  await isle(s, add, m, [[-13.6, 7.4], [11.6, 7.6]], o.lava ? (x, z) => inside(o.lava, x, z) > -8 || (x > 47 && x < 80 && z > -9) : undefined);
 }

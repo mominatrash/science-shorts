@@ -103,3 +103,16 @@ export const halo: Who = {
     c.globalCompositeOperation = 'source-over';
   },
 };
+
+/** a slate held in both hands, words on it in chalk */
+export const slate = (words: string) => (c: C2) => {
+  shape(c, () => c.roundRect(-0.62, -0.42, 1.24, 0.84, 0.05), '#b98a55', 0.04);
+  shape(c, () => c.roundRect(-0.54, -0.34, 1.08, 0.68, 0.02), '#23343a', 0.02);
+  c.save();
+  c.font = '900 0.5px Cairo, sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillStyle = '#fff6e2';
+  c.fillText(words, 0, 0.03);
+  c.restore();
+};

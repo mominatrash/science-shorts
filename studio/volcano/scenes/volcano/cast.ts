@@ -197,3 +197,22 @@ export const EMMA: Who = {
   bodyW: 0.82,
   body: coat((c) => ((c.fillStyle = '#eaf2f4'), c.fillRect(-1, -2, 2, 3)), '#3f8c84', '#66b5aa', '#1f5650'),
 };
+
+/** Thorbjörn Sigurgeirsson, who had the idea: a physicist in a parka, his tie still on */
+export const THOR: Who = {
+  firm: true,
+  look: { seed: 4.7, tilt: 0.03, cap: 'crop', hair: { col: '#6b4a34', hi: '#a07650', dark: '#3b2719' }, glasses: '#e8c36a' },
+  bodyW: 0.86,
+  bodyH: 1.18,
+  body: coat(
+    (c) => {
+      c.fillStyle = '#f7f3ea';
+      c.fillRect(-1, -2, 2, 3);
+      shape(c, () => (c.moveTo(-0.05, -1.06), c.lineTo(0.07, -1.06), c.lineTo(0.11, -0.45), c.lineTo(0.02, -0.3), c.lineTo(-0.07, -0.45)), '#c9423a', 0.024);
+      for (const y of [-0.9, -0.74, -0.58]) line(c, [[-0.05, y + 0.05], [0.09, y - 0.03]], 0.026, '#f6ebda');
+    },
+    '#2f6f62',
+    '#4f9a88',
+    '#17443b',
+  ),
+};

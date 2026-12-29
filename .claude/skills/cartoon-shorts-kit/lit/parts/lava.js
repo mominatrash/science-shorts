@@ -151,6 +151,9 @@ export function flow(add, mat, o) {
   };
   const [fine, rough] = [blocks(o.fine ?? 2, 7, 5), blocks(1, 7, 8)];
   layer(fine, 0.95, 0.56, (x, z) => close(x, z));
+  // on a steep face they lie as close as elsewhere, though it is narrow seen from above
+  const steep = (x, z) => Math.hypot(o.top(x + 0.4, z) - o.top(x - 0.4, z), o.top(x, z + 0.4) - o.top(x, z - 0.4)) / 0.8;
+  layer(fine, 0.6, 0.5, (x, z, d, k) => close(x, z) && d < 9 && steep(x, z) > 1.3 && q() < 0.75);
   layer(fine, 2.6, 1.15, (x, z, d, k) => close(x, z) && k > 0.35);
   layer(rough, 1.9, 1.2, (x, z) => !close(x, z) && Math.hypot(x - cx, z - cz) < cr + 45);
   layer(rough, 3.6, 2.3, (x, z) => Math.hypot(x - cx, z - cz) >= cr + 45);

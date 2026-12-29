@@ -29,7 +29,7 @@ export async function street(s, add, o) {
   house(B, m, { at: at(8.0, -31), w: 7, d: 9, h: 3.2, rise: 2.4, wall: '#7f9f86', roof: '#b03326', ribbed: true, front: [win(-1.7, 1.4), win(1.7, 1.4), win(0, 4.2, 'off', 1, 1.1)], left: [win(-2.6, 1.4), win(0.2, 1.4), win(2.9, 1.4, 'on')] });
   house(B, m, { at: at(8.3, -44.5), w: 7, d: 9, h: 3, rise: 2.7, wall: '#e6dfcd', roof: '#3f3f46', front: [win(-1.7, 1.4), win(1.7, 1.4)], left: [win(-2.4, 1.4, 'on'), win(1.6, 1.4)] });
   // those behind, for the line of the roofs
-  for (const [x, z, wall, roof, r, ry] of [[-19, -26, '#e4dccb', '#7a2f2a', 2.6, 0], [-20, -41, '#6f9ab0', '#4a4a52', 2.4, 1], [19.5, -24, '#d8c9a4', '#2d5f8f', 2.6, 0], [20, -39, '#dfe3e2', '#3d6b52', 2.5, 1], [-31, -36, '#c9614c', '#33475c', 2.6, 0], [32, -33, '#e9e4d6', '#b03326', 2.5, 0], [-13, -58, '#e9e4d6', '#33475c', 2.5, 1], [14, -57, '#d9a441', '#7a2f2a', 2.4, 1]])
+  if (!o.town) for (const [x, z, wall, roof, r, ry] of [[-19, -26, '#e4dccb', '#7a2f2a', 2.6, 0], [-20, -41, '#6f9ab0', '#4a4a52', 2.4, 1], [19.5, -24, '#d8c9a4', '#2d5f8f', 2.6, 0], [20, -39, '#dfe3e2', '#3d6b52', 2.5, 1], [-31, -36, '#c9614c', '#33475c', 2.6, 0], [32, -33, '#e9e4d6', '#b03326', 2.5, 0], [-13, -58, '#e9e4d6', '#33475c', 2.5, 1], [14, -57, '#d9a441', '#7a2f2a', 2.4, 1]])
     house(B, m, { at: at(x, z), ry: ry * side, w: 7, d: 8.6, h: 3, rise: r, wall, roof, front: [win(-1.7, 1.4), win(1.7, 1.4, x > 0 && !ry ? 'on' : 'off')], left: [win(-2, 1.4), win(1.8, 1.4)], right: [win(-2, 1.4), win(1.8, 1.4)] });
   // gardens
   fence(B, m, [-3.6, -13.6], [-3.6, -16], rises);
