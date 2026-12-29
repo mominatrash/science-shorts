@@ -74,6 +74,21 @@ def _round(n=40):
 ROUND = _round()  # directions all over the sphere
 
 
+def unbanded(image, rgb, alpha):
+    """A wide faint glow drawn in 256 steps shows rings on a dark sky: where nothing but such steps is to be seen, they are evened out"""
+    n = image.shape[0]
+    m = n // 4
+    seen = image[..., :3].astype(np.float32) * alpha[..., None]  # what the drawing puts on the picture, in its own steps
+    even = lambda x: cv2.resize(cv2.GaussianBlur(cv2.resize(x, (m, m), interpolation=cv2.INTER_AREA), (0, 0), 8), (n, n), interpolation=cv2.INTER_LINEAR)
+    off = np.maximum(np.abs(seen - even(seen)).max(-1), np.abs(alpha - even(alpha)) * 255)
+    k = np.clip((6 - cv2.dilate(off, np.ones((5, 5), np.uint8))) / 3, 0, 1) * (alpha < 0.6)
+    k = cv2.GaussianBlur(k, (0, 0), 2)
+    a = alpha + (even(alpha) - alpha) * k
+    light = rgb * alpha[..., None]
+    light = light + (even(light) - light) * k[..., None]
+    return (light / np.maximum(a, 1e-4)[..., None]).astype(np.float32), a.astype(np.float32)
+
+
 class Person:
     """one actor in one frame: the lit drawing and where it stands"""
 
@@ -89,7 +104,7 @@ class Person:
         self.flat = actor.get('flat')  # lies on the ground, whatever stands behind it moves with it
         self.airy = self.glow or actor.get('thing')  # drops, snow, steam, fire: they throw no shade
         if self.glow:  # fire: its own light, whatever stands round it
-            self.rgb = cv2.LUT(image[..., 2::-1], LINEAR) * self.glow
+            self.rgb, self.alpha = unbanded(image, cv2.LUT(image[..., 2::-1], LINEAR) * self.glow, self.alpha)
             self.small = None
             return
         r = relief(self.alpha)
@@ -115,6 +130,8 @@ class Person:
             lit = self.portrait(lit.astype(np.float32), r, normal, portrait, right * (-1 if actor['flip'] else 1), front)
         lit = lit * 0.97 * actor['dim']
         self.rgb = cv2.LUT(image[..., 2::-1], LINEAR) * cv2.resize(lit, (n, n), interpolation=cv2.INTER_LINEAR)
+        if actor.get('thing'):
+            self.rgb, self.alpha = unbanded(image, self.rgb, self.alpha)
         s = max(96, n // 4)
         self.small = cv2.resize(np.dstack([self.rgb * self.alpha[..., None], self.alpha]), (s, s), interpolation=cv2.INTER_AREA)
 

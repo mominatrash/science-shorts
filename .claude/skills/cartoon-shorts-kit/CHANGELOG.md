@@ -4,6 +4,7 @@
 What the volcano film taught.
 - **Rich worlds**: `references/rich_world.md`, how a town gets full near, in the middle and far away, every object like the hero, and two lists to tick before a render.
 - **Ready-made objects**: `lit/objects`, fetches free models, packs them small, shows them on a sheet; `parts/props.js` places them.
+- **Billows** for smoke, steam and ash (`people/puffs.ts`); far objects get coarser by themselves (`objects/far.mjs`, `seenFrom`).
 - **Lava** that creeps, rolls and cools (`parts/lava.js`), **worn paint** (`parts/worn.js`), daylight outdoors, the sea from above.
 - **One-shot camera**: down from the sky to the people and up again; motion blur (`film.shutter`).
 

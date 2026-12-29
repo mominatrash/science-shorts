@@ -31,6 +31,8 @@ The audio tools in `audio/` are our own and are not derived from his sound code.
 | Pillow | PyPI | MIT-CMU |
 | OpenCV, uharfbuzz, oidn (Intel Open Image Denoise) | PyPI | Apache-2.0 |
 
+Objects you fetch with `lit/objects` have their own licences: keep `CREDITS.md` beside them (Poly Haven: CC0, no credit required; CC BY: the names go into the video's description).
+
 All other textures, the sky, the houses, the ship, the characters and the sounds are made by the kit's own code.
 
 ## The Remotion part: third-party assets (not included: downloaded by `scripts/fetch_assets.mjs`)

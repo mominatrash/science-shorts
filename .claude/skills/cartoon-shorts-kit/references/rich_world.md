@@ -29,13 +29,18 @@ The measure is the reference car: it can be looked at from anywhere, close up, a
 - Whoever stands at the end of the film stands in a place too: dress that corner like the first one.
 
 ## 3. Fire, lava, steam, water
+- **Smoke, steam, ash: billows, never soft discs.** `people/puffs.ts` draws lumps of many round heads with a lit side, a shaded side and a torn edge: `puff(c, x, y, r, { kind, lit, dark, light, alpha })`. Steam in the sun keeps its form only when it is not pure white: lit about 226, dark about 120. By night the light comes from below and is red.
 - **Fire is never one shape.** It is made of many tongues, each with its own height, birth and death; the edge breaks up, pieces come loose and fly; the height changes by a third within a second, never in step; the smoke is dark, lit from below, and moves with the wind. A fire with a steady outline looks like a sticker.
 - Its light flickers on faces, clothes and walls in the same rhythm.
-- **Lava:** dark crust in blocks, glowing only in the gaps, moves by rolling: blocks fall over the front. Cooled lava turns grey-brown from the edge inwards, and stays under a little steam.
-- **Water jets** fall in an arc, break up into drops towards the end; where they hit the hot rock there is steam, and the rock turns dark there.
+- **Lava** (`parts/lava.js`): the crust between the blocks is broken into plates with bright thin cracks, open melt in few places; the rock itself is nearly black with pores and rust. A smooth orange field looks like soup. Rubble along its foot, `rubble` where the front is seen from some way off. Dark crust in blocks, glowing only in the gaps, moves by rolling: blocks fall over the front. Cooled lava turns grey-brown from the edge inwards, and stays under a little steam.
+- **Water jets** fall in an arc, break up into drops towards the end; the body is a rope with torn edges and a shaded lower side, round it hundreds of thin threads, never round white dots; where they hit the hot rock there is steam, and the rock turns dark there.
 - Foam and snow patches: many small ragged ones. Few large smooth ones look like ice floes or paper.
 
 ## 4. Traps
+- **The path tracer has a limit for pictures and triangles.** All pictures of a scene lie in one block of memory: 183 of them at 1280 pixels were too many, at 768 they fit (`light.textures`; colours are not taken from it, so nothing is lost). Keep a scene under about 4.5 million triangles; `seenFrom(KEYS)` and `objects/far.mjs` make far objects coarser by themselves.
+- Test the final light on **two single pictures of every take** (`film --frames`) before the long render: lava, steam and water look quite different there than in the draft.
+- What is drawn on a pane far off (the plume of a volcano) must be seen in the draft **and** in the final picture: count what should be in the picture.
+- Ground that ends at water needs stones or a wall at its edge, otherwise one looks under it into black.
 - A shape without texture coordinates and with a relief picture turns **black**: use `boxUV` or `boxed` first.
 - A lamp or post directly in front of the camera: leave it out in that take.
 - The ground of two parts of the world at the same height shows jagged patches: sink one of them.

@@ -16,6 +16,7 @@ Some things take days to build well and exist already: a compressor, nets, a tug
    - *cell*: its share of a picture sheet in pixels (256, 512, 1024): 1024 only for what comes close;
    - *file.glb* in `raw/glb/`, its real *length* in metres, *turn* in degrees until its front looks along +z, and a pattern of parts or materials to *leave out*.
 3. **Fetch and pack.** `node get.mjs list.txt raw`, then `node pack.mjs list.txt raw ../scenes/<name>/objects`.
+   Then `node far.mjs ../scenes/<name>/objects`: coarser versions for things that stand far off. With `seenFrom(KEYS)` (`parts/props.js`, before the scene is built) each copy is only as fine as the nearest camera needs.
 4. **Look.** `node show.mjs ../scenes/<name>/objects sheet.jpg`. Throw out what looks melted or dirty. `sheet.jpg tug:*` shows each part with its name.
 5. **Use.** In `scene.json`: `"props": "<name>"`. In the scene:
    ```js
@@ -26,5 +27,5 @@ Some things take days to build well and exist already: a compressor, nets, a tug
 
 What we learned:
 - **Scanned objects are fine from 5 m on and melt when they come close.** A hero is a clean model whose parts have names; give it new paint with `parts/worn.js`.
-- The world has no instancing: every copy costs its triangles again. Keep the whole scene under about 3 million.
+- The world has no instancing: every copy costs its triangles again. Keep the whole scene under about 4.5 million.
 - `props.json` and `props.dat` belong together: always copy both, and pack once at the end, since every new pack is a large file in your repository.

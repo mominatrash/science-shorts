@@ -104,8 +104,9 @@ export function homes(B, m, q, { day = false } = {}) {
     for (let i = 0; i < 6; i++) B.box(0.95 - i * 0.1, 0.02, 0.02, m.steel, x, y + 2.05, z - 0.5 + i * 0.2, 0);
     B.box(0.02, 0.02, 1.2, m.steel, x, y + 2.05, z, 0);
   };
-  /** snow that stays on a roof: a ragged sheet a little above the plane given by corner o and the edges u, v */
-  const patch = (o, u, v, k = 0.5) => {
+  /** snow that stays on a roof: a ragged sheet a little above the plane given by corner o, its eave u, its side v and its ridge r (shorter than u on a hipped roof) */
+  const patch = (o, u, v, k = 0.5, r = u) => {
+    const on = (a, c) => new V(...o).addScaledVector(U, a * (1 - c)).addScaledVector(W, c).addScaledVector(new V(...r), a * c);
     const [U, W] = [new V(...u), new V(...v)],
       [lu, lv] = [U.length(), W.length()],
       nn = U.clone().cross(W).normalize(),
@@ -120,12 +121,12 @@ export function homes(B, m, q, { day = false } = {}) {
             w = s * (1 + 0.2 * Math.sin(2 * t + f[0]) + 0.13 * Math.sin(3 * t + f[1]) + 0.08 * Math.sin(7 * t + f[2])),
             a = Math.min(0.99, Math.max(0.01, a0 + (w * ru * Math.cos(t)) / lu)),
             c = Math.min(0.99, Math.max(0.01, b0 + (w * rv * Math.sin(t)) / lv));
-          return new V(...o).addScaledVector(U, a).addScaledVector(W, c).addScaledVector(nn, up);
+          return on(a, c).addScaledVector(nn, up);
         }),
       [r0, r1] = [ring(1, 0.02), ring(0.8, 0.085)],
       P = [], N = [];
     const tri = (...t) => t.forEach(([p, e]) => (P.push(p.x, p.y, p.z), N.push(...nn.clone().addScaledVector(e, 0.9).normalize().toArray())));
-    const mid = new V(...o).addScaledVector(U, a0).addScaledVector(W, b0),
+    const mid = on(a0, b0),
       out = (p) => p.clone().sub(mid).normalize(),
       no = new V();
     for (let i = 0; i < n; i++) {
@@ -149,7 +150,7 @@ export function homes(B, m, q, { day = false } = {}) {
     bar([a[0], a[1] - 0.05, a[2]], [b[0], b[1] - 0.05, b[2]], 0.05, 0.17, m.trim);
     const u = b.map((v, i) => v - a[i]),
       v = (d ?? c).map((w, i) => w - a[i]);
-    if (d) for (let i = 0; i < 4; i++) if (q() < (day ? 0.3 : 0.7)) patch(a, u, v, 1);
+    if (d) for (let i = 0; i < 4; i++) if (q() < (day ? 0.3 : 0.7)) patch(a, u, v, 1, c.map((w, i) => w - d[i]));
   };
   /** a gabled roof, its ridge along z, over w x d at the height y */
   const gable = (w, d, y, rise, R, { over = 0.35, end = 0.35 } = {}) => {

@@ -78,6 +78,9 @@ Purpose: every row came from a real failure; read it when setting up a project a
 | The film shows an older acting or older clothes than the draft | drawings of an earlier run were used again | cured in 2.1: the program notices and draws again. After a change of set, light or camera still `film.mjs clean` |
 | Pictures repeat, or a cut nobody planned | pieces joined with an overlap | `film_flaws.py --cuts ...` |
 | Fixed pictures jump against the old ones | only the faulty pictures were rendered again | render the whole stretch the fix touches |
+| "The textures do not fit into memory" | too many pictures times their size | lower `light.textures` (768); see `rich_world.md`, traps |
+| Something drawn is in no picture | its place lies far below the ground and counts as "not here" | a pane must hand over `front`; look for it in the draft |
+| Black hole at the edge of the land | one looks under the ground | stones or a wall along the edge |
 | Machine waits for ever while installing ffmpeg | the system's package mirror hangs | `farm/machine.sh` takes it from PyPI |
 
 ## Process
