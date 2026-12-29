@@ -383,8 +383,8 @@ def sizes(folder, cams, w, h, cast):
     """How large each drawing gets on the screen decides how large it is drawn: a multiple of 128, 384 to 3072 pixels."""
     out = []
     for f, q in enumerate(cams):
-        eye = np.array(q['eye'])
-        forward = np.array(q['look']) - eye
+        eye = np.array(q['eye'], float)
+        forward = np.array(q['look'], float) - eye
         forward /= np.linalg.norm(forward)
         right = np.cross(forward, [0, 1, 0])
         right /= np.linalg.norm(right)

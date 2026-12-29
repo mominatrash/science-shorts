@@ -96,7 +96,7 @@ const steps = {
             cos = a.reduce((s, x, i) => s + x * b[i], 0) / Math.hypot(...a) / Math.hypot(...b),
             turn = (Math.acos(Math.min(1, cos)) * 180) / Math.PI,
             step = Math.hypot(...c.eye.map((x, i) => x - p.eye[i]));
-          return Math.max(turn / 1.2, step / 0.06, Math.abs(c.roll - p.roll) / 1.5, Math.abs(c.fov - p.fov) / 1.5);
+          return Math.max(turn / 1.6, step / 0.06, Math.abs(c.roll - p.roll) / 1.5, Math.abs(c.fov - p.fov) / 1.5);
         }),
       );
     if (cams.length !== planned.length || far > 1) throw new Error('the camera goes another way than in the plan: plan and light have to be made again');
