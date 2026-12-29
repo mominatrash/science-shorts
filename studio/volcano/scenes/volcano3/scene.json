@@ -12,7 +12,7 @@
      "camera": { "eye": [-4.9, 1.5, 28.9], "look": [-1.35, 1.35, 18], "fov": 72, "roll": 0 }
   },
   "film": { "w": 1080, "h": 1920, "fps": 30, "seconds": 5.7, "shutter": 0.3 },
-  "light": { "w": 864, "h": 1536, "samples": 8, "textures": 1280, "points": true, "plates": 16, "steady": false, "away": 2.4, "also": [2.6, 3.4] },
+  "light": { "w": 864, "h": 1536, "samples": 8, "textures": 768, "points": true, "plates": 16, "steady": false, "away": 2.4, "also": [2.6, 3.4] },
   "set": { "place": "harbour", "level": -1.25, "sea": true, "swell": 1, "deep": [0.008, 0.028, 0.05], "keys": [
     [[-3.3, 6.0, 12.6], [-3.3, 0, 12.6], 0.12, 62, [95, 58, 26]],
     [[5.1, 6.0, 12.6], [5.1, 0, 12.6], 0.12, 62, [95, 58, 26]],

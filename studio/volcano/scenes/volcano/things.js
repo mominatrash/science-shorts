@@ -58,20 +58,62 @@ export function things(B, P, m, q, { day = false, ground = () => 0 } = {}) {
       };
     grow(new V(x, y, z), new V(0.1, 1, 0).normalize(), h * 0.33, 0.04 * h * 0.45, 4);
   };
-  /** a small dark spruce with snow on its branches */
+  /** a spruce: whorls of hanging branches with ragged needles, snow lying along them */
+  const firs = [0, 1, 2].map((kind) => () => {
+    const greens = [[], [], []],
+      white = [],
+      face = (to, a, b, c) => to.push(...a, ...b, ...c);
+    for (let k = 0, h = 0.13; h < 0.985; k++, h += 0.062 - 0.03 * h) {
+      const long = 0.26 * (1 - h) ** 0.86 + 0.025,
+        n = Math.round(6 + 5 * (1 - h));
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 2 * PI + k * 2.4 + 0.35 * (q() - 0.5),
+          L = long * (0.8 + 0.34 * q()),
+          up = 0.55 * h - 0.05 + 0.1 * (q() - 0.5),
+          teeth = L > 0.14 ? 9 : 6,
+          wide = (0.23 + 0.05 * kind) * L + 0.012,
+          // along the branch u, across it v (-1..1): it rises a little, then hangs; its sides hang lower than its middle
+          P = (u, v, lift = 0) => {
+            const d = 0.012 + L * u,
+              y = h + up * L * u - 0.62 * L * u * u - 0.35 * wide * Math.abs(v) + lift,
+              w = v * wide * (1 - u) ** 0.55 * (0.35 + 1.1 * Math.min(1, 3 * u));
+            return [d * Math.cos(a) - w * Math.sin(a), y, d * Math.sin(a) + w * Math.cos(a)];
+          },
+          to = greens[Math.floor(q() * 3)];
+        for (let t = 0; t < teeth; t++) {
+          const u0 = t / teeth,
+            u1 = (t + 1) / teeth;
+          for (const e of [-1, 1]) {
+            // a needle twig that points outwards: its tip, its root, both faces
+            const A = P(u0, 0), C = P(u1, 0), D = P(Math.min(1, u1 + 0.35 / teeth), e * (0.8 + 0.4 * q())), E = P(u0 + 0.35 / teeth, e * 0.5);
+            for (const f of [[A, D, C], [A, E, D]]) (face(to, f[0], f[e > 0 ? 1 : 2], f[e > 0 ? 2 : 1]), face(to, f[0], f[e > 0 ? 2 : 1], f[e > 0 ? 1 : 2]));
+          }
+        }
+        if (q() < 0.55) for (let t = 1; t < 5; t++) {
+          const u0 = t / 6, u1 = (t + 1) / 6, w0 = 0.42 * Math.sin((PI * (t - 1)) / 4 + 0.3), w1 = t === 4 ? 0 : 0.42 * Math.sin((PI * t) / 4 + 0.3), up0 = 0.007;
+          for (const e of [-1, 1]) {
+            const f = [P(u0, 0, up0 * 1.6), P(u1, 0, up0 * 1.6), P(u1, e * w1, up0 * 0.3), P(u0, e * w0, up0 * 0.3)];
+            for (const g of [[0, 1, 2], [0, 2, 3]]) face(white, f[g[0]], f[g[e < 0 ? 2 : 1]], f[g[e < 0 ? 1 : 2]]);
+            for (const g of [[0, 1, 2], [0, 2, 3]]) face(white, f[g[0]], f[g[e < 0 ? 1 : 2]], f[g[e < 0 ? 2 : 1]]);
+          }
+        }
+      }
+    }
+    return [...greens, white].map((l) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(l, 3));
+      g.computeVertexNormals();
+      return g;
+    });
+  });
   T.spruce = (x, z, h = 2.6) => {
     const y = ground(x, z),
-      g = paint('#2d4030', 0.95);
-    B.cyl(0.06, 0.6, twig, x, y + 0.25, z, [0, 0, 0], 6);
-    for (let k = 0; k < 6; k++) {
-      const r = h * 0.32 * (1 - k / 6.6),
-        c = new THREE.ConeGeometry(r, h * 0.27, 13, 1, true),
-        p = c.attributes.position;
-      for (let i = 0; i < p.count; i++) if (p.getY(i) < 0) (p.setX(i, p.getX(i) * (0.78 + 0.36 * (i % 2))), p.setZ(i, p.getZ(i) * (0.78 + 0.36 * (i % 2))));
-      c.computeVertexNormals();
-      B.put(c, g, [x, y + 0.45 + k * h * 0.135, z], [0, k * 1.7, 0]);
-      if (q() < 0.8) B.put(new THREE.ConeGeometry(r * 0.72, h * 0.13, 9), snow, [x + 0.04, y + 0.52 + k * h * 0.135, z], [0.08, k, 0]);
-    }
+      kind = Math.floor(q() * 3),
+      g = keep('fir' + kind, firs[kind]),
+      turn = q() * 6.28,
+      wide = 0.9 + 0.2 * q();
+    B.put(new THREE.CylinderGeometry(0.004 * h, 0.022 * h, h * 0.97, 8).translate(0, h * 0.485, 0), twig, [x, y, z]);
+    g.forEach((l, i) => l.attributes.position.count && B.put(l, i < 3 ? paint(['#2f4a35', '#3a5a3c', '#274034'][i], 0.9) : snow, [x, y, z], [0, turn, 0], [h * wide, h, h * wide]));
   };
   // ---------- fences: planks, a low wall, wire, a hedge ----------
   T.fence = (ax, az, bx, bz, kind, c = m.trim) => {
@@ -338,18 +380,26 @@ export function things(B, P, m, q, { day = false, ground = () => 0 } = {}) {
   /** a heap of net with its floats */
   T.nets = (x, z, r = 1.4, c = pick('#3f7f6d', '#b8653a', '#2f5f7f')) => {
     const net = paint(c, 0.95),
-      float = paint('#ff8a3d', 0.5);
-    for (let i = 0; i < 46; i++) {
-      const a = q() * 2 * PI,
-        d = r * Math.sqrt(q()),
-        h = 0.55 * (1 - (d / r) ** 2);
-      B.put(new THREE.TorusGeometry(0.2 + 0.3 * q(), 0.03 + 0.02 * q(), 4, 11), net, [x + d * Math.cos(a), ground(x, z) + 0.05 + h * q(), z + d * Math.sin(a)], [PI / 2 + 0.7 * (q() - 0.5), 0.7 * (q() - 0.5), 0]);
-    }
-    for (let i = 0; i < 13; i++) {
-      const a = i * 0.5,
-        d = r * (0.95 + 0.15 * q());
-      B.put(new THREE.SphereGeometry(0.1, 9, 7), float, [x + d * Math.cos(a), ground(x, z) + 0.09, z + d * Math.sin(a)]);
-    }
+      dark = paint('#' + new THREE.Color(c).multiplyScalar(0.55).getHexString(), 0.98),
+      float0 = paint('#d8c9a3', 0.9),
+      float = paint('#ff8a3d', 0.45);
+    // a heap: long folds of thin twine that run round and over it, its edge rope with the floats lies loose on top
+    const high = (d) => 0.5 * r * Math.max(0, 1 - (d / r) ** 2) ** 0.8,
+      lie = (n, wide, thick, mat, up, turns) => {
+        const p0 = q() * 6.28,
+          e = 0.05 + 0.9 * q(),
+          P = Array.from({ length: n }, (_, i) => {
+            const a = p0 + (i / n) * 2 * PI * turns,
+              d = r * wide * (e + (1 - e) * Math.abs(Math.sin(a * 1.5 + p0)) + 0.1 * (q() - 0.5));
+            return new THREE.Vector3(d * Math.cos(a), high(d) + thick + up * q(), d * Math.sin(a));
+          });
+        B.put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), n * 4, thick, 5), mat, [x, ground(x, z), z]);
+        return P;
+      };
+    B.put(new THREE.SphereGeometry(1, 28, 8, 0, 2 * PI, 0, PI / 2), dark, [x, ground(x, z) - 0.02, z], [0, 0, 0], [r * 0.78, 0.4 * r, r * 0.78]);
+    for (let i = 0; i < 34; i++) lie(22, i % 3 ? 0.35 + 0.65 * q() : 1.03, 0.011 + 0.008 * q(), i % 4 ? net : dark, 0.05, 1.5 + q());
+    const rope = lie(26, 1.02, 0.02, float0, 0.03, 1.1);
+    rope.forEach((p, i) => i % 2 || B.put(new THREE.SphereGeometry(0.075, 14, 10), float, [x + p.x, ground(x, z) + p.y + 0.05, z + p.z], [q(), q(), 0], [1, 0.8, 1]));
   };
   /** a ship's rope wound up on the ground */
   T.coil = (x, z, r = 0.4) => {

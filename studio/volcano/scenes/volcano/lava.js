@@ -132,6 +132,7 @@ function extras(s, B, m, o, q, P) {
         g = new THREE.Group();
       for (const e of [-1, 1]) for (const h of [0.07, 0.19]) (b.box(0.78, 0.09, 0.02, wood, 0, h, e * 0.24, 0.004), b.box(0.02, 0.09, 0.46, wood, e * 0.38, h, 0, 0.004));
       b.box(0.76, 0.018, 0.46, wood, 0, 0.015, 0, 0);
+      b.near = 3;
       for (let k = 0; k < 9; k++) P.put(b, 'herring', [0.2 * (q() - 0.5), 0.05 + 0.016 * k, 0.24 * (q() - 0.5)], [0, PI / 2 + PI * (k % 2) + 0.4 * (q() - 0.5), PI / 2 + 0.25 * (q() - 0.5)], FISH * 0.95);
       g.userData.ride = 'crate' + i;
       deliver(g, b);
@@ -208,6 +209,7 @@ function extras(s, B, m, o, q, P) {
     // the ship with the great pump: a fishing boat's larger sister, a cannon for water at her bow
     const g = new THREE.Group(),
       b = new Builder();
+    b.near = 5;
     P.put(b, 'tug', [0, SHIP.y, 0], [0, 0, 0], SHIP.s, { tint: { TugBoatT2Hull: '#ffffff' } });
     for (const e of [-1, 1]) {
       // her name along the wheelhouse, the page's sign beside it

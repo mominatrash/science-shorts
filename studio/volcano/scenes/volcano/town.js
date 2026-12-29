@@ -325,11 +325,12 @@ export function ground(add, m, o) {
     add(g, m.field);
   };
   const cut = (x, z) => -0.3 * ss(ROAD + 1.5, ROAD + 1.15, Math.abs(x)) * ss(-52, -49, z);
-  lay([-14, 14], [-34, 4], 0.09, (x, z) => wild(x, z) + cut(x, z));
-  lay([-24, 24], [-80, -34], 0.11, (x, z) => wild(x, z) + cut(x, z)); // the hill that opens is seen from close by
+  const far = o.place === 'street' ? 1 : 2.2; // from the harbour nobody sees its grains
+  lay([-14, 14], [-34, 4], 0.09 * far, (x, z) => wild(x, z) + cut(x, z));
+  lay([-24, 24], [-80, -34], 0.11 * far, (x, z) => wild(x, z) + cut(x, z)); // the hill that opens is seen from close by
   lay([-90, 90], [-150, 6], 0.6, (x, z) => wild(x, z) - ((Math.abs(x) < 13.4 && z > -33.4) || (Math.abs(x) < 23.4 && z < -34.6 && z > -79.4) ? 0.4 : 0) - (o.lava && x > 49.6 && x < 77.4 && z > -2.6 ? 0.8 : 0) + cut(x, z));
   // road, kerbs, pavements
-  const road = terrain([-ROAD, ROAD], [-52, 4], 0.07, (x, z) => {
+  const road = terrain([-ROAD, ROAD], [-52, 4], 0.07 * far, (x, z) => {
     const crack = ss(0.022, 0.0, Math.abs(n2(x * 0.55 + 3, z * 0.4) + 0.12 * n2(x * 3, z * 3) + 0.03 * n2(x * 11, z * 11))) * ss(-0.1, 0.3, n2(x * 0.3, z * 0.2 + 5));
     return roadY(x, z, o.pud) - 0.012 * crack + 0.004 * n2(x * 9, z * 9);
   });

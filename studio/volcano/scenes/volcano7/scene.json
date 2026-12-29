@@ -72,7 +72,7 @@
   "w": 864,
   "h": 1536,
   "samples": 5,
-  "textures": 1280,
+  "textures": 768,
   "points": true,
   "plates": 16,
   "steady": false

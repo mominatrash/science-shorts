@@ -12,7 +12,7 @@
     "camera": { "eye": [0.68, 3.66, 4.89], "look": [0.0, 3.8, 3.96], "fov": 77, "roll": -5.5 }
   },
   "film": { "w": 1080, "h": 1920, "fps": 30, "seconds": 3.8, "shutter": 0.3 },
-  "light": { "w": 864, "h": 1536, "samples": 8, "textures": 1280, "points": true, "plates": 16, "steady": false },
+  "light": { "w": 864, "h": 1536, "samples": 8, "textures": 768, "points": true, "plates": 16, "steady": false },
   "set": { "place": "street", "level": -0.034, "room": true, "engine": true, "keys": [
     [[-1.95, 6.0, -12.6], [-1.95, 0, -12.6], 0.12, 62, [95, 58, 26]],
     [[-1.95, 9.0, -33], [-1.95, 0.6, -33], 0.12, 62, [95, 58, 26]],

@@ -85,6 +85,7 @@ export async function harbour(s, add, o) {
       // boats of another build
       const g = new THREE.Group(),
         c = new Builder();
+      c.near = b.near ?? 14;
       O.put(c, b.model, [0, -b.deep, 0], [0, 0, 0], b.size ?? 1, { tint: b.tint });
       g.userData.ride = b.ride;
       deliver(g, c);
