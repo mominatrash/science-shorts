@@ -241,8 +241,8 @@ export const plume: Who = {
     for (const [x, y, r, u, q] of list) {
       const al = 0.55 * soft(0, 0.04, u) * (1 - soft(0.55, 1, u)),
         red = Math.exp(-u * 16),
-        lit = [176 + 50 * q + 40 * red, 166 + 48 * q - 10 * red, 166 + 48 * q - 60 * red],
-        dark = [62 + 24 * q + 150 * red, 56 + 22 * q + 10 * red, 66 + 24 * q - 30 * red];
+        lit = [128 + 40 * q + 80 * red, 118 + 38 * q + 6 * red, 118 + 38 * q - 40 * red],
+        dark = [38 + 18 * q + 150 * red, 33 + 16 * q + 14 * red, 40 + 18 * q - 20 * red];
       puff(c, x, y, r, { kind: q * 14, alpha: 1.5 * al, lit, dark, light: [-0.75, -0.5] });
     }
   },
