@@ -60,7 +60,7 @@ export const glows = (t: number) => {
 const says = speech(WORDS, 14 + 3.8, 20); // "and if the harbour is shut, they have nothing to come back to"
 const down = (t: number) => t > 2.45; // from here on they stand on the quay
 /** seen from both sides of the turn nobody hides behind another */
-const QUAY: Record<number, V3> = { 0: [45.2, 0, 11.06], 1: [44.8, 0, 10.47], 2: [45.62, 0, 11.44], 3: [46.1, 0, 11.69], 4: [44.3, 0, 11.28] };
+const QUAY: Record<number, V3> = { 0: [44.83, 0, 11.02], 1: [44.45, 0, 10.47], 2: [45.29, 0, 11.47], 3: [45.76, 0, 11.69], 4: [43.95, 0, 11.28] };
 
 export function act(i: number, t: number): Now {
   const a = CAST[i],

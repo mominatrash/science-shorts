@@ -4,7 +4,7 @@
  */
 import { round, tour } from '../volcano/rig.mjs';
 
-const THEM = [45.2, 10.95];
+const THEM = [44.85, 10.95];
 export const KEYS = tour(
   [
     { eye: [60.75, 0.85, 4.7], look: [64.6, 1.75, 0.6], fov: 60, creep: [0.42, 0.02, -0.3, 0.1, 0, 0] },

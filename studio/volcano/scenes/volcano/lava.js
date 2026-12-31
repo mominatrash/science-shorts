@@ -299,7 +299,8 @@ function extras(s, B, m, o, q, P) {
     b.box(W + 0.3, 1.6, D + 0.3, m.plinth, 0, -0.5, 0, 0.02);
     for (let i = 0; i < 6; i++) {
       const y = 0.3 + i * H;
-      b.box(W, H, D, wall, 0, y + H / 2, 0, 0.02);
+      const less = i === 5 ? 0.04 : 0; // under the terrace, not in the same plane
+      b.box(W, H - less, D, wall, 0, y + (H - less) / 2, 0, 0.02);
       b.box(W + 0.14, 0.2, D + 0.14, band, 0, y + H - 0.1, 0, 0.02);
       b.put(new THREE.PlaneGeometry(1.3, 1.3), sign(1.3, 1.3, { show: String(i + 1) }), [-W / 2 + 1.0, y + 1.5, D / 2 + 0.03]);
       for (const [turn, wide, deep] of [[0, W, D], [-PI / 2, D, W], [PI / 2, D, W]])
@@ -320,7 +321,7 @@ function extras(s, B, m, o, q, P) {
     }
     const roof = 0.3 + 6 * H;
     for (const [x, z, w, d] of [[0, D / 2 - 0.06, W, 0.12], [0, -D / 2 + 0.06, W, 0.12], [-W / 2 + 0.06, 0, 0.12, D], [W / 2 - 0.06, 0, 0.12, D]]) b.box(w, 0.42, d, band, x, roof + 0.21, z, 0.02);
-    b.put(new THREE.PlaneGeometry(3.6, 0.52), sign(3.6, 0.52), [-0.15, roof + 0.13, D / 2 + 0.085]);
+    b.put(new THREE.PlaneGeometry(1.95, 0.34), sign(1.95, 0.34), [-0.15, roof + 0.19, D / 2 + 0.085]);
     b.box(1.1, 1.5, 1.1, wall, W / 2 - 1.0, roof + 0.75, -D / 2 + 1.0, 0.02);
     b.box(1.3, 0.12, 1.3, band, W / 2 - 1.0, roof + 1.54, -D / 2 + 1.0, 0.02);
     g.userData.ride = 'flats';
