@@ -1,19 +1,18 @@
 {
- "sky": "azure",
  "haze": {
-  "from": 40,
-  "depth": 420,
-  "colour": [0.5, 0.58, 0.95]
+  "from": 45,
+  "depth": 620,
+  "colour": [0.74, 0.76, 0.83]
  },
  "look": {
   "bold": true,
   "white": true,
-  "contrast": 0.32,
-  "black": 0.03,
-  "shade": [0.42, 0.3, 0.62, 0.5],
+  "contrast": 0.28,
+  "black": 0.025,
+  "shade": [0.34, 0.37, 0.52, 0.22],
   "crisp": 0.35,
-  "hold": 0.7,
-  "mid": 1.23,
+  "hold": 0.62,
+  "mid": 1.14,
   "edges": true
  },
  "portrait": {

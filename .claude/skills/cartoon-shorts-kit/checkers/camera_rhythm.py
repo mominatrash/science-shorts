@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """The rhythm of the camera and the colours of the picture, beside the numbers of the frame study (references/frame_study.md).
 
-    python camera_rhythm.py VIDEO [--sheets FOLDER] [--csv frames.csv]        needs ffmpeg, numpy, opencv; about a minute for a minute of film
+    python camera_rhythm.py VIDEO [--night] [--sheets FOLDER] [--csv frames.csv]        needs ffmpeg, numpy, opencv; about a minute for a minute of film
 
 Every pair of pictures is measured. Speeds are % of the picture's width per second, pan and zoom together; the band of the
 subtitles is left out. A move is fast above 45 for 4 pictures, a stretch is calm below 14 for 10; lengths are counted in
 pictures of 1/30 s, whatever the film has.
-It prints your number, the study's number and the range to stay in. `look` is a line to think about, not a fault: a night is
-darker, a film of one long take has fewer fast moves.
+It prints your number, the study's number and the range to stay in. `look` is a line to think about, not a fault: a
+film of one long take has fewer fast moves. --night: the goals of a night for brightness and dark. Strong colour above 30 % of the
+picture is tiring for the eye, by day and by night.
 --sheets writes every single picture of the film, 24 to a sheet, numbered: for studying a film, yours or another.
 """
 import argparse
@@ -32,10 +33,11 @@ GOALS = [
     ('a fast move: pictures to its peak', 13, 7, 18),
     ('a fast move: pictures to settle', 15, 10, 26),
     ('pictures held twice, %', 0, 0, 1),
-    ('mean brightness, 0-255', 121, 95, 150),
-    ('strong colour, % of the picture', 27, 16, 45),
+    ('mean brightness, 0-255', 121, 90, 140),
+    ('strong colour, % of the picture', 27, 5, 30),
     ('dark, % of the picture', 2, 0, 8),
 ]
+NIGHT = {'mean brightness, 0-255': (55, 100), 'dark, % of the picture': (0, 50)}
 
 
 def pictures(video):
@@ -153,6 +155,7 @@ def rhythm(fps, a, tones):
 def main():
     q = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     q.add_argument('video')
+    q.add_argument('--night', action='store_true')
     q.add_argument('--sheets')
     q.add_argument('--csv')
     o = q.parse_args()
@@ -160,6 +163,7 @@ def main():
     v, values, fast, calm = rhythm(fps, a, tones)
     print(f'{len(a)} pictures, {len(a) / fps:.1f} s\n{"":40}{"yours":>8}{"study":>8}   stay in')
     for (name, study, lo, hi), x in zip(GOALS, values):
+        lo, hi = NIGHT.get(name, (lo, hi)) if o.night else (lo, hi)
         print(f'{name:40}{x:8.1f}{study:8g}   {lo:g}-{hi:g}{"" if lo <= x <= hi else "   look"}')
     print('fast moves at (s):', ', '.join(f'{s / fps:.1f}-{e / fps:.1f}' for s, e in fast) or 'none')
     long = [(s, e) for s, e in calm if e - s > 3 * fps]

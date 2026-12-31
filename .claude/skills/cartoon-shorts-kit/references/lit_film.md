@@ -52,7 +52,7 @@ The order is fixed: `acting`, `clash`, `draft`, `preview`, a few `--frames`, the
 | The camera, one line per key view | `camera.mjs` (`KEYS`) |
 | Sounds on their frame | `sound.py` |
 
-`--look day` or `--look night` puts the bolder look of `lit/looks/` over the copy: cleaner colour, brighter, heavier outlines, blue distance (section 3c). The light of the place still has to be set for it: turn `sun.azimuth` and `portrait.from` so that the sun stands behind the camera where people act.
+`--look day` or `--look night` puts the bolder look of `lit/looks/` over the copy: heavier outlines, white heads, a little brighter, no motion blur (section 3c). The colours stay as calm as the harbour's. The light of the place still has to be set for it: turn `sun.azimuth` and `portrait.from` so that the sun stands behind the camera where people act.
 
 `skylight` in `scene.json` (1.25 outdoors) is how much more light the sky gives than it shows: raise it to 2.5-3 for a room or a hall, or its shade goes black. A room also needs an opening: leave the side behind the camera open, and a skylight or a window in view.
 
@@ -94,15 +94,14 @@ All of it is optional; a scene without these keys looks like the harbour, pixel 
 | `look.bold` | heavier outline of body and head, head a little lower on the shoulders, clearer edge light |
 | `look.white` | heads keep their own white, whatever the exposure of the place |
 | `look.contrast`, `black`, `crisp` | how strong the S-curve is (0.24 is the harbour's); the level that becomes black; sharpening |
-| `look.shade: [r, g, b, much]` | the colour dark parts lean to: violet-blue, never brown or black |
-| `look.hold`, `mid` | how far bright areas are held back (0.45 is the harbour's); lifts the middle tones (1.12 by night, 1.23 by day) |
+| `look.shade: [r, g, b, much]` | the colour dark parts lean to and how much: navy, about 0.2; more turns the picture violet |
+| `look.hold`, `mid` | how far bright areas are held back (0.45 is the harbour's); lifts the middle tones (1.06 by night, 1.14 by day) |
 | `look.edges` | no dark or bright stitches along the edge of near things |
 | `portrait.white`, `portrait.steam` | how heads, and steam or spray, are lit: `level`, `shade` (0-1, how much of the turn from light to dark they show), `sides` (how much warm and cool side differ), `tint` (0-1, how much of the place's colour they take) |
-| `sky: "azure"`, `"indigo"` | a strong clean blue with few soft clouds; a violet-blue night with stars |
-| `haze` | `from` and `depth` in metres, `colour`: blue by day, violet by night |
-| `air: {from, depth, most, colour}` | a little warm or violet dust between people and what stands behind them |
+| `haze` | `from` and `depth` in metres, `colour`: a soft grey-blue by day, dark navy by night |
+| `air: {from, depth, most, colour}` | a little warm dust between people and what stands behind them |
 | `open_level` | how light the inside of open vessels in `open` gets |
-| `lava.veins`, `tint`, `cold`, `dull` | how much of the glow is taken off (0.6: only the hottest cracks are left); how far the colours run ahead of the cold (orange, pink, violet, black); how light cold rock is; how much of its paint it loses |
+| `lava.veins`, `tint`, `cold`, `dull` | how much of the glow is taken off (0.6: only the hottest cracks are left); how far the colours run ahead of the cold (orange, dark red, black); how light cold rock is; how much of its paint it loses |
 
 Things of the set say by themselves when they are there: `userData.show = [from, to]`, `grow`, `gone`, `rust`, `fresh` (seconds; examples in `parts/lights.js` and `parts/camp.js`). Flames and lamps that flicker are `glows(t)` in `acting.ts`.
 

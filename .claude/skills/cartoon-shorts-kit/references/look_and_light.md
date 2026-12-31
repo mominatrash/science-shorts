@@ -51,10 +51,10 @@ Measure **one frame of every place** and the lead's face in one of them; one lin
 | Bloom | short, only on emissive things; faces never bloom: threshold above the brightest lit surface |
 | Grade | gentle S-curve, high saturation without burning the face |
 | Vignette | very soft (corner/centre ≈ 0.95) |
-| Background haze | what is far fades into strong blue or violet, never into grey or cream (`haze` in `lit/looks/`) |
+| Background haze | what is far fades into the sky's own soft blue, by night into dark navy (`haze` in `lit/looks/`) |
 | Light shafts with motes | 1-3 shots, in the hook or a reveal, only where there is a window or an opening |
 
-**Night:** a clean blue to indigo with strong colour, never grey, black or dirty purple; walls and faces keep their own colours (`lit/looks/night.json`). ≥ 2 sources in frame, one cool and one warm (≥ 3 at an exterior night): cool moon + a warm practical light at the characters' height. Lamps at a fixed intensity; only flames flicker (±4 %).
+**Night:** a deep, calm navy, never grey, black, violet or neon; the warm light is the only strong colour (below 30 % of the picture, `camera_rhythm.py --night`); walls and faces keep their own colours (`lit/looks/night.json`). ≥ 2 sources in frame, one cool and one warm (≥ 3 at an exterior night): cool moon + a warm practical light at the characters' height. Lamps at a fixed intensity; only flames flicker (±4 %).
 
 ## 5. Ink
 - Characters: thick plum ink; outline 1.3-2.0 px, the same near and far.

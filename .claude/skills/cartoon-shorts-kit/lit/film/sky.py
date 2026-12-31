@@ -44,13 +44,13 @@ def step(a, b, x):
     return t * t * (3 - 2 * t)
 
 
-NIGHT = INDIGO = AZURE = False
+NIGHT = False
 
 
 def mood(conf):
-    """scene.json says `"sky": "night"` for stars and a deep blue, `"sky": "indigo"` for a bright violet-blue night, `"sky": "azure"` for a strong clean blue with few soft clouds"""
-    global NIGHT, INDIGO, AZURE
-    NIGHT, INDIGO, AZURE = conf.get('sky') in ('night', 'indigo'), conf.get('sky') == 'indigo', conf.get('sky') == 'azure'
+    """scene.json says `"sky": "night"` for stars and a deep blue"""
+    global NIGHT
+    NIGHT = conf.get('sky') == 'night'
 
 
 def night(d, detail=0):
@@ -58,8 +58,6 @@ def night(d, detail=0):
     up = np.maximum(height, 0)
     stops = [0, 6, 16, 32, 60, 90]
     colours = np.array([[70, 104, 158], [50, 82, 142], [30, 56, 114], [18, 36, 84], [12, 25, 62], [9, 18, 48]], float) / 255
-    if INDIGO:
-        colours = np.array([[136, 112, 226], [108, 92, 214], [78, 72, 192], [56, 56, 164], [42, 44, 136], [34, 36, 116]], float) / 255
     c = np.stack([np.interp(up, stops, colours[:, k]) for k in range(3)], -1).astype(np.float32)
     az = np.arctan2(d[..., 0], -d[..., 2])
     near = 1 / np.maximum(np.sin(np.radians(up)) + 0.10, 0.03)
@@ -72,7 +70,7 @@ def night(d, detail=0):
     dx, dy = u - i - 0.2 - 0.6 * (pick(1) % 1), v - j - 0.2 - 0.6 * (pick(2) % 1)
     size = 0.035 + 0.05 * (pick(3) % 1) ** 3
     star = np.exp(-(dx * dx + dy * dy) / (size * size)) * (pick(4) > 1.15) * step(3, 14, height)
-    c = c * (1 - 0.55 * cloud[..., None]) + np.array([0.52, 0.46, 0.9] if INDIGO else [0.30, 0.38, 0.56]) * 0.55 * cloud[..., None]
+    c = c * (1 - 0.55 * cloud[..., None]) + np.array([0.30, 0.38, 0.56]) * 0.55 * cloud[..., None]
     c = c + (star * (1 - cloud))[..., None] * np.array([1.0, 0.97, 0.86])
     ground = np.clip(-height / 6, 0, 1)[..., None]
     return np.clip(c * (1 - ground) + np.array([0.18, 0.25, 0.40]) * ground, 0, 1)
@@ -89,8 +87,6 @@ def look(d, detail=0):
         [255, 226, 186], [250, 226, 198], [206, 217, 218], [140, 190, 224],
         [92, 158, 214], [70, 132, 196], [54, 108, 172], [46, 96, 158],
     ]  # fmt: skip
-    if AZURE:
-        colours = [[176, 204, 240], [150, 190, 240], [118, 170, 240], [88, 148, 236], [66, 126, 226], [54, 108, 208], [46, 92, 186], [42, 84, 172]]
     colours = np.array(colours, float) / 255
     c = np.stack([np.interp(up, stops, colours[:, k]) for k in range(3)], -1).astype(np.float32)
     # a sheet of cloud overhead, seen in perspective, with the wind running up to the right
@@ -105,14 +101,6 @@ def look(d, detail=0):
     streaks = layers(x1 * 1.15, y1 * 2.7, 6 + detail, 31, 0.60)
     feather = layers(x1 * 4.4 + 0.25 * streaks, y1 * 8.5, 5 + detail, 41, 0.55)
     dense = big * 0.85 + streaks * 0.55 + 0.22 * feather
-    if AZURE:  # large and soft, one tone lighter than the blue on top, lilac below: they must not compete with the people
-        dense = big * 1.0 + 0.45 * layers(x1 * 1.0, y1 * 2.0, 3, 31, 0.5)
-        cloud = step(0.3, 1.7, dense) * step(0.2, 5, height)
-        lit = step(-0.9, 1.1, layers(x1 * 1.0, y1 * 2.0 - 0.25, 3, 31, 0.5) - layers(x1 * 1.0, y1 * 2.0, 3, 31, 0.5) + 0.3)[..., None]
-        a = 0.8 * cloud[..., None]
-        c = c * (1 - a) + (np.array([0.67, 0.70, 0.87]) * (1 - lit) + np.array([0.93, 0.93, 0.97]) * lit) * a
-        ground = np.clip(-height / 6, 0, 1)[..., None]
-        return np.clip(c * (1 - ground) + np.array([0.60, 0.62, 0.72]) * ground, 0, 1)
     cloud = step(0.22, 1.65, dense) * step(0.2, 4, height)
     core = step(0.75, 1.9, dense)
     veil = step(0, 2, height) * step(0.0, 1.8, layers(x1 * 0.4 + 3, y1 * 1.6, 5, 61)) * 0.20 * step(2, 18, up)

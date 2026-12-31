@@ -192,7 +192,7 @@
   "veins": 0.42,
   "cold": 0.75,
   "dull": 0.8,
-  "tint": 0
+  "tint": 0.5
  },
  "set": {
   "place": "harbour",

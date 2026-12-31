@@ -35,6 +35,7 @@ Purpose: every row came from a real failure; read it when setting up a project a
 | Texture looks like dirt | strong texture on smooth painted surfaces | calm smooth surfaces; strong texture only on wood, rock and joints |
 | Milky glass | glass with roughness or haze | clear, ~4 % haze; what is behind stays visible |
 | Sepia or single-colour image | warm light without a cool counterpoint | colour families (`look_and_light.md` §1): no family > 80 % in a wide shot |
+| Garish picture, tiring for the eye | sky, haze, shade and skylight pushed to reach the numbers of a daylight film | strong colour below 30 % of the picture; navy sky, `look.shade` about 0.2, only the fire is strong |
 | Black or purple night | no visible sources; badly tinted fill | ≥ 2 sources in frame (≥ 3 outdoors), cool and warm; black ≤ 3 % |
 | Dull or over-tinted face | the card receives all the light of the place | raise the character's tint/shade gain; a limited coloured light near the face |
 | Sign washed out by the light | text with a lit material | emissive text |
@@ -82,7 +83,7 @@ Purpose: every row came from a real failure; read it when setting up a project a
 | Steam rises before the water arrives | both start together | time of flight = way / speed of the water |
 | Spray or steam covers the face that is explaining | its pane lies in his depth | `deep(C, him) - 0.1` |
 | A thing that was put away shows in the shot from the air | hidden just below the ground | y = -20 |
-| Those who stand before lava stand in it, or before a violet wall | the cooled patch is too small, or too large | `lava.cool`: 0.5 m past the feet and no farther |
+| Those who stand before lava stand in it, or before dead rock | the cooled patch is too small, or too large | `lava.cool`: 0.5 m past the feet and no farther |
 | The picture trembles through the whole film | `human` or `hand` in `FEEL` | `FEEL = { tension: 0.95, hand: 0 }`; the camera still never stands, that is the work of the keys. The light can stay: `farm.mjs people` takes a camera that differs by a hair |
 | A bucket, a machine or a man's body disappears in steam while his hands stay in front | the pane with the steam stands in the middle of them | a pane clear before or clear behind: `deep(C, point)` in `people/water.ts`; or, when only the order is wrong, `before` (below 0: drawn earlier, so it lies behind) |
 | Steam or a splash is there from one picture to the next | its size or distance leaps with an `if` over the time | `ramp` instead of `if`; `jets` lets its splash grow by itself. `film_flaws.py` lists such places as sudden changes: look at each |

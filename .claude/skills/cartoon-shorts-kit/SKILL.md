@@ -176,7 +176,7 @@ Between stops, decide with the references and keep going.
 ## Rules that are never broken
 - **Nothing below the quality floor leaves the house** (`references/lit_film.md`).
 - Characters are 2D cards: the face always to camera, the body turns only around the vertical axis. Never a 3D volume puppet.
-- Everything sharp (blur only towards the edges, and only sometimes), unless the user asks for motion blur: `film.shutter: 0.5`. Varied colour, no sepia cast; no brown or dirty-pink cast on walls and skies; violet-blue belongs to shade, distance and the night sky.
+- Everything sharp (blur only towards the edges, and only sometimes), unless the user asks for motion blur: `film.shutter: 0.5`. Varied colour, no sepia cast; no brown or dirty-pink cast on walls and skies; shade, distance and night sky are a calm navy or soft blue, never violet. **Calm for the eye:** one strong colour in a picture, where the story is; sky, ground and distance stay quiet (`references/frame_study.md` 5).
 - Word-by-word subtitles always on. No on-screen text except signs that belong to the world. No call to action.
 - Music very low; no sound effect that sounds like a voice.
 - Faces take the colour of the light around them; caps are never wider than the head; the ground is never as bright as the faces (`references/lit_world_lessons.md`).

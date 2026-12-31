@@ -154,7 +154,7 @@ class Film:
         if not lava.any():
             return x
         dead = np.zeros(heat.shape, np.float32)
-        cools = np.zeros(heat.shape, np.float32)  # 0 hot, 1 where the cold is about to arrive: "tint" shows it as colour, orange to pink to violet
+        cools = np.zeros(heat.shape, np.float32)  # 0 hot, 1 where the cold is about to arrive: "tint" shows it as colour, orange to dark red
         for a, b, e, r, start, end in c.get('cool', []):
             k = np.clip((t - start) / max(end - start, 1e-3), 0, 1)
             if k <= 0:
@@ -175,7 +175,7 @@ class Film:
         shine = c.get('glow', 1) * (np.clip(k * 1.6, 0, 1)[..., None] ** 1.6 * np.array([1.75, 0.19, 0.012]) + np.clip((k - 0.42) / 0.58, 0, 1)[..., None] ** 1.5 * np.array([2.9, 1.55, 0.14])) / 2**self.ev
         if c.get('tint') and cools.any():
             u = cools[..., None]
-            hue = np.where(u < 0.5, (1 - 2 * u) * np.array([2.6, 0.75, 0.05]) + 2 * u * np.array([2.0, 0.1, 0.62]), (2 - 2 * u) * np.array([2.0, 0.1, 0.62]) + (2 * u - 1) * np.array([0.34, 0.07, 1.15]))
+            hue = np.where(u < 0.5, (1 - 2 * u) * np.array([2.6, 0.75, 0.05]) + 2 * u * np.array([1.5, 0.13, 0.02]), (2 - 2 * u) * np.array([1.5, 0.13, 0.02]) + (2 * u - 1) * np.array([0.22, 0.02, 0.012]))
             far_on = np.clip(u * 3, 0, 1)
             shine = shine * (1 - far_on) + far_on * hue * (0.35 + 0.65 * np.clip(k * 1.6, 0, 1)[..., None]) * (lava * (1 - dead))[..., None] * c.get('glow', 1) / 2**self.ev
         shine = shine.astype(np.float32)
@@ -461,7 +461,7 @@ class Film:
         return x
 
     def shade_of_day(self):
-        return 0.6 if self.conf.get('sky') in ('night', 'indigo') else 6.0
+        return 0.6 if self.conf.get('sky') == 'night' else 6.0
 
     def lamps(self, x, t, cam, fov, dist):
         """headlamps that flash: core, glow and a flat streak"""

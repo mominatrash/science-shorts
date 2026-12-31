@@ -4,7 +4,7 @@
 What the volcano film and the study of a model film, picture by picture, taught.
 - **Frame study** (`references/frame_study.md`): every picture of a 65-second film looked at and measured; its rules for camera rhythm, acting, colour and showing an idea, what went wrong while we built them, ten questions before a render. Older numbers in the other references are corrected to it.
 - **Rush, settle, creep**: `lit/film/tour.mjs` makes a take from a list of looks; `drift` keeps every calm part moving at the measured pace, near or from the air. `checkers/camera_rhythm.py` measures any film beside the study's numbers and can write every picture to sheets.
-- **The bolder look**, optional: `film.mjs new --look day|night` (`lit/looks/`): heavier outlines, true white heads, cleaner and brighter colour, blue distance, blue or indigo sky, no motion blur. Arms, legs and feet are unchanged, and so is every scene without these settings.
+- **The bolder look**, optional: `film.mjs new --look day|night` (`lit/looks/`): heavier outlines, true white heads, a little brighter, no motion blur, with the harbour's calm colours. A first version with strong blue and violet hurt the eye and is gone; `camera_rhythm.py` now says so when a picture gets too loud (`--night` for a night). Arms, legs and feet are unchanged, and so is every scene without these settings.
 - **People who speak**: `people/speak.ts` moves the lips with the words of the voice, Arabic or Latin.
 - **`film.mjs preview`**: the whole scene as a small film in plain light, minutes instead of hours.
 - Repaired: a blue thread along edges before far smoke, dots in the blur of small fast things, pores of lava rock that stood in rows.

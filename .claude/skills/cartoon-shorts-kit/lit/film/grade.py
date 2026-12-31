@@ -11,7 +11,7 @@ def grade(x, people, hold=0.45, contrast=0.24, warm=0.0, look=None, body=None):
     """x: light after exposure; people: 1 where a drawn person stands (their own white is held back a little less);
     warm 0..1: strong reds and oranges glow towards yellow, as by a fire, not towards pink
     look (scene.json): contrast; black: the level that becomes black; shade: the colour dark parts lean to, with its strength;
-    calm: how much colour the scene behind people loses; white: drawn people keep their own white (body: where they stand);
+    white: drawn people keep their own white (body: where they stand);
     mid: the tones between are lifted (1.2 is a little)"""
     h, w = x.shape[:2]
     look = look or {}

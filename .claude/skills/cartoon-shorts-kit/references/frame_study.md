@@ -16,12 +16,14 @@ Our film was already sharp, well lit and full of detail, and still felt cheaper.
 | fast moves a minute | 26 | 15 | 18-32 |
 | one fast move | 13 f up, 15 f to settle | 11 up, 12 down | up 7-18, down 10-26 |
 | sharpness in a fast move against a calm one | 0.97 | 0.2 | no motion blur |
-| mean brightness (0-255) | 121 | 95 | 95-150, a night 70-100 |
-| strong colour, share of the picture | 27 % | 12 % | 16-45 % |
-| dark, share of the picture | 2 % | 6 % | below 8 % |
+| mean brightness (0-255) | 121 | 95 | 90-140, a night 55-100 |
+| strong colour, share of the picture | 27 % | 12 % | 5-30 %, by night too |
+| dark, share of the picture | 2 % | 6 % | below 8 %, a night below 50 % |
 | joins | 8-11 f, both pictures moving | 6 f | 9 f |
 
-`python checkers/camera_rhythm.py VIDEO` prints this table for any film. Run it on the quick draft already: rhythm costs minutes there and hours later.
+`python checkers/camera_rhythm.py VIDEO` prints this table for any film. Run it on the quick draft already: rhythm costs minutes there and hours later. `--night` puts the goals of a night beside it.
+
+**The model film's colours are no target.** It plays by day, in one bright place. We pushed a night up to its numbers, with a violet sky, violet shade and more light: 60-80 % of the picture became strong colour, and it hurt the eye beside our own calm 10 %. Take the model's rhythm and clarity (outlines, white heads, no blur) and keep the colours of the place.
 
 ## 2. Camera
 1. **Rush, settle, creep.** It sets off softly, is quick in the middle, takes longer to stop than to start, and then goes on by itself, slowly, for 20-40 f while somebody acts or something is explained. Then the next rush.
@@ -55,15 +57,15 @@ export const FEEL = { tension: 1, hand: 0, crane: true };
 
 ## 4. Showing the idea
 1. **The sentence happens, literally, on the object.** "Six floors high" is a house with numbered floors and the lava above the roof. "For months" is a calendar that loses its leaves. "The pressure sank" is a hose that goes limp. No arrows, no labels, no diagram.
-2. **Science is colour on the thing itself.** Heat runs from orange over pink and violet to black where it cools; cold goes the other way. The colour moves while the voice explains.
+2. **Science is colour on the thing itself.** Heat runs from yellow over orange and dark red to grey where it cools; cold goes the other way. The colour moves while the voice explains.
 3. **The proof falls into place on its word,** in about 3 f, with one glint.
 4. **A size needs somebody beside it,** and a time needs a thing that shows it: calendar, shadow, beard, snow.
 5. Signs in the set carry names and jokes.
 Go through the script once and write for every sentence: *which thing in the picture does this?* A sentence without an answer gets a prop before it gets a camera move.
 
 ## 5. Picture
-1. **Two to four large clean fields of colour,** one of them loud, and one small thing in the opposite colour (a blue bucket before an orange wall).
-2. **What is far fades into strong blue or violet,** never into grey or cream. Shade is violet or navy, never black, never brown.
+1. **Two to four large clean fields of colour. Only one is strong,** the one the story is about (fire, lava, the hero object); sky, ground and sea are calm beside it. One small thing may have the opposite colour (a blue bucket before an orange wall). If the sky is the strongest colour, nobody looks at the people.
+2. **What is far fades into the sky's own soft blue,** a night into dark navy. Shade leans a little to navy (`look.shade` strength about 0.2), never to violet, never black, never brown.
 3. **Where people stand the picture is calm.** Detail sits in the ground and at the edges.
 4. **The heads are the whitest thing** in the picture, with a shade on one side.
 5. Glowing things light what is beside them.
@@ -78,7 +80,8 @@ The kit does this with a look: `node film.mjs new --scene mine --look day` (or `
 | Steam or spray over the face of the one who speaks | the pane lies in his depth | `deep(C, him) - 0.1`: behind him while he explains |
 | Something put away is still seen from the air | it was hidden just under the ground | down to y = -20, and only while no camera sees the place |
 | People at the edge of the quay stand in the air | the group was laid out round a point | write the edges of the ground down and keep 0.4 m from them |
-| Feet in glowing rock | the cooled patch ended before them | `lava.cool` reaches 0.5 m past the feet, and no farther: behind them it must glow, or the wall turns violet |
+| Feet in glowing rock | the cooled patch ended before them | `lava.cool` reaches 0.5 m past the feet, and no farther: behind them it must glow, or they stand before dead rock |
+| The picture hurts the eye, nobody finds the people | sky, sea, shade and distance are all strong colours | measure: strong colour below 30 %; calm the sky, the haze and `look.shade`, never the fire or the clothes |
 | A sign loses its first letters | the camera was aimed at the person beside it | look at the first and last picture of every calm part: signs whole or out |
 | Plain drafts look dead, or a glow is missing in them | they know no lamps, no glow and no shade | `film.mjs preview` for rhythm and staging; colours are judged on two pictures of every take in the final light |
 | Two people talk and both move | each was animated alone | whoever listens gets one pose, one face, one blink |
@@ -95,6 +98,6 @@ The kit does this with a look: `node film.mjs new --scene mine --look day` (or `
 5. Does every face change on its word, in one picture?
 6. Do the lips move whenever somebody says his own line, and only then?
 7. Has every sentence its thing in the picture?
-8. One loud field of colour, one small opposite, far things blue?
+8. One strong field of colour only, and is it what the story is about? Put the picture beside the harbour's: is it as calm for the eye?
 9. Are the heads the whitest thing, and does nothing lie over a speaking face?
 10. Does each join run on for 9 f on both sides?
