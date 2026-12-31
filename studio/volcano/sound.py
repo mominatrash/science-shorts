@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, sys.argv[1] + '/film')
 import sound as made  # noqa: E402
 
-RATE, END = 48000, 51.0
+RATE, END = 48000, 50.6
 rng = np.random.default_rng(7)
 # name: file, where in it, how long
 REAL = {
@@ -97,68 +97,91 @@ def bed(bus, name, start, end, db, low, high, side=0.0, rate=1.0, inn=0.4, out=0
 
 
 # starts of the takes: 0, 4.8, 8.45, 14.0, 20.0, 28.9, 36.3, 41.4
+def go(at, db=-27, rate=0.75, high=2000):
+    """the camera sets off: a soft breath of air under its fastest moment, never a hit"""
+    out_.put(shape(R['whoosh'], 80, high, rate), at, db, 0, 0.2, 0.3)
+
+
 # ------------------------------------------------ 0-4.8 a quiet night, the street, the ground opens
-bed(near, 'tick', 0, 1.9, -27, 300, 6000, 0.15, inn=0.02, out=0.3, calm=0)
+bed(near, 'tick', 0, 1.5, -27, 300, 6000, 0.15, inn=0.02, out=0.4, calm=0)
 near.put(shape(R['snore'], 80, 2600, 0.9), 0.05, -24, -0.1, 0.1, 0.3)
-bed(out_, 'wind', 1.3, 5.2, -33, 80, 1100, 0.1, inn=0.8)
-out_.put(shape(R['whoosh'], 90, 2400, 0.75), 1.55, -25, 0, 0.12, 0.2)  # out of the window
+bed(out_, 'wind', 1.0, 5.2, -33, 80, 1100, 0.1, inn=0.6)
+go(1.0, -26)  # out of the window
+go(2.15, -28)  # down to the two in the street
 deep.put(shape(R['quake'], 28, 500), 3.15, -16, 0, 0.25, 1.6)  # the ground opens
 for t, db, side in ((3.32, -15, 0.1), (3.52, -18, -0.1), (3.7, -17, 0.05), (3.93, -19, 0)):
     out_.put(shape(R['crack'], 90, 6500, 0.9 + 0.12 * rng.random()), t, db, side)
 out_.put(shape(R['rocks'], 120, 3000), 3.45, -24, 0, 0.1, 1.0)
-out_.put(shape(R['out'], 40, 2200, 0.9), 4.02, -15, 0, 0.12, 0.6)  # and fire comes out
+out_.put(shape(R['out'], 40, 2200, 0.9), 3.98, -15, 0, 0.12, 0.6)  # and fire comes out
 # the fire that burns through the night, far or near as the camera is
 fire = even(shape(loop(R['fire'], 4), 50, 1800), 0.7)
-for a, b, db in ((4.4, 8.9, -23), (8.5, 11.0, -26), (10.6, 13.0, -29), (12.6, 14.3, -26)):
+for a, b, db in ((4.4, 8.9, -23), (8.5, 11.4, -26), (11.0, 13.0, -29), (12.5, 14.3, -26)):
     out_.put(loop(fire, b - a), a, db, 0, 0.4, 0.4)
 bed(deep, 'lava', 4.3, 14.3, -26, 30, 400)
 # ------------------------------------------------ 4.8-8.45 he wakes, sirens, everybody runs
 near.put(shape(R['pop'], 200, 7000), 4.93, -16, 0)
-near.put(shape(R['cloth'], 150, 4500), 5.2, -24, 0, 0.05, 0.2)
+near.put(shape(R['cloth'], 150, 4500), 5.0, -24, 0, 0.05, 0.2)
 siren = even(shape(R['siren'][: 9 * RATE], 250, 2200), 0.5)
-out_.put(siren[: int(5.2 * RATE)], 5.75, -23, 0.25, 0.35, 1.2)
-out_.put(shape(R['whoosh'], 90, 2400, 0.8), 5.75, -25, 0, 0.12, 0.2)
-bed(out_, 'crowd', 6.0, 10.9, -26, 200, 3000, -0.1, inn=0.5, out=0.9, calm=0.5)
+out_.put(siren[: int(5.2 * RATE)], 5.7, -23, 0.25, 0.35, 1.2)
+go(5.75, -26, 0.8)
+bed(out_, 'crowd', 6.0, 11.2, -26, 200, 3000, -0.1, inn=0.5, out=0.9, calm=0.5)
+go(7.3, -29, 0.85)
 # ------------------------------------------------ 8.45-14 the harbour, the boats, the storm
 near.put(even(shape(R['bell'][: int(1.5 * RATE)], 500, 5000), 0.5), 8.5, -26, -0.1, 0.05, 0.6)  # he took his alarm clock along
 near.put(shape(R['dock'], 70, 3000), 8.5, -20, 0, 0.1, 0.5)
 bed(out_, 'engine', 9.6, 14.1, -28, 60, 1200, 0.15, 0.85, inn=0.8, out=0.8)
 bed(out_, 'sea', 8.45, 14.2, -28, 100, 3500, inn=0.3)
 out_.put(shape(R['horn'], 70, 1100, 1.0), 10.75, -23, 0.2, 0.06, 0.35)
-bed(out_, 'wind', 10.3, 14.2, -29, 80, 1500, -0.1, inn=0.6)
-# ------------------------------------------------ 14-20 the lava creeps, the crate, the harbour from above
+go(11.1, -26, 0.65)  # up into the sky
+go(12.5, -27, 0.65)  # and down to the pier
+bed(out_, 'wind', 10.8, 14.2, -29, 80, 1500, -0.1, inn=0.5)
+# ------------------------------------------------ 14-20 the lava creeps, the crate, the harbour from above, those who live from it
 bed(out_, 'lava', 13.9, 36.4, -27, 40, 2500, 0.1, inn=0.2, out=0.6)
 bed(out_, 'molten', 13.9, 15.9, -30, 300, 5000, 0.2, 0.8, inn=0.2, out=0.6)
-bed(out_, 'slide', 14.0, 16.0, -27, 90, 2600, 0.2, inn=0.2, out=0.6)
+bed(out_, 'slide', 14.0, 17.6, -27, 90, 2600, 0.2, inn=0.2, out=0.6)
 near.put(shape(R['crate'], 80, 5000), 14.95, -13, 0, 0.002, 0.2)
 near.put(shape(R['snap'], 120, 6000), 15.0, -18, 0.1)
 near.put(shape(R['crate_b'], 120, 5000), 15.3, -21, -0.1, 0.002, 0.2)
 near.put(shape(R['stone'], 80, 2500, 0.7), 15.12, -18, 0.15)
-out_.put(shape(R['whoosh'], 70, 1600, 0.6), 15.75, -25, 0, 0.3, 0.4)  # up into the sky
-bed(out_, 'wind', 15.8, 18.3, -29, 80, 1200, 0.1, inn=0.5, out=0.6)
-bed(out_, 'sea', 15.8, 20.2, -30, 100, 3500, -0.2, inn=0.5)
-out_.put(even(shape(R['gulls'][: int(3 * RATE)], 700, 6000), 0.4), 16.2, -31, -0.35, 0.3, 0.8)
-# ------------------------------------------------ 20-28.9 the bucket, the hoses that are too weak
-near.put(shape(R['bucket'], 120, 8000), 22.28, -15, 0.05, 0.01, 0.5)
-near.put(shape(R['hiss'], 400, 9000), 22.47, -18, 0.1, 0.03, 1.8)
-for t, n in ((22.85, 'cool_a'), (23.1, 'cool_c'), (23.35, 'cool_b')):
+go(15.55, -25, 0.6)  # up into the sky
+bed(out_, 'wind', 15.5, 17.4, -29, 80, 1200, 0.1, inn=0.4, out=0.6)
+bed(out_, 'sea', 15.6, 20.2, -30, 100, 3500, -0.2, inn=0.5)
+out_.put(even(shape(R['gulls'][: int(3 * RATE)], 700, 6000), 0.4), 16.4, -31, -0.35, 0.3, 0.8)
+go(16.85, -27, 0.7)
+near.put(even(shape(R['cheer'][: int(1.3 * RATE)], 300, 4500), 0.5), 17.3, -30, 0, 0.2, 0.6)  # they laugh, for now
+go(18.15, -28, 0.75)
+deep.put(shape(R['quake'], 30, 300, 0.85), 18.4, -24, 0.1, 0.4, 1.3)  # what stands behind them
+# ------------------------------------------------ 20-28.9 the bucket, the hoses that are too weak, six floors
+near.put(shape(R['pop'], 300, 6000, 1.15), 20.43, -24, 0)  # the idea
+near.put(shape(R['swoosh'], 300, 6000, 1.1), 21.6, -28, 0, 0.05, 0.2)  # he swings back
+near.put(shape(R['bucket'], 120, 8000), 22.18, -15, 0.05, 0.01, 0.5)
+near.put(shape(R['hiss'], 400, 9000), 22.37, -18, 0.1, 0.03, 1.6)
+for t, n in ((22.7, 'cool_a'), (22.95, 'cool_c'), (23.2, 'cool_b')):
     near.put(shape(R[n], 300, 7000), t, -20, 0.1)
-near.put(shape(R['clank_b'], 300, 5000, 1.2), 23.6, -24, -0.1)  # the empty bucket stands
-bed(near, 'hose', 23.95, 28.95, -25, 250, 6500, 0.2, inn=0.15, out=0.3)
-bed(out_, 'hiss', 24.5, 28.9, -30, 500, 6000, 0.25, 0.9, inn=0.5, out=0.4, calm=0.9)
-deep.put(shape(R['quake'], 30, 300, 0.8), 26.7, -25, 0.1, 0.8, 1.5)  # the lava is higher
+bed(near, 'hose', 23.6, 25.6, -24, 250, 6500, 0.2, inn=0.12, out=0.5)  # full
+go(23.9, -29, 0.8)
+bed(near, 'hose', 25.3, 26.9, -30, 900, 7000, 0.15, 1.2, inn=0.3, out=0.4, calm=0.3)  # and then only a trickle
+near.put(shape(R['pop'], 120, 1800, 0.6), 26.13, -21, 0.05)  # it spits once more
+bed(out_, 'hiss', 24.2, 25.9, -30, 500, 6000, 0.25, 0.9, inn=0.4, out=0.6, calm=0.9)
+go(26.75, -25, 0.55)  # up along the house
+deep.put(shape(R['quake'], 30, 300, 0.8), 26.6, -23, 0.1, 0.8, 1.5)  # the lava is higher
 bed(out_, 'slide', 26.6, 28.9, -28, 90, 2400, 0.3, inn=0.6, out=0.4)
+bed(out_, 'wind', 27.2, 29.1, -29, 80, 1300, 0.1, inn=0.5, out=0.4)
 # ------------------------------------------------ 28.9-36.3 the ship with the pump, the bulldozer, the pipes
-out_.put(shape(R['horn'], 70, 1200, 0.85), 29.0, -18, -0.15, 0.05, 0.35)
+out_.put(shape(R['horn'], 70, 1200, 0.85), 28.95, -20, -0.15, 0.05, 0.35)
 bed(out_, 'engine', 28.9, 31.2, -26, 50, 1400, -0.1, 0.8, inn=0.15, out=0.4)
-bed(near, 'jet', 28.95, 31.2, -23, 200, 5500, 0, inn=0.25, out=0.5)
+near.put(shape(R['clank'], 300, 5000, 1.1), 29.1, -22, 0.1)  # the lever
+near.put(even(shape(R['jet'][: int(0.9 * RATE)], 90, 4200, 0.8), 0.5), 29.74, -17, 0, 0.01, 0.5)  # it comes
+bed(near, 'jet', 29.76, 31.6, -23, 200, 5500, 0, inn=0.05, out=0.6)
 bed(out_, 'sea', 28.9, 31.0, -29, 100, 3500, -0.2, inn=0.1)
-bed(near, 'dozer', 30.7, 35.0, -22, 45, 2600, 0.1, 0.9, inn=0.5, out=0.6, calm=0.6)
-near.put(shape(R['squeak'], 600, 5000, 0.8), 31.6, -30, 0.15, 0.1, 0.3)
-near.put(shape(R['squeak'], 600, 5000, 0.75), 32.45, -31, 0.15, 0.1, 0.3)
-bed(deep, 'molten', 32.3, 34.2, -26, 60, 1500, 0, 0.7, inn=0.5, out=0.6)
-near.put(shape(R['clank'], 150, 5500, 0.85), 33.85, -21, -0.1)
-near.put(shape(R['clank'], 150, 5500, 0.95), 34.3, -23, 0.1)
+go(30.6, -26, 0.65)
+bed(near, 'dozer', 30.8, 34.2, -22, 45, 2600, 0.1, 0.9, inn=0.5, out=0.6, calm=0.6)
+near.put(shape(R['squeak'], 600, 5000, 0.8), 31.7, -30, 0.15, 0.1, 0.3)
+near.put(shape(R['squeak'], 600, 5000, 0.75), 32.45, -29, 0.15, 0.1, 0.3)
+near.put(shape(R['rocks'], 90, 2400, 0.9), 32.42, -21, 0.1, 0.05, 0.9)  # the ground gives way
+bed(deep, 'molten', 32.3, 33.8, -26, 60, 1500, 0, 0.7, inn=0.3, out=0.6)
+go(33.4, -28, 0.8)
+near.put(shape(R['clank'], 150, 5500, 0.95), 34.2, -23, 0.1)
 near.put(shape(R['clank_b'], 90, 5000, 0.7), 34.96, -12, 0)  # the pipe breaks
 near.put(even(shape(R['jet'][: int(1.1 * RATE)], 250, 7000), 0.5), 34.97, -18, 0, 0.01, 0.45)
 near.put(shape(R['steam'], 800, 9000), 34.9, -23, 0.1, 0.05, 0.6)
@@ -166,33 +189,41 @@ near.put(shape(R['clank_b'], 70, 3000, 0.62), 35.26, -19, -0.05)  # it lies on t
 near.put(shape(R['clank'], 150, 5000, 1.05), 35.33, -25, 0.1)  # two men take up the new one
 near.put(shape(R['clank'], 100, 5000, 0.8), 35.87, -15, 0)  # and let it down between the flanges
 near.put(shape(R['hammer'], 250, 5000, 0.8), 35.95, -22, 0.1)
-# ------------------------------------------------ 36.3-41.4 water turns it to stone, all of them together
-bed(out_, 'lava', 36.2, 49.0, -28, 40, 2500, 0.1, inn=0.4, out=2.0)
-bed(near, 'jet', 36.35, 38.1, -22, 200, 5500, 0.1, inn=0.2, out=0.5)
-near.put(shape(R['hiss'], 400, 8500, 0.95), 37.0, -18, 0.1, 0.08, 2.2)
-for t, n, db in ((37.62, 'cool_a', -18), (37.86, 'cool_b', -19), (38.1, 'cool_c', -20)):
+# ------------------------------------------------ 36.3-41.4 the idea: water turns it to stone, and fifty times as fast
+bed(out_, 'lava', 36.2, 49.0, -29, 40, 2500, 0.1, inn=0.4, out=2.0)
+bed(near, 'jet', 36.82, 38.1, -23, 200, 5500, 0.1, inn=0.1, out=0.4)
+near.put(shape(R['hiss'], 400, 8500, 0.95), 37.25, -18, 0.1, 0.06, 1.6)
+for t, n, db in ((37.5, 'cool_a', -18), (37.74, 'cool_b', -19), (37.98, 'cool_c', -20)):
     near.put(shape(R[n], 200, 7000, 0.85 + 0.2 * rng.random()), t, db, 0.1)
-for t, db in ((38.47, -17), (38.67, -17), (38.87, -16)):  # he knocks: stone
+for t, db in ((38.38, -17), (38.6, -17)):  # he knocks: stone
     near.put(shape(R['stone'][: int(0.3 * RATE)], 250, 6000, 1.35), t, db, 0.05, 0.002, 0.12)
-bed(near, 'jet', 38.95, 41.6, -24, 200, 5000, 0, inn=0.3, out=0.4)
-bed(out_, 'water', 39.0, 41.6, -28, 120, 3500, 0, inn=0.4, out=0.4)
-near.put(even(shape(R['hiss'], 500, 7000), 0.8), 39.5, -25, 0.2, 0.3, 1.5)
-near.put(shape(R['swoosh'], 200, 5000), 40.2, -27, 0, 0.05, 0.2)  # the board comes up
+go(38.95, -28, 0.8)
+bed(near, 'hose', 39.64, 40.45, -23, 250, 6500, 0.1, inn=0.05, out=0.1)  # on the one block, not on the other
+near.put(shape(R['hiss'], 500, 8500), 39.75, -20, 0.1, 0.05, 1.0)
+near.put(shape(R['cool_a'], 250, 7000), 40.1, -21, 0.1)
+bed(near, 'molten', 39.0, 41.4, -31, 300, 5000, -0.2, 0.9, inn=0.4, out=0.4)  # grandpa's cod over the hot one
+bed(out_, 'water', 39.0, 41.6, -29, 120, 3500, 0, inn=0.4, out=0.4)
+near.put(shape(R['swoosh'], 200, 5000), 40.4, -27, 0, 0.05, 0.2)  # the board comes up
 near.put(shape(R['pop'], 200, 6000, 0.9), 40.62, -20, 0)
-# ------------------------------------------------ 41.4-51 fifteen days later: the last 100 metres
+near.put(shape(R['step_1'], 70, 2600, 0.8), 40.97, -18, 0.05)  # the boy lands on the stone
+# ------------------------------------------------ 41.4-50.6 fifteen days later: the last 100 metres
+for k in range(14):  # a day, and a day, and a day
+    near.put(shape(R['cloth'][int(0.05 * RATE) : int(0.17 * RATE)], 900, 7500, 1.5 + 0.03 * k), 41.4 + 0.1 + (k + 1) * 0.082, -27 + 0.2 * k, 0.05 * (-1) ** k, 0.004, 0.05)
 bed(out_, 'wind', 41.2, 49.0, -31, 80, 1200, -0.1, inn=0.5, out=0.8)
-bed(out_, 'sea', 41.2, 51.0, -29, 100, 3500, 0, inn=0.4, out=0.5)
-bed(out_, 'engine', 41.3, 48.4, -30, 60, 1100, 0.1, 0.9, inn=0.6, out=0.8)
-bed(out_, 'slide', 41.6, 45.9, -30, 90, 2200, 0.25, inn=0.6, out=0.8)
-out_.put(even(shape(R['gulls'], 700, 6000), 0.4), 42.0, -32, -0.3, 0.3, 1.0)
-near.put(shape(R['swoosh'], 200, 5000, 0.9), 44.45, -25, 0, 0.05, 0.2)  # the gauge rises
-near.put(shape(R['pop'], 150, 5000, 0.8), 44.8, -19, 0)
-near.put(shape(R['hiss'], 400, 8000, 0.85), 45.95, -19, 0.15, 0.15, 2.4)
-for t, n, db in ((46.45, 'cool_a', -20), (46.75, 'cool_c', -21), (47.1, 'cool_b', -20), (47.45, 'stone', -21), (47.62, 'cool_a', -23)):
+bed(out_, 'sea', 41.2, 50.6, -29, 100, 3500, 0, inn=0.4, out=0.5)
+bed(out_, 'engine', 41.3, 48.4, -29, 60, 1100, 0.1, 0.9, inn=0.3, out=0.8)
+bed(out_, 'slide', 42.4, 45.7, -30, 90, 2200, 0.25, inn=0.6, out=0.8)
+go(42.95, -26, 0.65)
+out_.put(even(shape(R['gulls'], 700, 6000), 0.4), 43.0, -32, -0.3, 0.3, 1.0)
+near.put(shape(R['swoosh'], 200, 5000, 0.9), 44.0, -25, 0, 0.05, 0.2)  # the gauge rises
+near.put(shape(R['pop'], 150, 5000, 0.8), 44.38, -19, 0)
+go(45.45, -28, 0.75)
+near.put(shape(R['hiss'], 400, 8000, 0.85), 45.6, -19, 0.15, 0.15, 2.2)
+for t, n, db in ((46.0, 'cool_a', -20), (46.35, 'cool_c', -21), (46.7, 'cool_b', -20), (47.1, 'stone', -21), (47.4, 'cool_a', -23)):
     out_.put(shape(R[n], 150, 6500, 0.8 + 0.2 * rng.random()), t, db, 0.15)
-out_.put(shape(R['whoosh'], 70, 1800, 0.65), 48.0, -26, 0, 0.25, 0.4)  # down to them
-near.put(even(shape(R['cheer'], 250, 5000), 0.5), 48.75, -25, 0, 0.35, 1.0)
-out_.put(even(shape(R['gull'], 700, 6000), 0.4), 49.7, -29, -0.3, 0.2, 0.5)
+go(47.75, -28, 0.7)
+go(49.0, -26, 0.65)  # down to them
+near.put(even(shape(R['cheer'], 250, 5000), 0.5), 49.55, -24, 0, 0.12, 0.6)
 # ------------------------------------------------ feet
 for n, s in enumerate(json.load(open(sys.argv[2]))):
     side = float(np.clip((s['at'][0] % 8 - 4) / 8, -0.4, 0.4))

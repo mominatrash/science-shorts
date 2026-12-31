@@ -1,8 +1,10 @@
 /**
- * 0.0 they run down the pier, the skipper waves them on / 0.75 the man with the clock jumps aboard, 1.4 the mother with her boy,
- * 1.95 and 2.45 two neighbours / 2.2 the boats cast off; from above one sees the whole fleet sail out / 4.6 on the empty pier the
- * old man drinks his coffee, 5.2 looks left, 5.5 looks right: nobody
+ * 0.0 they run down the pier, the skipper calls them aboard / 0.75 the man with the clock jumps, 1.35 the mother with her boy, 1.85 and
+ * 2.25 two neighbours / 2.2 the boats cast off; from above one sees the whole fleet sail out / 4.9 on the empty pier the old man drinks his
+ * coffee, 5.1 looks left, 5.4 looks right: nobody
  */
+import { speech } from '../../people/speak';
+import WORDS from '../volcano/words.json';
 import { flight } from '../../film/camera.mjs';
 import { along, blend, cycle, hop, mix, mix2, ramp, Run, sin, stride, V3, Way } from '../../people/moves';
 import { acts, beats, Now, reach, shiver, start } from '../../people/play';
@@ -15,7 +17,7 @@ import { CAST } from './actors';
 import { FEEL, KEYS, KICKS } from './camera.mjs';
 
 export const FPS = 30,
-  LEN = 5.7;
+  LEN = 6.1;
 const BURNS = 6; // so long the hill has been burning when the take begins
 const PATH = flight(KEYS as any, LEN + 0.1, FPS, { kicks: KICKS, ...FEEL }),
   eyeAt = (t: number) => {
@@ -28,10 +30,11 @@ const PATH = flight(KEYS as any, LEN + 0.1, FPS, { kicks: KICKS, ...FEEL }),
 const FLY = 0.42;
 const JUMPS: Record<number, { t: number; fly: number; to: [number, number]; stay: [number, number] }> = {
   0: { t: 0.75, fly: FLY, to: [-0.75, 1.5], stay: [0.35, 3.0] },
-  1: { t: 1.4, fly: FLY, to: [-0.75, 1.45], stay: [0.75, 1.9] },
-  3: { t: 1.95, fly: FLY, to: [-0.8, 1.4], stay: [-0.65, 2.45] },
-  4: { t: 2.45, fly: 0.5, to: [-0.95, 1.2], stay: [-0.8, 1.35] },
+  1: { t: 1.35, fly: FLY, to: [-0.75, 1.45], stay: [0.75, 1.9] },
+  3: { t: 1.85, fly: FLY, to: [-0.8, 1.4], stay: [-0.65, 2.45] },
+  4: { t: 2.25, fly: 0.5, to: [-0.95, 1.2], stay: [-0.8, 1.35] },
 };
+const calls = speech(WORDS, 8.1, 10.9); // the skipper: "most of the fishing boats lie here, because of a storm"
 const EDGE: V3 = [-1.38, 0, 22.0];
 const SPEED = 3.55;
 
@@ -250,8 +253,8 @@ export function act(i: number, t: number): Now {
   if (i === 4) {
     const { land, turn, up } = comes(4, t, n, eye, 1);
     P = n.pose;
-    if (t >= 2.45 && t < land) {
-      const u = (t - 2.45) / 0.5;
+    if (t >= JUMPS[4].t && t < land) {
+      const u = (t - JUMPS[4].t) / 0.5;
       P.handR = [-0.95, 2.5 + 0.3 * Math.sin(u * 9)];
       P.handL = [1.05, 2.55 - 0.3 * Math.sin(u * 9)]; // he rows with his arms
     }
@@ -273,13 +276,14 @@ export function act(i: number, t: number): Now {
     stride(P, w, k, { gait: 'walk', eye, arms: [0, 1] });
     n.pose = P = acts(P, t, [
       [-1, { bendR: 1, handR: [-0.2, 1.66] }],
-      [4.62, { handR: [-0.06, 2.32], head: { tilt: 0.1, dy: 0.02 } }, 0.1],
-      [5.08, { handR: [-0.3, 1.72], yaw: 0, head: { tilt: 0 } }, 0.12],
-      [5.24, { yaw: -0.75, head: { tilt: -0.05 } }, 0.1],
-      [5.5, { yaw: 0.75, head: { tilt: 0.05 } }, 0.1],
+      [4.55, { handR: [-0.06, 2.32], head: { tilt: 0.1, dy: 0.02 } }, 0.1],
+      [4.98, { handR: [-0.3, 1.72], yaw: 0, head: { tilt: 0 } }, 0.12],
+      [5.12, { yaw: -0.75, head: { tilt: -0.05 } }, 0.1],
+      [5.36, { yaw: 0.75, head: { tilt: 0.05 } }, 0.1],
+      [5.6, { yaw: 0.05, head: { tilt: 0.08 } }, 0.12],
     ]);
-    if (t > 4.6 && t < 5.12) n.over = 'R';
-    beats(t, F, [[0, { eyes: 'lid', mouth: 'line', look: [0.4, 0] }], [4.62, { eyes: 'happy', mouth: 'o', browUp: 1 }], [5.1, { eyes: 'open', mouth: 'line', look: [0, 0], browUp: 0.4 }], [5.24, { eyes: 'open', mouth: 'o', look: [-0.8, 0], browUp: 1.3 }], [5.5, { eyes: 'lid', mouth: 'smirk', look: [0.6, 0], browUp: 0.8 }]]);
+    if (t > 4.53 && t < 5.02) n.over = 'R';
+    beats(t, F, [[0, { eyes: 'lid', mouth: 'line', look: [0.4, 0] }], [4.55, { eyes: 'happy', mouth: 'o', browUp: 1 }], [5.0, { eyes: 'open', mouth: 'line', look: [0, 0], browUp: 0.4 }], [5.12, { eyes: 'open', mouth: 'o', look: [-0.8, 0], browUp: 1.3 }], [5.36, { eyes: 'open', mouth: 'line', look: [0.8, 0], browUp: 1.4 }], [5.6, { eyes: 'lid', mouth: 'smirk', look: [0, 0], browUp: 0.8 }]]);
     return n;
   }
   if (i === 6) {
@@ -295,6 +299,7 @@ export function act(i: number, t: number): Now {
       [3.75, { handR: [-0.45, 1.2], handL: [0.98, 2.35], hip: [0, 1.28], lean: 0.06, yaw: 0.35, head: { tilt: -0.06 } }, 0.16],
     ]);
     beats(t, F, [[0, { eyes: 'open', mouth: 'O', brow: 0.5, look: [-0.7, 0] }], [0.7, { eyes: 'open', mouth: 'teeth', brow: 0.5, look: [-0.7, 0] }], [1.05, { eyes: 'open', mouth: 'O', brow: 0.6, look: [-0.7, 0] }], [2.3, { eyes: 'ring', mouth: 'O', brow: 0, browUp: 1.8, look: [-0.7, 0] }], [3.6, { eyes: 'happy', mouth: 'o', browUp: 1 }], [3.95, { eyes: 'open', mouth: 'line', brow: 0.4, look: [0.5, 0] }]]);
+    if (t < 2.4) F.mouth = calls(t + 0.35) ?? F.mouth;
     return n;
   }
   // the other boats

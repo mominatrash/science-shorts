@@ -1,14 +1,19 @@
-/** One shot. From the sky: the lava has come close, a hundred metres are left; its edge goes grey and holds; down to those whose harbour it is. */
-export const KEYS = [
-  [0.0, [66, 40, 98], [72, 0, 26], 70, 1],
-  [1.6, [66, 37, 92], [73, 0, 27], 70, 0],
-  [3.4, [70, 29, 80], [75, 0, 30], 68, 0],
-  [4.4, [71, 28, 77], [77, 0, 31], 68, 0],
-  [6.0, [69, 31, 79], [77, 1, 26], 70, 0],
-  [6.9, [52, 27, 62], [60, 3, 10], 70, -2],
-  [7.7, [38.6, 2.6, 14.7], [46.5, 2.3, 9.6], 66, 0],
-  [8.2, [41.0, 1.4, 13.15], [45.5, 1.75, 10.75], 64, 0],
-  [9.7, [41.7, 1.4, 12.85], [45.4, 1.75, 10.85], 59, 0],
-];
+/**
+ * Beside the skipper on his way home, fifteen days fly off his calendar, behind him the front / up: a hundred metres are left / down to its
+ * edge, the calmest look of the film: the glow goes out of it / over the edge: behind it the lava stands / down to those who can stay
+ */
+import { round, tour } from '../volcano/rig.mjs';
+
+const THEM = [45.2, 10.95];
+export const KEYS = tour(
+  [
+    { eye: [81.85, 1.32, 59.42], look: [83.4, 0.58, 57.14], fov: 56, creep: [-2.4, 0, 0, -2.4, 0, 0.1] },
+    { at: 1.36, in: 1.25, eye: [74.4, 21, 85], look: [77.6, 0.4, 34], fov: 62, over: 2, lean: 2, creep: [0.2, -0.5, -1.5, 0, 0, 0] },
+    { at: 3.98, in: 0.9, eye: [74.5, 4.2, 53], look: [90.2, 4.3, 33.6], fov: 58, creep: [0.4, 0, -0.45, 0, 0, 0] },
+    { at: 6.2, in: 0.95, eye: [70, 24.5, 63], look: [97, 5.2, 30], fov: 62, creep: [0.5, -0.2, -0.6, 0, 0, 0] },
+    { at: 7.42, in: 1.05, eye: round(THEM, 151, 3.7, 1.25, 0, 1.7).eye, look: round(THEM, 151, 3.7, 1.25, 0, 1.7).look, fov: 60, over: 4, creep: [0.26, 0, -0.16, 0, 0, 0] },
+  ],
+  9.2,
+);
 export const KICKS = [];
-export const FEEL = { tension: 0.95, hand: 0, crane: true };
+export const FEEL = { tension: 1, hand: 0, crane: true };

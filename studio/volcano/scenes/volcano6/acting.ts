@@ -1,6 +1,7 @@
 /**
- * 0.0 the ship sprays / 1.3 up along the jet / 2.6 the bulldozer comes over the lava / 3.55-4.4 it gives way under him / 5.0 water runs
- * in the pipe / 6.06 it bursts / 6.5 two men set in a new piece
+ * 0.0 the skipper pulls the lever of the great pump: drops, then / 0.86 it comes: he is blown back, holds on to his hat / 1.5 along the
+ * water to the lava / 2.6 the bulldozer comes over it / 3.55-4.4 the ground gives way under him / 5.0 water runs in the pipe /
+ * 6.06 it bursts / 6.5 two men set in a new piece
  */
 import { mix, mix2, ramp, sin, V3 } from '../../people/moves';
 import { acts, beats, blink, Now, reach, shiver, start } from '../../people/play';
@@ -13,7 +14,7 @@ import { CAST } from './actors';
 import { FEEL, KEYS, KICKS } from './camera.mjs';
 
 export const FPS = 30,
-  LEN = 7.4;
+  LEN = 7.7;
 const cam = path(KEYS, LEN, { kicks: KICKS, ...FEEL });
 const BURST = 6.06,
   NEW = 6.6, // the new piece is up and goes to its place
@@ -22,7 +23,7 @@ const BURST = 6.06,
   PIPE = 1.75;
 const ground = (x: number, z: number) => top('road', x, z) as number;
 /** how much the ground gives way now */
-const slip = (t: number) => ramp(t, 3.52, 3.8) * (1 - 0.35 * ramp(t, 4.3, 4.8));
+const slip = (t: number) => 1.5 * ramp(t, 3.52, 3.74) * (1 - 0.35 * ramp(t, 4.3, 4.8));
 const dozer = (t: number): number[] => {
   const d = 1.75 * Math.min(t, 3.5) + 0.55 * Math.max(0, t - 3.5),
     x = 80.6 + d,
@@ -68,7 +69,9 @@ export const glows = (t: number) => ember(t, t < 1.9 ? [[84, 1.0, 17, 2.4], [80,
 // the muzzle of the cannon: it looks the way the water flies (scene.json, ship.aim)
 const GUN: V3 = [72.04, 3.913, 19.94],
   HIT: V3 = [85.2, 10.0, 5.6];
-const MAIN: Jet = { from: GUN, to: HIT, high: 4.6, wide: 0.17 };
+const BANG = 0.86; // the pump is there
+const MAIN: Jet = { from: GUN, to: HIT, high: 4.6, wide: 0.2, on: BANG };
+const DROPS: Jet = { from: GUN, to: [71.9, 1.3, 19.3], high: 0.06, wide: 0.022, off: BANG };
 const DECK: V3 = [70.84, 1.33, 21.43]; // on the foredeck, beside the winch
 export function act(i: number, t: number): Now {
   const a = CAST[i],
@@ -77,7 +80,7 @@ export function act(i: number, t: number): Now {
     C = cam(t),
     P = n.pose;
   if (i === 7) return { ...n, ...pane(C, 190, a.s!), t, vent: VENT, high: 125 };
-  if (i === 4) return t > 2.9 ? { ...n, at: [0, -40, 0] } : { ...n, ...pane(C, t < 1.6 ? 9.5 : 11, a.s!), t, list: [MAIN] };
+  if (i === 4) return t > 2.7 ? { ...n, at: [0, -40, 0] } : { ...n, ...pane(C, t < 1.75 ? deep(C, GUN) + 0.1 : 11, a.s!), t, list: [MAIN, DROPS] };
   if (i === 5) {
     if (t < BURST || t > NEW + 0.8) return { ...n, at: [0, -40, 0] };
     // it shoots from both open ends, the right one low, for a face is behind it; when the new piece comes down between them it is shut in
@@ -95,21 +98,25 @@ export function act(i: number, t: number): Now {
   }
   if (i === 6) {
     // behind the dozer and its driver: a pane as far as the machine would cut it in two
-    const far = Math.max(t > 2.35 ? 8.5 : 14, t < 1.5 ? 0 : deep(C, dozer(t)) + 2.6);
-    return { ...n, ...pane(C, far, a.s!), t, list: [{ at: HIT, from: flight(MAIN) - 6, size: 2.4, much: 1.6, wind: [0.1, -0.3] }, { at: [84, -1, 17], size: 3, much: 1.2 }, { at: [89, 7.8, 5.6], size: 1.1, much: 0.8 }, { at: [96, 8.4, 6.2], size: 1.2, much: 0.8 }, { at: [84, 7.8, -5.4], size: 1.2, much: 0.8 }] };
+    const far = Math.max(t > 2.35 ? 8.5 : 14, t < 1.6 ? 0 : deep(C, dozer(t)) + 2.9);
+    // behind the two at the pipe it stands close: they are dark, it is light
+    if (t > 4.62) return { ...n, ...pane(C, 5.15, a.s!), unit: 0.5 * a.s!, t, list: [{ at: [91.4, 8.5, 3.6], size: 1.25, much: 2.2, wind: [0.12, 0.1] }, { at: [93.2, 8.4, 3.7], size: 1.0, much: 1.8, wind: [0.1, 0.1] }, { at: [95.0, 8.5, 3.6], size: 1.35, much: 2.2, wind: [-0.08, 0.1] }] };
+    return { ...n, ...pane(C, far, a.s!), t, list: [{ at: HIT, from: BANG + 0.9, size: 2.4, much: 1.6, wind: [0.1, -0.3] }, { at: [84, -1, 17], size: 3, much: 1.2 }, { at: [91.3, 8.7, 5.0], size: 1.7, much: 1.5, wind: [0.25, 0.2] }, { at: [95.6, 8.7, 5.6], size: 1.9, much: 1.3, wind: [0.2, 0.2] }, { at: [84, 7.8, -5.4], size: 1.2, much: 0.8 }] };
   }
   if (i === 0) {
     // the skipper behind his cannon
-    if (t > 2.4) return { ...n, at: [0, -40, 0] };
+    if (t > 2.2) return { ...n, at: [0, -40, 0] };
     n.at = DECK;
+    // his left hand on the lever: he pulls, nothing, pulls again, and it nearly throws him off the deck
     n.pose = acts(P, t, [
-      [-1, { handR: [-0.42, 1.3], handL: [0.55, 2.3], yaw: 0.2, lean: -0.04 }],
-      [0.25, { handR: [-0.95, 2.75], handL: [0.6, 2.0], yaw: -0.4, lean: -0.1, head: { tilt: -0.08 } }, 0.16],
-      [0.75, { handR: [-0.85, 2.45], lean: -0.02 }, 0.16],
-      [1.1, { handR: [-0.98, 2.85], lean: -0.12 }, 0.16],
+      [-1, { hip: [0, 1.24], handR: [-0.46, 1.3], handL: [0.72, 2.0], yaw: 0.45, lean: 0.06, head: { tilt: 0.06 } }],
+      [0.2, { hip: [0, 1.16], handL: [0.7, 1.62], lean: -0.08, head: { tilt: -0.04 } }, 0.12],
+      [0.42, { handL: [0.7, 1.85], lean: 0.14, yaw: 0.65, head: { tilt: 0.12, dy: -0.02 } }, 0.14],
+      [BANG, { hip: [-0.16, 1.1], handR: [-0.2, 3.2], elbowR: [-0.66, 0.1, 1], handL: [0.74, 1.7], lean: -0.34, yaw: 0.3, footL: [0.42, 0.2], head: { tilt: -0.2, dy: 0.05 } }, 0.08],
+      [1.14, { hip: [-0.06, 1.2], handR: [-0.24, 3.12], elbowR: [-0.66, 0.06, 1], lean: -0.2, footL: [0.28, 0], head: { tilt: -0.1, dy: 0.02 } }, 0.16],
     ]);
-    shiver(n.pose, t, 0.008);
-    beats(t, F, [[0, { eyes: 'open', mouth: 'teeth', brow: 0.4, look: [-0.4, -0.3] }], [0.25, { eyes: 'open', mouth: 'O', brow: 0.3, look: [-0.7, -0.5] }], [0.75, { eyes: 'happy', mouth: 'grin' }]]);
+    shiver(n.pose, t, t > BANG ? 0.022 : 0.005);
+    beats(t, F, [[0, { eyes: 'open', mouth: 'teeth', brow: 0.5, look: [0.6, 0.1] }], [0.42, { eyes: 'open', mouth: 'line', brow: 0, browUp: 1.4, look: [0.7, -0.6] }], [BANG, { eyes: 'ring', mouth: 'O', browUp: 2.1, look: [0.4, -0.5] }], [1.2, { eyes: 'happy', mouth: 'laugh', browUp: 1.6 }]]);
     return n;
   }
   if (i === 1) {

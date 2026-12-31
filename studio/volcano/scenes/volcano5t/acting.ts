@@ -4,6 +4,8 @@
  */
 import { mix2, ramp, sin, V3 } from '../../people/moves';
 import { acts, beats, blink, head, Now, start } from '../../people/play';
+import { speech } from '../../people/speak';
+import WORDS from '../volcano/words.json';
 import { berths, ember, hand, path, rolls } from '../volcano/play';
 import { stand } from '../volcano/flows.js';
 import { VENT } from '../volcano/places.js';
@@ -17,6 +19,7 @@ const cam = path(KEYS, LEN, { kicks: KICKS, ...FEEL });
 const POUR = [2.14, 2.66],
   STONE: V3 = [62.46, 0.62, 2.76],
   HIT = 2.36;
+const said = speech(WORDS, 20, 21.88); // "... a scientist called Thorbjorn": he says who he is
 const thor = (t: number) =>
   acts({ ...CAST[0].pose, head: { ...CAST[0].pose.head } }, t, [
     // he thinks: the hand at his chin
@@ -140,6 +143,7 @@ export function act(i: number, t: number): Now {
     [3.52, { eyes: 'happy', mouth: 'laugh', browUp: 1.9, look: [0, 0] }],
   ]);
   if (t < 0.42 || (t > 0.92 && t < 1.65)) n.over = 'R'; // at his chin and at his glasses the hand lies before the face
+  if (t > 0.46) F.mouth = said(t) ?? F.mouth;
   if (F.sweat) F.sweat = 0.2 + 0.7 * (t > 2 ? (t - 2.98) / 0.42 : t / 0.4);
   if (blink(t, [1.5, 3.3])) F.eyes = 'lid';
   return n;

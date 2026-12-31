@@ -1,16 +1,18 @@
 /**
- * 0.0 blue light sweeps over him, the bubble bursts / 0.17 he shoots up / 0.6 he looks at the window, and out we go / 2.2 a mother
- * comes down the street, her boy by the hand; behind them two neighbours; one old man walks, with his coffee
+ * 0.0 blue light sweeps over him, the bubble bursts / 0.17 he shoots up / 0.6 he looks at the window, and out we go / 1.9 a mother comes
+ * down the street, her boy by the hand, a fireman shouts where to go; behind them two neighbours / 2.9 one old man has time for his coffee
  */
+import { speech } from '../../people/speak';
+import WORDS from '../volcano/words.json';
 import { flight } from '../../film/camera.mjs';
 import { along, cycle, hop, mix, ramp, Run, sin, stride, V3, Way } from '../../people/moves';
-import { acts, beats, faces, Now, reach, shiver, start } from '../../people/play';
+import { acts, beats, blink, faces, Now, reach, shiver, start } from '../../people/play';
 import { DOWN, firelight } from '../volcano/eruption';
 import { CAST } from './actors';
 import { FEEL, KEYS, KICKS } from './camera.mjs';
 
 export const FPS = 30,
-  LEN = 3.8;
+  LEN = 4.1;
 const BURNS = 2.0; // so long the hill has been burning when the take begins
 const POP = 0.13,
   UP = 0.17;
@@ -27,6 +29,7 @@ export const glows = (t: number) => {
   return [...firelight(t + BURNS, true, 0.55), [0.55, 4.7, 3.75, 0.02 * b, 0.16 * b, 0.95 * b], [-0.55, 4.75, 3.8, 0.5 * f, 0.15 * f, 0.02 * f]];
 };
 
+const shouts = speech(WORDS, 6.5, 8.4); // the fireman: "to the harbour!"
 const ground = (x: number) => (Math.abs(x) > 2.45 ? 0.1 : -0.045 * (x / 2.4) ** 2);
 /** [seconds, x, y, z]: they are running before the take begins and after it ends */
 const run = (via: Run['via'], a = 0.6, b = 4.2): Run => ({ a, b, via, go: 0.05, halt: 0.05 }); // some 3.6 m in a second: a step takes eight frames
@@ -34,7 +37,7 @@ const WAYS: (Way | Run | null)[] = [
   null,
   run([[-1.45, 0, -11.6], [-1.15, 0, -7.4], [-0.25, 0, -3.1], [-0.3, 0, 1.2]]),
   null,
-  [[0, -1.35, 0, -1.2], [5, -1.35, 0, -6.4]], // the only one who walks up the street, towards the fire
+  [[0, -1.12, 0, -1.6], [2.8, -1.06, 0, -3.9], [9, -1.06, 0, -3.9]], // the only one who walks up the street, towards the fire; he stops for his coffee
   null,
   run([[-0.95, 0, -18.4], [-0.9, 0, -14.1], [-0.75, 0, -9.8], [-0.4, 0, -5.4]]),
   run([[-1.95, 0, -19.6], [-1.9, 0, -15.2], [-1.75, 0, -10.9], [-1.4, 0, -6.6]]),
@@ -109,11 +112,13 @@ export function act(i: number, t: number): Now {
   if (i === 3) {
     n.pose = acts(P, t, [
       [-1, { bendR: 1, handR: [0.5, 1.66] }],
-      [3.2, { handR: [0.34, 2.3], head: { tilt: -0.1, dy: 0.02 } }, 0.16],
-      [3.6, { handR: [0.52, 1.68], head: { tilt: 0.12 } }, 0.16],
+      [2.72, { handR: [0.5, 1.72], yaw: 0.1, head: { tilt: 0.02 } }, 0.16],
+      [3.0, { handR: [0.2, 2.36], head: { tilt: -0.1, dy: 0.02 } }, 0.16],
+      [3.5, { handR: [0.5, 1.74], yaw: 0, head: { tilt: 0.08 } }, 0.16],
     ]);
-    if (t > 3.22 && t < 3.68) n.over = 'R'; // the cup goes before his mouth
-    beats(t, F, [[0, { eyes: 'lid', mouth: 'line', look: [0.3, 0] }], [3.22, { eyes: 'happy', mouth: 'o', browUp: 1 }], [3.6, { eyes: 'lid', mouth: 'smirk', look: [0.2, 0], browUp: 0.5 }]]);
+    if (t > 3.0 && t < 3.6) n.over = 'R'; // the cup goes before his mouth
+    beats(t, F, [[0, { eyes: 'lid', mouth: 'line', look: [0.3, 0] }], [3.02, { eyes: 'happy', mouth: 'o', browUp: 1 }], [3.5, { eyes: 'lid', mouth: 'smirk', look: [0, 0], browUp: 0.7 }]]);
+    if (blink(t, [2.8])) F.eyes = 'happy';
   }
   if (i === 4) {
     n.pose = acts({ ...P, handR: [-0.9, 2.0], handL: [0.55, 1.5], head: { tilt: -0.1 } }, t, [
@@ -123,6 +128,7 @@ export function act(i: number, t: number): Now {
       [2.6, { handR: [-1.2, 1.42], lean: -0.28, head: { tilt: -0.22 } }, 0.1],
     ]);
     beats(t, F, [[0, { eyes: 'open', mouth: 'O', brow: 0.7, look: [-0.5, 0] }], [2.28, { eyes: 'open', mouth: 'teeth', brow: 0.8, look: [-0.6, 0] }], [2.6, { eyes: 'open', mouth: 'O', brow: 0.7, look: [-0.6, 0] }]]);
+    F.mouth = shouts(t - 1.7) ?? F.mouth;
   }
   if (i > 4) {
     if (i === 5) P.handR = [-0.86, 2.2 + 0.09 * up];

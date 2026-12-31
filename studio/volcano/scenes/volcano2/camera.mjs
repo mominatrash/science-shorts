@@ -1,15 +1,16 @@
 /**
- * One way, without a cut: he shoots up before us; past him, out through his window, where the hill burns now, down to the street,
- * and there it waits beside the road while the people run by.
+ * Close on him as he shoots up, calm on his face / past him, out through his window, where the hill burns, and down to the street: they run
+ * towards it, the mother's face large / a little on to the old man who has time, calm
  */
-export const KEYS = [
-  [0.0, [0.02, 3.95, 4.74], [-0.24, 3.86, 3.9], 76, -2],
-  [0.45, [0.06, 4.02, 4.92], [-0.24, 4.02, 3.9], 78, 0],
-  [0.9, [0.14, 4.18, 4.72], [-0.14, 4.16, 3.6], 78, 1],
-  [1.5, [0.2, 4.35, 3.1], [0.05, 3.7, -2], 79, 0],
-  [2.1, [0.75, 2.6, -0.4], [-0.15, 1.8, -6], 79, 0],
-  [2.75, [1.1, 1.45, -1.75], [-0.5, 1.5, -5.6], 78, 0],
-  [3.8, [1.02, 1.32, -2.35], [-0.75, 1.5, -5.6], 76, 0],
-];
+import { tour } from '../volcano/rig.mjs';
+
+export const KEYS = tour(
+  [
+    { eye: [0.05, 3.98, 4.86], look: [-0.22, 3.98, 3.9], fov: 68, creep: [0, 0.03, -0.12, 0, 0.02, 0] },
+    { at: 0.86, in: 1.12, eye: [0.66, 1.34, -2.6], look: [-0.36, 1.42, -6.6], fov: 66, over: 1.05, creep: [0.02, 0, -0.1, 0, 0, 0] },
+    { at: 2.42, in: 0.72, eye: [-0.02, 1.38, -1.55], look: [-1.05, 1.56, -3.95], fov: 62, creep: [0.05, 0, -0.16, 0, 0, 0] },
+  ],
+  4.1,
+);
 export const KICKS = [];
-export const FEEL = { tension: 0.95, hand: 0 };
+export const FEEL = { tension: 1, hand: 0 };

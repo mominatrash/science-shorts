@@ -7,7 +7,7 @@ import { even, FLOWS, free, inside, ROLLS, top, yard } from './flows.js';
 import { eldfell } from './cone.js';
 import { CREAM, NAVY, ORANGE, sign } from './mark.js';
 import { LEVEL } from './places.js';
-import { deliver, house, paintOver } from './town.js';
+import { deliver, house, paintOver, windowIn } from './town.js';
 import { props } from '../../parts/props.js';
 import { boxed, worn } from '../../parts/worn.js';
 
@@ -288,6 +288,46 @@ function extras(s, B, m, o, q, P) {
       for (const e of [-1, 1]) B.box(0.05, 0.5, 0.12, m.steel, e * 0.26, -0.1, 0, 0.02);
     });
   }
+  if (o.flats) {
+    // a house of six floors, to measure the lava by (ride 'flats'): each floor has its number, on top a terrace with a railing
+    const b = new Builder(),
+      g = new THREE.Group(),
+      [W, D, H] = FLATS.size,
+      wall = m.wall('#f0b429'),
+      band = m.wall('#dccbaa');
+    b.near = 5;
+    b.box(W + 0.3, 1.6, D + 0.3, m.plinth, 0, -0.5, 0, 0.02);
+    for (let i = 0; i < 6; i++) {
+      const y = 0.3 + i * H;
+      b.box(W, H, D, wall, 0, y + H / 2, 0, 0.02);
+      b.box(W + 0.14, 0.2, D + 0.14, band, 0, y + H - 0.1, 0, 0.02);
+      b.put(new THREE.PlaneGeometry(1.3, 1.3), sign(1.3, 1.3, { show: String(i + 1) }), [-W / 2 + 1.0, y + 1.5, D / 2 + 0.03]);
+      for (const [turn, wide, deep] of [[0, W, D], [-PI / 2, D, W], [PI / 2, D, W]])
+        b.at([0, 0, 0], [0, turn, 0], 1, () => b.at([0, 0, deep / 2 + 0.09], [0, 0, 0], 1, () => {
+          for (const x of turn ? [-1.45, 1.45] : [-0.35, 2.0]) {
+            if (!i && !turn && x < 0) {
+              b.box(1.1, 2.1, 0.08, paint('#b8342a', 0.45), x, y + 1.05, -0.04, 0.012);
+              b.box(1.7, 0.09, 0.9, m.trim, x, y + 2.3, 0.3, 0.02);
+            } else windowIn(b, m, [x, y + 0.85, 1.25, 1.3], (i * 3 + (x > 0 ? 1 : 0)) % 4 ? m.off[i % 3] : m.on[0]);
+          }
+        }));
+      // a balcony before the wide window of every other floor
+      if (i % 2) {
+        b.box(1.9, 0.1, 0.85, band, 2.0, y + 0.05, D / 2 + 0.42, 0.02);
+        for (let k = 0; k < 9; k++) b.cyl(0.018, 0.9, m.steel, 1.12 + k * 0.22, y + 0.5, D / 2 + 0.8, [0, 0, 0], 8);
+        b.box(1.9, 0.06, 0.06, m.trim, 2.0, y + 0.96, D / 2 + 0.8, 0.012);
+      }
+    }
+    const roof = 0.3 + 6 * H;
+    for (const [x, z, w, d] of [[0, D / 2 - 0.06, W, 0.12], [0, -D / 2 + 0.06, W, 0.12], [-W / 2 + 0.06, 0, 0.12, D], [W / 2 - 0.06, 0, 0.12, D]]) b.box(w, 0.42, d, band, x, roof + 0.21, z, 0.02);
+    b.put(new THREE.PlaneGeometry(3.6, 0.52), sign(3.6, 0.52), [-0.15, roof + 0.13, D / 2 + 0.085]);
+    b.box(1.1, 1.5, 1.1, wall, W / 2 - 1.0, roof + 0.75, -D / 2 + 1.0, 0.02);
+    b.box(1.3, 0.12, 1.3, band, W / 2 - 1.0, roof + 1.54, -D / 2 + 1.0, 0.02);
+    g.userData.ride = 'flats';
+    deliver(g, b);
+    g.position.set(0, -60, 0);
+    s.add(g);
+  }
   if (o.dozer) dozer(s, m, P);
   if (o.parked) dozer(s, m, P, o.parked); // [x, y, z, turn]: our own bulldozer stands there in place of the two old machines
   if (o.tools) {
@@ -347,6 +387,8 @@ function extras(s, B, m, o, q, P) {
     }
   }
 }
+/** the house of six floors: wide, deep, one floor's height; its roof lies at 0.3 + 6 floors */
+export const FLATS = { size: [6.4, 6.0, 2.85] };
 /** the tug with the pumps: how large, how deep she lies, where her signs hang */
 const SHIP = { s: 0.66, y: -3.0, side: [2.18, 2.36 + 3.0, 3.0] };
 /** the bulldozer, its nose along +x, built round the middle of its tracks on the ground: yellow paint that has worked, a blade worn bright */
@@ -366,7 +408,7 @@ function dozer(s, m, P, parked) {
   for (const [geo, , mat] of L) b.put(boxed(geo, 1.5), looks[mat] ?? looks.black, [0, 0, 0], [0, PI / 2, 0], k);
   // the page's sign on both sides of the hood
   for (const e of [-1, 1]) b.put(new THREE.PlaneGeometry(1.0, 0.42), sign(1.0, 0.42), [0.4, 1.78, e > 0 ? 0.655 : -0.555], [0, e > 0 ? 0 : PI, 0]);
-  if (parked) (g.position.set(...parked.slice(0, 3)), (g.rotation.y = parked[3]));
+  if (parked) (g.position.set(...parked.slice(0, 3)), (g.rotation.y = parked[3]), (g.userData.ride = 'parked')); // it stays there unless a scene moves it
   else g.userData.ride = 'dozer';
   deliver(g, b);
   s.add(g);

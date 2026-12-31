@@ -1,16 +1,20 @@
 /**
- * One shot. Close at Thorbjörn and his bucket; back over the water until the firemen and their jets are in the picture; then low, and the
- * look climbs up a wall of lava that is higher than a house of six floors.
+ * Calm on his face while the idea comes / round him to the wall he is up against, calm for the throw / in on the proud man / past him to
+ * the men with the hoses / close, where the water has become a trickle / up along a house of six floors, and the lava stands above it
  */
-export const KEYS = [
-  [0.0, [59.9, 1.42, 4.5], [62.3, 1.42, 1.9], 58, 0],
-  [1.35, [60.0, 1.4, 4.7], [62.4, 1.3, 2.1], 58, 0],
-  [2.35, [60.35, 1.15, 5.0], [62.42, 1.0, 2.35], 60, 0],
-  [3.25, [60.3, 1.2, 5.2], [62.45, 1.1, 2.4], 61, 0],
-  [4.45, [58.4, 1.7, 10.6], [66.2, 2.9, 0.6], 74, 1],
-  [6.2, [59.0, 1.45, 10.3], [66.6, 3.1, 0.9], 73, 0],
-  [7.9, [60.1, 0.75, 10.1], [69.6, 7.7, 1.4], 80, -1],
-  [8.95, [60.35, 0.7, 9.9], [69.7, 8.1, 1.4], 79, -1],
-];
+import { round, tour } from '../volcano/rig.mjs';
+
+const HIM = [61.9, 1.9];
+export const KEYS = tour(
+  [
+    { ...round(HIM, 87.6, 2.75, 1.32, 0.04, 1.3), fov: 52, creep: [0.02, 0, -0.16, 0, 0, 0] },
+    { at: 0.72, in: 1.0, about: HIM, ...round(HIM, 140.6, 3.5, 0.98, 0.37, 0.98), fov: 54, creep: [0.05, 0, -0.17, 0, 0, 0] },
+    { at: 2.94, in: 0.7, about: HIM, ...round(HIM, 133.6, 3.05, 0.92, 0.33, 1.12), fov: 54, creep: [0.08, 0, -0.1, 0, 0, 0] },
+    { at: 3.74, in: 0.95, eye: [60.05, 1.25, 8.35], look: [64.6, 2.15, 5.3], fov: 63, creep: [0.34, 0, -0.26, 0.1, 0, 0] },
+    { at: 5.12, in: 0.62, eye: [61.75, 1.1, 7.55], look: [63.1, 1.18, 5.55], fov: 58, creep: [0.1, 0, -0.16, 0, -0.03, 0] },
+    { at: 6.5, in: 1.55, eye: [61.75, 18.3, -7.2], look: [65.9, 19.35, -8.95], fov: 60, creep: [0.24, 0.03, -0.05, 0, 0.1, 0] },
+  ],
+  9.2,
+);
 export const KICKS = [];
-export const FEEL = { tension: 0.95, hand: 0, crane: true };
+export const FEEL = { tension: 1, hand: 0, crane: true };

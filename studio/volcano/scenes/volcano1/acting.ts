@@ -1,16 +1,18 @@
 /**
- * 0.0 two o'clock at night, he snores / 1.4 his face / 2.1 the sleeping town in the window, and out / 3.3 two friends come down the
- * street with a lantern; a jerk, the hill cracks behind them / 3.95 fire stands up out of it, and they turn to look
+ * 0.0 two o'clock at night, he snores / 0.95 out over the sleeping town / 2.4 two friends on their way home, one tells, one laughs / 3.36 a
+ * jerk / 3.8 fire stands up out of the hill behind them, and they turn to look
  */
 import { along, hop, mix, ramp, sin, stride, V3, Way } from '../../people/moves';
 import { acts, beats, faces, head, Now, shiver, start } from '../../people/play';
+import { speech } from '../../people/speak';
+import WORDS from '../volcano/words.json';
 import { flight } from '../../film/camera.mjs';
 import { DOWN, firelight } from '../volcano/eruption';
 import { CAST } from './actors';
 import { FEEL, KEYS, KICKS } from './camera.mjs';
 
 export const FPS = 30,
-  LEN = 5.0,
+  LEN = 5.3,
   JERK = 3.36,
   FIRE = 3.8;
 const PATH = flight(KEYS as any, LEN + 0.1, FPS, { kicks: KICKS, ...FEEL }),
@@ -28,13 +30,14 @@ export const lungs = (t: number) => {
 
 /** the two with the lantern: down the street, towards us */
 const WAYS: Way[] = [
-  [[-1, -0.95, 0, -14.4], [JERK, -0.62, 0, -9.9], [9, -0.62, 0, -9.9]],
-  [[-1, 0.35, 0, -14.3], [JERK + 0.05, 0.66, 0, -9.8], [9, 0.66, 0, -9.8]],
+  [[-1, -0.62, 0, -14.4], [JERK, -0.47, 0, -9.9], [9, -0.47, 0, -9.9]],
+  [[-1, 0.4, 0, -14.3], [JERK + 0.05, 0.49, 0, -9.8], [9, 0.49, 0, -9.8]],
 ];
 export const glows = (t: number) => {
   const [x, , z] = along(WAYS[0], t).at;
   return [...firelight(1.7 * (t - FIRE), false, 0.55), [x - 0.35, 1.0, z + 0.3, 1.5, 0.85, 0.3]];
 };
+const tells = speech(WORDS, 1.1, 3.3); // the one with the lantern: "a whole island in Iceland, asleep"
 const road = (x: number) => -0.045 * (x / 2.4) ** 2;
 
 /** the two friends */
@@ -72,6 +75,7 @@ function friend(i: number, t: number, n: Now): Now {
     [B, { eyes: 'ring', mouth: 'O', look: [-0.8 * side, -0.6], browUp: 2 }],
     [B + 0.5, { eyes: 'ring', mouth: i ? 'teeth' : 'O', look: [0, 0], browUp: 2 }],
   ]);
+  if (i === 0 && t < J) n.face.mouth = tells(t - 1.1) ?? n.face.mouth;
   return n;
 }
 

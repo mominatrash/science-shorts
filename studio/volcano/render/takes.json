@@ -1,5 +1,5 @@
 {
- "seconds": 51.0,
+ "seconds": 50.6,
  "fps": 30,
  "words": "../words.json",
  "cards": "../cards.txt",
@@ -14,33 +14,37 @@
   {
    "scene": "volcano2",
    "start": 4.8,
-   "melt": 6
+   "melt": 9
   },
   {
    "scene": "volcano3",
    "start": 8.45,
-   "melt": 4
+   "melt": 9
   },
   {
    "scene": "volcano4",
    "start": 14.0,
-   "melt": 4
+   "melt": 9
   },
   {
    "scene": "volcano5",
-   "start": 20.0
+   "start": 20.0,
+   "melt": 9
   },
   {
    "scene": "volcano6",
-   "start": 28.9
+   "start": 28.9,
+   "melt": 9
   },
   {
    "scene": "volcano7",
-   "start": 36.3
+   "start": 36.3,
+   "melt": 9
   },
   {
    "scene": "volcano8",
-   "start": 41.4
+   "start": 41.4,
+   "melt": 9
   }
  ]
 }

@@ -10,7 +10,7 @@ const pose: Pose = { hip: [0, 1.28], lean: 0.02, handR: [-0.46, 1.14], handL: [0
   on = { pose, face };
 export const CAST: Actor[] = [
   { w: NILS, p: [64.7, 0, 1.1], s: 1.05, ...on },
-  { w: SKIPPER, p: [62.9, 0, 1.9], s: 1.04, ...on },
+  { w: SKIPPER, p: [63.0, 0, 0.6], s: 1.04, ...on },
   { w: EMMA, p: [64.0, 0, 4.85], ...on },
   { w: GRANDPA, p: [43, 0, 6], s: 1.02, ...on },
   { w: BOY, p: [44, 0, 7], s: 0.72, ...on },

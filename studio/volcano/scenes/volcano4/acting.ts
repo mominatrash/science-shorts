@@ -1,9 +1,13 @@
 /**
- * 0.0 blocks roll down the front, Nils pulls a crate of fish away from it / 0.95 one breaks the others behind him / 1.6-4.2 from the
- * air: the lava creeps towards the harbour (hours in two seconds) / 4.3 three on the quay who live from it: nobody says a word
+ * 0.0 Nils drags his catch away from the front, a block comes down behind him / 0.95 it hits the crates / 1.6-3.0 from the air: the lava
+ * creeps towards the harbour (hours in a second) / 3.4 the skipper shows his cod, everybody lives from it / 4.0 round them: the front
+ * stands behind them, he says what it means / 5.3 the fish sinks, nobody laughs
  */
 import { along, mix, ramp, sin, stride, V3, Way } from '../../people/moves';
-import { acts, beats, Now, shiver, start } from '../../people/play';
+import { acts, beats, blink, Now, shiver, start } from '../../people/play';
+import { speech } from '../../people/speak';
+import WORDS from '../volcano/words.json';
+import { cod } from '../volcano/props';
 import { berths, ember, path, Roll, rolls } from '../volcano/play';
 import { stand } from '../volcano/flows.js';
 import { VENT } from '../volcano/places.js';
@@ -12,10 +16,10 @@ import { CAST } from './actors';
 import { FEEL, KEYS, KICKS } from './camera.mjs';
 
 export const FPS = 30,
-  LEN = 6.0;
+  LEN = 6.3;
 const cam = path(KEYS, LEN, { kicks: KICKS, ...FEEL });
 /** how far the flow has come: slowly while one stands before it, by hours from the air */
-const push = (t: number) => 0.32 * t + 16.5 * ramp(t, 1.7, 4.15);
+const push = (t: number) => 0.32 * t + 16.5 * ramp(t, 1.6, 3.5);
 const HIT = 0.95;
 const BLOCKS: Roll[] = [
   { t: -0.4, d: 1.35, from: 76.2, to: 66.1, z: 2.2 },
@@ -34,18 +38,18 @@ export const rides = (t: number) => {
   const p = push(t),
     out: Record<string, number[]> = { ...berths(t), ...rolls('creep', BLOCKS, t, 0.32 * t) };
   out.lava = [-p, 0, 0, 0, 0, 0];
-  if (t > 1.9) for (let i = 0; i < 12; i++) out['roll' + i] = [0, -20, 0, 0, 0, 0];
+  if (t > 1.8) for (let i = 0; i < 12; i++) out['roll' + i] = [0, -20, 0, 0, 0, 0];
   CRATES.forEach(([at, v, turn], i) => {
     const s = Math.max(0, t - HIT - i * 0.02),
       fly = Math.max(0.02, at[1] + v[1] * s - 4.9 * s * s),
       T = v[1] ? (v[1] + Math.sqrt(v[1] ** 2 + 19.6 * at[1])) / 9.8 : 0,
       go = Math.min(s, T) + 0.25 * Math.max(0, 1 - Math.exp(-3 * Math.max(0, s - T)));
-    out['crate' + i] = t > 2.2 ? [0, -20, 0, 0, 0, 0] : [at[0] - 0.0 + v[0] * go, s > T ? 0.03 : fly, at[2] + v[2] * go, s > 0 && s < T ? turn * s * 0.7 : 0, turn * 0.25 * go, s > 0 && s < T ? turn * s : 0];
+    out['crate' + i] = t > 2.0 ? [0, -20, 0, 0, 0, 0] : [at[0] - 0.0 + v[0] * go, s > T ? 0.03 : fly, at[2] + v[2] * go, s > 0 && s < T ? turn * s * 0.7 : 0, turn * 0.25 * go, s > 0 && s < T ? turn * s : 0];
   });
   // the fifth he carries away, in both arms
   const me = along(NILSWAY, t).at,
     jump = 0.12 * ramp(t, HIT, HIT + 0.08) * (1 - ramp(t, HIT + 0.1, HIT + 0.4));
-  if (t < 2.2) out.crate4 = [me[0] - 0.3, 0.8 + jump + 0.02 * sin(t, 2.6), me[2] + 0.3, 0.05, -0.85, 0.04 * sin(t, 1.3)];
+  if (t < 2.0) out.crate4 = [me[0] - 0.3, 0.8 + jump + 0.02 * sin(t, 2.6), me[2] + 0.3, 0.05, -0.85, 0.04 * sin(t, 1.3)];
   return out;
 };
 /** the glow of the front on the yard and on those who stand before it */
@@ -53,8 +57,10 @@ export const glows = (t: number) => {
   const x = 69.2 - push(t);
   return ember(t, [[x, 0.9, -2.5, 1.5], [x, 1.1, 1.5, 1.7], [x + 0.4, 1.0, 5.2, 1.3], [x + 3, 4.6, 0, 1.6]]);
 };
-const down = (t: number) => t > 3.4; // from here on they stand on the quay
-const QUAY: Record<number, V3> = { 0: [45.2, 0, 10.9], 1: [44.62, 0, 10.0], 2: [45.72, 0, 11.75], 3: [45.92, 0, 11.15], 4: [44.35, 0, 10.8] };
+const says = speech(WORDS, 14 + 3.8, 20); // "and if the harbour is shut, they have nothing to come back to"
+const down = (t: number) => t > 2.45; // from here on they stand on the quay
+/** seen from both sides of the turn nobody hides behind another */
+const QUAY: Record<number, V3> = { 0: [45.2, 0, 11.06], 1: [44.8, 0, 10.47], 2: [45.62, 0, 11.44], 3: [46.1, 0, 11.69], 4: [44.3, 0, 11.28] };
 
 export function act(i: number, t: number): Now {
   const a = CAST[i],
@@ -67,36 +73,48 @@ export function act(i: number, t: number): Now {
   if (i === 6) {
     // where it reaches the sea there is always steam
     const x = 71 - push(t),
-      air = ramp(t, 1.45, 2.1) * (1 - ramp(t, 3.95, 4.6)), // much more of it seen from above; it swells and goes down, never at once
+      air = ramp(t, 1.45, 1.9) * (1 - ramp(t, 2.8, 3.4)), // much more of it seen from above; it swells and goes down, never at once
       big = 1.3 + 1.9 * air,
       vents: V3[] = [[x + 1.5, -1, 10], [x + 7, -1, 14], [x + 24, -1, 27]],
       from = Math.min(deep(C, vents[0]), deep(C, vents[1])) + 1, // it rises where the lava meets the water, not behind the front
-      far = mix(7.5, Math.min(24, Math.max(7.5, from)), ramp(t, 1.55, 1.8) * (1 - ramp(t, 4.2, 4.5)));
+      far = mix(7.5, Math.min(24, Math.max(7.5, from)), ramp(t, 1.5, 1.7) * (1 - ramp(t, 3.0, 3.3)));
     return { ...n, ...pane(C, far, a.s!), before: -3, unit: 0.5 * a.s!, t, list: vents.map((at, k) => ({ at, size: big * [1.4, 1.8, 2][k], much: k < 2 ? 1.2 : 1 })) };
   }
   if (i === 7) return { ...n, at: down(t) ? [46.5, 0, 5] : [65.5, 0, 0.5], s: t + 5 };
   if (down(t)) {
     // three and two who live from the harbour, side by side; what they feel is in how they stand
     n.at = QUAY[i];
+    const TURN = 4.35, // they look round
+      SAD = 5.2;
     const poses: Record<number, any[]> = {
-      0: [[0, { handR: [-0.3, 1.9], handL: [0.3, 1.9], lean: 0.04, head: { tilt: 0.06 }, yaw: 0.35 }], [4.85, { handR: [-0.5, 2.75], handL: [0.34, 1.5], lean: -0.04, yaw: 0.1, head: { tilt: -0.05 } }, 0.2], [5.45, { handR: [-0.46, 1.2], handL: [0.46, 1.2], lean: 0.1, yaw: -0.1, head: { tilt: 0.12, dy: -0.04 } }, 0.24]],
-      1: [[0, { handR: [-0.52, 1.3], handL: [0.52, 1.3], yaw: 0.6, lean: -0.03 }], [4.7, { yaw: 0.0, head: { tilt: -0.05 } }, 0.18], [5.2, { handR: [-0.02, 2.0], handL: [0.12, 1.92], lean: 0.06, head: { tilt: 0.1, dy: -0.05 } }, 0.24]],
-      2: [[0, { handR: [-0.42, 1.2], handL: [-0.3, 1.5], yaw: -0.3, head: { tilt: -0.08 } }], [5.05, { handR: [-0.2, 2.24], handL: [0.36, 1.3], yaw: -0.15, head: { tilt: -0.12 } }, 0.22]],
-      3: [[0, { handR: [-0.4, 1.2], handL: [0.4, 1.2], yaw: 0.6 }], [5.3, { yaw: 0.2, lean: 0.08, head: { tilt: 0.12, dy: -0.04 } }, 0.24]],
-      4: [[0, { handR: [-0.42, 1.2], handL: [0.52, 2.0], yaw: 0.5, head: { tilt: 0.12, dy: 0.03 } }], [5.1, { yaw: 0.35, head: { tilt: 0.2, dy: 0.04 } }, 0.2]],
+      // the skipper: the cod up, then he looks behind him, then it sinks
+      1: [[0, { handR: [-0.86, 3.0], elbowR: [-0.62, -0.05, 1], handL: [0.5, 1.45], lean: -0.06, yaw: 0.0, head: { tilt: -0.05, dy: 0.03 } }], [TURN, { hip: [0, 1.24], handR: [-0.8, 2.55], yaw: 0.75, lean: 0.05, head: { tilt: 0.05, dy: 0 } }, 0.14], [4.9, { yaw: 0.05, lean: 0.0, handL: [0.7, 1.9], head: { tilt: 0.02 } }, 0.16], [SAD, { hip: [0, 1.22], handR: [-0.62, 1.85], elbowR: [-0.5, -0.3, 1], handL: [0.42, 1.2], lean: 0.08, head: { tilt: 0.12, dy: -0.06 } }, 0.24]],
+      // Nils laughs with him, then both hands on his head
+      0: [[0, { handR: [-0.5, 1.3], handL: [0.62, 2.0], lean: -0.03, yaw: -0.3, head: { tilt: -0.04 } }], [TURN + 0.08, { yaw: 0.8, handL: [0.5, 1.5], lean: 0.04, head: { tilt: 0.04 } }, 0.15], [5.0, { handR: [-0.34, 2.42], handL: [0.34, 2.42], lean: -0.05, yaw: 0.0, head: { tilt: 0.05, dy: -0.04 } }, 0.16]],
+      2: [[0, { handR: [-0.24, 1.95], handL: [0.1, 1.95], yaw: -0.4, head: { tilt: -0.06 } }], [TURN + 0.05, { yaw: 0.7, handR: [-0.4, 1.4], handL: [0.4, 1.4] }, 0.16], [5.1, { handR: [-0.16, 2.3], handL: [0.36, 1.3], yaw: -0.2, head: { tilt: -0.12, dy: -0.03 } }, 0.2]],
+      3: [[0, { handR: [-0.42, 1.2], handL: [0.44, 1.7], yaw: -0.2 }], [5.45, { handL: [0.22, 2.4], yaw: 0.1, head: { tilt: -0.06 } }, 0.24]],
+      4: [[0, { handR: [-0.62, 2.5], handL: [0.62, 2.5], yaw: 0.2, head: { tilt: -0.1, dy: 0.05 } }], [TURN + 0.14, { handR: [-0.4, 1.4], handL: [0.4, 1.4], yaw: 0.7, head: { tilt: 0 } }, 0.14], [5.25, { handR: [-0.4, 1.2], handL: [0.4, 1.2], yaw: 0, lean: 0.08, head: { tilt: 0.14, dy: -0.06 } }, 0.24]],
     };
     n.pose = acts(P, t, poses[i]);
     shiver(n.pose, t, 0.004, i);
     beats(t, F, (({
-      0: [[0, { eyes: 'open', mouth: 'wobble', browUp: 1.6, look: [0.6, 0] }], [4.85, { eyes: 'ring', mouth: 'o', browUp: 1.8, look: [0.2, 0.2] }], [5.45, { eyes: 'lid', mouth: 'wobble', browUp: 1.2, look: [0, 0.8] }]],
-      1: [[0, { eyes: 'open', mouth: 'line', brow: 0.3, look: [0.7, 0] }], [4.7, { eyes: 'open', mouth: 'line', browUp: 1.3, look: [0, 0] }], [5.2, { eyes: 'lid', mouth: 'line', browUp: 1.2, look: [0, 0.8] }]],
-      2: [[0, { eyes: 'open', mouth: 'wobble', browUp: 1.6, look: [-0.4, 0] }], [5.05, { eyes: 'squeeze', mouth: 'wobble', browUp: 1.4 }]],
-      3: [[0, { eyes: 'lid', mouth: 'line', look: [0.6, 0] }], [5.3, { eyes: 'lid', mouth: 'line', browUp: 1, look: [0, 0.8] }]],
-      4: [[0, { eyes: 'open', mouth: 'o', browUp: 1.6, look: [0.4, -0.6] }]],
+      1: [[0, { eyes: 'happy', mouth: 'grin', browUp: 1.3 }], [TURN, { eyes: 'open', mouth: 'line', brow: 0.4, look: [0.9, -0.2] }], [4.75, { eyes: 'open', mouth: 'line', brow: 0.2, browUp: 1.4, look: [0, 0] }], [SAD + 0.75, { eyes: 'lid', mouth: 'line', browUp: 1.2, look: [0, 0.8] }]],
+      0: [[0, { eyes: 'happy', mouth: 'laugh', browUp: 1.3 }], [TURN + 0.08, { eyes: 'open', mouth: 'o', browUp: 1.6, look: [0.9, -0.2] }], [5.0, { eyes: 'ring', mouth: 'wobble', browUp: 1.9, look: [0, 0] }]],
+      2: [[0, { eyes: 'happy', mouth: 'smile', browUp: 1.2 }], [TURN + 0.05, { eyes: 'ring', mouth: 'o', browUp: 1.8, look: [0.8, -0.2] }], [5.1, { eyes: 'squeeze', mouth: 'wobble', browUp: 1.4 }]],
+      3: [[0, { eyes: 'lid', mouth: 'smirk', look: [-0.3, 0] }], [TURN + 0.3, { eyes: 'lid', mouth: 'line', look: [0.7, 0] }], [5.45, { eyes: 'happy', mouth: 'line' }]],
+      4: [[0, { eyes: 'ring', mouth: 'laugh', browUp: 1.7, look: [-0.4, -0.5] }], [TURN + 0.14, { eyes: 'ring', mouth: 'o', browUp: 1.8, look: [0.8, -0.3] }], [5.25, { eyes: 'lid', mouth: 'wobble', browUp: 1.5, look: [0, 0.8] }]],
     }) as any)[i]);
+    if (i === 1) {
+      // the cod hangs from his right hand and swings after it
+      const after = (a: number, k: number) => (t > a ? k * Math.sin((t - a) * 9) * Math.exp(-(t - a) * 3) : 0);
+      n.held = [{ side: 'R', ang: 0, draw: cod(1.35, 0.05 * sin(t, 0.9) + after(3.0, 0.2) + after(TURN, 0.24) + after(SAD, -0.22)) }];
+      if (t > 4.75) F.mouth = says(t - 3.8) ?? F.mouth;
+      if (blink(t, [5.55])) F.eyes = 'lid';
+    }
+    if (i === 4 && t < TURN) n.lift = 0.18 * Math.abs(Math.sin((t - 2.9) * 9));
     return n;
   }
-  if (i > 2 || t > 2.45) return { ...n, at: [0, -40, 0] }; // the lava has gone over the yard
+  if (i > 2) return { ...n, at: [0, -40, 0] }; // the lava has gone over the yard
   n.at = [a.p[0], stand(a.p[0], a.p[2]), a.p[2]];
   if (i === 0) {
     // he pulls the crate along: backwards, bent, then the crash behind it

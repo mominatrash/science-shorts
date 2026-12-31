@@ -16,7 +16,7 @@ export const CAST: Actor[] = [
   { w: MOTHER, p: [0.2, 0, -8], ...on },
   { w: BOY, p: [-0.6, 0, -8.2], s: 0.72, ...on },
   { w: GRANDPA, p: [-1.8, 0, -4], s: 1.02, ...on, held: [{ side: 'R', ang: 0, draw: mug, front: true }] },
-  { w: FIREMAN, p: [0.8, 0, -8.3], s: 1.06, ...on },
+  { w: FIREMAN, p: [0.92, 0, -8.3], s: 1.06, ...on },
   { w: WALKER, p: [-1, 0, -14], ...on },
   { w: FRIEND, p: [-1.8, 0, -15], ...on },
   { w: cloud, p: [0, 7.2, -78], s: 48, glow: 1.0, ...on },

@@ -28,7 +28,9 @@ jobs:
             .claude/skills/cartoon-shorts-kit
             studio/volcano
       - &scenes
-        run: cp -r studio/volcano/scenes/. $LIT/scenes/
+        run: |
+          cp -r studio/volcano/scenes/. $LIT/scenes/
+          patch -p1 -d $LIT < studio/volcano/look/look.patch
       - id: g
         run: |
           for k in machines frames do from; do echo "$k=$(awk -v k=$k '$1==k{print $2}' $FILM/go.txt)" >> $GITHUB_OUTPUT; done

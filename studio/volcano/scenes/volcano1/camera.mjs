@@ -1,16 +1,17 @@
 /**
- * One way, without a cut: from the clock over the sleeper, out through his window, down along the street, and to rest before
- * two friends, while the hill opens behind them. It never turns back; it only gets slower.
+ * Close on the sleeper and his clock, calm / past him out through his window: the whole town asleep / down the street to two friends, close,
+ * calm / the ground jerks: back and up from them, and behind them the hill opens
  */
-export const KEYS = [
-  [0.0, [0.98, 3.62, 4.86], [0.12, 3.75, 4.04], 80, -4],
-  [0.7, [0.72, 3.74, 4.8], [-0.02, 3.8, 3.98], 78, -3],
-  [1.45, [0.1, 3.98, 4.62], [-0.18, 3.95, 3.7], 77, 1],
-  [2.1, [0.06, 4.5, 3.7], [0.03, 4.15, 0], 80, 0],
-  [2.75, [0.18, 3.45, -1.4], [0.04, 2.5, -7], 80, 1],
-  [3.4, [0.26, 1.95, -5.2], [0.0, 1.8, -10], 78, 1],
-  [4.2, [0.22, 1.48, -6.75], [0.0, 1.72, -10], 76, 0],
-  [5.0, [0.16, 1.42, -7.3], [0.0, 1.74, -10], 75, 0],
-];
+import { tour } from '../volcano/rig.mjs';
+
+export const KEYS = tour(
+  [
+    { eye: [0.86, 3.72, 4.96], look: [0.1, 3.72, 4.02], fov: 66, roll: -4, creep: [-0.13, 0.03, -0.07, -0.05, 0, 0] },
+    { at: 0.92, in: 0.85, eye: [0.04, 4.72, 1.6], look: [0.03, 3.6, -5], fov: 72, creep: [0.04, -0.12, -0.5, 0, 0, 0] },
+    { at: 2.02, in: 0.98, eye: [0.22, 1.38, -7.12], look: [0.02, 1.32, -10.4], fov: 58, over: 0.5, creep: [-0.05, 0.02, -0.12, 0, 0, 0] },
+    { at: 3.62, in: 0.72, eye: [0.08, 1.3, -6.75], look: [0.02, 2.2, -10.6], fov: 73, creep: [0, 0.03, 0.14, 0, 0.04, 0] },
+  ],
+  5.3,
+);
 export const KICKS = [3.36];
-export const FEEL = { tension: 0.95, hand: 0 };
+export const FEEL = { tension: 1, hand: 0 };
