@@ -70,7 +70,7 @@ export function act(i: number, t: number): Now {
   if (i === 7) {
     if (t > 2.3) return { ...n, at: [0, -40, 0] };
     const from = Array.from({ length: 14 }, (_, k) => FIRST + (k + 1) * DAY);
-    return { ...n, ...pane(C, 2.5, a.s!), leaves: from.map((q, k) => ({ at: hand(deck(q), cam(q).eye, 0.0, 1.95, 0.52, 0.2), t: t - q, day: k + 1 })) };
+    return { ...n, ...pane(C, 2.5, a.s!), leaves: from.map((q, k) => ({ at: hand(deck(q), cam(q).eye, 0.42, 1.72, 0.52, 0.2), t: t - q, day: k + 1 })) };
   }
   if (i === 1 && t < 4.6) {
     // on his way home: the calendar in his left hand, the right tears and tears
