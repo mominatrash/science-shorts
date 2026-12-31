@@ -1,10 +1,12 @@
 /** A page that runs the scene: a small server for the work folder, the browser, and a place for what the page sends back. */
 import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
 /**
+ * Without a graphics card all cores draw, also on cloud machines that are set to one core (LIT_THREADS changes the number).
  * LIT_GPU=1 uses the computer's own graphics card, which is many times faster; without it everything is calculated on
  * the processor, slowly, but the same on every machine.
  */
@@ -36,7 +38,7 @@ export async function open(work, page, out) {
     });
   });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-  const browser = await chromium.launch({ args: ARGS, handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false }),
+  const browser = await chromium.launch({ args: ARGS, env: { ...process.env, SWIFTSHADER_THREADS: process.env.LIT_THREADS ?? String(os.cpus().length) }, handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false }),
     p = await browser.newPage();
   p.setDefaultTimeout(0);
   p.on('console', (m) => {

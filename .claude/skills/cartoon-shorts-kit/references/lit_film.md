@@ -33,6 +33,7 @@ The order is fixed: `acting`, `clash`, `draft`, a few `--frames`, then the film.
 - Stopped half way? Give the same command again: finished parts are kept.
 - After a change in the set, the light or the camera: `node film.mjs clean`, then `film`. After a change of acting or faces only: nothing, the program sees it and draws the people again.
 - Run nothing else heavy beside it. 16 GB of memory is enough; with less, use `--workers 1`.
+- Without a graphics card all cores work on the light. `LIT_THREADS=2` in front of the command leaves some for other work.
 - `LIT_GPU=1` in front of the command uses the computer's graphics card and is much faster where the browser supports it. It has not been tested on every card: compare one still with and without it first.
 - `LIT_ASSETS=folder` lets `setup.mjs` take downloads from a folder, for a machine without internet.
 
@@ -143,4 +144,6 @@ A minute of film takes a computer with four cores a day and a half. `farm/README
 - Files over 100 MB are refused by GitHub, and phones like less: 13 Mbit/s gives about 80 MB for 49 s. Make a copy under 10 MB for the preview.
 
 ## 8. Real things in a video
+The channel's own name belongs on things that carry a name in life (a boat, a pump, a bucket, a number plate): two or three places in a film, at the size the thing would have. Write the name, not the logo: a logo changes, the name stays. The logo once or twice at most, on a flag or a clock.
+
 A real maker's car, badge or logo needs the maker's permission; a 3D model needs a licence that allows your use. The kit's car is a free concept model without a maker (CC BY 4.0: credit its authors, see `NOTICE.md`).
