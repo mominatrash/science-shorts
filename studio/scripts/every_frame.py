@@ -28,15 +28,17 @@ def pair(i):
     if k is None or len(k) < 12: return [0, 0, 0, 0, d, 0, 0]
     r, s, _ = cv2.calcOpticalFlowPyrLK(p, q, k, None, winSize=(25, 25), maxLevel=4)
     s = s.ravel() == 1; k, r = k[s, 0] - (270, 480), r[s, 0] - (270, 480)
-    if len(k) < 12: return [0, 0, 0, 0, d, 0, 1]
+    if len(k) < 12: return [0, 0, 0, 0, d, 0, 0]
     M, inl = cv2.estimateAffinePartial2D(k, r, method=cv2.RANSAC, ransacReprojThreshold=1.2, maxIters=3000)
-    if M is None: return [0, 0, 0, 0, d, 0, 1]
+    if M is None: return [0, 0, 0, 0, d, 0, 0]
     z = np.hypot(M[0, 0], M[1, 0]); w = np.degrees(np.arctan2(M[1, 0], M[0, 0]))
     e = np.linalg.norm(k @ M[:, :2].T + M[:, 2] - r, axis=1)
-    cut = float(inl.mean() < 0.25 and d > 18)
-    return [M[0, 2] / 5.4 * fps, M[1, 2] / 5.4 * fps, (z - 1) * 100 * fps, w * fps, d, float(np.percentile(e, 90)), cut]
+    return [M[0, 2] / 5.4 * fps, M[1, 2] / 5.4 * fps, (z - 1) * 100 * fps, w * fps, d, float(np.percentile(e, 90)), 0]
 with ThreadPoolExecutor(3) as ex: R = [[0] * 7] + list(ex.map(pair, range(n - 1)))
 R = np.array(R, float)
+for i in range(1, n):  # a cut: one new picture between two that hardly differ from their own neighbours (a fast move or a dissolve has many)
+    near = np.r_[R[max(1, i - 4) : i, 4], R[i + 1 : i + 5, 4]]
+    R[i, 6] = len(near) > 3 and R[i, 4] > 14 and R[i, 4] > 2.5 * np.max(near)
 with open(f'{out}/frames.csv', 'w', newline='') as f:
     w = csv.writer(f); w.writerow('frame t dx dy zoom roll diff left cut'.split())
     for i, r in enumerate(R): w.writerow([first + i, round((first + i) / fps, 3)] + [round(x, 3) for x in r])
