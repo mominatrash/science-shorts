@@ -3,19 +3,19 @@
  "sun": {
   "azimuth": -62,
   "elevation": 38,
-  "strength": 1.5,
+  "strength": 0.7,
   "colour": [
    0.62,
-   0.6,
-   1.45
+   0.8,
+   1.32
   ],
   "size": 0.7,
   "round": 0.62,
   "shade": 0.35
  },
- "sky": "indigo",
- "skylight": 3.2,
- "exposure": 1.15,
+ "sky": "night",
+ "skylight": 1.9,
+ "exposure": 1.1,
  "warm": 1,
  "portrait": {
   "level": [
@@ -46,9 +46,9 @@
    0.7
   ],
   "fill": [
-   0.42,
-   0.36,
-   0.95
+   0.34,
+   0.46,
+   0.86
   ],
   "from": [
    -0.75,
@@ -56,19 +56,19 @@
    0.75
   ],
   "white": {
-   "level": 1.9,
-   "shade": 0.34,
-   "tint": 0.12,
-   "sides": 0.2
+   "level": 1.7,
+   "shade": 0.38,
+   "tint": 0.2,
+   "sides": 0.24
   }
  },
  "haze": {
-  "from": 22,
-  "depth": 340,
+  "from": 40,
+  "depth": 600,
   "colour": [
-   0.3,
-   0.24,
-   0.72
+   0.1,
+   0.15,
+   0.32
   ]
  },
  "still": {
@@ -236,17 +236,17 @@
  "look": {
   "bold": true,
   "white": true,
-  "contrast": 0.26,
-  "black": 0.03,
+  "contrast": 0.24,
+  "black": 0.015,
   "shade": [
-   0.42,
-   0.3,
+   0.22,
+   0.34,
    0.62,
-   0.5
+   0.2
   ],
   "crisp": 0.35,
-  "hold": 0.7,
-  "mid": 1.12,
+  "hold": 0.6,
+  "mid": 1.06,
   "edges": true
  }
 }

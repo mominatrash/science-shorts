@@ -5,7 +5,7 @@
   "elevation": 27,
   "strength": 6.0
  },
- "exposure": 1.35,
+ "exposure": 1.1,
  "skylight": 1.0,
  "portrait": {
   "level": 0.55,
@@ -43,12 +43,12 @@
   }
  },
  "haze": {
-  "from": 40,
-  "depth": 420,
+  "from": 45,
+  "depth": 620,
   "colour": [
-   0.5,
-   0.58,
-   0.95
+   0.74,
+   0.76,
+   0.83
   ]
  },
  "still": {
@@ -93,9 +93,9 @@
   "glow": 0.75,
   "cool": [],
   "veins": 0.42,
-  "cold": 0.55,
-  "dull": 0.95,
-  "tint": 0.7
+  "cold": 0.75,
+  "dull": 0.8,
+  "tint": 0
  },
  "set": {
   "place": "harbour",
@@ -103,9 +103,9 @@
   "sea": true,
   "swell": 1.2,
   "deep": [
-   0.004,
-   0.034,
-   0.085
+   0.003,
+   0.021,
+   0.038
   ],
   "lava": "creep",
   "keys": [],
@@ -140,32 +140,31 @@
  "look": {
   "bold": true,
   "white": true,
-  "contrast": 0.32,
-  "black": 0.03,
+  "contrast": 0.28,
+  "black": 0.025,
   "shade": [
-   0.42,
-   0.3,
-   0.62,
-   0.5
+   0.34,
+   0.37,
+   0.52,
+   0.22
   ],
   "crisp": 0.35,
-  "hold": 0.7,
-  "mid": 1.23,
+  "hold": 0.62,
+  "mid": 1.14,
   "edges": true
  },
  "open_level": 0.55,
- "sky": "azure",
  "open": [
   "crate"
  ],
  "air": {
   "from": 5,
   "depth": 9,
-  "most": 0.2,
+  "most": 0.13,
   "colour": [
-   0.72,
-   0.45,
-   0.4
+   0.76,
+   0.6,
+   0.5
   ]
  }
 }
