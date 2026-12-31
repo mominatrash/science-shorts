@@ -2,6 +2,7 @@
 # studio/volcano/render/join.txt starts it; its lines:
 #   film film.json         which list of takes (beside this file)
 #   runs 123 456           where their pictures are; a later run wins
+#   pictures 720          only that: the single pictures of a test run, so wide, into the folder test
 #   quality 14             crf of the film; small ones to look at: 27
 name: volcano join
 on:
@@ -37,6 +38,15 @@ jobs:
             for a in /tmp/get/*/; do cp -r "$a". /tmp/all/; done
             rm -rf /tmp/get
           done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          back() { for i in 1 2 3 4 5; do git pull -q --rebase origin claude/funny-wright-wioeoc && git push -q origin HEAD:claude/funny-wright-wioeoc && exit 0; sleep $((i*4)); done; exit 1; }
+          if [ -n "$(get pictures)" ]; then
+            rm -rf $D/test && mkdir -p $D/test
+            for f in $(cd /tmp/all && find . -path '*/frames/*.png'); do n=$(echo ${f#./} | sed 's#/frames/#_#; s#/#_#g; s#png$#jpg#'); ffmpeg -v error -i /tmp/all/$f -vf scale=$(get pictures):-2:flags=area -q:v 3 $D/test/$n; done
+            ls $D/test
+            git add -f --sparse $D/test && git commit -qm "volcano test pictures [skip ci]" && back
+          fi
           first=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['takes'][0]['scene'])" $D/$(get film))
           mkdir -p /tmp/all/$first/pub && curl -sfL -o /tmp/all/$first/pub/Cairo.ttf 'https://raw.githubusercontent.com/google/fonts/main/ofl/cairo/Cairo%5Bslnt,wght%5D.ttf'
           CRF=$(get quality) python $LIT/farm/join.py $D/$(get film) /tmp/all /tmp/film
@@ -44,8 +54,6 @@ jobs:
           mkdir -p $D/film && rm -f $D/film/*
           split -b 90m -d /tmp/film/picture.mp4 $D/film/picture.mp4.
           cp /tmp/film/sheet*.jpg $D/film/
-          git config user.name "github-actions[bot]"
-          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
           git add -f --sparse $D/film
           git commit -qm "volcano pictures [skip ci]"
-          for i in 1 2 3 4 5; do git pull -q --rebase origin claude/funny-wright-wioeoc && git push -q origin HEAD:claude/funny-wright-wioeoc && exit 0; sleep $((i*4)); done; exit 1
+          back

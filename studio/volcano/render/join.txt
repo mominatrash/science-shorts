@@ -1,4 +1,4 @@
 film film.json
-runs 52517999400
-quality 14
-# 2026-12-29T13:36:47Z
+runs 53048827334
+pictures 720
+# 2026-12-31T23:42:45Z
