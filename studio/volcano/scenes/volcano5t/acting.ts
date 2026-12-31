@@ -20,14 +20,14 @@ const POUR = [2.14, 2.66],
 const thor = (t: number) =>
   acts({ ...CAST[0].pose, head: { ...CAST[0].pose.head } }, t, [
     // he thinks: the hand at his chin
-    [-1, { handR: [-0.2, 2.06], elbowR: [-0.3, -0.52, 1], handL: [0.68, 1.3], yaw: 0.12, lean: 0.03, head: { tilt: 0.1, dy: -0.02 } }],
+    [-1, { handR: [-0.12, 2.27], elbowR: [-0.42, -0.5, 1], handL: [0.68, 1.3], yaw: 0.12, lean: 0.03, head: { tilt: 0.1, dy: -0.02 } }],
     // down a little, then up with the idea
     [0.3, { hip: [0, 1.22], handR: [-0.32, 1.86], elbowR: [-0.36, -0.48, 1], lean: 0.07, head: { tilt: 0.12, dy: -0.05 } }, 0.1],
     [0.43, { hip: [0, 1.33], handR: [-1.0, 3.02], elbowR: [-0.62, 0.05, 1], handL: [0.72, 1.34], yaw: 0.0, lean: -0.07, head: { tilt: -0.08, dy: 0.07 } }, 0.12],
     [0.56, { hip: [0, 1.28], handR: [-0.97, 2.9], elbowR: [-0.62, 0.02, 1], lean: -0.04, head: { tilt: -0.04, dy: 0.03 } }, 0.1],
     // the glasses
-    [0.98, { handR: [-0.47, 2.62], elbowR: [-0.6, -0.08, 1], handL: [0.68, 1.28], yaw: 0.04, lean: 0.0, head: { tilt: 0.07, dy: 0.0 } }, 0.13],
-    [1.18, { handR: [-0.45, 2.7], head: { tilt: 0.02, dy: 0.03 } }, 0.08],
+    [0.98, { handR: [-0.4, 2.62], elbowR: [-0.66, -0.1, 1], handL: [0.68, 1.28], yaw: 0.04, lean: 0.0, head: { tilt: 0.07, dy: 0.0 } }, 0.13],
+    [1.18, { handR: [-0.37, 2.69], head: { tilt: 0.02, dy: 0.03 } }, 0.08],
     // he swings back, low, and holds it
     [1.6, { hip: [-0.05, 1.12], handR: [-0.2, 1.2], elbowR: [-0.5, -0.3, 0], handL: [0.56, 1.22], yaw: 0.42, lean: -0.2, head: { tilt: -0.08, dy: -0.03 } }, 0.17],
     // and throws
@@ -78,7 +78,7 @@ const pail = (t: number) => {
 export const rides = (t: number) => ({ ...berths(t), ...rolls('wall', [], t), ...pail(t) });
 export const glows = (t: number) => {
   const cold = 1 - ramp(t, HIT, HIT + 0.7);
-  return [...ember(t, [[69.0, 0.9, -2.5, 1.5], [69.0, 1.1, 2.5, 1.7], [71.5, 5.5, 0, 1.8]]), ...ember(t + 3, [[62.3, 0.72, 3.0, 0.3 * cold]])];
+  return [...ember(t, [[69.0, 0.9, -2.5, 1.5], [69.0, 1.1, 2.5, 1.7], [71.5, 5.5, 0, 1.8]]), ...ember(t + 3, [[62.0, 1.0, 3.5, 0.16 * cold]])];
 };
 
 export function act(i: number, t: number): Now {
@@ -93,7 +93,7 @@ export function act(i: number, t: number): Now {
       q = tips(t),
       lip = hand(HIS, C.eye, b[0] + (0.165 * Math.cos(q)) / K0, b[1] - (0.165 * Math.sin(q)) / K0, K0, 0.0);
     if (t < POUR[0] || t > POUR[1] + 0.4) return away;
-    return { ...n, ...pane(C, deep(C, STONE) + 0.12, a.s!), t, list: [{ from: lip, to: STONE, high: 0.12, wide: 0.075, on: POUR[0], off: POUR[1] }] };
+    return { ...n, ...pane(C, deep(C, STONE) + 0.12, a.s!), t, gush: { from: lip, to: STONE, high: 0.12, wide: 0.085, on: POUR[0], off: POUR[1] } };
   }
   if (i === 2) return t < HIT ? away : { ...n, ...pane(C, deep(C, STONE) + 0.16, a.s!), t, list: [{ at: [STONE[0] + 0.04, 0.5, STONE[2] - 0.05], from: HIT, to: 2.95, size: 0.4, much: 2.6, wind: [0.42, 0.1] }, { at: [STONE[0], 0.42, STONE[2]], from: 2.6, size: 0.26, much: 0.8, wind: [0.4, 0.1] }] };
   if (i === 3) return { ...n, ...pane(C, 190, a.s!), t, vent: VENT, high: 125 };
@@ -103,9 +103,9 @@ export function act(i: number, t: number): Now {
   if (i === 5 || i === 6) {
     // on his glasses, then on the raised hand's side of the bucket
     const P = thor(t),
-      [from, long, x, y] = i === 5 ? [1.24, 0.5, 0.2 + 0.0 * P.lean, 2.86] : [3.66, 0.4, 0.95, 1.05],
+      [from, long, x, y] = i === 5 ? [1.24, 0.5, 0.2 + 0.0 * P.lean, 2.86] : [3.62, 0.46, 0.99, 0.86],
       q = flash(from, long);
-    return q <= 0 || q >= 1 ? away : { ...n, ...lamp(hand(HIS, C.eye, x, y, K0, 0.06)), glint: q, wide: i === 5 ? 0.62 : 0.5 };
+    return q <= 0 || q >= 1 ? away : { ...n, ...lamp(hand(HIS, C.eye, x, y, K0, i === 5 ? 0.06 : 0.24)), glint: q, wide: i === 5 ? 0.62 : 0.6 };
   }
   n.at = [a.p[0], stand(a.p[0], a.p[2]), a.p[2]];
   if (i === 7) {
@@ -125,7 +125,7 @@ export function act(i: number, t: number): Now {
   beats(t, F, [
     [0, { eyes: 'side', mouth: 'line', brow: 0.3, browUp: 0.4, look: [0.5, 0], sweat: 0.4 }],
     [0.36, { eyes: 'lid', mouth: 'line', brow: 0, sweat: undefined }],
-    [0.43, { eyes: 'ring', mouth: 'grin', browUp: 2.1, look: [0, -0.25] }],
+    [0.43, { eyes: 'ring', mouth: 'laugh', browUp: 2.1, look: [0, -0.25] }],
     [0.98, { eyes: 'happy', mouth: 'smile', browUp: 1.3 }],
     [1.24, { eyes: 'open', mouth: 'smirk', brow: 0.35, browUp: 1.1, look: [0.2, 0] }],
     [1.62, { eyes: 'open', mouth: 'teeth', brow: 0.7, browUp: 0.4, look: [0.9, 0.5] }],
@@ -135,6 +135,8 @@ export function act(i: number, t: number): Now {
     [3.4, { eyes: 'lid', mouth: 'smile', browUp: 0.8, look: [0.2, 0], sweat: undefined }],
     [3.52, { eyes: 'happy', mouth: 'laugh', browUp: 1.9, look: [0, 0] }],
   ]);
+  n.before = 0.125 * ramp(t, 1.6, 1.8) * (1 - ramp(t, 2.72, 2.95)); // seen from the side the bail would run through his hand: the hand lies before it
+  if (t < 0.33 || (t > 0.92 && t < 1.55)) n.over = 'R'; // at his chin and at his glasses the hand lies before the face
   if (F.sweat) F.sweat = 0.2 + 0.7 * (t > 2 ? (t - 2.98) / 0.42 : t / 0.4);
   if (blink(t, [1.5, 3.3])) F.eyes = 'lid';
   return n;

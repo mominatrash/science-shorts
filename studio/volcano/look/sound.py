@@ -1,4 +1,4 @@
-"""voice 20.0-23.6 s of the film, real recordings under it at the test's own moments"""
+"""Sound of the test scene: voice 20.0-23.6 s of the film, real recordings under it at the test's own moments"""
 import sys
 K = __import__('os').path.abspath(__file__).split('studio/volcano')[0]
 src = open(K + 'studio/volcano/sound.py').read()

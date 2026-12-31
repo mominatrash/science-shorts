@@ -5,7 +5,7 @@
   "elevation": 30,
   "strength": 6.0
  },
- "exposure": 0.62,
+ "exposure": 1.35,
  "skylight": 1.0,
  "portrait": {
   "level": 0.55,
@@ -30,13 +30,13 @@
    0.35
   ],
   "white": {
-   "level": 0.92,
+   "level": 2.35,
    "shade": 0.3,
-   "tint": 0.12,
-   "sides": 0.35
+   "tint": 0,
+   "sides": 0.22
   },
   "steam": {
-   "level": 0.7,
+   "level": 0.95,
    "shade": 0.6,
    "tint": 0.35,
    "sides": 0.5
@@ -78,7 +78,7 @@
   "h": 1920,
   "fps": 30,
   "seconds": 4.1,
-  "shutter": 0.3
+  "shutter": 0.12
  },
  "light": {
   "w": 864,
@@ -101,7 +101,9 @@
     2.36,
     3.05
    ]
-  ]
+  ],
+  "cold": 0.55,
+  "dull": 0.95
  },
  "set": {
   "place": "harbour",
@@ -155,14 +157,21 @@
  "look": {
   "bold": true,
   "white": true,
-  "contrast": 0.38,
-  "black": 0.035,
+  "contrast": 0.32,
+  "black": 0.03,
   "shade": [
    0.42,
    0.3,
    0.62,
    0.5
   ],
-  "crisp": 0.35
- }
+  "crisp": 0.35,
+  "hold": 0.7
+ },
+ "open": [
+  "bucket",
+  "bail",
+  "brimful"
+ ],
+ "open_level": 0.55
 }

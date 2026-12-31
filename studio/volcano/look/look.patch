@@ -1,0 +1,420 @@
+--- a/people/card.js	2026-12-31 17:11:58.452670516 +0000
++++ b/people/card.js	2026-12-31 17:11:58.457553506 +0000
+@@ -1,12 +1,57 @@
+ /** A drawn person as a card that stands in the scene's own light. */
+ import * as THREE from 'three';
+ import { M, canvasTex, lin, prep, v2 } from '../engine/kit.js';
+-import { LIGHT, drawArmOver, drawToon } from './draw';
++import { LIGHT, STYLE, drawArmOver, drawToon } from './draw';
+ 
+ /** a person is about 1.65 m tall */
+ export const S = 0.5;
+ 
++/** the bright rim of a bold figure lies inside its outline, on the side of the light; ink and limbs stay as dark as they are */
++/** where a drawing is not dark: no light runs over its lines and limbs */
++const bright = (cv) => {
++  const n = 512,
++    c = document.createElement('canvas'),
++    x = c.getContext('2d', { willReadFrequently: true });
++  c.width = c.height = n;
++  x.drawImage(cv, 0, 0, n, n);
++  const d = x.getImageData(0, 0, n, n);
++  for (let i = 0; i < d.data.length; i += 4) d.data[i + 3] *= Math.min(1, Math.max(0, (Math.max(d.data[i], d.data[i + 1], d.data[i + 2]) - 62) / 40));
++  x.putImageData(d, 0, 0);
++  return c;
++};
++const innerRim = (cv, side) => {
++  const W = cv.width,
++    k = W / 2048,
++    a = document.createElement('canvas'),
++    x = a.getContext('2d'),
++    [d0, d1] = [46 * k, 62 * k];
++  a.width = a.height = W;
++  x.drawImage(cv, -side * d0, d0 * 0.7);
++  x.globalCompositeOperation = 'destination-out';
++  x.drawImage(cv, -side * d1, d1 * 0.7);
++  x.globalCompositeOperation = 'source-in';
++  x.fillStyle = '#fff3dc';
++  x.fillRect(0, 0, W, W);
++  x.globalCompositeOperation = 'destination-in';
++  x.drawImage(bright(cv), 0, 0, W, W);
++  const y = cv.getContext('2d');
++  y.save();
++  y.setTransform(1, 0, 0, 1, 0, 0);
++  y.globalCompositeOperation = 'overlay';
++  y.globalAlpha = 0.8;
++  y.drawImage(a, 0, 0);
++  // on white, where nothing can be brighter, the rim is the colour of the light
++  x.globalCompositeOperation = 'source-in';
++  x.fillStyle = STYLE.rim;
++  x.fillRect(0, 0, W, W);
++  y.globalCompositeOperation = 'multiply';
++  y.globalAlpha = 0.75;
++  y.drawImage(a, 0, 0);
++  y.restore();
++  return cv;
++};
+ export const rimLight = (cv, side) => {
++  if (STYLE.bold) return innerRim(cv, side);
+   const W = cv.width,
+     mk = () => {
+       const c = document.createElement('canvas');
+--- a/people/draw.ts	2026-12-31 17:11:58.452696496 +0000
++++ b/people/draw.ts	2026-12-31 17:11:58.457456712 +0000
+@@ -10,6 +10,9 @@
+ export type P2 = [number, number];
+ export const INK = '#2b1a24';
+ export const LIMB = '#231922';
++/** scene.json "look": { "bold": true }: limbs and hands of one solid dark colour and a little thicker, a heavier outline, the bright
++ *  rim inside the outline and not round it */
++export const STYLE = { bold: false, rim: '#ffc27a' };
+ /** the side the light comes from in the drawing: -1 left, +1 right */
+ export const LIGHT: { sun: number; heads?: DOMMatrix[] } = { sun: -1 }; // heads: when it is a list, every head drawn says where it stands on the canvas
+ const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+@@ -182,6 +185,7 @@
+   c.lineCap = 'round';
+   c.lineJoin = 'round';
+   c.stroke();
++  if (STYLE.bold) return tip;
+   // a thin warm light along one side keeps the stick from reading as a hole
+   c.save();
+   c.translate(-w * 0.16, -w * 0.1);
+@@ -302,8 +306,8 @@
+     hip[0] + x * Math.cos(p.lean) - yy * Math.sin(p.lean),
+     hip[1] + x * Math.sin(p.lean) + yy * Math.cos(p.lean),
+   ];
+-  const AW = 0.082,
+-    LW = 0.068;
++  const AW = STYLE.bold ? 0.104 : 0.082,
++    LW = STYLE.bold ? 0.086 : 0.068;
+   /** a leg, its foot or boot; the pose gives the place on the floor, the ankle stands over it */
+   const leg = (hipJoint: P2, at: P2, knee: number, turn: number, pitch: number) => {
+     const up = ankle(turn, pitch, w.boots, LW);
+@@ -337,13 +341,15 @@
+     };
+     it.filter((e) => !e.front).forEach(put);
+     c.beginPath();
+-    c.arc(tip[0], tip[1], 0.088, 0, 7);
++    c.arc(tip[0], tip[1], STYLE.bold ? 0.104 : 0.088, 0, 7);
+     c.fillStyle = LIMB;
+     c.fill();
+-    c.beginPath();
+-    c.arc(tip[0] - 0.026, tip[1] - 0.03, 0.024, 0, 7);
+-    c.fillStyle = 'rgba(150,136,146,0.45)';
+-    c.fill();
++    if (!STYLE.bold) {
++      c.beginPath();
++      c.arc(tip[0] - 0.026, tip[1] - 0.03, 0.024, 0, 7);
++      c.fillStyle = 'rgba(150,136,146,0.45)';
++      c.fill();
++    }
+     it.filter((e) => e.front).forEach(put);
+   };
+   const cloth = (f?: Who['wear']) => {
+@@ -383,7 +389,7 @@
+   if (w.robe) for (const x of [-0.17, 0.12]) foot(c, [x, HEM + 0.1], x < 0 ? -0.8 : 0.8, 0, LW);
+   const outline = w.robe ? robePath : bodyPath;
+   c.beginPath();
+-  outline(c, W, H, 0.062);
++  outline(c, W, H, STYLE.bold ? 0.074 : 0.062);
+   c.closePath();
+   c.save();
+   c.translate(0.006, 0.006);
+@@ -413,7 +419,7 @@
+   c.save();
+   c.translate(nk[0] + (h.dx ?? 0), nk[1] - (h.dy ?? 0));
+   c.rotate(ta);
+-  c.translate(0, -0.43);
++  c.translate(0, STYLE.bold ? -0.35 : -0.43);
+   if (LIGHT.heads) LIGHT.heads.push(c.getTransform());
+   drawHead(c, w.look, yaw || w.firm ? { ...f, dx: (f.dx ?? 0.06) * (1 - Math.abs(yaw)) + (w.firm ? 0.2 : 0.17) * yaw, turn: w.firm ? yaw : undefined } : f, p.hat);
+   c.restore();
+@@ -430,7 +436,7 @@
+   ];
+   const sh = rot(side === 'R' ? -W * 0.36 : W * 0.36, -H * 0.79),
+     q = side === 'R' ? p.handR : p.handL;
+-  const tip = limb(c, sh, [q[0], -q[1]], 0.6, 0.58, elbowSide(side, sh, [q[0], -q[1]], side === 'R' ? p.bendR : p.bendL), 0.074, 0.8, undefined, side === 'R' ? p.elbowR : p.elbowL);
++  const tip = limb(c, sh, [q[0], -q[1]], 0.6, 0.58, elbowSide(side, sh, [q[0], -q[1]], side === 'R' ? p.bendR : p.bendL), STYLE.bold ? 0.1 : 0.074, 0.8, undefined, side === 'R' ? p.elbowR : p.elbowL);
+   for (const e of held.filter((x) => x.side === side)) {
+     c.save();
+     c.translate(...tip);
+@@ -439,9 +445,10 @@
+     c.restore();
+   }
+   c.beginPath();
+-  c.arc(tip[0], tip[1], 0.088, 0, 7);
++  c.arc(tip[0], tip[1], STYLE.bold ? 0.104 : 0.088, 0, 7);
+   c.fillStyle = LIMB;
+   c.fill();
++  if (STYLE.bold) return;
+   c.beginPath();
+   c.arc(tip[0] - 0.026, tip[1] - 0.03, 0.024, 0, 7);
+   c.fillStyle = 'rgba(150,136,146,0.45)';
+--- a/people/feet.ts	2026-12-31 17:11:58.452879891 +0000
++++ b/people/feet.ts	2026-12-31 17:11:58.457646847 +0000
+@@ -2,7 +2,7 @@
+  * Feet and boots. A foot turns like a real one: turn = 1 shows it from the side, pointing right, -1 pointing left, and in
+  * between it comes towards the viewer and gets shorter. pitch > 0 presses the toes down (the heel leaves the floor).
+  */
+-import { INK, LIMB, brush, lg, line, shape } from './draw';
++import { INK, LIMB, STYLE, brush, lg, line, shape } from './draw';
+ import type { C2, P2 } from './draw';
+ 
+ /** what somebody wears on his feet; without it he has the plain foot: the leg's own stroke round a clean ankle */
+@@ -67,7 +67,7 @@
+   c.fillStyle = LIMB;
+   c.fill();
+   c.translate(0, -w * 0.18);
+-  if (x > w) line(c, [[w * 0.5 * way, y * 0.4], [x * way * 0.96, y * 0.96]], w * 0.12, 'rgba(150,136,146,0.55)'); // prettier-ignore
++  if (x > w && !STYLE.bold) line(c, [[w * 0.5 * way, y * 0.4], [x * way * 0.96, y * 0.96]], w * 0.12, 'rgba(150,136,146,0.55)'); // prettier-ignore
+   c.restore();
+ }
+ 
+--- a/people/head.ts	2026-12-31 17:11:58.452628366 +0000
++++ b/people/head.ts	2026-12-31 17:11:58.457519611 +0000
+@@ -3,7 +3,7 @@
+  * cut slabs for the brows, and hair or a cap that sits high and is no wider than the head.
+  * The origin is the middle of the head, its width is 1, y points down.
+  */
+-import { brush, C2, drop, Face, lg, LIGHT, line, P2, shape } from './draw';
++import { brush, C2, drop, Face, lg, LIGHT, line, P2, shape, STYLE } from './draw';
+ export const LINE = '#211822';
+ type Hat = { up?: number; tilt?: number; gone?: boolean; flop?: P2 } | undefined;
+ /** where the tips of ruffled hair are when nothing moves them, seen from the middle of the head */
+@@ -1222,7 +1222,9 @@
+       low = (x: number) => (x * turn < 0 ? 0.2 * Math.abs(turn) : 0);
+     const P = () => {
+       c.moveTo(...pts[0]);
+-      pts.forEach((p) => c.lineTo(...p));
++      if (STYLE.bold) {
++        for (let i = 1; i < pts.length - 1; i++) c.quadraticCurveTo(...pts[i], mixed(pts[i][0], pts[i + 1][0], i === pts.length - 2 ? 1 : 0.5), mixed(pts[i][1], pts[i + 1][1], i === pts.length - 2 ? 1 : 0.5));
++      } else pts.forEach((p) => c.lineTo(...p));
+       if (low(1)) {
+         c.quadraticCurveTo(0.47, 0.13 + low(1) * 0.6, 0.4, 0.14 + low(1));
+         c.quadraticCurveTo(S(0.52, 0)[0], 0.17 + low(1) * 0.75, S(0.462, 0.112)[0], 0.112 + low(1) * 0.3); // a point before the ear, and round it down to the nape
+@@ -1445,7 +1447,7 @@
+   c.save();
+   c.rotate(k.tilt ?? 0);
+   c.beginPath();
+-  ball(c, sd, 1);
++  ball(c, sd, STYLE.bold ? 1.28 : 1);
+   c.closePath();
+   c.fillStyle = LINE;
+   c.fill();
+@@ -1486,8 +1488,9 @@
+     c.restore();
+   }
+   c.restore();
+-  if (f.sweat && q > 0.25) {
++  if (f.sweat && q > 0.25 && STYLE.bold) drop(c, back * 0.27, -0.2 + 0.12 * (f.sweat % 1), 0.08);
++  else if (f.sweat && q > 0.25) {
+     // his forehead is on the far side: the drops fly off behind him
+     for (const [x, y, r] of [[0.63, -0.2, 0.05], [0.74, -0.04, 0.034]]) drop(c, back * (x + 0.1 * (f.sweat % 1)), y, r);
+-  } else if (f.sweat) drop(c, 0.335, -0.115 + 0.1 * (f.sweat % 1), 0.056);
++  } else if (f.sweat) drop(c, 0.335, -0.115 + 0.1 * (f.sweat % 1), STYLE.bold ? 0.076 : 0.056);
+ }
+--- a/film/actors.js	2026-12-31 17:11:58.453069144 +0000
++++ b/film/actors.js	2026-12-31 17:11:58.459737288 +0000
+@@ -3,9 +3,11 @@
+ import conf from '@scene/scene.json';
+ import { CAST } from '@scene/actors';
+ import { frame, paint, scaleOf } from '../people/card.js';
+-import { LIGHT } from '../people/draw';
++import { LIGHT, STYLE } from '../people/draw';
+ import '../people/sheet.js';
+ 
++STYLE.bold = !!conf.look?.bold;
++if (conf.look?.rim) STYLE.rim = conf.look.rim;
+ const { act, FPS, LEN } = acting,
+   frames = Math.round(FPS * LEN),
+   SHUTTER = conf.film.shutter ?? 0, // the part of a frame's time that the shutter is open: 0.5 is a film camera's, 0 keeps all sharp
+--- a/film/blur.py	2026-12-31 17:11:58.453352605 +0000
++++ b/film/blur.py	2026-12-31 17:11:58.459563608 +0000
+@@ -42,7 +42,7 @@
+         long = np.linalg.norm(way, axis=-1)
+         way *= np.minimum(1, LONGEST * w / np.maximum(long, 1e-3))[..., None]
+         self.way, self.long, self.dist = way, np.minimum(long, LONGEST * w), dist.astype(np.float32)
+-        self.n = int(np.clip(np.ceil(np.percentile(self.long, 99) / 2), 1, 24))
++        self.n = int(np.clip(np.ceil(np.percentile(self.long, 99.8) / 1.5), 1, 24))
+         self.yy, self.xx = np.mgrid[0:h, 0:w].astype(np.float32)
+ 
+     def world(self, picture):
+--- a/film/compose.py	2026-12-31 17:11:58.453404018 +0000
++++ b/film/compose.py	2026-12-31 17:11:58.459699489 +0000
+@@ -80,6 +80,9 @@
+             level = portrait['level']
+             level = level if np.isscalar(level) else float(np.interp(t, *zip(*level)))  # [[second, level], ...]
+             portrait = {**portrait, 'level': level / 2**self.ev}
++            for name in ('white', 'steam'):
++                if name in portrait:
++                    portrait[name] = {**portrait[name], 'ev': self.ev}
+         crowd = people_.people_of(f, cam, self.folder, self.cast, self.lights, self.sun, reach, lamps, portrait)
+         n = unit(normal)
+         if self.points:
+@@ -103,6 +106,10 @@
+         k = np.where(cover > 0.05, (1 - np.exp(-np.maximum(far - haze['from'], 0) / haze['depth'])) * cover, 0)[..., None]
+         x = (x * (1 - k) + k * to_linear(np.array(haze['colour']))) * np.where(cover > 0.3, 1, 0)[..., None]
+         above = self.gulls(self.world.sky(d) * 2**self.ev, t, cam)
++        # smoke that stands far behind everything is drawn on the sky first: else a thread of blue sky stays along every edge before it
++        away = [q for q in crowd if q.airy and q.far(eye) > 60]
++        for q in sorted(away, key=lambda q: -q.far(eye)):
++            above = q.draw(above.astype(np.float32), cam, d, np.full(dist.shape, 1e4, np.float32), 2**self.ev)
+         x = x * cover[..., None] + above * (1 - cover)[..., None]
+         self.flow = lacquer > 0.03 if self.conf.get('lava') else None  # below() asked for the mirrored picture
+         blur = Shutter(self.cams, f, self.shutter, cam, eye + d * np.where(cover > 0.3, dist, 1e3)[..., None], np.where(cover > 0.3, dist, 1e3), self.drift(f)) if self.shutter else None
+@@ -112,10 +119,20 @@
+         solid = np.where(cover > 0.3, dist, 1e4).astype(np.float32)
+         x = air.shafts(x, self.conf, self.folder, eye, d, solid, self.sun, t)
+         for q in sorted(crowd, key=lambda q: -q.far(eye)):
+-            x = q.draw(x, cam, d, solid, 2**self.ev, blur)
++            x = q.draw(x, cam, d, np.where(cover > 0.3, solid, 0) if q in away else solid, 2**self.ev, blur)
+         x = self.lamps(x, t, cam, fov, dist)
+         drawn = (np.abs(x - before).max(-1) > 1e-4).astype(np.float32)
+-        y = grade(x.astype(np.float32), drawn, warm=self.conf.get('warm', 0))
++        look = self.conf.get('look', {})
++        body = np.zeros(drawn.shape, np.float32)
++        if look.get('white'):  # where drawn people stand, and how solid: their white is not held back with the scene's
++            for q in crowd:
++                if not q.airy:
++                    r = q.mask(cam, d, solid)
++                    body = np.maximum(body, r)
++                else:
++                    r = q.mask(cam, d, solid) if q.far(eye) < min((p.far(eye) for p in crowd if not p.airy), default=0) else 0
++                    body = body * (1 - np.clip(r, 0, 1))
++        y = grade(x.astype(np.float32), drawn, warm=self.conf.get('warm', 0), look=look, body=body)
+         cv2.imwrite(out, cv2.cvtColor((y * 255 + 0.5).astype(np.uint8), cv2.COLOR_RGB2BGR))
+         return unseen
+ 
+@@ -137,8 +154,10 @@
+             dead[lava] = np.maximum(dead[lava], q * q * (3 - 2 * q))
+         # wet black at first, then the pale grey of cold rock
+         grey = np.array([0.105, 0.104, 0.109], np.float32) * (0.75 + 0.5 * np.minimum(colour.mean(-1, keepdims=True) * 9, 1))
+-        x = x + light * (grey - 0.6 * colour) * (0.62 * dead * lava)[..., None]
++        x = x + light * (grey * c.get('cold', 1) - 0.6 * colour) * (c.get('dull', 0.62) * dead * lava)[..., None]
+         x = x - light * (0.036 * lava * (1 - dead))[..., None]  # fresh lava is black: without the floor that every colour gets
++        v = c.get('veins', 0)  # so much of the glow is taken off: 0 all of it, 0.6 only the hottest cracks are left
++        heat = np.clip((cv2.GaussianBlur(heat.astype(np.float32), (0, 0), 1.0) - v) / (1 - v), 0, 1) if v else heat  # far cracks are rows of dots: joined before they are cut
+         k = heat * (1 - dead) * (0.94 + 0.06 * np.sin(t * 3.1 + points[..., 0] * 0.7 + points[..., 2] * 0.9))
+         shine = c.get('glow', 1) * (np.clip(k * 1.6, 0, 1)[..., None] ** 1.6 * np.array([1.75, 0.19, 0.012]) + np.clip((k - 0.42) / 0.58, 0, 1)[..., None] ** 1.5 * np.array([2.9, 1.55, 0.14])) / 2**self.ev
+         shine = shine.astype(np.float32)
+@@ -215,7 +234,7 @@
+             on = ((q > np.array(lo) - 0.03) & (q < np.array(hi) + 0.03)).all(-1)
+             if on.any():
+                 light = light.copy()
+-                light[on] = (self.sunlight * np.maximum(n[on] @ self.sun, 0)[:, None] + self.dome * (0.5 + 0.5 * n[on][:, 1:2])) * colour[on] / (colour[on] + 0.05)  # like the plates, see prepare() in light.py
++                light[on] = self.conf.get('open_level', 1) * (self.sunlight * np.maximum(n[on] @ self.sun, 0)[:, None] + self.dome * (0.5 + 0.5 * n[on][:, 1:2])) * colour[on] / (colour[on] + 0.05)  # like the plates, see prepare() in light.py
+         return light
+ 
+     def shift(self, points, f, to):
+--- a/film/grade.py	2026-12-31 17:11:58.453013726 +0000
++++ b/film/grade.py	2026-12-31 17:11:58.459689042 +0000
+@@ -7,10 +7,15 @@
+ LUMA = np.array([0.2126, 0.7152, 0.0722])
+ 
+ 
+-def grade(x, people, hold=0.45, contrast=0.24, warm=0.0):
++def grade(x, people, hold=0.45, contrast=0.24, warm=0.0, look=None, body=None):
+     """x: light after exposure; people: 1 where a drawn person stands (their own white is held back a little less);
+-    warm 0..1: strong reds and oranges glow towards yellow, as by a fire, not towards pink"""
++    warm 0..1: strong reds and oranges glow towards yellow, as by a fire, not towards pink
++    look (scene.json): contrast; black: the level that becomes black; shade: the colour dark parts lean to, with its strength;
++    calm: how much colour the scene behind people loses; white: drawn people keep their own white (body: where they stand)"""
+     h, w = x.shape[:2]
++    look = look or {}
++    contrast, hold = look.get('contrast', contrast), look.get('hold', hold)
++    own = x if look.get('white') else None
+     # only what is too strong comes down: the exposure of bright areas, while their own detail stays
+     g = np.log2(np.maximum(x @ LUMA, 1e-4)).clip(-8, 3)
+     r = 2 * (w // 90) + 1
+@@ -38,4 +43,18 @@
+     s = warm * np.clip((x[..., 0] - x[..., 2]) / peak, 0, 1)
+     top = rolled[..., None] * np.stack([np.ones_like(s), 1 - 0.36 * s, 1 - 0.88 * s], -1)
+     y = to_display(np.clip(y * (1 - white) + top * white, 0, 1))
+-    return np.clip(y * (1 - contrast) + (y * y * (3 - 2 * y)) * contrast, 0, 1)
++    if 'shade' in look:
++        *tone, much = look['shade']
++        grey = (y @ LUMA)[..., None]
++        y = y + (grey * np.array(tone) / (np.array(tone) @ LUMA) - y) * much * (1 - np.clip(grey / 0.55, 0, 1)) ** 1.2
++    if 'black' in look:
++        y = np.clip((y - look['black']) / (1 - look['black']), 0, 1)
++    y = np.clip(y * (1 - contrast) + (y * y * (3 - 2 * y)) * contrast, 0, 1)
++    if own is not None and body is not None:
++        p = to_display(np.clip(own, 0, 1))
++        p = np.clip((p - 0.03) / 0.97, 0, 1)
++        y = y * (1 - body[..., None]) + p * body[..., None]
++    if look.get('crisp'):
++        soft = cv2.GaussianBlur(y.astype(np.float32), (0, 0), 1.1)
++        y = np.clip(y + (y - soft) * look['crisp'], 0, 1)
++    return y
+--- a/film/people.py	2026-12-31 17:11:58.453441747 +0000
++++ b/film/people.py	2026-12-31 17:11:58.459660338 +0000
+@@ -129,6 +129,10 @@
+             lit = lit + OWN
+         if portrait and not actor.get('thing'):
+             lit = self.portrait(lit.astype(np.float32), r, normal, portrait, right * (-1 if actor['flip'] else 1), front)
++        if portrait and portrait.get('white') and actor.get('front') is None:
++            lit = self.own_white(lit.astype(np.float32), portrait['white'])
++        elif portrait and portrait.get('steam') and actor.get('thing'):
++            lit = self.own_white(lit.astype(np.float32), portrait['steam'])
+         lit = lit * 0.97 * actor['dim']
+         self.rgb = cv2.LUT(image[..., 2::-1], LINEAR) * cv2.resize(lit, (n, n), interpolation=cv2.INTER_LINEAR)
+         if actor.get('thing'):
+@@ -149,6 +153,18 @@
+             lit = lit + k[..., None] * np.array(colour, np.float32) * need
+         return lit
+ 
++    def own_white(self, lit, o):
++        """conf 'portrait.white': a drawing keeps the colours it was painted in: its light has the brightness `level`, only `shade`
++        (0..1) of the turn from light to dark and only `tint` (0..1) of the scene's own colour"""
++        a = cv2.resize(self.alpha, lit.shape[1::-1], interpolation=cv2.INTER_AREA)[..., None]
++        total = max(float(a.sum()), 1e-3)
++        grey = np.maximum(lit @ np.array([0.2126, 0.7152, 0.0722], np.float32), 1e-4)[..., None]
++        mean = float((grey * a).sum()) / total
++        colour = (lit * a).sum((0, 1)) / total / max(mean, 1e-4)
++        own = np.maximum(lit / grey, 1e-3) ** o.get('sides', 0.5) * np.maximum(colour, 1e-3) ** (o['tint'] - o.get('sides', 0.5))
++        own = own / (own @ np.array([0.2126, 0.7152, 0.0722], np.float32))[..., None]
++        return (o['level'] / 2 ** o.get('ev', 0) * (grey / max(mean, 1e-4)) ** o['shade'] * own).astype(np.float32)
++
+     def far(self, eye):
+         """who is drawn first: the farthest. Over the ground only: the foot of a wide pane with steam or water lies deep below
+         the picture, and the way to it says nothing about how near the pane is"""
+@@ -265,6 +281,25 @@
+         return picture * (1 - r[..., 3:] * front) + r[..., :3] * gain * front
+ 
+ 
++    def mask(self, cam, d, distance):
++        """how much of every pixel is covered by this drawing"""
++        h, w = distance.shape
++        if ((self.at - eye_of(cam)) @ self.front) < 0.1:
++            return np.zeros((h, w), np.float32)
++        s = self.alpha.shape[0]
++        corners = [(LEFT, TOP), (RIGHT, TOP), (RIGHT, self.low), (LEFT, self.low)]
++        world = [self.at + self.right * x * self.k + np.array([0, y * self.k, 0]) for x, y in corners]
++        u, z = project(cam, np.array(world), w, h)
++        if z.min() < 0.1:
++            return np.zeros((h, w), np.float32)
++        m = 1024
++        card = cv2.resize(self.alpha, (m, m), interpolation=cv2.INTER_AREA)
++        square = np.array([[-0.5, -0.5], [m - 0.5, -0.5], [m - 0.5, m - 0.5], [-0.5, m - 0.5]], np.float32)
++        r = cv2.warpPerspective(card, cv2.getPerspectiveTransform(square, u.astype(np.float32)), (w, h), flags=cv2.INTER_LINEAR)
++        t = ((self.at - eye_of(cam)) @ self.front) / (d @ self.front)
++        return r * (t < distance + 0.012)
++
++
+ def people_of(frame, cam, folder, cast, lights, sun, reach=None, lamps=(), portrait=None):
+     out = []
+     if isinstance(lights, dict):
+--- a/parts/lava.js	2026-12-31 17:11:58.452572619 +0000
++++ b/parts/lava.js	2026-12-31 17:11:58.641169346 +0000
+@@ -13,8 +13,10 @@
+ float hN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=vec4(0.,1.,57.,58.)+dot(i,vec3(1.,57.,113.));vec4 m=fract(sin(a)*43758.5453),n=fract(sin(a+113.)*43758.5453);vec4 q=mix(m,n,f.z);vec2 r=mix(q.xz,q.yw,f.x);return mix(r.x,r.y,f.y);}
+ vec2 cells(vec3 p){vec3 i=floor(p),f=fract(p);vec2 d=vec2(9.);for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){vec3 g=vec3(x,y,z),c=i+g;vec3 r=g-f+.5+.44*sin(6.2831*fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5453));float l=length(r);if(l<d.x)d=vec2(l,d.x);else if(l<d.y)d.y=l;}return d;}
+ float heatAt(float h,vec3 p){if(h<=0.)return 0.;vec3 w=p+.34*vec3(hN(p*1.9),hN(p*1.9+31.),hN(p*1.9+77.))+.07*vec3(hN(p*8.),hN(p*8.+31.),hN(p*8.+77.));vec2 a=cells(w*1.25),b=cells(w*3.7+9.);float big=smoothstep(.45,.8,hN(p*.7+3.)*.75+hN(p*2.3)*.25),crack=exp(-10.*(a.y-a.x))+.55*exp(-13.*(b.y-b.x))*(.35+big),melt=big*(.3+.4*hN(p*5.));return clamp(h*(.1+.12*hN(p*14.)+crack+melt),0.,1.);}
++/* noise without a grain of its own: hN repeats itself in slanting rows, which shows where it draws pores */
++float hG(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float s=0.;for(int x=0;x<2;x++)for(int y=0;y<2;y++)for(int z=0;z<2;z++){vec3 o=vec3(x,y,z),w=mix(1.-f,f,o),q=fract((i+o)*vec3(.1031,.1030,.0973));q+=dot(q,q.yxz+33.33);s+=w.x*w.y*w.z*fract((q.x+q.y)*q.z);}return s;}
+ /* the grain of broken basalt: pores, pale edges, rust here and there */
+-vec3 grainAt(vec3 p){float f=length(fwidth(p)),n=hN(p*3.),a=mix(hN(p*17.),.5,smoothstep(.02,.07,f)),b=mix(hN(p*43.),.5,smoothstep(.008,.028,f)),pore=smoothstep(.36,.2,b)*.5+smoothstep(.3,.12,a)*.4;return vec3(1.,.97,.95)*(.62+.45*n+.5*a+.3*b)*(1.-pore)*mix(vec3(1.),vec3(1.5,.92,.7),smoothstep(.62,.85,hN(p*1.3+19.)));}
++vec3 grainAt(vec3 p){float f=length(fwidth(p)),n=hG(p*3.),a=mix(hG(p*17.),.5,smoothstep(.02,.07,f)),b=mix(hG(p*43.),.5,smoothstep(.008,.028,f)),pore=smoothstep(.36,.2,b)*.5+smoothstep(.3,.12,a)*.4;return vec3(1.,.97,.95)*(.62+.45*n+.5*a+.3*b)*(1.-pore)*mix(vec3(1.),vec3(1.5,.92,.7),smoothstep(.62,.85,hG(p*1.3+19.)));}
+ `;
+ /** the material of blocks and of what lies between them */
+ export function crust(rough) {
