@@ -53,7 +53,7 @@ const gush: Who = {
       };
     c.save();
     c.lineCap = c.lineJoin = 'round';
-    if (last > first + 0.01) {
+    if (last > first + (first > 0 ? 0.12 : 0.01)) {
       const N = 60,
         P: number[][] = [];
       // the same piece of water keeps its form while it flies
@@ -72,7 +72,7 @@ const gush: Who = {
         if (!a || !b || !o) continue;
         const l = Math.hypot(b[0] - o[0], b[1] - o[1]) || 1,
           ends = (first > 0 ? soft(0, 0.13, s - first) : 0.55 + 0.45 * soft(0, 0.1, s)) * (last < T ? Math.sqrt(soft(0, 0.12, last - s)) : 0.22 + 0.78 * soft(0, 0.09, last - s)),
-          e = a[2] * j.wide * (0.75 + 0.75 * (s / T)) * ends;
+          e = a[2] * j.wide * (0.75 + 0.75 * (s / T)) * ends * (first > 0 ? soft(0.08, 0.36, last - first) : 1); // the last of it goes to drops
         P.push([a[0], a[1], -(b[1] - o[1]) / l, (b[0] - o[0]) / l, e * (0.7 + 0.7 * lobe(s, 3)), e * (0.7 + 0.7 * lobe(s, 57)), e]);
       }
       const sheet = (up: number, down: number) => {
@@ -119,14 +119,14 @@ const gush: Who = {
           c.stroke();
         }
       }
-      // drops that have come loose
-      for (let i = 0; i < 26; i++) {
-        const born = j.on + (j.off - j.on) * h1(i * 7.3),
-          s = t - born;
-        if (s < 0.03 || s > T * 0.98) continue;
-        const a = at(s, (h1(i * 3.3) - 0.42) * 0.42 * (s / T) ** 0.7 + (h1(i * 9.7) - 0.5) * 0.05);
-        if (a) drop(a[0] + (h1(i * 4.1) - 0.5) * 0.12, a[1], a[2] * (0.007 + 0.016 * h1(i * 5.9) ** 2));
-      }
+    }
+    // drops that have come loose; the last of the throw is drops alone
+    for (let i = 0; i < 44; i++) {
+      const born = i < 26 ? j.on + (j.off - j.on) * h1(i * 7.3) : j.off - 0.16 * h1(i * 7.3),
+        s = t - born;
+      if (s < 0.03 || s > T * 0.98 || (i >= 26 && t < j.off)) continue;
+      const a = at(s, (h1(i * 3.3) - 0.42) * (i < 26 ? 0.42 : 0.2) * (s / T) ** 0.7 + (h1(i * 9.7) - 0.5) * 0.05);
+      if (a) drop(a[0] + (h1(i * 4.1) - 0.5) * 0.12, a[1], a[2] * (0.007 + (i < 26 ? 0.016 : 0.026) * h1(i * 5.9) ** 2));
     }
     // the crown where it lands
     const s0 = t - j.on - T;

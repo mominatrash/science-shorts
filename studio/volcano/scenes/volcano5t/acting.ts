@@ -63,9 +63,10 @@ const pail = (t: number) => {
   const eye = cam(t).eye,
     view = Math.atan2(eye[0] - HIS[0], eye[2] - HIS[2]),
     tip = tips(t),
-    side = (-Math.PI / 2) * ramp(t, 1.6, 1.85) * (1 - ramp(t, 2.72, 2.95)), // it turns so that it can swing between its ears
+    turned = ramp(t, 1.6, 1.85) * (1 - ramp(t, 2.72, 2.95)), // it turns so that it can swing between its ears
+    side = (-Math.PI / 2) * turned,
     b = brim(t),
-    at = hand(HIS, eye, b[0], b[1], K0, -0.02),
+    at = hand(HIS, eye, b[0], b[1], K0, -0.02 - 0.07 * turned), // the grip then points at the viewer: his fist closes round its near end
     // what hangs swings on after the hand has stopped
     after = (a: number, k: number) => (t > a ? k * Math.sin((t - a) * 13) * Math.exp(-(t - a) * 4.5) : 0),
     sway = (0.03 * sin(t, 1.1) + after(0.5, 0.16) + after(1.1, 0.07)) * (1 - ramp(t, 1.55, 1.75)) + after(2.85, 0.2) + after(3.6, 0.13);
@@ -135,8 +136,7 @@ export function act(i: number, t: number): Now {
     [3.4, { eyes: 'lid', mouth: 'smile', browUp: 0.8, look: [0.2, 0], sweat: undefined }],
     [3.52, { eyes: 'happy', mouth: 'laugh', browUp: 1.9, look: [0, 0] }],
   ]);
-  n.before = 0.125 * ramp(t, 1.6, 1.8) * (1 - ramp(t, 2.72, 2.95)); // seen from the side the bail would run through his hand: the hand lies before it
-  if (t < 0.33 || (t > 0.92 && t < 1.55)) n.over = 'R'; // at his chin and at his glasses the hand lies before the face
+  if (t < 0.42 || (t > 0.92 && t < 1.65)) n.over = 'R'; // at his chin and at his glasses the hand lies before the face
   if (F.sweat) F.sweat = 0.2 + 0.7 * (t > 2 ? (t - 2.98) / 0.42 : t / 0.4);
   if (blink(t, [1.5, 3.3])) F.eyes = 'lid';
   return n;
