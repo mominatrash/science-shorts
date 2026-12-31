@@ -35,7 +35,7 @@ const ground = (x: number) => (Math.abs(x) > 2.45 ? 0.1 : -0.045 * (x / 2.4) ** 
 const run = (via: Run['via'], a = 0.6, b = 4.2): Run => ({ a, b, via, go: 0.05, halt: 0.05 }); // some 3.6 m in a second: a step takes eight frames
 const WAYS: (Way | Run | null)[] = [
   null,
-  run([[-1.45, 0, -11.6], [-1.15, 0, -7.4], [-0.25, 0, -3.1], [-0.3, 0, 1.2]]),
+  run([[-1.45, 0, -11.6], [-1.0, 0, -7.4], [0.45, 0, -3.1], [0.95, 0, 1.2]]), // both pass on the camera's right side, never between them
   null,
   [[0, -1.12, 0, -1.6], [2.8, -1.06, 0, -3.9], [9, -1.06, 0, -3.9]], // the only one who walks up the street, towards the fire; he stops for his coffee
   null,
