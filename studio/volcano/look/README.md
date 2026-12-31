@@ -6,7 +6,7 @@ rock that goes from orange over pink and violet to black.
 
 - `look.patch`: what it needs in the kit. On a copy: `cd <copy of lit> && patch -p1 < look.patch`. All of it is switched on in scene.json;
   a scene without these keys keeps its look:
-  - `look`: bold outlines, contrast, black, shade, crispness, middle tones
+  - `look`: bold outlines, contrast, black, shade, crispness, middle tones; `edges`: no dark or bright stitches along the edges of near things
   - `portrait.white`, `portrait.steam`, `open`, `open_level`: heads truly white, steam and open vessels lit from inside
   - `lava.veins`, `lava.tint`: fewer glowing cracks; how far ahead of the cold the colours run
   - `air`: warm or violet dust between the people and what stands behind them

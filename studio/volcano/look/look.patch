@@ -1,5 +1,5 @@
 --- a/people/card.js	2026-12-31 17:11:58.452670516 +0000
-+++ b/people/card.js	2026-12-31 19:42:27.517546064 +0000
++++ b/people/card.js	2026-12-31 20:08:49.454454013 +0000
 @@ -1,12 +1,57 @@
  /** A drawn person as a card that stands in the scene's own light. */
  import * as THREE from 'three';
@@ -60,7 +60,7 @@
      mk = () => {
        const c = document.createElement('canvas');
 --- a/people/draw.ts	2026-12-31 17:11:58.452696496 +0000
-+++ b/people/draw.ts	2026-12-31 19:42:27.516982248 +0000
++++ b/people/draw.ts	2026-12-31 20:08:49.454393366 +0000
 @@ -10,6 +10,8 @@
  export type P2 = [number, number];
  export const INK = '#2b1a24';
@@ -177,7 +177,7 @@
 +  fist(c, tip);
  }
 --- a/people/feet.ts	2026-12-31 17:11:58.452879891 +0000
-+++ b/people/feet.ts	2026-12-31 19:42:27.518493779 +0000
++++ b/people/feet.ts	2026-12-31 20:08:49.454511724 +0000
 @@ -2,7 +2,7 @@
   * Feet and boots. A foot turns like a real one: turn = 1 shows it from the side, pointing right, -1 pointing left, and in
   * between it comes towards the viewer and gets shorter. pitch > 0 presses the toes down (the heel leaves the floor).
@@ -196,7 +196,7 @@
    if (x > w) line(c, [[w * 0.5 * way, y * 0.4], [x * way * 0.96, y * 0.96]], w * 0.12, 'rgba(150,136,146,0.55)'); // prettier-ignore
    c.restore();
 --- a/people/head.ts	2026-12-31 17:11:58.452628366 +0000
-+++ b/people/head.ts	2026-12-31 19:42:27.517412055 +0000
++++ b/people/head.ts	2026-12-31 20:08:49.454432103 +0000
 @@ -3,7 +3,7 @@
   * cut slabs for the brows, and hair or a cap that sits high and is no wider than the head.
   * The origin is the middle of the head, its width is 1, y points down.
@@ -239,7 +239,7 @@
 +  } else if (f.sweat) drop(c, 0.335, -0.115 + 0.1 * (f.sweat % 1), STYLE.bold ? 0.076 : 0.056);
  }
 --- a/film/actors.js	2026-12-31 17:11:58.453069144 +0000
-+++ b/film/actors.js	2026-12-31 19:42:27.529075840 +0000
++++ b/film/actors.js	2026-12-31 20:08:49.462255953 +0000
 @@ -3,9 +3,11 @@
  import conf from '@scene/scene.json';
  import { CAST } from '@scene/actors';
@@ -254,7 +254,7 @@
    frames = Math.round(FPS * LEN),
    SHUTTER = conf.film.shutter ?? 0, // the part of a frame's time that the shutter is open: 0.5 is a film camera's, 0 keeps all sharp
 --- a/film/blur.py	2026-12-31 17:11:58.453352605 +0000
-+++ b/film/blur.py	2026-12-31 19:42:27.527230339 +0000
++++ b/film/blur.py	2026-12-31 20:08:49.462143873 +0000
 @@ -42,7 +42,7 @@
          long = np.linalg.norm(way, axis=-1)
          way *= np.minimum(1, LONGEST * w / np.maximum(long, 1e-3))[..., None]
@@ -265,8 +265,16 @@
  
      def world(self, picture):
 --- a/film/compose.py	2026-12-31 17:11:58.453404018 +0000
-+++ b/film/compose.py	2026-12-31 19:42:27.527813238 +0000
-@@ -80,6 +80,9 @@
++++ b/film/compose.py	2026-12-31 20:08:49.462162591 +0000
+@@ -69,6 +69,7 @@
+         keys = self.conf.get('expose')  # like an eye getting used to a dark room: [[frame, stops], ...] on top of the scene's exposure
+         self.ev = self.conf['exposure'] + (float(np.interp(f, *zip(*keys))) if keys else 0)
+         self.flow = lacquer > 0.03 if self.conf.get('lava') else None  # what of the picture is lava
++        look = self.conf.get('look', {})
+         home = self.home(points, f)
+         light, unseen = self.world.light(cam, fov, home, dist, cover, normal=unit(normal))
+         light = self.later(self.seams(light, points, dist, cover, fov), points, dist, cover, fov)
+@@ -80,6 +81,9 @@
              level = portrait['level']
              level = level if np.isscalar(level) else float(np.interp(t, *zip(*level)))  # [[second, level], ...]
              portrait = {**portrait, 'level': level / 2**self.ev}
@@ -276,7 +284,7 @@
          crowd = people_.people_of(f, cam, self.folder, self.cast, self.lights, self.sun, reach, lamps, portrait)
          n = unit(normal)
          if self.points:
-@@ -102,7 +105,15 @@
+@@ -102,7 +106,22 @@
          far = np.where(cover > 0.5, dist, 0)
          k = np.where(cover > 0.05, (1 - np.exp(-np.maximum(far - haze['from'], 0) / haze['depth'])) * cover, 0)[..., None]
          x = (x * (1 - k) + k * to_linear(np.array(haze['colour']))) * np.where(cover > 0.3, 1, 0)[..., None]
@@ -284,6 +292,13 @@
 +        if dust:  # warm dust hangs between the people and what stands behind them: `most` of it from `depth` metres on
 +            k = (dust['most'] * (1 - np.exp(-np.maximum(far - dust['from'], 0) / dust['depth'])) * np.where(cover > 0.05, cover, 0))[..., None]
 +            x = x * (1 - k) + k * to_linear(np.array(dust['colour']))
++        if look.get('edges'):  # a pixel half on a thing and half behind it lies in the air between them, where no light was seen: no stitches along edges
++            solid_, three = np.where(cover > 0.3, dist, 200).astype(np.float32), np.ones((3, 3), np.uint8)
++            front = cv2.erode(solid_, three)
++            seam = (cv2.dilate(solid_, three) - front > 0.02 * front) & (front < 9) & (cover > 0.95)
++            calm = cv2.erode(cv2.dilate(x.astype(np.float32), three), three)  # dark threads narrower than three pixels go,
++            calm = cv2.dilate(cv2.erode(calm, three), three)  # then bright ones
++            x[seam] = calm[seam]
          above = self.gulls(self.world.sky(d) * 2**self.ev, t, cam)
 +        # smoke that stands far behind everything is drawn on the sky first: else a thread of blue sky stays along every edge before it
 +        away = [q for q in crowd if q.airy and q.far(eye) > 60]
@@ -292,7 +307,7 @@
          x = x * cover[..., None] + above * (1 - cover)[..., None]
          self.flow = lacquer > 0.03 if self.conf.get('lava') else None  # below() asked for the mirrored picture
          blur = Shutter(self.cams, f, self.shutter, cam, eye + d * np.where(cover > 0.3, dist, 1e3)[..., None], np.where(cover > 0.3, dist, 1e3), self.drift(f)) if self.shutter else None
-@@ -112,10 +123,20 @@
+@@ -112,10 +131,19 @@
          solid = np.where(cover > 0.3, dist, 1e4).astype(np.float32)
          x = air.shafts(x, self.conf, self.folder, eye, d, solid, self.sun, t)
          for q in sorted(crowd, key=lambda q: -q.far(eye)):
@@ -301,7 +316,6 @@
          x = self.lamps(x, t, cam, fov, dist)
          drawn = (np.abs(x - before).max(-1) > 1e-4).astype(np.float32)
 -        y = grade(x.astype(np.float32), drawn, warm=self.conf.get('warm', 0))
-+        look = self.conf.get('look', {})
 +        body = np.zeros(drawn.shape, np.float32)
 +        if look.get('white'):  # where drawn people stand, and how solid: their white is not held back with the scene's
 +            for q in crowd:
@@ -315,7 +329,7 @@
          cv2.imwrite(out, cv2.cvtColor((y * 255 + 0.5).astype(np.uint8), cv2.COLOR_RGB2BGR))
          return unseen
  
-@@ -126,6 +147,7 @@
+@@ -126,6 +154,7 @@
          if not lava.any():
              return x
          dead = np.zeros(heat.shape, np.float32)
@@ -323,7 +337,7 @@
          for a, b, e, r, start, end in c.get('cool', []):
              k = np.clip((t - start) / max(end - start, 1e-3), 0, 1)
              if k <= 0:
-@@ -135,12 +157,20 @@
+@@ -135,12 +164,20 @@
              far = np.linalg.norm(p - np.array([a, b, e], np.float32), axis=1) / (r * np.sqrt(k)) + rough
              q = np.clip((1.05 - far) / 0.3, 0, 1)
              dead[lava] = np.maximum(dead[lava], q * q * (3 - 2 * q))
@@ -345,7 +359,7 @@
          shine = shine.astype(np.float32)
          x = x + shine
          if halo:  # hot air and dust round it take the light
-@@ -215,7 +245,7 @@
+@@ -215,7 +252,7 @@
              on = ((q > np.array(lo) - 0.03) & (q < np.array(hi) + 0.03)).all(-1)
              if on.any():
                  light = light.copy()
@@ -355,7 +369,7 @@
  
      def shift(self, points, f, to):
 --- a/film/grade.py	2026-12-31 17:11:58.453013726 +0000
-+++ b/film/grade.py	2026-12-31 19:42:27.528824972 +0000
++++ b/film/grade.py	2026-12-31 20:08:49.462233355 +0000
 @@ -7,10 +7,16 @@
  LUMA = np.array([0.2126, 0.7152, 0.0722])
  
@@ -404,7 +418,7 @@
 +    y = y * (up / grey)[..., None]
 +    return np.clip(y - 0.7 * np.maximum(y.max(-1, keepdims=True) - 1, 0), 0, 1)
 --- a/film/people.py	2026-12-31 17:11:58.453441747 +0000
-+++ b/film/people.py	2026-12-31 19:42:27.528704092 +0000
++++ b/film/people.py	2026-12-31 20:08:49.462220708 +0000
 @@ -129,6 +129,10 @@
              lit = lit + OWN
          if portrait and not actor.get('thing'):
@@ -462,7 +476,7 @@
      out = []
      if isinstance(lights, dict):
 --- a/film/sky.py	2026-12-31 17:11:58.452989313 +0000
-+++ b/film/sky.py	2026-12-31 19:42:27.528561190 +0000
++++ b/film/sky.py	2026-12-31 20:08:49.462209735 +0000
 @@ -44,13 +44,13 @@
      return t * t * (3 - 2 * t)
  
@@ -506,7 +520,7 @@
      core = step(0.75, 1.9, dense)
      veil = step(0, 2, height) * step(0.0, 1.8, layers(x1 * 0.4 + 3, y1 * 1.6, 5, 61)) * 0.20 * step(2, 18, up)
 --- a/parts/lava.js	2026-12-31 17:11:58.452572619 +0000
-+++ b/parts/lava.js	2026-12-31 19:42:27.539252970 +0000
++++ b/parts/lava.js	2026-12-31 20:08:49.468471710 +0000
 @@ -13,8 +13,10 @@
  float hN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=vec4(0.,1.,57.,58.)+dot(i,vec3(1.,57.,113.));vec4 m=fract(sin(a)*43758.5453),n=fract(sin(a+113.)*43758.5453);vec4 q=mix(m,n,f.z);vec2 r=mix(q.xz,q.yw,f.x);return mix(r.x,r.y,f.y);}
  vec2 cells(vec3 p){vec3 i=floor(p),f=fract(p);vec2 d=vec2(9.);for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){vec3 g=vec3(x,y,z),c=i+g;vec3 r=g-f+.5+.44*sin(6.2831*fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5453));float l=length(r);if(l<d.x)d=vec2(l,d.x);else if(l<d.y)d.y=l;}return d;}

@@ -108,7 +108,7 @@ export async function lava(s, add, m, o) {
   if (o.bank) {
     // the bank of ash that the bulldozers threw up: o.bank = [[x0, x1], [z0, z1], height]
     const [[x0, x1], [z0, z1], high] = o.bank,
-      form = (x, z) => 0.02 + high * Math.sin(PI * Math.min(1, Math.max(0, (z - z0) / (z1 - z0)))) ** 1.3 * ss(x0, x0 + 1.5, x) * (0.62 + 0.5 * n2(x * 0.5, z * 0.4) + 0.16 * n2(x * 2.1, z * 2.1)) + 0.03 * n2(x * 6, z * 6);
+      form = (x, z) => 0.02 + 0.24 * ss(z1, z1 - 0.45, z) * ss(z0, z0 + 1, z) * ss(x0, x0 + 1.5, x) + high * Math.sin(PI * Math.min(1, Math.max(0, (z - z0) / (z1 - z0)))) ** 1.3 * ss(x0, x0 + 1.5, x) * (0.62 + 0.5 * n2(x * 0.5, z * 0.4) + 0.16 * n2(x * 2.1, z * 2.1)) + 0.03 * n2(x * 6, z * 6);
     add(
       paintOver(terrain([x0, x1], [z0, z1], 0.1, form), (x, z) => {
         const k = 0.78 + 0.45 * n2(x * 2.2, z * 2.2);

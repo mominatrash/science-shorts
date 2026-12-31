@@ -20,7 +20,7 @@ const POUR = [2.14, 2.66],
 const thor = (t: number) =>
   acts({ ...CAST[0].pose, head: { ...CAST[0].pose.head } }, t, [
     // he thinks: the hand at his chin
-    [-1, { handR: [-0.12, 2.27], elbowR: [-0.42, -0.5, 1], handL: [0.68, 1.3], yaw: 0.12, lean: 0.03, head: { tilt: 0.1, dy: -0.02 } }],
+    [-1, { handR: [0.06, 2.24], elbowR: [-0.1, -0.62, 1], handL: [0.68, 1.3], yaw: 0.12, lean: 0.03, head: { tilt: 0.1, dy: -0.02 } }],
     // down a little, then up with the idea
     [0.3, { hip: [0, 1.22], handR: [-0.32, 1.86], elbowR: [-0.36, -0.48, 1], lean: 0.07, head: { tilt: 0.12, dy: -0.05 } }, 0.1],
     [0.43, { hip: [0, 1.33], handR: [-1.0, 3.02], elbowR: [-0.62, 0.05, 1], handL: [0.72, 1.34], yaw: 0.0, lean: -0.07, head: { tilt: -0.08, dy: 0.07 } }, 0.12],
@@ -40,8 +40,8 @@ const thor = (t: number) =>
     [2.98, { hip: [0.03, 1.2], handR: [-0.48, 1.3], handL: [0.76, 1.4], yaw: 0.62, lean: 0.16, head: { tilt: 0.12, dy: -0.02 } }, 0.16],
     // it works
     [3.4, { hip: [0, 1.2], handR: [-0.5, 1.62], yaw: 0.2, lean: 0.06, head: { tilt: 0.06, dy: -0.04 } }, 0.1],
-    [3.52, { hip: [0, 1.34], handR: [-1.02, 3.04], elbowR: [-0.62, 0.05, 1], handL: [0.74, 1.42], yaw: 0.08, lean: -0.08, head: { tilt: -0.08, dy: 0.08 } }, 0.11],
-    [3.64, { hip: [0, 1.28], handR: [-0.98, 2.9], elbowR: [-0.62, 0.02, 1], lean: -0.04, head: { tilt: -0.05, dy: 0.03 } }, 0.12],
+    [3.52, { hip: [0, 1.34], handR: [-0.82, 3.12], elbowR: [-0.44, 0.44, 1], handL: [0.74, 1.42], yaw: 0.08, lean: -0.08, head: { tilt: -0.08, dy: 0.08 } }, 0.11],
+    [3.64, { hip: [0, 1.28], handR: [-0.84, 3.0], elbowR: [-0.5, 0.36, 1], lean: -0.04, head: { tilt: -0.05, dy: 0.03 } }, 0.12],
   ]);
 const K0 = 0.5 * 1.03,
   GRIP = 0.204; // the bail stands so high over the brim, the bucket hangs 0.3 below it
