@@ -1,6 +1,6 @@
 # Acting and poses
 
-Purpose: the measured timing rules for poses, faces, emotions and contact with the world. f = frame at 30 fps; D = head width. If an older rule disagrees, this one wins.
+Purpose: the measured timing rules for poses, faces, emotions and contact with the world. f = frame at 30 fps; D = head width. If an older rule disagrees, this one wins; the later `frame_study.md` 3 goes before both.
 
 ## 1. The character
 - A 2D card inside the 3D world; **never a volumetric 3D puppet**. Shapes and proportions: `character_sheet.md`.
@@ -10,7 +10,7 @@ Purpose: the measured timing rules for poses, faces, emotions and contact with t
 - In wide shots the figure fills 25-50 % of the frame height; head centre at 45 % of the height (40 % in close-up); head width ~21 % of the frame width.
 
 ## 2. Poses (the rule that shows most)
-- **In over 2-6 f, hold 7-14 f, back over 5-12 f.** No bounce, no overshoot on poses, no squash or stretch, no filler breathing.
+- **In over 2-8 f, hold 7-25 f, back over 5-12 f.** No bounce, no overshoot on poses, no squash or stretch, no filler breathing.
 - Tool hit: wind-up 3-6 f → hold at the top 7-10 f → down in 2 f → effect on contact ±1 f → ≥ 12 f still.
 - Normal hit: 5-7 f of stillness, 2-3 f of action; the object moves before the body.
 - The torso pivots 45-70°; the head turns 40-50 % of what the torso turns.
@@ -26,7 +26,7 @@ Purpose: the measured timing rules for poses, faces, emotions and contact with t
 - Passing face: 2 f of closed eyes just before a big change (in half of the changes).
 - Loose blink: about one every 15 s of face time, 2-4 f long. No frequent blinking.
 - Looking around: the features slide ≤ 0.2 D and the head tilts 10-20°.
-- Mouth moves only on quoted lines (0-5 per video): ~12 changes/s, open ≥ 55 % of the time, at 0..+1 f from the audio. Listeners keep the mouth closed.
+- Mouth moves only on quoted lines (0-5 per video): ~12 changes/s, open ≥ 55 % of the time, at 0..+1 f from the audio. Listeners keep the mouth closed. In the lit world: `F.mouth = speech(words, from, to)(t) ?? F.mouth` (`lit/people/speak.ts`), after `beats()`.
 - Minimum catalogue: ≥ 13 faces; a smug rest face; "O O" eyes 1-3 times; an optional ~10 f wink to camera by the lead.
 
 ## 4. Emotions and chain reactions

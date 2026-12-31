@@ -42,7 +42,7 @@ class Shutter:
         long = np.linalg.norm(way, axis=-1)
         way *= np.minimum(1, LONGEST * w / np.maximum(long, 1e-3))[..., None]
         self.way, self.long, self.dist = way, np.minimum(long, LONGEST * w), dist.astype(np.float32)
-        self.n = int(np.clip(np.ceil(np.percentile(self.long, 99) / 2), 1, 24))
+        self.n = int(np.clip(np.ceil(np.percentile(self.long, 99.8) / 1.5), 1, 24))
         self.yy, self.xx = np.mgrid[0:h, 0:w].astype(np.float32)
 
     def world(self, picture):

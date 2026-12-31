@@ -2,7 +2,7 @@
  * Feet and boots. A foot turns like a real one: turn = 1 shows it from the side, pointing right, -1 pointing left, and in
  * between it comes towards the viewer and gets shorter. pitch > 0 presses the toes down (the heel leaves the floor).
  */
-import { INK, LIMB, brush, lg, line, shape } from './draw';
+import { INK, LIMB, STYLE, brush, edgeLight, lg, line, shape } from './draw';
 import type { C2, P2 } from './draw';
 
 /** what somebody wears on his feet; without it he has the plain foot: the leg's own stroke round a clean ankle */
@@ -66,6 +66,7 @@ export function foot(c: C2, a: P2, turn: number, pitch: number, w: number, knee:
   c.arc(x * way, y, w * 0.51, 0, 7);
   c.fillStyle = LIMB;
   c.fill();
+  if (STYLE.bold && x > w * 0.7) edgeLight(c, [[w * 0.32 * way, y * 0.3], [x * way, y]], w);
   c.translate(0, -w * 0.18);
   if (x > w) line(c, [[w * 0.5 * way, y * 0.4], [x * way * 0.96, y * 0.96]], w * 0.12, 'rgba(150,136,146,0.55)'); // prettier-ignore
   c.restore();

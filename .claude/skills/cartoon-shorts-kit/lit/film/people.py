@@ -129,6 +129,10 @@ class Person:
             lit = lit + OWN
         if portrait and not actor.get('thing'):
             lit = self.portrait(lit.astype(np.float32), r, normal, portrait, right * (-1 if actor['flip'] else 1), front)
+        if portrait and portrait.get('white') and actor.get('front') is None:
+            lit = self.own_white(lit.astype(np.float32), portrait['white'])
+        elif portrait and portrait.get('steam') and actor.get('thing'):
+            lit = self.own_white(lit.astype(np.float32), portrait['steam'])
         lit = lit * 0.97 * actor['dim']
         self.rgb = cv2.LUT(image[..., 2::-1], LINEAR) * cv2.resize(lit, (n, n), interpolation=cv2.INTER_LINEAR)
         if actor.get('thing'):
@@ -148,6 +152,18 @@ class Person:
             k = np.maximum((n @ (way / np.linalg.norm(way)).astype(np.float32)) * (1 - wrap) + wrap, 0)
             lit = lit + k[..., None] * np.array(colour, np.float32) * need
         return lit
+
+    def own_white(self, lit, o):
+        """conf 'portrait.white': a drawing keeps the colours it was painted in: its light has the brightness `level`, only `shade`
+        (0..1) of the turn from light to dark and only `tint` (0..1) of the scene's own colour"""
+        a = cv2.resize(self.alpha, lit.shape[1::-1], interpolation=cv2.INTER_AREA)[..., None]
+        total = max(float(a.sum()), 1e-3)
+        grey = np.maximum(lit @ np.array([0.2126, 0.7152, 0.0722], np.float32), 1e-4)[..., None]
+        mean = float((grey * a).sum()) / total
+        colour = (lit * a).sum((0, 1)) / total / max(mean, 1e-4)
+        own = np.maximum(lit / grey, 1e-3) ** o.get('sides', 0.5) * np.maximum(colour, 1e-3) ** (o['tint'] - o.get('sides', 0.5))
+        own = own / (own @ np.array([0.2126, 0.7152, 0.0722], np.float32))[..., None]
+        return (o['level'] / 2 ** o.get('ev', 0) * (grey / max(mean, 1e-4)) ** o['shade'] * own).astype(np.float32)
 
     def far(self, eye):
         """who is drawn first: the farthest. Over the ground only: the foot of a wide pane with steam or water lies deep below
@@ -263,6 +279,25 @@ class Person:
         if blur is not None and front.min() < 1:
             front = blur.world(front)
         return picture * (1 - r[..., 3:] * front) + r[..., :3] * gain * front
+
+
+    def mask(self, cam, d, distance):
+        """how much of every pixel is covered by this drawing"""
+        h, w = distance.shape
+        if ((self.at - eye_of(cam)) @ self.front) < 0.1:
+            return np.zeros((h, w), np.float32)
+        s = self.alpha.shape[0]
+        corners = [(LEFT, TOP), (RIGHT, TOP), (RIGHT, self.low), (LEFT, self.low)]
+        world = [self.at + self.right * x * self.k + np.array([0, y * self.k, 0]) for x, y in corners]
+        u, z = project(cam, np.array(world), w, h)
+        if z.min() < 0.1:
+            return np.zeros((h, w), np.float32)
+        m = 1024
+        card = cv2.resize(self.alpha, (m, m), interpolation=cv2.INTER_AREA)
+        square = np.array([[-0.5, -0.5], [m - 0.5, -0.5], [m - 0.5, m - 0.5], [-0.5, m - 0.5]], np.float32)
+        r = cv2.warpPerspective(card, cv2.getPerspectiveTransform(square, u.astype(np.float32)), (w, h), flags=cv2.INTER_LINEAR)
+        t = ((self.at - eye_of(cam)) @ self.front) / (d @ self.front)
+        return r * (t < distance + 0.012)
 
 
 def people_of(frame, cam, folder, cast, lights, sun, reach=None, lamps=(), portrait=None):

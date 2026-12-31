@@ -65,17 +65,20 @@ export function lampsOf(work) {
 const filmSettings = (c, cams, more) =>
   settings(c, { steady: c.light.steady, w: c.film.w, h: c.film.h, tx: 1, ty: 1, b: 4, ts: c.light.textures, fine: 2, nocast: 1, bare: 1, cams, ...more });
 
-/** the quick pass; the browser starts afresh now and then because it keeps the memory of what it has sent */
-export async function raster(work, ids, note = () => {}, { folder = 'film', part = 1 } = {}) {
+/**
+ * the quick pass; the browser starts afresh now and then because it keeps the memory of what it has sent
+ * ready(i): this picture is finished and its files are tidied away; plain: without what the lamps see
+ */
+export async function raster(work, ids, note = () => {}, { folder = 'film', part = 1, plain = false, ready = (i) => part === 1 && fs.existsSync(path.join(work, 'frames', String(i).padStart(4, '0') + '.png')) } = {}) {
   const c = read(path.join(work, 'scene.json')),
     out = path.join(work, folder),
     cams = read(path.join(work, 'film/cams.json')),
     [w, h] = [c.film.w / part, c.film.h / part],
-    lamps = part === 1 ? lampsOf(work) : null, // a small picture is for choosing the light plates only
+    lamps = part === 1 && !plain ? lampsOf(work) : null, // a small picture is for choosing the light plates only
     rides = ((r) => (part === 1 || !r || !c.light.away ? (part === 1 ? r : null) : r.map((q, f) => (f < c.light.away * c.film.fps ? r[0] : Object.fromEntries(Object.keys(q).map((k) => [k, [0, -900, 0, 0, 0, 0]]))))))(read(path.join(work, 'film/actors.json')).rides),
     size = w * h * 8,
     good = (i) =>
-      (part === 1 && fs.existsSync(path.join(work, 'frames', String(i).padStart(4, '0') + '.png'))) || // done and tidied away
+      ready(i) ||
       ['a8', 'json'].every((e) => fs.existsSync(`${out}/${i}.${e}`)) &&
       fs.existsSync(`${out}/${i}.n16`) &&
       fs.statSync(`${out}/${i}.n16`).size === size;

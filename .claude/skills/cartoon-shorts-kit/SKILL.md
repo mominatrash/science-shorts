@@ -62,6 +62,7 @@ Between stops, decide with the references and keep going.
 | `references/rich_world.md` | **read before building any set**: every object like the hero, what fills a town, real fire and lava, the two lists before a render |
 | `references/physics.md` | **read before animating**: what carries each thing, hands that really hold, beds and pillows, water, the sheet to check it on |
 | `references/lit_film.md` | **read first**: the quality floor, the commands from nothing to a finished film, what to change for a new video |
+| `references/frame_study.md` | **read before planning camera and acting**: every picture of a model film measured; the rhythm rush, settle, creep; one mover at a time; the idea shown on the object; what went wrong while building it; ten questions before the render |
 | `references/quality_floor/` | approved crops and the measured limits |
 | `references/acting_and_poses.md` | poses, faces, emotions, chain reactions, the big exaggeration |
 | `references/camera_and_cuts.md` | lens, movement, hook, transitions, loop |
@@ -73,10 +74,13 @@ Between stops, decide with the references and keep going.
 | `lit/people/` | thirteen characters, eight of them Arab, all in one drawing style |
 | `lit/scenes/harbour/` | the reference scene by day, people about in their places: copy it, never change it |
 | `lit/scenes/camp/` | night, a fire, one sits, one walks in: copy it when people walk or lamps light the scene |
+| `lit/looks/` | the bolder look by day and by night: `film.mjs new --scene mine --look day` |
+| `lit/film/tour.mjs` | the camera as a list of looks, with that rhythm built in |
 | `lit/objects/` | ready-made objects: fetch, pack, look at them, use them, credit them |
 | `lit/farm/` | one film on twenty machines at once |
 | `examples/pirate_ship/` | a complete 10 s shot to copy: set, lights, cast, acting, camera, checks |
 | `checkers/quality_floor.py` | the last gate: PASS or FAIL against the approved film |
+| `checkers/camera_rhythm.py` | rhythm of the camera and colours beside the numbers of the frame study; run it on the preview already |
 | `checkers/film_flaws.py` | repeated pictures, unplanned cuts, sudden changes (somebody vanishes, light jumps) |
 | `checkers/` | `camera_check.ts`, `contacts.ts` (no render needed); `flaw_scan.py`, `hit_scan.py`, `cam_dump.cjs` (on renders) |
 | `audio/` | `voice_prep.py`, `sound.py`, `sfxlib.py`, `loudness.py` |
@@ -105,7 +109,8 @@ Between stops, decide with the references and keep going.
 - **Stops 1 and 2.** The user records or generates the voice; the kit does not make voices.
 - `python audio/voice_prep.py take.mp3 --out voice_en.wav --lang en --text script.txt` gives the clean voice and `words.json`. The word times are the clock of everything: beats, mouths, sound effects, subtitles.
 
-### Step 2. Production sheet → `references/production_sheet.md`
+### Step 2. Production sheet → `references/production_sheet.md`, `references/frame_study.md` 4
+- For every sentence: which thing in the picture does what is said? Heat is a colour that runs along the rail, months are leaves that fly off the calendar. No arrows, no labels.
 - One row per sentence: what the character does (one complete action), a face to camera in every beat, something happening every second, the camera move, the transition.
 
 ### Step 3. The set, with an approved still → `references/rich_world.md`, `references/lit_film.md`, `references/look_and_light.md`
@@ -124,16 +129,18 @@ Between stops, decide with the references and keep going.
 - Built in: face shade that follows the site light (`applySiteLight`), clothes painted on an invisible cylinder, a skeleton with two-bone IK and planted feet, staged face changes (`faceChange`).
 - To see the skeleton: the `PirateShipSkeleton` composition, the `skeleton` prop, or `setSkeletonDebug(true)` from `kit/character/debug.ts`.
 
-### Step 5. Animation → `references/acting_and_poses.md`, `references/physics.md`
+### Step 5. Animation → `references/frame_study.md` 3, `references/acting_and_poses.md`, `references/physics.md`
+- One moves, the others hold still. A face changes in one picture, on its word. Whoever says his own line moves his lips (`lit/people/speak.ts`).
 - A pose is a pure function of the frame (`examples/pirate_ship/acting.ts`): same frame in, same pose out.
 - Tools: `stance()` (weight on one leg), `stepWalk()` (planted feet, 10.6 f per step), `talk()` (one mouth shape per syllable from the word times), `blinkAt()`, `faceChange()`, `ramp()`/`mix3()` for gestures.
 - Every action: anticipation, strike, settle. Chain reactions: body, then head, then arm, then the object. Breathing and a blink every few seconds: nobody freezes.
 - Hands on things: compute the contact point from the object's real shape (a function in `layout.ts`), never by eye.
 - The big gag: silence, charge, hit, a wave, and the world reacting. The hero faces the camera; the people it hits are framed at their own height.
 
-### Step 6. Camera → `references/camera_and_cuts.md`
+### Step 6. Camera → `references/frame_study.md` 2, `references/camera_and_cuts.md`
+- In the lit world a take is a `tour()` (`lit/film/tour.mjs`): rush to a look, settle, creep on while somebody acts, next rush. It never stands, never shakes, and nothing is blurred.
 - The camera is also a pure function of the frame (`shipCam` in `layout.ts`). On a moving object, define it in that object's local space.
-- At most 10-12 cuts per short. Inside one place, travel instead of cutting. Moving in almost every frame, but slowly; slow pushes towards a face.
+- At most 10-12 cuts per short. Inside one place, travel instead of cutting. Moving in every frame: quick between two looks, slow on them.
 - Fisheye only on purpose (vertical field ≤ 112°); roll ≤ 18°.
 
 ### Step 7. Checkers, before any long render → `references/known_errors.md`, `references/physics.md` 1
@@ -144,7 +151,7 @@ Between stops, decide with the references and keep going.
   sheet; intended events (a blink, a step) go in the meta file as `planned`, like `examples/pirate_ship/flaw_meta.json`. If your scene logs collisions, `checkers/hit_scan.py` with `cam_dump.cjs` lists the ones the lens sees.
 
 ### Step 8. Render, sound and delivery → `references/lit_film.md`, `references/sound_and_subtitles.md`
-- Before any long render: `acting`, `clash`, `draft`, then a few `film --frames` in the final light, each looked at.
+- Before any long render: `acting`, `clash`, `draft`, `preview` (measured with `checkers/camera_rhythm.py`, shown to the user), then a few `film --frames` in the final light, each looked at.
 - `node film.mjs film` for each scene, then `node film.mjs short` joins them with voice and subtitles. The Remotion commands below are for drafts.
 - **Gate:** `checkers/quality_floor.py` on the finished file, subtitles and sound included. Only a PASS is delivered.
 - First measure the cost: render 10 frames at 540x960, multiply, and tell the user the total before the full render.
@@ -157,7 +164,7 @@ Between stops, decide with the references and keep going.
 - **Stop 4:** hand over the files with a three-line summary: what passes and what does not, with numbers. Never publish or upload anything.
 
 ## Before you hand over: all of it, every time
-1. `quality_floor.py`: PASS. `film_flaws.py`: PASS, and every sudden change looked at.
+1. `quality_floor.py`: PASS. `film_flaws.py`: PASS, and every sudden change looked at. `camera_rhythm.py`: every `look` explained; the ten questions of `references/frame_study.md` 8.
 2. `film.mjs clash` for every scene: nothing runs into anything, no foot in the floor. `film.mjs heads`: every head and face whole, from every side.
 3. Eight neighbouring pictures of every walk, run, hand-over, blow and fall: feet go forward, nothing vanishes, things fall like things.
 4. The object sheet and the world sheet of `references/rich_world.md` 5: nothing plain, nothing empty, nothing cheap.
@@ -169,7 +176,7 @@ Between stops, decide with the references and keep going.
 ## Rules that are never broken
 - **Nothing below the quality floor leaves the house** (`references/lit_film.md`).
 - Characters are 2D cards: the face always to camera, the body turns only around the vertical axis. Never a 3D volume puppet.
-- Everything sharp (blur only towards the edges, and only sometimes), unless the user asks for motion blur: `film.shutter: 0.5`. Varied colour, no sepia cast; no purple or dirty-pink cast on walls and skies.
+- Everything sharp (blur only towards the edges, and only sometimes), unless the user asks for motion blur: `film.shutter: 0.5`. Varied colour, no sepia cast; no brown or dirty-pink cast on walls and skies; violet-blue belongs to shade, distance and the night sky.
 - Word-by-word subtitles always on. No on-screen text except signs that belong to the world. No call to action.
 - Music very low; no sound effect that sounds like a voice.
 - Faces take the colour of the light around them; caps are never wider than the head; the ground is never as bright as the faces (`references/lit_world_lessons.md`).

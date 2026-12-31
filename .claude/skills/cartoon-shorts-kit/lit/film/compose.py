@@ -69,6 +69,7 @@ class Film:
         keys = self.conf.get('expose')  # like an eye getting used to a dark room: [[frame, stops], ...] on top of the scene's exposure
         self.ev = self.conf['exposure'] + (float(np.interp(f, *zip(*keys))) if keys else 0)
         self.flow = lacquer > 0.03 if self.conf.get('lava') else None  # what of the picture is lava
+        look = self.conf.get('look', {})
         home = self.home(points, f)
         light, unseen = self.world.light(cam, fov, home, dist, cover, normal=unit(normal))
         light = self.later(self.seams(light, points, dist, cover, fov), points, dist, cover, fov)
@@ -80,6 +81,9 @@ class Film:
             level = portrait['level']
             level = level if np.isscalar(level) else float(np.interp(t, *zip(*level)))  # [[second, level], ...]
             portrait = {**portrait, 'level': level / 2**self.ev}
+            for name in ('white', 'steam'):
+                if name in portrait:
+                    portrait[name] = {**portrait[name], 'ev': self.ev}
         crowd = people_.people_of(f, cam, self.folder, self.cast, self.lights, self.sun, reach, lamps, portrait)
         n = unit(normal)
         if self.points:
@@ -102,7 +106,22 @@ class Film:
         far = np.where(cover > 0.5, dist, 0)
         k = np.where(cover > 0.05, (1 - np.exp(-np.maximum(far - haze['from'], 0) / haze['depth'])) * cover, 0)[..., None]
         x = (x * (1 - k) + k * to_linear(np.array(haze['colour']))) * np.where(cover > 0.3, 1, 0)[..., None]
+        dust = self.conf.get('air')
+        if dust:  # warm dust hangs between the people and what stands behind them: `most` of it from `depth` metres on
+            k = (dust['most'] * (1 - np.exp(-np.maximum(far - dust['from'], 0) / dust['depth'])) * np.where(cover > 0.05, cover, 0))[..., None]
+            x = x * (1 - k) + k * to_linear(np.array(dust['colour']))
+        if look.get('edges'):  # a pixel half on a thing and half behind it lies in the air between them, where no light was seen: no stitches along edges
+            solid_, three = np.where(cover > 0.3, dist, 200).astype(np.float32), np.ones((3, 3), np.uint8)
+            front = cv2.erode(solid_, three)
+            seam = (cv2.dilate(solid_, three) - front > 0.02 * front) & (front < 9) & (cover > 0.95)
+            calm = cv2.erode(cv2.dilate(x.astype(np.float32), three), three)  # dark threads narrower than three pixels go,
+            calm = cv2.dilate(cv2.erode(calm, three), three)  # then bright ones
+            x[seam] = calm[seam]
         above = self.gulls(self.world.sky(d) * 2**self.ev, t, cam)
+        # smoke that stands far behind everything is drawn on the sky first: else a thread of blue sky stays along every edge before it
+        away = [q for q in crowd if q.airy and q.far(eye) > 60]
+        for q in sorted(away, key=lambda q: -q.far(eye)):
+            above = q.draw(above.astype(np.float32), cam, d, np.full(dist.shape, 1e4, np.float32), 2**self.ev)
         x = x * cover[..., None] + above * (1 - cover)[..., None]
         self.flow = lacquer > 0.03 if self.conf.get('lava') else None  # below() asked for the mirrored picture
         blur = Shutter(self.cams, f, self.shutter, cam, eye + d * np.where(cover > 0.3, dist, 1e3)[..., None], np.where(cover > 0.3, dist, 1e3), self.drift(f)) if self.shutter else None
@@ -112,10 +131,19 @@ class Film:
         solid = np.where(cover > 0.3, dist, 1e4).astype(np.float32)
         x = air.shafts(x, self.conf, self.folder, eye, d, solid, self.sun, t)
         for q in sorted(crowd, key=lambda q: -q.far(eye)):
-            x = q.draw(x, cam, d, solid, 2**self.ev, blur)
+            x = q.draw(x, cam, d, np.where(cover > 0.3, solid, 0) if q in away else solid, 2**self.ev, blur)
         x = self.lamps(x, t, cam, fov, dist)
         drawn = (np.abs(x - before).max(-1) > 1e-4).astype(np.float32)
-        y = grade(x.astype(np.float32), drawn, warm=self.conf.get('warm', 0))
+        body = np.zeros(drawn.shape, np.float32)
+        if look.get('white'):  # where drawn people stand, and how solid: their white is not held back with the scene's
+            for q in crowd:
+                if not q.airy:
+                    r = q.mask(cam, d, solid)
+                    body = np.maximum(body, r)
+                else:
+                    r = q.mask(cam, d, solid) if q.far(eye) < min((p.far(eye) for p in crowd if not p.airy), default=0) else 0
+                    body = body * (1 - np.clip(r, 0, 1))
+        y = grade(x.astype(np.float32), drawn, warm=self.conf.get('warm', 0), look=look, body=body)
         cv2.imwrite(out, cv2.cvtColor((y * 255 + 0.5).astype(np.uint8), cv2.COLOR_RGB2BGR))
         return unseen
 
@@ -126,6 +154,7 @@ class Film:
         if not lava.any():
             return x
         dead = np.zeros(heat.shape, np.float32)
+        cools = np.zeros(heat.shape, np.float32)  # 0 hot, 1 where the cold is about to arrive: "tint" shows it as colour, orange to pink to violet
         for a, b, e, r, start, end in c.get('cool', []):
             k = np.clip((t - start) / max(end - start, 1e-3), 0, 1)
             if k <= 0:
@@ -135,12 +164,20 @@ class Film:
             far = np.linalg.norm(p - np.array([a, b, e], np.float32), axis=1) / (r * np.sqrt(k)) + rough
             q = np.clip((1.05 - far) / 0.3, 0, 1)
             dead[lava] = np.maximum(dead[lava], q * q * (3 - 2 * q))
+            cools[lava] = np.maximum(cools[lava], np.clip((1.05 + c.get('tint', 0) - far) / max(c.get('tint', 0), 1e-3), 0, 1))
         # wet black at first, then the pale grey of cold rock
         grey = np.array([0.105, 0.104, 0.109], np.float32) * (0.75 + 0.5 * np.minimum(colour.mean(-1, keepdims=True) * 9, 1))
-        x = x + light * (grey - 0.6 * colour) * (0.62 * dead * lava)[..., None]
+        x = x + light * (grey * c.get('cold', 1) - 0.6 * colour) * (c.get('dull', 0.62) * dead * lava)[..., None]
         x = x - light * (0.036 * lava * (1 - dead))[..., None]  # fresh lava is black: without the floor that every colour gets
+        v = c.get('veins', 0)  # so much of the glow is taken off: 0 all of it, 0.6 only the hottest cracks are left
+        heat = np.clip((cv2.GaussianBlur(heat.astype(np.float32), (0, 0), 1.0) - v) / (1 - v), 0, 1) if v else heat  # far cracks are rows of dots: joined before they are cut
         k = heat * (1 - dead) * (0.94 + 0.06 * np.sin(t * 3.1 + points[..., 0] * 0.7 + points[..., 2] * 0.9))
         shine = c.get('glow', 1) * (np.clip(k * 1.6, 0, 1)[..., None] ** 1.6 * np.array([1.75, 0.19, 0.012]) + np.clip((k - 0.42) / 0.58, 0, 1)[..., None] ** 1.5 * np.array([2.9, 1.55, 0.14])) / 2**self.ev
+        if c.get('tint') and cools.any():
+            u = cools[..., None]
+            hue = np.where(u < 0.5, (1 - 2 * u) * np.array([2.6, 0.75, 0.05]) + 2 * u * np.array([2.0, 0.1, 0.62]), (2 - 2 * u) * np.array([2.0, 0.1, 0.62]) + (2 * u - 1) * np.array([0.34, 0.07, 1.15]))
+            far_on = np.clip(u * 3, 0, 1)
+            shine = shine * (1 - far_on) + far_on * hue * (0.35 + 0.65 * np.clip(k * 1.6, 0, 1)[..., None]) * (lava * (1 - dead))[..., None] * c.get('glow', 1) / 2**self.ev
         shine = shine.astype(np.float32)
         x = x + shine
         if halo:  # hot air and dust round it take the light
@@ -215,7 +252,7 @@ class Film:
             on = ((q > np.array(lo) - 0.03) & (q < np.array(hi) + 0.03)).all(-1)
             if on.any():
                 light = light.copy()
-                light[on] = (self.sunlight * np.maximum(n[on] @ self.sun, 0)[:, None] + self.dome * (0.5 + 0.5 * n[on][:, 1:2])) * colour[on] / (colour[on] + 0.05)  # like the plates, see prepare() in light.py
+                light[on] = self.conf.get('open_level', 1) * (self.sunlight * np.maximum(n[on] @ self.sun, 0)[:, None] + self.dome * (0.5 + 0.5 * n[on][:, 1:2])) * colour[on] / (colour[on] + 0.05)  # like the plates, see prepare() in light.py
         return light
 
     def shift(self, points, f, to):
@@ -424,7 +461,7 @@ class Film:
         return x
 
     def shade_of_day(self):
-        return 0.6 if self.conf.get('sky') == 'night' else 6.0
+        return 0.6 if self.conf.get('sky') in ('night', 'indigo') else 6.0
 
     def lamps(self, x, t, cam, fov, dist):
         """headlamps that flash: core, glow and a flat streak"""
@@ -548,6 +585,48 @@ class Film:
                 x = q.draw(x, cam, d, solid, 1)
             y = np.clip(x, 0, 1) ** (1 / 2.2)
             cv2.imwrite(f'{self.folder}draft/{f:04d}.jpg', cv2.cvtColor((y * 255).astype(np.uint8), cv2.COLOR_RGB2BGR))
+
+    def do_preview(self, frames):
+        """the small film in plain light, with the glow of lava and a plain blue sea: takes each picture as soon as it is there and tidies up"""
+        flat = [[[0.9] * 3] + [[0] * 3] * 9] * len(self.cast['actors'])
+        window = sky.Window(self.folder + 'sky.npz')
+        fps, bright = self.conf['film']['fps'], 2**self.ev
+        level = self.conf['set'].get('level', -1.25) if 'deep' in self.conf['set'] else None
+        for f in map(int, frames.split(',')):
+            name, jpg = f'{self.folder}{f}', f'{self.folder}draft/{f:04d}.jpg'
+            whole = lambda: all(os.path.exists(name + e) for e in ('.json', '.n16', '.a8')) and os.path.getsize(name + '.n16') == self.w * self.h * 8
+            while not (whole() and time.time() - os.path.getmtime(name + '.json') > 0.5):
+                time.sleep(0.15)
+            cam, colour, normal, cover, lacquer, dist = read_raster(self.folder, f, self.w, self.h)
+            h, w = dist.shape
+            d, eye = rays(cam, w, h), eye_of(cam)
+            light = np.repeat((0.55 + 0.75 * np.maximum(normal @ self.sun, 0))[..., None] * 1.5, 3, -1).astype(np.float32)
+            points = (eye + d * dist[..., None]).astype(np.float32)
+            x = colour * light
+            if level is not None:
+                sea = (np.abs(points[..., 1] - level) < 0.4) & (colour.max(-1) < 0.075) & (normal[..., 1] > 0.8) & (cover > 0.3)
+                up = (d * np.array([1, -1, 1])).astype(np.float32)
+                graze = 0.12 + 0.5 * (1 - np.clip(-d[..., 1:2], 0, 1)) ** 4
+                water = np.array([0.012, 0.085, 0.16]) * (0.8 + 0.9 * (normal[..., :1] + normal[..., 2:])) + window(up) * bright * graze
+                x = np.where(sea[..., None], water, x).astype(np.float32)
+            if self.conf.get('lava'):
+                x = self.glow(x, colour, light, points, lacquer, cover, f / fps, True)
+            x = (x * cover[..., None] + window(d) * bright * (1 - cover)[..., None]).astype(np.float32)
+            solid = np.where(cover > 0.3, dist, 1e4).astype(np.float32)
+            for go in range(2400):  # the drawings are made at the same time
+                try:
+                    crowd = people_.people_of(f, cam, self.folder, self.cast, flat, self.sun)
+                    break
+                except (FileNotFoundError, AttributeError, TypeError, cv2.error):
+                    if go == 2399:
+                        raise
+                    time.sleep(0.25)
+            for q in sorted(crowd, key=lambda q: -q.far(eye)):
+                x = q.draw(x, cam, d, solid, 1)
+            y = np.clip(x, 0, 1) ** (1 / 2.2)
+            cv2.imwrite(jpg, cv2.cvtColor((y * 255).astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 92])
+            for e in ('.json', '.n16', '.a8'):
+                os.remove(name + e)
 
     def do_frames(self, which='all', *options):
         """Several of these may run at once, beside the raster pass: each takes a frame that is ready and not yet taken."""

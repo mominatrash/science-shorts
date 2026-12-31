@@ -4,10 +4,12 @@
  *   node film.mjs still            the 4K picture, path traced: look at it and approve it first
  *   node film.mjs people           a picture of every character in the kit
  *   node film.mjs new --scene mine  a scene of your own: a copy of the harbour in scenes/mine, to change;
- *                                  with --from camp a copy of the night camp: for rooms, nights and people who walk
+ *                                  with --from camp a copy of the night camp: for rooms, nights and people who walk;
+ *                                  with --look day or night the bolder look of lit/looks (references/frame_study.md)
  *   node film.mjs acting           a sheet of everybody's acting, in seconds
  *   node film.mjs heads            every head large: turned from side to side, and as it is in the take
  *   node film.mjs draft            the camera and the staging in plain light: every 15th frame, a few minutes; or --frames 0,30,90-95
+ *   node film.mjs preview          the whole scene as a small silent film in plain light (540 x 960), a few minutes: rhythm and acting
  *   node film.mjs clash            what runs through what: people, things, camera (look at it before any final light)
  *   node film.mjs film             the film: camera, people, light, frames, sound, video, check
  *                                  with --frames 0,40-45,200 only these pictures, in the final light, to try something
@@ -17,7 +19,7 @@
  *   node film.mjs clean            forgets the finished frames and the light (after a change in the scene)
  *
  * Options: --scene harbour   --work folder (default ./work)   --out film.mp4   --workers 2 (frames put together at once)
- *          --step 6 (clash: every 6th frame)
+ *          --step 6 (clash: every 6th frame)   --every 2 (preview: every 2nd picture)
  * An interrupted film goes on where it stopped when the same command is given again.
  */
 import { execFileSync, spawn } from 'node:child_process';
@@ -37,7 +39,8 @@ import { dress, KIT, PYTHON } from './setup.mjs';
 const [command, ...rest] = process.argv.slice(2);
 const option = (name, otherwise) => (rest.includes('--' + name) ? rest[rest.indexOf('--' + name) + 1] : otherwise);
 const scene = option('scene', 'harbour'),
-  work = path.resolve(option('work', path.join(KIT, 'work'))),
+  main = path.resolve(option('work', path.join(KIT, 'work'))),
+  work = command === 'preview' ? path.join(main, 'preview') : main,
   out = path.resolve(option('out', scene + '.mp4')),
   workers = +option('workers', 2);
 const at = (...p) => path.join(work, ...p),
@@ -137,7 +140,14 @@ const steps = {
     if (fs.existsSync(to)) throw new Error(`scenes/${scene} is there already`);
     const from = path.join(KIT, 'scenes', option('from', 'harbour'));
     if (!fs.existsSync(from)) throw new Error('there is no such scene to copy: ' + from);
+    const look = option('look'), // looks/day.json, looks/night.json: its settings go over those of the copied scene
+      preset = look && JSON.parse(fs.readFileSync(path.join(KIT, 'looks', look + '.json'), 'utf8'));
     fs.cpSync(from, to, { recursive: true });
+    if (preset) {
+      const file = path.join(to, 'scene.json'),
+        c = JSON.parse(fs.readFileSync(file, 'utf8'));
+      fs.writeFileSync(file, JSON.stringify({ ...c, ...preset, film: { ...c.film, ...preset.film } }, null, 1) + '\n');
+    }
     say(`scenes/${scene} is ready. Give it a work folder of its own:  node setup.mjs work_${scene}`);
     say(`then:  node film.mjs still --scene ${scene} --work work_${scene}`);
   },
@@ -167,6 +177,35 @@ const steps = {
     await raster(work, ids);
     compose('draft', [ids.join(',')]);
     say('done: ' + at('film/draft'));
+  },
+
+  async preview() {
+    // a work folder of its own inside the real one, so that nothing of the film is touched; downloads and textures are shared
+    if (!fs.existsSync(path.join(main, 'pub/tex'))) throw new Error(`${main} is not prepared: run  node setup.mjs ${main}  first`);
+    fs.rmSync(at('film'), { recursive: true, force: true });
+    for (const d of ['film/draft', 'frames', 'still', 'pub']) fs.mkdirSync(at(d), { recursive: true });
+    const share = (from, to) => fs.existsSync(to) || !fs.existsSync(from) || fs.symlinkSync(from, to, 'junction');
+    for (const d of ['pub/tex', 'pub/props', 'fonts']) share(path.join(main, d), at(d));
+    for (const f of fs.readdirSync(path.join(main, 'pub'), { withFileTypes: true }))
+      if (f.isFile() && !/^sky\.|\.bundle\.js$/.test(f.name)) fs.copyFileSync(path.join(main, 'pub', f.name), at('pub', f.name));
+    await bundle();
+    const c = read('scene.json'),
+      every = +option('every', 2);
+    write({ ...c, planar: false, film: { ...c.film, w: c.film.w / 2, h: c.film.h / 2 } }, 'scene.json');
+    const ids = (await plan()).map((_, i) => i).filter((i) => i % every === 0),
+      jpg = (i) => at('film/draft', String(i).padStart(4, '0') + '.jpg');
+    say(`${ids.length} small pictures`);
+    const crew = [0, 1].map((k) => spawn(...python('film/compose.py', [work, 'preview', ids.filter((_, n) => n % 2 === k).join(',')], 1)));
+    process.on('exit', () => crew.forEach((p) => p.kill()));
+    await Promise.all([
+      draw(work, every === 1 ? null : ids, 2, 1280),
+      raster(work, ids, undefined, { ready: (i) => fs.existsSync(jpg(i)), plain: true }),
+      ...crew.map((p) => new Promise((ok, no) => p.on('exit', (n) => (n === 0 ? ok() : no(new Error('the preview stopped: see above')))))),
+    ]);
+    ids.forEach((i, n) => fs.renameSync(jpg(i), at('film/draft', `p${String(n).padStart(4, '0')}.jpg`)));
+    const to = path.join(main, 'preview.mp4');
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', `${c.film.fps}/${every}`, '-i', at('film/draft/p%04d.jpg'), '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', to]);
+    say('done: ' + to + '   its rhythm:  python ../checkers/camera_rhythm.py ' + to);
   },
 
   async clash() {
@@ -222,6 +261,7 @@ const steps = {
         done: new Promise((ok, no) => p.on('exit', (c) => (c === 0 ? ok() : no(new Error('a worker stopped: see above'))))),
       };
     });
+    process.on('exit', () => crew.forEach((c) => c.p.kill())); // also when the browser or the disk breaks off
     const watch = setInterval(
       () => say(`${fs.readdirSync(at('frames')).filter((f) => /^\d+\.png$/.test(f)).length} of ${wanted.length} frames`),
       60000,

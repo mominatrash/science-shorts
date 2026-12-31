@@ -13,8 +13,10 @@ export const HEAT = `
 float hN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=vec4(0.,1.,57.,58.)+dot(i,vec3(1.,57.,113.));vec4 m=fract(sin(a)*43758.5453),n=fract(sin(a+113.)*43758.5453);vec4 q=mix(m,n,f.z);vec2 r=mix(q.xz,q.yw,f.x);return mix(r.x,r.y,f.y);}
 vec2 cells(vec3 p){vec3 i=floor(p),f=fract(p);vec2 d=vec2(9.);for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){vec3 g=vec3(x,y,z),c=i+g;vec3 r=g-f+.5+.44*sin(6.2831*fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5453));float l=length(r);if(l<d.x)d=vec2(l,d.x);else if(l<d.y)d.y=l;}return d;}
 float heatAt(float h,vec3 p){if(h<=0.)return 0.;vec3 w=p+.34*vec3(hN(p*1.9),hN(p*1.9+31.),hN(p*1.9+77.))+.07*vec3(hN(p*8.),hN(p*8.+31.),hN(p*8.+77.));vec2 a=cells(w*1.25),b=cells(w*3.7+9.);float big=smoothstep(.45,.8,hN(p*.7+3.)*.75+hN(p*2.3)*.25),crack=exp(-10.*(a.y-a.x))+.55*exp(-13.*(b.y-b.x))*(.35+big),melt=big*(.3+.4*hN(p*5.));return clamp(h*(.1+.12*hN(p*14.)+crack+melt),0.,1.);}
+/* noise without a grain of its own: hN repeats itself in slanting rows, which shows where it draws pores */
+float hG(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float s=0.;for(int x=0;x<2;x++)for(int y=0;y<2;y++)for(int z=0;z<2;z++){vec3 o=vec3(x,y,z),w=mix(1.-f,f,o),q=fract((i+o)*vec3(.1031,.1030,.0973));q+=dot(q,q.yxz+33.33);s+=w.x*w.y*w.z*fract((q.x+q.y)*q.z);}return s;}
 /* the grain of broken basalt: pores, pale edges, rust here and there */
-vec3 grainAt(vec3 p){float f=length(fwidth(p)),n=hN(p*3.),a=mix(hN(p*17.),.5,smoothstep(.02,.07,f)),b=mix(hN(p*43.),.5,smoothstep(.008,.028,f)),pore=smoothstep(.36,.2,b)*.5+smoothstep(.3,.12,a)*.4;return vec3(1.,.97,.95)*(.62+.45*n+.5*a+.3*b)*(1.-pore)*mix(vec3(1.),vec3(1.5,.92,.7),smoothstep(.62,.85,hN(p*1.3+19.)));}
+vec3 grainAt(vec3 p){float f=length(fwidth(p)),n=hG(p*3.),a=mix(hG(p*17.),.5,smoothstep(.02,.07,f)),b=mix(hG(p*43.),.5,smoothstep(.008,.028,f)),pore=smoothstep(.36,.2,b)*.5+smoothstep(.3,.12,a)*.4;return vec3(1.,.97,.95)*(.62+.45*n+.5*a+.3*b)*(1.-pore)*mix(vec3(1.),vec3(1.5,.92,.7),smoothstep(.62,.85,hG(p*1.3+19.)));}
 `;
 /** the material of blocks and of what lies between them */
 export function crust(rough) {

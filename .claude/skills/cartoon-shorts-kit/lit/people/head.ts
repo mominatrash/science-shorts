@@ -3,7 +3,7 @@
  * cut slabs for the brows, and hair or a cap that sits high and is no wider than the head.
  * The origin is the middle of the head, its width is 1, y points down.
  */
-import { brush, C2, drop, Face, lg, LIGHT, line, P2, shape } from './draw';
+import { brush, C2, drop, Face, lg, LIGHT, line, P2, shape, STYLE } from './draw';
 export const LINE = '#211822';
 type Hat = { up?: number; tilt?: number; gone?: boolean; flop?: P2 } | undefined;
 /** where the tips of ruffled hair are when nothing moves them, seen from the middle of the head */
@@ -249,8 +249,10 @@ function features(c: C2, f: Face, k: Look) {
     stroke(c, () => (c.moveTo(-0.016, ey + 0.002), c.quadraticCurveTo(0, ey - 0.02, 0.016, ey + 0.002)), 0.034);
   }
   const y = 0.215,
-    DARK = '#3a161e';
-  const open = (P: () => void, tongue: number) => {
+    DARK = '#3a161e',
+    Z = k.stache ? y + 0.086 : y + 0.004; // where a speaking mouth begins: below a moustache
+  /** a mouth one looks into: the tongue lies at height `low`, a row of teeth hangs `teeth` deep from the upper lip */
+  const open = (P: () => void, tongue: number, low = 0.215 + 0.118, teeth = 0) => {
     c.save();
     c.beginPath();
     P();
@@ -260,9 +262,13 @@ function features(c: C2, f: Face, k: Look) {
     c.clip();
     if (tongue) {
       c.beginPath();
-      c.ellipse(0.0, y + 0.118, 0.078 * tongue, 0.046 * tongue, 0, 0, 7);
+      c.ellipse(0.0, low, 0.078 * tongue, 0.046 * tongue, 0, 0, 7);
       c.fillStyle = '#e0566a';
       c.fill();
+    }
+    if (teeth) {
+      c.fillStyle = '#fffdf8';
+      c.fillRect(-0.2, Z - 0.06, 0.4, 0.04 + teeth);
     }
     c.restore();
     c.beginPath();
@@ -369,6 +375,36 @@ function features(c: C2, f: Face, k: Look) {
         0.008,
         LINE,
       );
+      break;
+    case 'say_m':
+      stroke(c, () => (c.moveTo(-0.075, sy + 0.012), c.quadraticCurveTo(0, sy + 0.026, 0.078, sy + 0.004)), 0.032);
+      break;
+    case 'say_a':
+      open(() => {
+        c.moveTo(-0.092, Z - 0.026);
+        c.quadraticCurveTo(0, Z - 0.05, 0.096, Z - 0.032);
+        c.bezierCurveTo(0.112, Z + 0.05, 0.06, Z + 0.118, 0.002, Z + 0.118);
+        c.bezierCurveTo(-0.058, Z + 0.116, -0.106, Z + 0.054, -0.092, Z - 0.026);
+      }, 0.85, Z + 0.104);
+      break;
+    case 'say_e':
+      open(() => {
+        c.moveTo(-0.128, Z - 0.008);
+        c.quadraticCurveTo(0, Z - 0.034, 0.132, Z - 0.016);
+        c.bezierCurveTo(0.118, Z + 0.05, 0.06, Z + 0.066, 0.002, Z + 0.066);
+        c.bezierCurveTo(-0.06, Z + 0.066, -0.116, Z + 0.054, -0.128, Z - 0.008);
+      }, 0, 0, 0.036);
+      break;
+    case 'say_u':
+      open(() => c.ellipse(0.002, Z + 0.022, 0.046, 0.05, 0, 0, 7), 0);
+      break;
+    case 'say_f':
+      open(() => {
+        c.moveTo(-0.086, Z - 0.004);
+        c.quadraticCurveTo(0, Z - 0.026, 0.09, Z - 0.01);
+        c.bezierCurveTo(0.08, Z + 0.036, 0.04, Z + 0.042, 0.002, Z + 0.042);
+        c.bezierCurveTo(-0.04, Z + 0.042, -0.078, Z + 0.036, -0.086, Z - 0.004);
+      }, 0, 0, 0.05);
       break;
     case 'wobble':
       stroke(
@@ -1222,7 +1258,9 @@ function cap(c: C2, k: Look, dir: number, sun: number, dx = 0, flop: P2 = FLOP, 
       low = (x: number) => (x * turn < 0 ? 0.2 * Math.abs(turn) : 0);
     const P = () => {
       c.moveTo(...pts[0]);
-      pts.forEach((p) => c.lineTo(...p));
+      if (STYLE.bold) {
+        for (let i = 1; i < pts.length - 1; i++) c.quadraticCurveTo(...pts[i], mixed(pts[i][0], pts[i + 1][0], i === pts.length - 2 ? 1 : 0.5), mixed(pts[i][1], pts[i + 1][1], i === pts.length - 2 ? 1 : 0.5));
+      } else pts.forEach((p) => c.lineTo(...p));
       if (low(1)) {
         c.quadraticCurveTo(0.47, 0.13 + low(1) * 0.6, 0.4, 0.14 + low(1));
         c.quadraticCurveTo(S(0.52, 0)[0], 0.17 + low(1) * 0.75, S(0.462, 0.112)[0], 0.112 + low(1) * 0.3); // a point before the ear, and round it down to the nape
@@ -1445,7 +1483,7 @@ export function drawHead(c: C2, k: Look, f: Face, hat: Hat) {
   c.save();
   c.rotate(k.tilt ?? 0);
   c.beginPath();
-  ball(c, sd, 1);
+  ball(c, sd, STYLE.bold ? 1.28 : 1);
   c.closePath();
   c.fillStyle = LINE;
   c.fill();
@@ -1486,8 +1524,9 @@ export function drawHead(c: C2, k: Look, f: Face, hat: Hat) {
     c.restore();
   }
   c.restore();
-  if (f.sweat && q > 0.25) {
+  if (f.sweat && q > 0.25 && STYLE.bold) drop(c, back * 0.27, -0.2 + 0.12 * (f.sweat % 1), 0.08);
+  else if (f.sweat && q > 0.25) {
     // his forehead is on the far side: the drops fly off behind him
     for (const [x, y, r] of [[0.63, -0.2, 0.05], [0.74, -0.04, 0.034]]) drop(c, back * (x + 0.1 * (f.sweat % 1)), y, r);
-  } else if (f.sweat) drop(c, 0.335, -0.115 + 0.1 * (f.sweat % 1), 0.056);
+  } else if (f.sweat) drop(c, 0.335, -0.115 + 0.1 * (f.sweat % 1), STYLE.bold ? 0.076 : 0.056);
 }

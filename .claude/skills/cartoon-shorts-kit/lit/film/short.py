@@ -1,7 +1,7 @@
 """Joins finished scenes to one short, with the voice and the subtitles.
 
     python short.py out.mp4 scene1.mp4 scene2.mp4 ... [--voice voice.wav] [--words words.json] [--font Montserrat]
-                    [--fonts folder] [--dissolve 6] [--together 2] [--cards cards.txt]
+                    [--fonts folder] [--dissolve 9] [--together 2] [--cards cards.txt]
 
 words.json is what audio/voice_prep.py writes: [{"w": word, "a": start in seconds, "b": end in seconds}, ...].
 White with a thin black outline, 70 % down the picture. Arabic is joined and ordered by libass.

@@ -75,6 +75,14 @@ Purpose: every row came from a real failure; read it when setting up a project a
 | Arms like wings in a fright or a run | elbow above the line from shoulder to hand | built in since 2.2 (`elbowSide`): the elbow hangs; do not give `elbowR/L` for raised hands |
 | A sleeper seems to sit | too upright, chest over the blanket, clean pillow behind him | `pose.rests`, head sunk into a pillow that is shaped by it (`physics.md`) |
 | A hand beside the handle it should hold | the thing was put near the hand | the thing leads, the hand follows with `reach()` |
+| The film is sharp, rich and well lit, and still feels cheap or sleepy | the camera drifts evenly: half of the time calm, few rushes; pictures dark and pale | `frame_study.md`: `tour()`, `lit/looks/`, then `camera_rhythm.py` until no line says `look` |
+| A calm part looks like a photograph | the creep is under 0.1 m/s, or goes straight in | 0.15-0.3 m/s at 3 m, more sideways than in |
+| Fast moves look smeared | motion blur | `film.shutter: 0` |
+| The narrator speaks for somebody whose lips are shut | the line was not given to him | `speech()` in `people/speak.ts` |
+| Steam rises before the water arrives | both start together | time of flight = way / speed of the water |
+| Spray or steam covers the face that is explaining | its pane lies in his depth | `deep(C, him) - 0.1` |
+| A thing that was put away shows in the shot from the air | hidden just below the ground | y = -20 |
+| Those who stand before lava stand in it, or before a violet wall | the cooled patch is too small, or too large | `lava.cool`: 0.5 m past the feet and no farther |
 | The picture trembles through the whole film | `human` or `hand` in `FEEL` | `FEEL = { tension: 0.95, hand: 0 }`; the camera still never stands, that is the work of the keys. The light can stay: `farm.mjs people` takes a camera that differs by a hair |
 | A bucket, a machine or a man's body disappears in steam while his hands stay in front | the pane with the steam stands in the middle of them | a pane clear before or clear behind: `deep(C, point)` in `people/water.ts`; or, when only the order is wrong, `before` (below 0: drawn earlier, so it lies behind) |
 | Steam or a splash is there from one picture to the next | its size or distance leaps with an `if` over the time | `ramp` instead of `if`; `jets` lets its splash grow by itself. `film_flaws.py` lists such places as sudden changes: look at each |

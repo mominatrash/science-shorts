@@ -24,11 +24,12 @@ All in `lit/`. Setup once per work folder, then the rest in this order:
 | `node film.mjs heads` | `work/heads.png`: every head large, turned from side to side and as it is in the take | seconds |
 | `node film.mjs clash` | **who runs into what**: feet under the floor, a person inside a thing or another person, the camera through somebody | 1 min |
 | `node film.mjs draft` | `work/film/draft/`: every 15th frame in plain light, to judge camera and staging. `--frames 60-70,90` only those: for a hand, a splash, the order of steam and people | 3 min |
+| `node film.mjs preview` | `work/preview.mp4`: the whole scene as a small silent film in plain light, every 2nd picture: rhythm, acting, joins. Measure it with `checkers/camera_rhythm.py` | 3-5 min |
 | `node film.mjs film --frames 0,45,100-110` | only these pictures in the final light: **look at three to ten before the whole film** | 10 min |
 | `node film.mjs film --out name.mp4` | the film with sound, a small copy for a phone, the quality check | about 1 hour for 8 s |
 | `node film.mjs cover cover.png --picture still.png --title "one line\|two lines"` | the cover: a picture of the film and its title (`--by`, `--colour`, `--down`, `--font`) | seconds |
 
-The order is fixed: `acting`, `clash`, `draft`, a few `--frames`, then the film. Every fault found in the last step costs an hour, in the first a minute.
+The order is fixed: `acting`, `clash`, `draft`, `preview`, a few `--frames`, then the film. Every fault found in the last step costs an hour, in the first a minute.
 
 - Stopped half way? Give the same command again: finished parts are kept.
 - After a change in the set, the light or the camera: `node film.mjs clean`, then `film`. After a change of acting or faces only: nothing, the program sees it and draws the people again.
@@ -50,6 +51,8 @@ The order is fixed: `acting`, `clash`, `draft`, a few `--frames`, then the film.
 | Sun, exposure, haze, puddles, lamps, birds | `scene.json` |
 | The camera, one line per key view | `camera.mjs` (`KEYS`) |
 | Sounds on their frame | `sound.py` |
+
+`--look day` or `--look night` puts the bolder look of `lit/looks/` over the copy: cleaner colour, brighter, heavier outlines, blue distance (section 3c). The light of the place still has to be set for it: turn `sun.azimuth` and `portrait.from` so that the sun stands behind the camera where people act.
 
 `skylight` in `scene.json` (1.25 outdoors) is how much more light the sky gives than it shows: raise it to 2.5-3 for a room or a hall, or its shade goes black. A room also needs an opening: leave the side behind the camera open, and a skylight or a window in view.
 
@@ -83,6 +86,24 @@ More things `scene.json` knows, all optional:
 | `open: ["boat", ...]` | rides (by the first letters of their names) that come out of a hidden place: sun and sky are worked out for them |
 | `light.steady: true` | a lamp or fire that always burns: its light is in the plates, only its flicker is added |
 
+### 3c. The bolder look
+All of it is optional; a scene without these keys looks like the harbour, pixel for pixel. Arms, legs and feet are the same in both.
+
+| Setting | What it does |
+|---|---|
+| `look.bold` | heavier outline of body and head, head a little lower on the shoulders, clearer edge light |
+| `look.white` | heads keep their own white, whatever the exposure of the place |
+| `look.contrast`, `black`, `crisp` | how strong the S-curve is (0.24 is the harbour's); the level that becomes black; sharpening |
+| `look.shade: [r, g, b, much]` | the colour dark parts lean to: violet-blue, never brown or black |
+| `look.hold`, `mid` | how far bright areas are held back (0.45 is the harbour's); lifts the middle tones (1.12 by night, 1.23 by day) |
+| `look.edges` | no dark or bright stitches along the edge of near things |
+| `portrait.white`, `portrait.steam` | how heads, and steam or spray, are lit: `level`, `shade` (0-1, how much of the turn from light to dark they show), `sides` (how much warm and cool side differ), `tint` (0-1, how much of the place's colour they take) |
+| `sky: "azure"`, `"indigo"` | a strong clean blue with few soft clouds; a violet-blue night with stars |
+| `haze` | `from` and `depth` in metres, `colour`: blue by day, violet by night |
+| `air: {from, depth, most, colour}` | a little warm or violet dust between people and what stands behind them |
+| `open_level` | how light the inside of open vessels in `open` gets |
+| `lava.veins`, `tint`, `cold`, `dull` | how much of the glow is taken off (0.6: only the hottest cracks are left); how far the colours run ahead of the cold (orange, pink, violet, black); how light cold rock is; how much of its paint it loses |
+
 Things of the set say by themselves when they are there: `userData.show = [from, to]`, `grow`, `gone`, `rust`, `fresh` (seconds; examples in `parts/lights.js` and `parts/camp.js`). Flames and lamps that flicker are `glows(t)` in `acting.ts`.
 
 Things that travel (a boat, a cart, a lift): build the thing round its own middle in a `THREE.Group`, give it `userData.ride = 'boat'`, call `ride(s, acting.rides(t))` in `scene.js` (after `moment`), and let `acting.ts` export `rides(t)` that returns `{ boat: [x, y, z, rx, ry, rz] }`. Whoever stands on it gets his place from the same function, so that he moves with the deck (`aboard` in the example `acting.ts` of a harbour scene is three lines). The light on it is the light where it stood at 0 s: take it a few metres, not into another light.
@@ -90,7 +111,7 @@ Things that travel (a boat, a cart, a lift): build the thing round its own middl
 `act()` may return for a person: `at` (place), `flip` (turned round), `front` ([x, z], where the body faces), `before` (so many metres nearer to the camera when drawn; below 0: farther), `lift`, `squeeze`, `pose`, `face`, `held`.
 
 A short of 60 s is several such scenes; shots in the same place share one. Join them with the voice and word-by-word subtitles (Latin or Arabic):
-`node film.mjs short out.mp4 a.mp4 b.mp4 --voice voice.wav --words words.json --font Lalezar --fonts work/fonts --dissolve 6`
+`node film.mjs short out.mp4 a.mp4 b.mp4 --voice voice.wav --words words.json --font Lalezar --fonts work/fonts --dissolve 9`
 (`voice.wav` and `words.json` come from `audio/voice_prep.py`), then run the check on the result. `--together 2` puts two words on a card (three when they are short), `--cards cards.txt` takes the cards from a text with one card in each line, `--outline 5.5` makes the black edge of the letters thinner. Tell the user the cost before a long render: 8 s take about an hour on four cores.
 
 ## 4. The characters
@@ -98,7 +119,7 @@ A short of 60 s is several such scenes; shots in the same place share one. Join 
 A new one is data: copy an entry, change colours, hair, beard, cap and clothes. **Never change the drawing itself** (`draw.ts`, `head.ts`): head outline, eyes, mouths, ink and shading are the style.
 - Caps: `dome police beanie bowler top straw souwester scarf bun crop`, and `ghutra` (with or without `agal`) `hijab kufi tarboosh turban`; `beard`: `short`, `full`, `long`; `robe: true` for clothes to the ground.
 - Uniforms in their real colours, so that the job is read at once: police navy with gold buttons and a silver star.
-- Eyes: `lid open ring happy squeeze side`. Mouths: `line smirk smile grin laugh o O wobble chew teeth yum`.
+- Eyes: `lid open ring happy squeeze side`. Mouths: `line smirk smile grin laugh o O wobble chew teeth yum`; for speaking `say_m say_a say_e say_u say_f`, which `speech()` chooses.
 
 ## 5. How it works
 Tracing every frame takes about 40 s a frame. But street, car and sun do not move, so their light is worked out once from some 20 cameras along the path ("light plates") and looked up for every frame. Per frame there is only a quick raster pass (3 s), and what depends on the viewer: the mirrors in lacquer and water, the people with their shadows and reflections, birds, sky. The people take their light from the finished still, which is why the still comes first.
@@ -106,7 +127,10 @@ Tracing every frame takes about 40 s a frame. But street, car and sun do not mov
 | File | Does |
 |---|---|
 | `engine/render.js`, `film/trace.mjs` | the renderer in the browser, and the program that drives it |
-| `film/camera.mjs`, `film/actors.*` | the camera's path; drawing the people |
+| `film/camera.mjs`, `film/tour.mjs` | the camera's path; a take as a list of looks: rush, settle, creep |
+| `film/actors.*` | drawing the people |
+| `looks/` | the bolder look by day and by night, for `new --look` |
+| `people/speak.ts` | mouths that say the words of the voice |
 | `film/compose.py` with `light.py`, `sky.py`, `people.py`, `optics.py`, `grade.py` | puts the frames together |
 | `film/still.py`, `film/sound.py` | develops the still; makes sounds from scratch |
 | `film/blur.py` | motion blur of a moving camera (`film.shutter`) |

@@ -1,12 +1,57 @@
 /** A drawn person as a card that stands in the scene's own light. */
 import * as THREE from 'three';
 import { M, canvasTex, lin, prep, v2 } from '../engine/kit.js';
-import { LIGHT, drawArmOver, drawToon } from './draw';
+import { LIGHT, STYLE, drawArmOver, drawToon } from './draw';
 
 /** a person is about 1.65 m tall */
 export const S = 0.5;
 
+/** the bright rim of a bold figure lies inside its outline, on the side of the light; ink and limbs stay as dark as they are */
+/** where a drawing is not dark: no light runs over its lines and limbs */
+const bright = (cv) => {
+  const n = 512,
+    c = document.createElement('canvas'),
+    x = c.getContext('2d', { willReadFrequently: true });
+  c.width = c.height = n;
+  x.drawImage(cv, 0, 0, n, n);
+  const d = x.getImageData(0, 0, n, n);
+  for (let i = 0; i < d.data.length; i += 4) d.data[i + 3] *= Math.min(1, Math.max(0, (Math.max(d.data[i], d.data[i + 1], d.data[i + 2]) - 62) / 40));
+  x.putImageData(d, 0, 0);
+  return c;
+};
+const innerRim = (cv, side) => {
+  const W = cv.width,
+    k = W / 2048,
+    a = document.createElement('canvas'),
+    x = a.getContext('2d'),
+    [d0, d1] = [46 * k, 62 * k];
+  a.width = a.height = W;
+  x.drawImage(cv, -side * d0, d0 * 0.7);
+  x.globalCompositeOperation = 'destination-out';
+  x.drawImage(cv, -side * d1, d1 * 0.7);
+  x.globalCompositeOperation = 'source-in';
+  x.fillStyle = '#fff3dc';
+  x.fillRect(0, 0, W, W);
+  x.globalCompositeOperation = 'destination-in';
+  x.drawImage(bright(cv), 0, 0, W, W);
+  const y = cv.getContext('2d');
+  y.save();
+  y.setTransform(1, 0, 0, 1, 0, 0);
+  y.globalCompositeOperation = 'overlay';
+  y.globalAlpha = 0.8;
+  y.drawImage(a, 0, 0);
+  // on white, where nothing can be brighter, the rim is the colour of the light
+  x.globalCompositeOperation = 'source-in';
+  x.fillStyle = STYLE.rim;
+  x.fillRect(0, 0, W, W);
+  y.globalCompositeOperation = 'multiply';
+  y.globalAlpha = 0.75;
+  y.drawImage(a, 0, 0);
+  y.restore();
+  return cv;
+};
 export const rimLight = (cv, side) => {
+  if (STYLE.bold) return innerRim(cv, side);
   const W = cv.width,
     mk = () => {
       const c = document.createElement('canvas');

@@ -1,6 +1,6 @@
 # Camera, cuts and transitions
 
-Purpose: the measured lens, framing, camera-move and transition numbers of the target style. px/f at 1080 px width; f = frame at 30 fps.
+Purpose: the measured lens, framing, camera-move and transition numbers of the target style. px/f at 1080 px width; f = frame at 30 fps. How the moves follow one another (rush, settle, creep), and the helper that makes them, is in `frame_study.md`; where a number differs, that file wins.
 
 ## 1. Lens and framing
 - **Rectilinear wide angle, camera close.** Vertical field of view base **87.7°**; fisheye 100-113° (1-3 shots, camera at 0.6-1.0 m, straight lines must not bend); tight 74°. Never below 70° unless chosen on purpose. In three.js the camera `fov` is already vertical: write it as is.
@@ -16,8 +16,8 @@ Purpose: the measured lens, framing, camera-move and transition numbers of the t
 ## 2. Movement
 | Technique | Number | How |
 |---|---|---|
-| Continuous drift | still ≤ 8 % of the time (2-8 %); already moving on f0 | approach 8-10 % of the distance per second |
-| Push | 25-45 per minute; 16-22 f; +13-25 % scale; in over 3-5 f, out over 5-7 f | move the camera, not the fov |
+| Continuous drift | dead still ≤ 8 % of the time; already moving on f0; in calm parts 4-10 % of the picture's width per second | `creep` in `tour()`: 0.15-0.3 m/s at 3 m, more sideways than straight in |
+| Rush (push, swing round, dive) | 18-32 per minute; 13 f up, 15 f to settle; then 14-40 f of calm | `tour()`; move the camera, not the fov |
 | Reveal pull-back | 1-3 in the first 6 s; scale ×0.55 to ×0.15 in 14-26 f, 10-20 f ease-out | two keys |
 | Zoom hit | 1-6 per video; +14-26 % in 2-5 f, within ±1 f of the contact | anchored to the word |
 | Shake | only on a physical impact, 1-3 per video, 3-14 f, one axis; **never for emotions** | impact effect |
@@ -43,8 +43,8 @@ Each video picks one family (cuts, cross-fades or trips) and keeps it. Transitio
 | Transition | Number |
 |---|---|
 | Hard cut (the main one) | 7-15 per video; 63 % of them INSIDE the same place (reverse shot, insert, axial jump, POV ↔ face); the new shot enters already moving |
-| Cross-fade (jump in time or light) | 6 f of blend (5-8); 13-16 f only if the voice says the time jump; 2-3 per video |
-| Match cut / shape cross-fade | 6 f; the shapes match (plate → car wheel): same position and size in frame for both objects |
+| Cross-fade (jump in time, light or place) | 9 f of blend (8-11), the camera running on in both pictures; 13-16 f only if the voice says the time jump |
+| Match cut / shape cross-fade | 9 f; the shapes match (plate → car wheel): same position and size in frame for both objects |
 | Trip through a frame (window, door) | scale ×0.21 in 16 f; the camera crosses the frame centred (optional) |
 | Screen that turns out to be a monitor | pull-back of 20-27 f (optional) |
 
@@ -62,4 +62,4 @@ The last shot ends with the same subject, centre, size and camera speed as f0. C
 - The camera never inside a mesh nor less than 8 cm above the ground; nothing shiny (garlands, branches) within 2 m of the lens: it makes huge blotches at the edge.
 
 ## 7. Check (once, on the plan, before rendering)
-Count on the plan: % of still time (≤ 10 %), pushes per minute (25-45), transitions per minute (10-18), scales per beat (3), another scale before f40.
+Count on the plan: rushes per minute (18-32), calm share (20-45 %), scales per beat (3), another scale before f40. Then measure the preview: `python checkers/camera_rhythm.py work/preview.mp4`.

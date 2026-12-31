@@ -9,7 +9,7 @@ One minute of film takes a computer with four cores a day and a half; twenty Git
      "takes": [
        { "scene": "hall", "start": 0 },
        { "scene": "cell", "start": 20.9 },
-       { "scene": "camp", "start": 44.15, "melt": 6 }
+       { "scene": "camp", "start": 44.15, "melt": 9 }
      ]
    }
    ```

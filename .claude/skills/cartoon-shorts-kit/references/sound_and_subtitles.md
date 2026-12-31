@@ -46,7 +46,7 @@ Purpose: the numbers for the voice, the word clock, the mix, the word-by-word su
 ## 5. Subtitles (always on, from f0)
 - Drawn from `words_<lang>.json`: white with a thin black outline (5.5 at 1080 wide), centred at y = 1344 (70 % of the height), a hard change on every card, no colour, no animation.
 - **Two words on a card**, three when they are short, one where the voice stops for effect ("suddenly"). Words that belong together stay together: a small word goes with the one after it, a number with its unit. Write the script into `cards.txt`, one card a line, and name it in the film's list (`"cards": "cards.txt"`), or give `--cards` to `short.py`: it stops when a word differs from what is said. Without the text `"together": 2` / `--together 2` groups them by the pauses.
-- ≤ 18 characters, 1.3-1.6 cards/s (one word at a time, as Rick's Clips does it, gives 2.75-3.1); lower case with a capital at the start of a sentence.
+- ≤ 18 characters, 1.3-1.6 cards/s (one word at a time gives 2.75-3.1); lower case with a capital at the start of a sentence.
 - Font: Montserrat ExtraBold, for Arabic and in the lit world Cairo (both OFL licence, Google Fonts). If it is missing the render falls back to a system font: tell the user.
 - No eyes or mouths inside the 67-75 % band of the height.
 

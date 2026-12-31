@@ -10,13 +10,17 @@ export type C2 = CanvasRenderingContext2D;
 export type P2 = [number, number];
 export const INK = '#2b1a24';
 export const LIMB = '#231922';
+/** scene.json "look": { "bold": true }: head and body have a heavier outline, and the bright rim lies inside it; limbs stay thin */
+export const STYLE = { bold: false, rim: '#ffc27a' };
 /** the side the light comes from in the drawing: -1 left, +1 right */
 export const LIGHT: { sun: number; heads?: DOMMatrix[] } = { sun: -1 }; // heads: when it is a list, every head drawn says where it stands on the canvas
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export type Eyes = 'lid' | 'open' | 'ring' | 'happy' | 'squeeze' | 'side';
-export type Mouth = 'line' | 'smirk' | 'smile' | 'grin' | 'laugh' | 'o' | 'O' | 'wobble' | 'chew' | 'teeth' | 'yum';
+export type Mouth = 'line' | 'smirk' | 'smile' | 'grin' | 'laugh' | 'o' | 'O' | 'wobble' | 'chew' | 'teeth' | 'yum' | Said;
+/** the five shapes of a speaking mouth: shut, wide open, broad with teeth, round, teeth on the lip */
+export type Said = 'say_m' | 'say_a' | 'say_e' | 'say_u' | 'say_f';
 export type Face = {
   turn?: number; // set by the yaw of a `firm` figure: hair, beard and hairline slide round the head, the back of it comes into view
   eyes: Eyes;
@@ -152,6 +156,29 @@ export const rg = (c: C2, x: number, y: number, r0: number, r1: number, st: [num
   return g;
 };
 
+/** the fine bright line along that edge of a dark stroke of width w which looks to the light (a bold figure has its other rim inside) */
+export function edgeLight(c: C2, pts: P2[], w: number) {
+  const s = LIGHT.sun,
+    at = pts.filter((p, i) => !i || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 1e-3);
+  c.save();
+  c.lineCap = c.lineJoin = 'round';
+  c.lineWidth = 0.0095;
+  c.strokeStyle = 'rgba(255,233,196,0.92)';
+  c.beginPath();
+  let last = 0;
+  at.forEach((p, i) => {
+    const [q, r] = [at[Math.max(0, i - 1)], at[Math.min(at.length - 1, i + 1)]],
+      l = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1,
+      n: P2 = [-(r[1] - q[1]) / l, (r[0] - q[0]) / l],
+      e = n[0] * s - n[1] * 0.8 > 0 ? 1 : -1,
+      d = (w / 2 - 0.0132) * e;
+    e === last ? c.lineTo(p[0] + n[0] * d, p[1] + n[1] * d) : c.moveTo(p[0] + n[0] * d, p[1] + n[1] * d);
+    last = e;
+  });
+  c.stroke();
+  c.restore();
+}
+
 // ---------- limbs: one ink stroke through the joint, never a sharp corner ----------
 function limb(c: C2, a: P2, b: P2, l1: number, l2: number, bend: number, w: number, round = 0.5, out?: { knee?: P2 }, elbow?: [number, number, number]): P2 {
   let dx = b[0] - a[0],
@@ -189,6 +216,15 @@ function limb(c: C2, a: P2, b: P2, l1: number, l2: number, bend: number, w: numb
   c.strokeStyle = 'rgba(150,136,146,0.55)';
   c.stroke();
   c.restore();
+  if (STYLE.bold) {
+    const P: P2[] = [a];
+    for (let i = 0; i <= 16; i++) {
+      const u = i / 16,
+        q = (e: 0 | 1) => (1 - u) ** 2 * p1[e] + 2 * u * (1 - u) * j[e] + u * u * p2[e];
+      P.push([q(0), q(1)]);
+    }
+    edgeLight(c, [...P, tip], w);
+  }
   return tip;
 }
 
@@ -340,10 +376,7 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
     c.arc(tip[0], tip[1], 0.088, 0, 7);
     c.fillStyle = LIMB;
     c.fill();
-    c.beginPath();
-    c.arc(tip[0] - 0.026, tip[1] - 0.03, 0.024, 0, 7);
-    c.fillStyle = 'rgba(150,136,146,0.45)';
-    c.fill();
+    fist(c, tip);
     it.filter((e) => e.front).forEach(put);
   };
   const cloth = (f?: Who['wear']) => {
@@ -383,7 +416,7 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
   if (w.robe) for (const x of [-0.17, 0.12]) foot(c, [x, HEM + 0.1], x < 0 ? -0.8 : 0.8, 0, LW);
   const outline = w.robe ? robePath : bodyPath;
   c.beginPath();
-  outline(c, W, H, 0.062);
+  outline(c, W, H, STYLE.bold ? 0.074 : 0.062);
   c.closePath();
   c.save();
   c.translate(0.006, 0.006);
@@ -413,11 +446,26 @@ export function drawToon(c: C2, w: Who, p: Pose, f: Face, held: Held[] = []) {
   c.save();
   c.translate(nk[0] + (h.dx ?? 0), nk[1] - (h.dy ?? 0));
   c.rotate(ta);
-  c.translate(0, -0.43);
+  c.translate(0, STYLE.bold ? -0.35 : -0.43);
   if (LIGHT.heads) LIGHT.heads.push(c.getTransform());
   drawHead(c, w.look, yaw || w.firm ? { ...f, dx: (f.dx ?? 0.06) * (1 - Math.abs(yaw)) + (w.firm ? 0.2 : 0.17) * yaw, turn: w.firm ? yaw : undefined } : f, p.hat);
   c.restore();
   c.restore();
+}
+/** the light on a hand: a soft spot, and the fine line at its edge */
+function fist(c: C2, tip: P2) {
+  c.beginPath();
+  c.arc(tip[0] - 0.026, tip[1] - 0.03, 0.024, 0, 7);
+  c.fillStyle = 'rgba(150,136,146,0.45)';
+  c.fill();
+  if (!STYLE.bold) return;
+  const a = LIGHT.sun > 0 ? -0.67 : Math.PI + 0.67;
+  c.beginPath();
+  c.arc(tip[0], tip[1], 0.088 - 0.0132, a - 0.95, a + 0.95);
+  c.lineWidth = 0.0095;
+  c.lineCap = 'round';
+  c.strokeStyle = 'rgba(255,233,196,0.92)';
+  c.stroke();
 }
 /** redraw one arm over the head (eating, pointing past the face) */
 export function drawArmOver(c: C2, w: Who, p: Pose, side: 'R' | 'L', held: Held[] = []) {
@@ -442,8 +490,5 @@ export function drawArmOver(c: C2, w: Who, p: Pose, side: 'R' | 'L', held: Held[
   c.arc(tip[0], tip[1], 0.088, 0, 7);
   c.fillStyle = LIMB;
   c.fill();
-  c.beginPath();
-  c.arc(tip[0] - 0.026, tip[1] - 0.03, 0.024, 0, 7);
-  c.fillStyle = 'rgba(150,136,146,0.45)';
-  c.fill();
+  fist(c, tip);
 }

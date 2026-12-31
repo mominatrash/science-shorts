@@ -42,8 +42,8 @@ export async function people(work, to) {
   await s.close();
 }
 
-/** ids: only these frames; without it all of them */
-export async function draw(work, ids = null, hands = Math.min(4, os.cpus().length)) {
+/** ids: only these frames; without it all of them; most: no drawing larger than so many pixels */
+export async function draw(work, ids = null, hands = Math.min(4, os.cpus().length), most = Infinity) {
   const dir = path.join(work, 'film/cast'),
     sizes = JSON.parse(fs.readFileSync(path.join(work, 'film/sizes.json'), 'utf8'));
   fs.mkdirSync(dir, { recursive: true });
@@ -52,7 +52,7 @@ export async function draw(work, ids = null, hands = Math.min(4, os.cpus().lengt
     cams = JSON.parse(fs.readFileSync(path.join(work, 'film/cams.json'), 'utf8')),
     away = (i, f) => place[f]?.[i]?.[0][1] < -10 && !(actors[i].flat && place[f][i][2]); // he is not in this part of the scene (the lower edge of a pane far off lies as deep)
   const todo = sizes
-    .flatMap((row, f) => (!wanted || wanted.has(f) ? row.map((n, i) => [i, f, n]) : []))
+    .flatMap((row, f) => (!wanted || wanted.has(f) ? row.map((n, i) => [i, f, Math.min(n, most)]) : []))
     .filter(([i, f]) => !away(i, f) && !fs.existsSync(`${dir}/${i}_${f}.png`));
   await Promise.all(
     Array.from({ length: hands }, async () => {

@@ -7,10 +7,16 @@ from optics import to_display
 LUMA = np.array([0.2126, 0.7152, 0.0722])
 
 
-def grade(x, people, hold=0.45, contrast=0.24, warm=0.0):
+def grade(x, people, hold=0.45, contrast=0.24, warm=0.0, look=None, body=None):
     """x: light after exposure; people: 1 where a drawn person stands (their own white is held back a little less);
-    warm 0..1: strong reds and oranges glow towards yellow, as by a fire, not towards pink"""
+    warm 0..1: strong reds and oranges glow towards yellow, as by a fire, not towards pink
+    look (scene.json): contrast; black: the level that becomes black; shade: the colour dark parts lean to, with its strength;
+    calm: how much colour the scene behind people loses; white: drawn people keep their own white (body: where they stand);
+    mid: the tones between are lifted (1.2 is a little)"""
     h, w = x.shape[:2]
+    look = look or {}
+    contrast, hold = look.get('contrast', contrast), look.get('hold', hold)
+    own = x if look.get('white') else None
     # only what is too strong comes down: the exposure of bright areas, while their own detail stays
     g = np.log2(np.maximum(x @ LUMA, 1e-4)).clip(-8, 3)
     r = 2 * (w // 90) + 1
@@ -38,4 +44,26 @@ def grade(x, people, hold=0.45, contrast=0.24, warm=0.0):
     s = warm * np.clip((x[..., 0] - x[..., 2]) / peak, 0, 1)
     top = rolled[..., None] * np.stack([np.ones_like(s), 1 - 0.36 * s, 1 - 0.88 * s], -1)
     y = to_display(np.clip(y * (1 - white) + top * white, 0, 1))
-    return np.clip(y * (1 - contrast) + (y * y * (3 - 2 * y)) * contrast, 0, 1)
+    if 'shade' in look:
+        *tone, much = look['shade']
+        grey = (y @ LUMA)[..., None]
+        y = y + (grey * np.array(tone) / (np.array(tone) @ LUMA) - y) * much * (1 - np.clip(grey / 0.55, 0, 1)) ** 1.2
+    if 'black' in look:
+        y = np.clip((y - look['black']) / (1 - look['black']), 0, 1)
+    y = np.clip(y * (1 - contrast) + (y * y * (3 - 2 * y)) * contrast, 0, 1)
+    if own is not None and body is not None:
+        p = to_display(np.clip(own, 0, 1))
+        p = np.clip((p - 0.03) / 0.97, 0, 1)
+        y = y * (1 - body[..., None]) + p * body[..., None]
+    if look.get('crisp'):
+        soft = cv2.GaussianBlur(y.astype(np.float32), (0, 0), 1.1)
+        y = np.clip(y + (y - soft) * look['crisp'], 0, 1)
+    return middle(y, look['mid']) if look.get('mid') else y
+
+
+def middle(y, much):
+    """lifts what lies between: black stays black, white stays white, colours keep their strength (much: 1.2 is a little)"""
+    grey = np.maximum(y @ np.array([0.299, 0.587, 0.114], np.float32), 1e-3)
+    up = grey + (grey ** (1 / much) - grey) * np.clip(grey / 0.13, 0, 1) ** 0.8
+    y = y * (up / grey)[..., None]
+    return np.clip(y - 0.7 * np.maximum(y.max(-1, keepdims=True) - 1, 0), 0, 1)

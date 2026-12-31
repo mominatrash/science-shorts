@@ -3,9 +3,11 @@ import * as acting from '@scene/acting';
 import conf from '@scene/scene.json';
 import { CAST } from '@scene/actors';
 import { frame, paint, scaleOf } from '../people/card.js';
-import { LIGHT } from '../people/draw';
+import { LIGHT, STYLE } from '../people/draw';
 import '../people/sheet.js';
 
+STYLE.bold = !!conf.look?.bold;
+if (conf.look?.rim) STYLE.rim = conf.look.rim;
 const { act, FPS, LEN } = acting,
   frames = Math.round(FPS * LEN),
   SHUTTER = conf.film.shutter ?? 0, // the part of a frame's time that the shutter is open: 0.5 is a film camera's, 0 keeps all sharp
