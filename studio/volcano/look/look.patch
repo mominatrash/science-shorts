@@ -1,5 +1,5 @@
 --- a/people/card.js	2026-12-31 17:11:58.452670516 +0000
-+++ b/people/card.js	2026-12-31 17:11:58.457553506 +0000
++++ b/people/card.js	2026-12-31 18:10:35.544040486 +0000
 @@ -1,12 +1,57 @@
  /** A drawn person as a card that stands in the scene's own light. */
  import * as THREE from 'three';
@@ -60,7 +60,7 @@
      mk = () => {
        const c = document.createElement('canvas');
 --- a/people/draw.ts	2026-12-31 17:11:58.452696496 +0000
-+++ b/people/draw.ts	2026-12-31 17:11:58.457456712 +0000
++++ b/people/draw.ts	2026-12-31 18:10:35.543973385 +0000
 @@ -10,6 +10,9 @@
  export type P2 = [number, number];
  export const INK = '#2b1a24';
@@ -151,7 +151,7 @@
    c.arc(tip[0] - 0.026, tip[1] - 0.03, 0.024, 0, 7);
    c.fillStyle = 'rgba(150,136,146,0.45)';
 --- a/people/feet.ts	2026-12-31 17:11:58.452879891 +0000
-+++ b/people/feet.ts	2026-12-31 17:11:58.457646847 +0000
++++ b/people/feet.ts	2026-12-31 18:10:35.544095966 +0000
 @@ -2,7 +2,7 @@
   * Feet and boots. A foot turns like a real one: turn = 1 shows it from the side, pointing right, -1 pointing left, and in
   * between it comes towards the viewer and gets shorter. pitch > 0 presses the toes down (the heel leaves the floor).
@@ -171,7 +171,7 @@
  }
  
 --- a/people/head.ts	2026-12-31 17:11:58.452628366 +0000
-+++ b/people/head.ts	2026-12-31 17:11:58.457519611 +0000
++++ b/people/head.ts	2026-12-31 18:10:35.544018213 +0000
 @@ -3,7 +3,7 @@
   * cut slabs for the brows, and hair or a cap that sits high and is no wider than the head.
   * The origin is the middle of the head, its width is 1, y points down.
@@ -214,7 +214,7 @@
 +  } else if (f.sweat) drop(c, 0.335, -0.115 + 0.1 * (f.sweat % 1), STYLE.bold ? 0.076 : 0.056);
  }
 --- a/film/actors.js	2026-12-31 17:11:58.453069144 +0000
-+++ b/film/actors.js	2026-12-31 17:11:58.459737288 +0000
++++ b/film/actors.js	2026-12-31 18:10:35.555714142 +0000
 @@ -3,9 +3,11 @@
  import conf from '@scene/scene.json';
  import { CAST } from '@scene/actors';
@@ -229,7 +229,7 @@
    frames = Math.round(FPS * LEN),
    SHUTTER = conf.film.shutter ?? 0, // the part of a frame's time that the shutter is open: 0.5 is a film camera's, 0 keeps all sharp
 --- a/film/blur.py	2026-12-31 17:11:58.453352605 +0000
-+++ b/film/blur.py	2026-12-31 17:11:58.459563608 +0000
++++ b/film/blur.py	2026-12-31 18:10:35.555533187 +0000
 @@ -42,7 +42,7 @@
          long = np.linalg.norm(way, axis=-1)
          way *= np.minimum(1, LONGEST * w / np.maximum(long, 1e-3))[..., None]
@@ -240,7 +240,7 @@
  
      def world(self, picture):
 --- a/film/compose.py	2026-12-31 17:11:58.453404018 +0000
-+++ b/film/compose.py	2026-12-31 17:11:58.459699489 +0000
++++ b/film/compose.py	2026-12-31 18:10:35.555668389 +0000
 @@ -80,6 +80,9 @@
              level = portrait['level']
              level = level if np.isscalar(level) else float(np.interp(t, *zip(*level)))  # [[second, level], ...]
@@ -307,8 +307,8 @@
  
      def shift(self, points, f, to):
 --- a/film/grade.py	2026-12-31 17:11:58.453013726 +0000
-+++ b/film/grade.py	2026-12-31 17:11:58.459689042 +0000
-@@ -7,10 +7,15 @@
++++ b/film/grade.py	2026-12-31 18:10:35.555657112 +0000
+@@ -7,10 +7,16 @@
  LUMA = np.array([0.2126, 0.7152, 0.0722])
  
  
@@ -318,7 +318,8 @@
 -    warm 0..1: strong reds and oranges glow towards yellow, as by a fire, not towards pink"""
 +    warm 0..1: strong reds and oranges glow towards yellow, as by a fire, not towards pink
 +    look (scene.json): contrast; black: the level that becomes black; shade: the colour dark parts lean to, with its strength;
-+    calm: how much colour the scene behind people loses; white: drawn people keep their own white (body: where they stand)"""
++    calm: how much colour the scene behind people loses; white: drawn people keep their own white (body: where they stand);
++    mid: the tones between are lifted (1.2 is a little)"""
      h, w = x.shape[:2]
 +    look = look or {}
 +    contrast, hold = look.get('contrast', contrast), look.get('hold', hold)
@@ -326,7 +327,7 @@
      # only what is too strong comes down: the exposure of bright areas, while their own detail stays
      g = np.log2(np.maximum(x @ LUMA, 1e-4)).clip(-8, 3)
      r = 2 * (w // 90) + 1
-@@ -38,4 +43,18 @@
+@@ -38,4 +44,26 @@
      s = warm * np.clip((x[..., 0] - x[..., 2]) / peak, 0, 1)
      top = rolled[..., None] * np.stack([np.ones_like(s), 1 - 0.36 * s, 1 - 0.88 * s], -1)
      y = to_display(np.clip(y * (1 - white) + top * white, 0, 1))
@@ -345,9 +346,17 @@
 +    if look.get('crisp'):
 +        soft = cv2.GaussianBlur(y.astype(np.float32), (0, 0), 1.1)
 +        y = np.clip(y + (y - soft) * look['crisp'], 0, 1)
-+    return y
++    return middle(y, look['mid']) if look.get('mid') else y
++
++
++def middle(y, much):
++    """lifts what lies between: black stays black, white stays white, colours keep their strength (much: 1.2 is a little)"""
++    grey = np.maximum(y @ np.array([0.299, 0.587, 0.114], np.float32), 1e-3)
++    up = grey + (grey ** (1 / much) - grey) * np.clip(grey / 0.13, 0, 1) ** 0.8
++    y = y * (up / grey)[..., None]
++    return np.clip(y - 0.7 * np.maximum(y.max(-1, keepdims=True) - 1, 0), 0, 1)
 --- a/film/people.py	2026-12-31 17:11:58.453441747 +0000
-+++ b/film/people.py	2026-12-31 17:11:58.459660338 +0000
++++ b/film/people.py	2026-12-31 18:10:35.555635781 +0000
 @@ -129,6 +129,10 @@
              lit = lit + OWN
          if portrait and not actor.get('thing'):
@@ -405,7 +414,7 @@
      out = []
      if isinstance(lights, dict):
 --- a/parts/lava.js	2026-12-31 17:11:58.452572619 +0000
-+++ b/parts/lava.js	2026-12-31 17:11:58.641169346 +0000
++++ b/parts/lava.js	2026-12-31 18:10:35.566802481 +0000
 @@ -13,8 +13,10 @@
  float hN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=vec4(0.,1.,57.,58.)+dot(i,vec3(1.,57.,113.));vec4 m=fract(sin(a)*43758.5453),n=fract(sin(a+113.)*43758.5453);vec4 q=mix(m,n,f.z);vec2 r=mix(q.xz,q.yw,f.x);return mix(r.x,r.y,f.y);}
  vec2 cells(vec3 p){vec3 i=floor(p),f=fract(p);vec2 d=vec2(9.);for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){vec3 g=vec3(x,y,z),c=i+g;vec3 r=g-f+.5+.44*sin(6.2831*fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5453));float l=length(r);if(l<d.x)d=vec2(l,d.x);else if(l<d.y)d.y=l;}return d;}
