@@ -1,5 +1,5 @@
---- a/people/card.js	2026-12-31 23:04:37.343253308 +0000
-+++ b/people/card.js	2026-12-31 23:04:37.346914922 +0000
+--- a/people/card.js	2026-12-31 23:07:48.195627669 +0000
++++ b/people/card.js	2026-12-31 23:07:48.197238453 +0000
 @@ -1,12 +1,57 @@
  /** A drawn person as a card that stands in the scene's own light. */
  import * as THREE from 'three';
@@ -59,8 +59,8 @@
    const W = cv.width,
      mk = () => {
        const c = document.createElement('canvas');
---- a/people/draw.ts	2026-12-31 23:04:37.343276503 +0000
-+++ b/people/draw.ts	2026-12-31 23:04:37.346841832 +0000
+--- a/people/draw.ts	2026-12-31 23:07:48.195647119 +0000
++++ b/people/draw.ts	2026-12-31 23:07:48.197153353 +0000
 @@ -10,13 +10,17 @@
  export type P2 = [number, number];
  export const INK = '#2b1a24';
@@ -186,8 +186,8 @@
 -  c.fill();
 +  fist(c, tip);
  }
---- a/people/feet.ts	2026-12-31 23:04:37.343398368 +0000
-+++ b/people/feet.ts	2026-12-31 23:04:37.350560058 +0000
+--- a/people/feet.ts	2026-12-31 23:07:48.195786282 +0000
++++ b/people/feet.ts	2026-12-31 23:07:48.197317908 +0000
 @@ -2,7 +2,7 @@
   * Feet and boots. A foot turns like a real one: turn = 1 shows it from the side, pointing right, -1 pointing left, and in
   * between it comes towards the viewer and gets shorter. pitch > 0 presses the toes down (the heel leaves the floor).
@@ -205,8 +205,8 @@
    c.translate(0, -w * 0.18);
    if (x > w) line(c, [[w * 0.5 * way, y * 0.4], [x * way * 0.96, y * 0.96]], w * 0.12, 'rgba(150,136,146,0.55)'); // prettier-ignore
    c.restore();
---- a/people/head.ts	2026-12-31 23:04:37.343212766 +0000
-+++ b/people/head.ts	2026-12-31 23:04:37.346893375 +0000
+--- a/people/head.ts	2026-12-31 23:07:48.195585694 +0000
++++ b/people/head.ts	2026-12-31 23:07:48.197205373 +0000
 @@ -3,7 +3,7 @@
   * cut slabs for the brows, and hair or a cap that sits high and is no wider than the head.
   * The origin is the middle of the head, its width is 1, y points down.
@@ -315,7 +315,7 @@
 +  } else if (f.sweat) drop(c, 0.335, -0.115 + 0.1 * (f.sweat % 1), STYLE.bold ? 0.076 : 0.056);
  }
 --- a/people/speak.ts	1970-01-01 00:00:00.000000000 +0000
-+++ b/people/speak.ts	2026-12-31 23:04:37.346867392 +0000
++++ b/people/speak.ts	2026-12-31 23:07:48.197179765 +0000
 @@ -0,0 +1,52 @@
 +/**
 + * People who say their line: the mouth goes with the words of the voice.
@@ -369,8 +369,8 @@
 +    return list[q][1];
 +  };
 +}
---- a/film/actors.js	2026-12-31 23:04:37.354562183 +0000
-+++ b/film/actors.js	2026-12-31 23:04:37.360802751 +0000
+--- a/film/actors.js	2026-12-31 23:07:48.198688361 +0000
++++ b/film/actors.js	2026-12-31 23:07:48.200245070 +0000
 @@ -3,9 +3,11 @@
  import conf from '@scene/scene.json';
  import { CAST } from '@scene/actors';
@@ -384,8 +384,8 @@
  const { act, FPS, LEN } = acting,
    frames = Math.round(FPS * LEN),
    SHUTTER = conf.film.shutter ?? 0, // the part of a frame's time that the shutter is open: 0.5 is a film camera's, 0 keeps all sharp
---- a/film/blur.py	2026-12-31 23:04:37.354669285 +0000
-+++ b/film/blur.py	2026-12-31 23:04:37.360674745 +0000
+--- a/film/blur.py	2026-12-31 23:07:48.198786215 +0000
++++ b/film/blur.py	2026-12-31 23:07:48.200059673 +0000
 @@ -42,7 +42,7 @@
          long = np.linalg.norm(way, axis=-1)
          way *= np.minimum(1, LONGEST * w / np.maximum(long, 1e-3))[..., None]
@@ -395,8 +395,8 @@
          self.yy, self.xx = np.mgrid[0:h, 0:w].astype(np.float32)
  
      def world(self, picture):
---- a/film/compose.py	2026-12-31 23:04:37.354683978 +0000
-+++ b/film/compose.py	2026-12-31 23:04:37.360718190 +0000
+--- a/film/compose.py	2026-12-31 23:07:48.198800707 +0000
++++ b/film/compose.py	2026-12-31 23:07:48.200154396 +0000
 @@ -69,6 +69,7 @@
          keys = self.conf.get('expose')  # like an eye getting used to a dark room: [[frame, stops], ...] on top of the scene's exposure
          self.ev = self.conf['exposure'] + (float(np.interp(f, *zip(*keys))) if keys else 0)
@@ -508,8 +508,8 @@
  
      def lamps(self, x, t, cam, fov, dist):
          """headlamps that flash: core, glow and a flat streak"""
---- a/film/grade.py	2026-12-31 23:04:37.354533101 +0000
-+++ b/film/grade.py	2026-12-31 23:04:37.360776078 +0000
+--- a/film/grade.py	2026-12-31 23:07:48.198664969 +0000
++++ b/film/grade.py	2026-12-31 23:07:48.200219860 +0000
 @@ -7,10 +7,16 @@
  LUMA = np.array([0.2126, 0.7152, 0.0722])
  
@@ -557,8 +557,8 @@
 +    up = grey + (grey ** (1 / much) - grey) * np.clip(grey / 0.13, 0, 1) ** 0.8
 +    y = y * (up / grey)[..., None]
 +    return np.clip(y - 0.7 * np.maximum(y.max(-1, keepdims=True) - 1, 0), 0, 1)
---- a/film/people.py	2026-12-31 23:04:37.354699712 +0000
-+++ b/film/people.py	2026-12-31 23:04:37.360760863 +0000
+--- a/film/people.py	2026-12-31 23:07:48.198815379 +0000
++++ b/film/people.py	2026-12-31 23:07:48.200204969 +0000
 @@ -129,6 +129,10 @@
              lit = lit + OWN
          if portrait and not actor.get('thing'):
@@ -615,8 +615,8 @@
  def people_of(frame, cam, folder, cast, lights, sun, reach=None, lamps=(), portrait=None):
      out = []
      if isinstance(lights, dict):
---- a/film/sky.py	2026-12-31 23:04:37.354520180 +0000
-+++ b/film/sky.py	2026-12-31 23:04:37.360702914 +0000
+--- a/film/sky.py	2026-12-31 23:07:48.198653540 +0000
++++ b/film/sky.py	2026-12-31 23:07:48.200131316 +0000
 @@ -44,13 +44,13 @@
      return t * t * (3 - 2 * t)
  
@@ -677,8 +677,8 @@
      cloud = step(0.22, 1.65, dense) * step(0.2, 4, height)
      core = step(0.75, 1.9, dense)
      veil = step(0, 2, height) * step(0.0, 1.8, layers(x1 * 0.4 + 3, y1 * 1.6, 5, 61)) * 0.20 * step(2, 18, up)
---- a/parts/lava.js	2026-12-31 23:04:37.370918700 +0000
-+++ b/parts/lava.js	2026-12-31 23:04:37.372607226 +0000
+--- a/parts/lava.js	2026-12-31 23:07:48.201934394 +0000
++++ b/parts/lava.js	2026-12-31 23:07:48.203147812 +0000
 @@ -13,8 +13,10 @@
  float hN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=vec4(0.,1.,57.,58.)+dot(i,vec3(1.,57.,113.));vec4 m=fract(sin(a)*43758.5453),n=fract(sin(a+113.)*43758.5453);vec4 q=mix(m,n,f.z);vec2 r=mix(q.xz,q.yw,f.x);return mix(r.x,r.y,f.y);}
  vec2 cells(vec3 p){vec3 i=floor(p),f=fract(p);vec2 d=vec2(9.);for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){vec3 g=vec3(x,y,z),c=i+g;vec3 r=g-f+.5+.44*sin(6.2831*fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5453));float l=length(r);if(l<d.x)d=vec2(l,d.x);else if(l<d.y)d.y=l;}return d;}
