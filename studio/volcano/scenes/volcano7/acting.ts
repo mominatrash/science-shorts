@@ -31,7 +31,7 @@ export const glows = (t: number) => {
     w = 1 - ramp(t, SPRAY + 0.15, SPRAY + 0.7);
   return [...ember(t, [[70.6, 1.3, -2.5, 1.7], [69.0, 1.2, 1.5, 0.55 * c], [72.0, 4.2, -4, 1.7]]), ...ember(t + 2, [[DRY[0] - 0.1, 0.85, DRY[2] + 0.1, 0.22], [WET[0], 0.85, WET[2] + 0.1, 0.22 * w]])];
 };
-const NEAR: Jet[] = [{ from: [69.2, 5.4, 6.4], to: [69.86, 1.02, 1.86], high: 0.5, wide: 0.1, on: 0.52, off: 1.75 }];
+const NEAR: Jet[] = [{ from: [69.2, 5.4, 6.4], to: [69.67, 1.07, 1.73], high: 0.5, wide: 0.1, on: 0.52, off: 1.75 }];
 const HOSE: Jet[] = [{ from: [67.76, 1.0, 3.15], to: [WET[0], 0.7, WET[2] + 0.05], high: 0.04, wide: 0.06, on: SPRAY, off: 4.1 }];
 const FAR: Jet[] = [
   { from: [67, 3.2, 12], to: [71.3, 3.6, 1.6], high: 1.6, wide: 0.1, on: 2.3 },
@@ -51,7 +51,7 @@ export function act(i: number, t: number): Now {
   if (i === 4) return t < 2.5 ? { ...n, ...pane(C, deep(C, BLOCK) - 0.2, a.s!), t, list: NEAR } : { ...n, ...pane(C, deep(C, WET) - 0.1, a.s!), t, list: HOSE };
   if (i === 7) return t < 2.6 ? away : { ...n, ...pane(C, 6.2, a.s!), before: -1.8, t, list: FAR };
   if (i === 5) {
-    const list: Vent[] = t < 2.5 ? [{ at: [69.9, 0.95, 1.85], from: 0.98, to: 1.95, size: 0.44, much: 1.7, wind: [0.4, 0.45] }] : [{ at: [WET[0], 0.6, WET[2]], from: SPRAY + 0.12, to: 4.15, size: 0.2, much: 1.7, wind: [-0.3, -0.05] }];
+    const list: Vent[] = t < 2.5 ? [{ at: [69.74, 0.98, 1.74], from: 0.98, to: 1.95, size: 0.44, much: 1.7, wind: [0.4, 0.45] }] : [{ at: [WET[0], 0.6, WET[2]], from: SPRAY + 0.12, to: 4.15, size: 0.2, much: 1.7, wind: [-0.3, -0.05] }];
     return { ...n, ...pane(C, t < 2.5 ? deep(C, BLOCK) - 0.16 : deep(C, WET) - 0.06, a.s!), t, list };
   }
   if (i === 8) {

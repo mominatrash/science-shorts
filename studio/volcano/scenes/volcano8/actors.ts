@@ -13,7 +13,7 @@ export const CAST: Actor[] = [
   { w: HE, p: [44.93, 0, 10.47], s: 1.03, ...on },
   { w: SKIPPER, p: [45.43, 0, 9.51], s: 1.05, ...on },
   { w: EMMA, p: [45.49, 0, 11.48], ...on },
-  { w: GRANDPA, p: [46.01, 0, 10.56], s: 1.02, ...on, held: [{ side: 'L', ang: 0, draw: mug, front: true }] },
+  { w: GRANDPA, p: [45.82, 0, 10.6], s: 1.02, ...on, held: [{ side: 'L', ang: 0, draw: mug, front: true }] },
   { w: BOY, p: [44.41, 0, 11.39], s: 0.72, ...on },
   { w: plume, p: [60, 0, -60], s: cover(190, 74, 0.9), flat: true, ...on },
   { w: steam, p: [70, 0, 30], s: cover(26, 66, 0.9), flat: true, ...on },

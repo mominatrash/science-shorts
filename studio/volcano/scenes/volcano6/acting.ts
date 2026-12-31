@@ -100,7 +100,7 @@ export function act(i: number, t: number): Now {
     // behind the dozer and its driver: a pane as far as the machine would cut it in two
     const far = Math.max(t > 2.35 ? 8.5 : 14, t < 1.6 ? 0 : deep(C, dozer(t)) + 2.9);
     // behind the two at the pipe it stands close: they are dark, it is light
-    if (t > 4.62) return { ...n, ...pane(C, 5.15, a.s!), unit: 0.5 * a.s!, t, list: [{ at: [91.4, 8.5, 3.6], size: 1.25, much: 2.2, wind: [0.12, 0.1] }, { at: [93.2, 8.4, 3.7], size: 1.0, much: 1.8, wind: [0.1, 0.1] }, { at: [95.0, 8.5, 3.6], size: 1.35, much: 2.2, wind: [-0.08, 0.1] }] };
+    if (t > 4.62) return { ...n, ...pane(C, 7.4, a.s!), unit: 0.5 * a.s!, t, list: [{ at: [90.6, 8.2, 5.6], size: 1.9, much: 2.2, wind: [0.12, 0.1] }, { at: [93.2, 8.0, 5.6], size: 1.6, much: 2.0, wind: [0.1, 0.1] }, { at: [95.8, 8.2, 5.6], size: 2.0, much: 2.2, wind: [-0.08, 0.1] }] };
     return { ...n, ...pane(C, far, a.s!), t, list: [{ at: HIT, from: BANG + 0.9, size: 2.4, much: 1.6, wind: [0.1, -0.3] }, { at: [84, -1, 17], size: 3, much: 1.2 }, { at: [91.3, 8.7, 5.0], size: 1.7, much: 1.5, wind: [0.25, 0.2] }, { at: [95.6, 8.7, 5.6], size: 1.9, much: 1.3, wind: [0.2, 0.2] }, { at: [84, 7.8, -5.4], size: 1.2, much: 0.8 }] };
   }
   if (i === 0) {

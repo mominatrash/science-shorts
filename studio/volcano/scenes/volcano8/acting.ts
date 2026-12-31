@@ -32,7 +32,7 @@ const course = (sailed: number) => {
   return [at(0), at(1), Math.atan2(by(0), by(1))];
 };
 export const rides = (t: number) => {
-  const k = ramp(t, 2.62, 2.95) * (1 - ramp(t, 4.02, 4.4)),
+  const k = ramp(t, 2.55, 2.95) * (1 - ramp(t, 3.96, 4.4)),
     over = 0.35 * Math.sin(Math.PI * ramp(t, 2.76, 3.15));
   // three come home with their catch, one behind the other, clear of the mole and round its end
   const back = (n: number, ahead: number): Record<string, number[]> => {
@@ -40,7 +40,7 @@ export const rides = (t: number) => {
     return { ['fleet' + n]: [x, LEVEL + 0.05 * sin(t, 0.4, n * 0.3), z, 0, way, 0.03 * sin(t, 0.33, n * 0.2)], ['wake_fleet' + n]: [x, LEVEL + 0.09, z, 0, way, 0] };
   };
   const home = t < 7.4 ? { ...back(3, 0), ...back(4, 18), ...back(5, 36) } : {};
-  return { ...berths(t), ...home, gauge: [0, -1.25 - 9 * (1 - k) + over + 0.07 * sin(t, 0.4), 0, 0, 0, 0] };
+  return { ...berths(t), ...home, gauge: [0, -1.25 - 24 * (1 - k) + over + 0.07 * sin(t, 0.4), 0, 0, 0, 0] };
 };
 /** the skipper on the foredeck of the first boat; how high it lies now, where it is */
 const FORE = 2.7;
