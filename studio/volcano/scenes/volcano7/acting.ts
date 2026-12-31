@@ -48,11 +48,11 @@ export function act(i: number, t: number): Now {
     P = n.pose,
     away: Now = { ...n, at: [0, -40, 0] };
   if (i === 6) return { ...n, ...pane(C, 190, a.s!), t, vent: VENT, high: 125 };
-  if (i === 4) return t < 2.5 ? { ...n, ...pane(C, deep(C, BLOCK) - 0.2, a.s!), t, list: NEAR } : { ...n, ...pane(C, deep(C, WET) - 0.1, a.s!), t, list: HOSE };
+  if (i === 4) return t < 2.5 ? { ...n, ...pane(C, deep(C, BLOCK) - 0.11, a.s!), t, list: NEAR } : { ...n, ...pane(C, deep(C, WET) - 0.1, a.s!), t, list: HOSE };
   if (i === 7) return t < 2.6 ? away : { ...n, ...pane(C, 6.2, a.s!), before: -1.8, t, list: FAR };
   if (i === 5) {
     const list: Vent[] = t < 2.5 ? [{ at: [69.74, 0.98, 1.74], from: 0.98, to: 1.95, size: 0.44, much: 1.7, wind: [0.4, 0.45] }] : [{ at: [WET[0], 0.6, WET[2]], from: SPRAY + 0.12, to: 4.15, size: 0.2, much: 1.7, wind: [-0.3, -0.05] }];
-    return { ...n, ...pane(C, t < 2.5 ? deep(C, BLOCK) - 0.16 : deep(C, WET) - 0.06, a.s!), t, list };
+    return { ...n, ...pane(C, t < 2.5 ? deep(C, BLOCK) - 0.09 : deep(C, WET) - 0.06, a.s!), t, list };
   }
   if (i === 8) {
     const list: Vent[] = [
