@@ -12,7 +12,7 @@ const stripes = (a: string, b: string, trim: string) => (c: C2) => {
   shape(c, () => c.roundRect(0.12, -0.76, 0.18, 0.18, 0.02), trim, 0.02);
 };
 /** a coat thrown over what one sleeps in */
-const coat = (under: (c: C2) => void, col: string, hi: string, dk: string) => (c: C2) => {
+export const coat = (under: (c: C2) => void, col: string, hi: string, dk: string) => (c: C2) => {
   under(c);
   for (const s of [-1, 1]) {
     shape(

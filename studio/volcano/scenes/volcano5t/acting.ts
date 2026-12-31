@@ -111,13 +111,16 @@ export function act(i: number, t: number): Now {
   n.at = [a.p[0], stand(a.p[0], a.p[2]), a.p[2]];
   if (i === 7) {
     const s = t - 2.5;
-    return s < 0 || s > 0.9 ? away : { ...n, at: hand(HIS, C.eye, -0.05, 0, K0, 0.05), dust: s };
+    return s < 0 || s > 0.8 ? away : { ...n, at: hand(HIS, C.eye, -0.05, 0, K0, 0.05), dust: s };
   }
   n.pose = thor(t);
   const P = n.pose,
     b = brim(t),
     q = tips(t),
     foot: [number, number] = [b[0] - (0.31 * Math.sin(q) + 0.05 * Math.cos(q)) / K0, b[1] - (0.31 * Math.cos(q)) / K0];
+  // the tie swings after every turn of his body
+  const swing = [[0.43, 0.5], [1.0, -0.35], [1.62, 0.8], [2.08, -1.3], [2.46, 1.2], [3.0, -0.6], [3.53, 0.6]].reduce((q, [a, k]) => q + (t > a ? k * Math.sin((t - a) * 12) * Math.exp(-(t - a) * 4.2) : 0), 0.05 * sin(t, 1.3));
+  P.wind = [swing, 0, 0];
   // alive while he holds a pose: he breathes
   P.lean += 0.006 * sin(t, 0.8);
   head(P).tilt += 0.01 * sin(t, 0.8, 0.12);

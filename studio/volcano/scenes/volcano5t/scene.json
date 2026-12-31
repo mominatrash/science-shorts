@@ -121,7 +121,14 @@
   "crates": false,
   "rolls": 0,
   "creeps": false,
-  "bucket": true,
+  "bucket": {
+   "zinc": "#8fa3b8",
+   "water": [
+    0.03,
+    0.2,
+    0.34
+   ]
+  },
   "stones": [
    [
     62.46,
@@ -130,6 +137,24 @@
     0.44,
     0.95
    ]
+  ],
+  "snow": 0.12,
+  "bank": [
+   [
+    54.5,
+    76
+   ],
+   [
+    -9.5,
+    -2.7
+   ],
+   0.66
+  ],
+  "parked": [
+   64.4,
+   0.05,
+   -9.6,
+   0.12
   ]
  },
  "shadows": {
@@ -174,5 +199,15 @@
   "bail",
   "brimful"
  ],
- "open_level": 0.55
+ "open_level": 0.55,
+ "air": {
+  "from": 5,
+  "depth": 9,
+  "most": 0.2,
+  "colour": [
+   0.72,
+   0.45,
+   0.4
+  ]
+ }
 }

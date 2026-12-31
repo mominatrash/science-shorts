@@ -1,8 +1,8 @@
 /** Thorbjörn, who has the idea; the water from his bucket, steam, the plume behind, small drawn accents. */
+import { line, shape } from '../../people/draw';
 import type { C2, Pose, Who } from '../../people/draw';
 import type { Actor } from '../../people/effects';
-import { puff } from '../../people/puffs';
-import { THOR } from '../volcano/cast';
+import { coat, THOR } from '../volcano/cast';
 import { crumbs } from '../volcano/effects';
 import { cover, onto, plume, steam } from '../volcano/water';
 
@@ -173,28 +173,74 @@ const glint: Who = {
     c.restore();
   },
 };
-/** dust that a foot stamps up: now.dust = seconds since then */
+/** dust that a foot stamps up, in two flat tones like everything that is drawn: now.dust = seconds since then */
 const dust: Who = {
   look: { seed: 1 },
   body: () => {},
   plain: true,
   thing: (c: C2, { dust: s = -1 }: any) => {
-    if (s < 0 || s > 0.9) return;
-    const u = s / 0.9;
-    for (let i = 0; i < 11; i++) {
+    if (s < 0 || s > 0.8) return;
+    const layer = document.createElement('canvas');
+    layer.width = layer.height = c.canvas.width;
+    const x = layer.getContext('2d')!;
+    x.setTransform(c.getTransform());
+    // round heads that fly apart, rise a little and shrink to nothing; all in one tone, then the lit tops
+    const heads = Array.from({ length: 18 }, (_, i) => {
       const e = i % 2 ? 1 : -1,
-        h = Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1,
-        d = (0.3 + (0.5 + 0.6 * h) * (1 - (1 - u) ** 3)) * e;
-      puff(c, d, -0.03 - 0.2 * h * u, 0.05 + (0.2 + 0.14 * h) * u ** 0.55, { kind: i, alpha: 0.34 * (1 - u) ** 1.2 * Math.min(1, u * 9), lit: [196, 158, 138], dark: [112, 80, 82] });
+        h = h1(i * 3.1),
+        g = h1(i * 7.7),
+        u = Math.min(1, s / (0.42 + 0.38 * g)),
+        go = 1 - (1 - u) ** 3;
+      return [e * (0.24 + (0.22 + 0.62 * h) * go), -0.04 - (0.05 + 0.2 * g) * go, (0.05 + 0.085 * h1(i * 5.3)) * Math.min(1, 0.45 + u * 3) * (1 - u ** 3)];
+    });
+    for (const [tone, up, k] of [['#a98474', 0, 1], ['#d9b8a0', 0.2, 0.74]] as [string, number, number][]) {
+      x.fillStyle = tone;
+      for (const [px, py, r] of heads) {
+        if (r < 0.004) continue;
+        x.beginPath();
+        x.arc(px + 0.12 * r, py - up * r, r * k, 0, 7);
+        x.fill();
+      }
     }
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalAlpha = 0.72 * (1 - (s / 0.8) ** 3);
+    c.drawImage(layer, 0, 0);
+    c.restore();
   },
+};
+/** his tie hangs from the knot and swings after him: wind = [how far, 0, 0]; `behind` comes first and tells the body */
+let swing = 0;
+const HE: Who = {
+  ...THOR,
+  behind: (_, wind) => void (swing = wind[0]),
+  body: coat(
+    (c) => {
+      const b = (y: number) => swing * (y / 0.76) ** 1.5 * 0.3, // the end goes farthest
+        p = (x: number, y: number): [number, number] => [0.01 + x + b(y), y - 1.06 - Math.abs(b(y)) * 0.25];
+      c.fillStyle = '#f7f3ea';
+      c.fillRect(-1, -2, 2, 3);
+      shape(c, () => {
+        c.moveTo(...p(-0.06, 0));
+        c.lineTo(...p(0.06, 0));
+        c.quadraticCurveTo(...p(0.078, 0.3), ...p(0.1, 0.61));
+        c.lineTo(...p(0.01, 0.76));
+        c.lineTo(...p(-0.08, 0.61));
+        c.quadraticCurveTo(...p(-0.066, 0.3), ...p(-0.06, 0));
+      }, '#c9423a', 0.024);
+      for (const y of [0.16, 0.32, 0.48]) line(c, [p(-0.06, y + 0.05), p(0.08, y - 0.03)], 0.026, '#f6ebda');
+    },
+    '#2f6f62',
+    '#4f9a88',
+    '#17443b',
+  ),
 };
 const pose: Pose = { hip: [0, 1.28], lean: 0.02, handR: [-0.46, 1.14], handL: [0.46, 1.14], bendR: 1, bendL: -1, footR: [-0.2, 0], footL: [0.2, 0], kneeR: -0.4, kneeL: -0.6, head: { tilt: 0 } },
   face = { eyes: 'open', mouth: 'line', browUp: 0.8 } as const,
   on = { pose, face };
 const HIM = [61.9, 0, 1.9] as [number, number, number];
 export const CAST: Actor[] = [
-  { w: THOR, p: HIM, s: 1.03, ...on },
+  { w: HE, p: HIM, s: 1.03, ...on },
   { w: gush, p: [62.5, 0, 3], s: 3, flat: true, ...on },
   { w: steam, p: [63, 0, 3], s: 5, flat: true, ...on },
   { w: plume, p: [60, 0, -60], s: cover(190, 62, 0.9), flat: true, ...on },

@@ -1,5 +1,5 @@
 --- a/people/card.js	2026-12-31 17:11:58.452670516 +0000
-+++ b/people/card.js	2026-12-31 18:10:35.544040486 +0000
++++ b/people/card.js	2026-12-31 19:12:23.669041169 +0000
 @@ -1,12 +1,57 @@
  /** A drawn person as a card that stands in the scene's own light. */
  import * as THREE from 'three';
@@ -60,58 +60,75 @@
      mk = () => {
        const c = document.createElement('canvas');
 --- a/people/draw.ts	2026-12-31 17:11:58.452696496 +0000
-+++ b/people/draw.ts	2026-12-31 18:10:35.543973385 +0000
-@@ -10,6 +10,9 @@
++++ b/people/draw.ts	2026-12-31 19:12:23.668983597 +0000
+@@ -10,6 +10,8 @@
  export type P2 = [number, number];
  export const INK = '#2b1a24';
  export const LIMB = '#231922';
-+/** scene.json "look": { "bold": true }: limbs and hands of one solid dark colour and a little thicker, a heavier outline, the bright
-+ *  rim inside the outline and not round it */
++/** scene.json "look": { "bold": true }: head and body have a heavier outline, and the bright rim lies inside it; limbs stay thin */
 +export const STYLE = { bold: false, rim: '#ffc27a' };
  /** the side the light comes from in the drawing: -1 left, +1 right */
  export const LIGHT: { sun: number; heads?: DOMMatrix[] } = { sun: -1 }; // heads: when it is a list, every head drawn says where it stands on the canvas
  const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-@@ -182,6 +185,7 @@
-   c.lineCap = 'round';
-   c.lineJoin = 'round';
+@@ -152,6 +154,29 @@
+   return g;
+ };
+ 
++/** the fine bright line along that edge of a dark stroke of width w which looks to the light (a bold figure has its other rim inside) */
++export function edgeLight(c: C2, pts: P2[], w: number) {
++  const s = LIGHT.sun,
++    at = pts.filter((p, i) => !i || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 1e-3);
++  c.save();
++  c.lineCap = c.lineJoin = 'round';
++  c.lineWidth = 0.0095;
++  c.strokeStyle = 'rgba(255,233,196,0.92)';
++  c.beginPath();
++  let last = 0;
++  at.forEach((p, i) => {
++    const [q, r] = [at[Math.max(0, i - 1)], at[Math.min(at.length - 1, i + 1)]],
++      l = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1,
++      n: P2 = [-(r[1] - q[1]) / l, (r[0] - q[0]) / l],
++      e = n[0] * s - n[1] * 0.8 > 0 ? 1 : -1,
++      d = (w / 2 - 0.0132) * e;
++    e === last ? c.lineTo(p[0] + n[0] * d, p[1] + n[1] * d) : c.moveTo(p[0] + n[0] * d, p[1] + n[1] * d);
++    last = e;
++  });
++  c.stroke();
++  c.restore();
++}
++
+ // ---------- limbs: one ink stroke through the joint, never a sharp corner ----------
+ function limb(c: C2, a: P2, b: P2, l1: number, l2: number, bend: number, w: number, round = 0.5, out?: { knee?: P2 }, elbow?: [number, number, number]): P2 {
+   let dx = b[0] - a[0],
+@@ -189,6 +214,15 @@
+   c.strokeStyle = 'rgba(150,136,146,0.55)';
    c.stroke();
-+  if (STYLE.bold) return tip;
-   // a thin warm light along one side keeps the stick from reading as a hole
-   c.save();
-   c.translate(-w * 0.16, -w * 0.1);
-@@ -302,8 +306,8 @@
-     hip[0] + x * Math.cos(p.lean) - yy * Math.sin(p.lean),
-     hip[1] + x * Math.sin(p.lean) + yy * Math.cos(p.lean),
-   ];
--  const AW = 0.082,
--    LW = 0.068;
-+  const AW = STYLE.bold ? 0.104 : 0.082,
-+    LW = STYLE.bold ? 0.086 : 0.068;
-   /** a leg, its foot or boot; the pose gives the place on the floor, the ankle stands over it */
-   const leg = (hipJoint: P2, at: P2, knee: number, turn: number, pitch: number) => {
-     const up = ankle(turn, pitch, w.boots, LW);
-@@ -337,13 +341,15 @@
-     };
-     it.filter((e) => !e.front).forEach(put);
-     c.beginPath();
--    c.arc(tip[0], tip[1], 0.088, 0, 7);
-+    c.arc(tip[0], tip[1], STYLE.bold ? 0.104 : 0.088, 0, 7);
+   c.restore();
++  if (STYLE.bold) {
++    const P: P2[] = [a];
++    for (let i = 0; i <= 16; i++) {
++      const u = i / 16,
++        q = (e: 0 | 1) => (1 - u) ** 2 * p1[e] + 2 * u * (1 - u) * j[e] + u * u * p2[e];
++      P.push([q(0), q(1)]);
++    }
++    edgeLight(c, [...P, tip], w);
++  }
+   return tip;
+ }
+ 
+@@ -340,10 +374,7 @@
+     c.arc(tip[0], tip[1], 0.088, 0, 7);
      c.fillStyle = LIMB;
      c.fill();
 -    c.beginPath();
 -    c.arc(tip[0] - 0.026, tip[1] - 0.03, 0.024, 0, 7);
 -    c.fillStyle = 'rgba(150,136,146,0.45)';
 -    c.fill();
-+    if (!STYLE.bold) {
-+      c.beginPath();
-+      c.arc(tip[0] - 0.026, tip[1] - 0.03, 0.024, 0, 7);
-+      c.fillStyle = 'rgba(150,136,146,0.45)';
-+      c.fill();
-+    }
++    fist(c, tip);
      it.filter((e) => e.front).forEach(put);
    };
    const cloth = (f?: Who['wear']) => {
-@@ -383,7 +389,7 @@
+@@ -383,7 +414,7 @@
    if (w.robe) for (const x of [-0.17, 0.12]) foot(c, [x, HEM + 0.1], x < 0 ? -0.8 : 0.8, 0, LW);
    const outline = w.robe ? robePath : bodyPath;
    c.beginPath();
@@ -120,7 +137,7 @@
    c.closePath();
    c.save();
    c.translate(0.006, 0.006);
-@@ -413,7 +419,7 @@
+@@ -413,12 +444,27 @@
    c.save();
    c.translate(nk[0] + (h.dx ?? 0), nk[1] - (h.dy ?? 0));
    c.rotate(ta);
@@ -129,49 +146,57 @@
    if (LIGHT.heads) LIGHT.heads.push(c.getTransform());
    drawHead(c, w.look, yaw || w.firm ? { ...f, dx: (f.dx ?? 0.06) * (1 - Math.abs(yaw)) + (w.firm ? 0.2 : 0.17) * yaw, turn: w.firm ? yaw : undefined } : f, p.hat);
    c.restore();
-@@ -430,7 +436,7 @@
-   ];
-   const sh = rot(side === 'R' ? -W * 0.36 : W * 0.36, -H * 0.79),
-     q = side === 'R' ? p.handR : p.handL;
--  const tip = limb(c, sh, [q[0], -q[1]], 0.6, 0.58, elbowSide(side, sh, [q[0], -q[1]], side === 'R' ? p.bendR : p.bendL), 0.074, 0.8, undefined, side === 'R' ? p.elbowR : p.elbowL);
-+  const tip = limb(c, sh, [q[0], -q[1]], 0.6, 0.58, elbowSide(side, sh, [q[0], -q[1]], side === 'R' ? p.bendR : p.bendL), STYLE.bold ? 0.1 : 0.074, 0.8, undefined, side === 'R' ? p.elbowR : p.elbowL);
-   for (const e of held.filter((x) => x.side === side)) {
-     c.save();
-     c.translate(...tip);
-@@ -439,9 +445,10 @@
-     c.restore();
-   }
-   c.beginPath();
--  c.arc(tip[0], tip[1], 0.088, 0, 7);
-+  c.arc(tip[0], tip[1], STYLE.bold ? 0.104 : 0.088, 0, 7);
+   c.restore();
+ }
++/** the light on a hand: a soft spot, and the fine line at its edge */
++function fist(c: C2, tip: P2) {
++  c.beginPath();
++  c.arc(tip[0] - 0.026, tip[1] - 0.03, 0.024, 0, 7);
++  c.fillStyle = 'rgba(150,136,146,0.45)';
++  c.fill();
++  if (!STYLE.bold) return;
++  const a = LIGHT.sun > 0 ? -0.67 : Math.PI + 0.67;
++  c.beginPath();
++  c.arc(tip[0], tip[1], 0.088 - 0.0132, a - 0.95, a + 0.95);
++  c.lineWidth = 0.0095;
++  c.lineCap = 'round';
++  c.strokeStyle = 'rgba(255,233,196,0.92)';
++  c.stroke();
++}
+ /** redraw one arm over the head (eating, pointing past the face) */
+ export function drawArmOver(c: C2, w: Who, p: Pose, side: 'R' | 'L', held: Held[] = []) {
+   const W = w.bodyW ?? 0.84,
+@@ -442,8 +488,5 @@
+   c.arc(tip[0], tip[1], 0.088, 0, 7);
    c.fillStyle = LIMB;
    c.fill();
-+  if (STYLE.bold) return;
-   c.beginPath();
-   c.arc(tip[0] - 0.026, tip[1] - 0.03, 0.024, 0, 7);
-   c.fillStyle = 'rgba(150,136,146,0.45)';
+-  c.beginPath();
+-  c.arc(tip[0] - 0.026, tip[1] - 0.03, 0.024, 0, 7);
+-  c.fillStyle = 'rgba(150,136,146,0.45)';
+-  c.fill();
++  fist(c, tip);
+ }
 --- a/people/feet.ts	2026-12-31 17:11:58.452879891 +0000
-+++ b/people/feet.ts	2026-12-31 18:10:35.544095966 +0000
++++ b/people/feet.ts	2026-12-31 19:12:23.669101222 +0000
 @@ -2,7 +2,7 @@
   * Feet and boots. A foot turns like a real one: turn = 1 shows it from the side, pointing right, -1 pointing left, and in
   * between it comes towards the viewer and gets shorter. pitch > 0 presses the toes down (the heel leaves the floor).
   */
 -import { INK, LIMB, brush, lg, line, shape } from './draw';
-+import { INK, LIMB, STYLE, brush, lg, line, shape } from './draw';
++import { INK, LIMB, STYLE, brush, edgeLight, lg, line, shape } from './draw';
  import type { C2, P2 } from './draw';
  
  /** what somebody wears on his feet; without it he has the plain foot: the leg's own stroke round a clean ankle */
-@@ -67,7 +67,7 @@
+@@ -66,6 +66,7 @@
+   c.arc(x * way, y, w * 0.51, 0, 7);
    c.fillStyle = LIMB;
    c.fill();
++  if (STYLE.bold && x > w * 0.7) edgeLight(c, [[w * 0.32 * way, y * 0.3], [x * way, y]], w);
    c.translate(0, -w * 0.18);
--  if (x > w) line(c, [[w * 0.5 * way, y * 0.4], [x * way * 0.96, y * 0.96]], w * 0.12, 'rgba(150,136,146,0.55)'); // prettier-ignore
-+  if (x > w && !STYLE.bold) line(c, [[w * 0.5 * way, y * 0.4], [x * way * 0.96, y * 0.96]], w * 0.12, 'rgba(150,136,146,0.55)'); // prettier-ignore
+   if (x > w) line(c, [[w * 0.5 * way, y * 0.4], [x * way * 0.96, y * 0.96]], w * 0.12, 'rgba(150,136,146,0.55)'); // prettier-ignore
    c.restore();
- }
- 
 --- a/people/head.ts	2026-12-31 17:11:58.452628366 +0000
-+++ b/people/head.ts	2026-12-31 18:10:35.544018213 +0000
++++ b/people/head.ts	2026-12-31 19:12:23.669020572 +0000
 @@ -3,7 +3,7 @@
   * cut slabs for the brows, and hair or a cap that sits high and is no wider than the head.
   * The origin is the middle of the head, its width is 1, y points down.
@@ -214,7 +239,7 @@
 +  } else if (f.sweat) drop(c, 0.335, -0.115 + 0.1 * (f.sweat % 1), STYLE.bold ? 0.076 : 0.056);
  }
 --- a/film/actors.js	2026-12-31 17:11:58.453069144 +0000
-+++ b/film/actors.js	2026-12-31 18:10:35.555714142 +0000
++++ b/film/actors.js	2026-12-31 19:12:23.687008079 +0000
 @@ -3,9 +3,11 @@
  import conf from '@scene/scene.json';
  import { CAST } from '@scene/actors';
@@ -229,7 +254,7 @@
    frames = Math.round(FPS * LEN),
    SHUTTER = conf.film.shutter ?? 0, // the part of a frame's time that the shutter is open: 0.5 is a film camera's, 0 keeps all sharp
 --- a/film/blur.py	2026-12-31 17:11:58.453352605 +0000
-+++ b/film/blur.py	2026-12-31 18:10:35.555533187 +0000
++++ b/film/blur.py	2026-12-31 19:12:23.686874503 +0000
 @@ -42,7 +42,7 @@
          long = np.linalg.norm(way, axis=-1)
          way *= np.minimum(1, LONGEST * w / np.maximum(long, 1e-3))[..., None]
@@ -240,7 +265,7 @@
  
      def world(self, picture):
 --- a/film/compose.py	2026-12-31 17:11:58.453404018 +0000
-+++ b/film/compose.py	2026-12-31 18:10:35.555668389 +0000
++++ b/film/compose.py	2026-12-31 19:12:23.686975502 +0000
 @@ -80,6 +80,9 @@
              level = portrait['level']
              level = level if np.isscalar(level) else float(np.interp(t, *zip(*level)))  # [[second, level], ...]
@@ -251,9 +276,14 @@
          crowd = people_.people_of(f, cam, self.folder, self.cast, self.lights, self.sun, reach, lamps, portrait)
          n = unit(normal)
          if self.points:
-@@ -103,6 +106,10 @@
+@@ -102,7 +105,15 @@
+         far = np.where(cover > 0.5, dist, 0)
          k = np.where(cover > 0.05, (1 - np.exp(-np.maximum(far - haze['from'], 0) / haze['depth'])) * cover, 0)[..., None]
          x = (x * (1 - k) + k * to_linear(np.array(haze['colour']))) * np.where(cover > 0.3, 1, 0)[..., None]
++        air = self.conf.get('air')
++        if air:  # warm dust hangs between the people and what stands behind them: `most` of it from `depth` metres on
++            k = (air['most'] * (1 - np.exp(-np.maximum(far - air['from'], 0) / air['depth'])) * np.where(cover > 0.05, cover, 0))[..., None]
++            x = x * (1 - k) + k * to_linear(np.array(air['colour']))
          above = self.gulls(self.world.sky(d) * 2**self.ev, t, cam)
 +        # smoke that stands far behind everything is drawn on the sky first: else a thread of blue sky stays along every edge before it
 +        away = [q for q in crowd if q.airy and q.far(eye) > 60]
@@ -262,7 +292,7 @@
          x = x * cover[..., None] + above * (1 - cover)[..., None]
          self.flow = lacquer > 0.03 if self.conf.get('lava') else None  # below() asked for the mirrored picture
          blur = Shutter(self.cams, f, self.shutter, cam, eye + d * np.where(cover > 0.3, dist, 1e3)[..., None], np.where(cover > 0.3, dist, 1e3), self.drift(f)) if self.shutter else None
-@@ -112,10 +119,20 @@
+@@ -112,10 +123,20 @@
          solid = np.where(cover > 0.3, dist, 1e4).astype(np.float32)
          x = air.shafts(x, self.conf, self.folder, eye, d, solid, self.sun, t)
          for q in sorted(crowd, key=lambda q: -q.far(eye)):
@@ -285,7 +315,7 @@
          cv2.imwrite(out, cv2.cvtColor((y * 255 + 0.5).astype(np.uint8), cv2.COLOR_RGB2BGR))
          return unseen
  
-@@ -137,8 +154,10 @@
+@@ -137,8 +158,10 @@
              dead[lava] = np.maximum(dead[lava], q * q * (3 - 2 * q))
          # wet black at first, then the pale grey of cold rock
          grey = np.array([0.105, 0.104, 0.109], np.float32) * (0.75 + 0.5 * np.minimum(colour.mean(-1, keepdims=True) * 9, 1))
@@ -297,7 +327,7 @@
          k = heat * (1 - dead) * (0.94 + 0.06 * np.sin(t * 3.1 + points[..., 0] * 0.7 + points[..., 2] * 0.9))
          shine = c.get('glow', 1) * (np.clip(k * 1.6, 0, 1)[..., None] ** 1.6 * np.array([1.75, 0.19, 0.012]) + np.clip((k - 0.42) / 0.58, 0, 1)[..., None] ** 1.5 * np.array([2.9, 1.55, 0.14])) / 2**self.ev
          shine = shine.astype(np.float32)
-@@ -215,7 +234,7 @@
+@@ -215,7 +238,7 @@
              on = ((q > np.array(lo) - 0.03) & (q < np.array(hi) + 0.03)).all(-1)
              if on.any():
                  light = light.copy()
@@ -307,7 +337,7 @@
  
      def shift(self, points, f, to):
 --- a/film/grade.py	2026-12-31 17:11:58.453013726 +0000
-+++ b/film/grade.py	2026-12-31 18:10:35.555657112 +0000
++++ b/film/grade.py	2026-12-31 19:12:23.686967434 +0000
 @@ -7,10 +7,16 @@
  LUMA = np.array([0.2126, 0.7152, 0.0722])
  
@@ -356,7 +386,7 @@
 +    y = y * (up / grey)[..., None]
 +    return np.clip(y - 0.7 * np.maximum(y.max(-1, keepdims=True) - 1, 0), 0, 1)
 --- a/film/people.py	2026-12-31 17:11:58.453441747 +0000
-+++ b/film/people.py	2026-12-31 18:10:35.555635781 +0000
++++ b/film/people.py	2026-12-31 19:12:23.686953598 +0000
 @@ -129,6 +129,10 @@
              lit = lit + OWN
          if portrait and not actor.get('thing'):
@@ -414,7 +444,7 @@
      out = []
      if isinstance(lights, dict):
 --- a/parts/lava.js	2026-12-31 17:11:58.452572619 +0000
-+++ b/parts/lava.js	2026-12-31 18:10:35.566802481 +0000
++++ b/parts/lava.js	2026-12-31 19:12:23.696684910 +0000
 @@ -13,8 +13,10 @@
  float hN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=vec4(0.,1.,57.,58.)+dot(i,vec3(1.,57.,113.));vec4 m=fract(sin(a)*43758.5453),n=fract(sin(a+113.)*43758.5453);vec4 q=mix(m,n,f.z);vec2 r=mix(q.xz,q.yw,f.x);return mix(r.x,r.y,f.y);}
  vec2 cells(vec3 p){vec3 i=floor(p),f=fract(p);vec2 d=vec2(9.);for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){vec3 g=vec3(x,y,z),c=i+g;vec3 r=g-f+.5+.44*sin(6.2831*fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5453));float l=length(r);if(l<d.x)d=vec2(l,d.x);else if(l<d.y)d.y=l;}return d;}

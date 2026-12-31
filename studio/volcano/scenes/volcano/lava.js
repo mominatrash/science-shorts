@@ -85,7 +85,7 @@ export async function lava(s, add, m, o) {
   // the yard before it: black ash with wheel tracks, thin snow at its rim
   add(
     paintOver(terrain([49, 78], [-3.2, 8.4], 0.09, yard), (x, z) => {
-      const snow = ss(0.28, 0.52, n2(x * 0.32 + 11, z * 0.4) + 0.4 * n2(x * 1.7, z * 1.7) - 0.6 * ss(3, 0.8, Math.abs(z - 1.1)) - 0.8 * ss(63, 68, x)),
+      const snow = ss(0.28, 0.52, n2(x * 0.32 + 11, z * 0.4) + 0.4 * n2(x * 1.7, z * 1.7) - 0.6 * ss(3, 0.8, Math.abs(z - 1.1)) - 0.8 * ss(63, 68, x)) * (o.snow ?? 1),
         k = 0.8 + 0.35 * n2(x * 2.6, z * 2.6);
       return [0, 1, 2].map((i) => k * ((1 - snow) * [0.062, 0.056, 0.055][i] + snow * [0.55, 0.58, 0.63][i]));
     }),
@@ -104,6 +104,24 @@ export async function lava(s, add, m, o) {
       z = -3 + 11 * q(),
       r = 0.012 + 0.05 * q() ** 4 + (x > 64 ? 0.012 : 0);
     B.put(crumbs[i % 5], kindsOf[Math.floor(q() * 5)], [x, yard(x, z) + r * 0.3, z], [q() * 6, q() * 6, q() * 6], r);
+  }
+  if (o.bank) {
+    // the bank of ash that the bulldozers threw up: o.bank = [[x0, x1], [z0, z1], height]
+    const [[x0, x1], [z0, z1], high] = o.bank,
+      form = (x, z) => 0.02 + high * Math.sin(PI * Math.min(1, Math.max(0, (z - z0) / (z1 - z0)))) ** 1.3 * ss(x0, x0 + 1.5, x) * (0.62 + 0.5 * n2(x * 0.5, z * 0.4) + 0.16 * n2(x * 2.1, z * 2.1)) + 0.03 * n2(x * 6, z * 6);
+    add(
+      paintOver(terrain([x0, x1], [z0, z1], 0.1, form), (x, z) => {
+        const k = 0.78 + 0.45 * n2(x * 2.2, z * 2.2);
+        return [0.078 * k, 0.064 * k, 0.062 * k];
+      }),
+      m.field,
+    );
+    for (let i = 0; i < 260; i++) {
+      const x = x0 + (x1 - x0) * q(),
+        z = z0 + (z1 - z0) * (0.3 + 0.7 * q()),
+        r = 0.03 + 0.13 * q() ** 3;
+      B.put(crumbs[i % 5], kindsOf[Math.floor(q() * 5)], [x, form(x, z) + r * 0.25, z], [q() * 6, q() * 6, q() * 6], r);
+    }
   }
   extras(s, B, m, o, q, P);
   deliver(s, B);
@@ -217,7 +235,7 @@ function extras(s, B, m, o, q, P) {
   if (o.bucket) {
     // a zinc bucket with sea water. Three things that travel, all from the middle of its brim: the bucket turns between its two
     // ears, the bail hangs from the hand or falls on the brim, the water is there until it is poured out
-    const zinc = worn('#aeb6bf', { chips: 0.12, dirt: 0.35, seed: 18, rough: 0.34, metal: 0.85, under: '#6b4a34' }).clone(),
+    const zinc = worn(o.bucket.zinc ?? '#aeb6bf', { chips: 0.12, dirt: 0.35, seed: 18, rough: 0.34, metal: 0.85, under: '#6b4a34' }).clone(),
       part = (ride, build) => {
         const b = new Builder(),
           g = new THREE.Group();
@@ -242,7 +260,7 @@ function extras(s, B, m, o, q, P) {
       b.put(new THREE.TorusGeometry(0.178, 0.008, 8, 28, PI).scale(1, 1.15, 1), black, [0, 0, 0]);
       b.cyl(0.015, 0.09, wood, 0, 0.204, 0, [0, 0, PI / 2], 14); // the wooden grip
     });
-    part('brimful', (b) => b.put(new THREE.CircleGeometry(0.158, 28).rotateX(-PI / 2), M({ color: lin(0.03, 0.1, 0.14), roughness: 0.05 }), [0, -0.035, 0]));
+    part('brimful', (b) => b.put(new THREE.CircleGeometry(0.158, 28).rotateX(-PI / 2), M({ color: lin(...(o.bucket.water ?? [0.03, 0.1, 0.14])), roughness: 0.05 }), [0, -0.035, 0]));
   }
   if (o.ship) {
     // the ship with the great pump: a fishing boat's larger sister, a cannon for water at her bow
@@ -271,6 +289,7 @@ function extras(s, B, m, o, q, P) {
     });
   }
   if (o.dozer) dozer(s, m, P);
+  if (o.parked) dozer(s, m, P, o.parked); // [x, y, z, turn]: our own bulldozer stands there in place of the two old machines
   if (o.tools) {
     // what lies about where men have worked all night
     const b = new Builder(),
@@ -284,7 +303,7 @@ function extras(s, B, m, o, q, P) {
     lay('wooden_bucket_01', 64.75, 5.0, 0.2);
     deliver(s, b);
   }
-  {
+  if (!o.parked) {
     // a second machine that waits by the road, and a lorry with pipes
     const b = new Builder();
     P.put(b, 'dozer', [64.4, 0.05, -7.4], [0, 0.75, 0], 0.92);
@@ -331,7 +350,7 @@ function extras(s, B, m, o, q, P) {
 /** the tug with the pumps: how large, how deep she lies, where her signs hang */
 const SHIP = { s: 0.66, y: -3.0, side: [2.18, 2.36 + 3.0, 3.0] };
 /** the bulldozer, its nose along +x, built round the middle of its tracks on the ground: yellow paint that has worked, a blade worn bright */
-function dozer(s, m, P) {
+function dozer(s, m, P, parked) {
   const b = new Builder(),
     g = new THREE.Group(),
     k = 1.0,
@@ -347,7 +366,8 @@ function dozer(s, m, P) {
   for (const [geo, , mat] of L) b.put(boxed(geo, 1.5), looks[mat] ?? looks.black, [0, 0, 0], [0, PI / 2, 0], k);
   // the page's sign on both sides of the hood
   for (const e of [-1, 1]) b.put(new THREE.PlaneGeometry(1.0, 0.42), sign(1.0, 0.42), [0.4, 1.78, e > 0 ? 0.655 : -0.555], [0, e > 0 ? 0 : PI, 0]);
-  g.userData.ride = 'dozer';
+  if (parked) (g.position.set(...parked.slice(0, 3)), (g.rotation.y = parked[3]));
+  else g.userData.ride = 'dozer';
   deliver(g, b);
   s.add(g);
 }
