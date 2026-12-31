@@ -22,7 +22,7 @@ const thor = (t: number) =>
     // he thinks: the hand at his chin
     [-1, { handR: [0.06, 2.24], elbowR: [-0.1, -0.62, 1], handL: [0.68, 1.3], yaw: 0.12, lean: 0.03, head: { tilt: 0.1, dy: -0.02 } }],
     // down a little, then up with the idea
-    [0.3, { hip: [0, 1.22], handR: [-0.32, 1.86], elbowR: [-0.36, -0.48, 1], lean: 0.07, head: { tilt: 0.12, dy: -0.05 } }, 0.1],
+    [0.3, { hip: [0, 1.22], handR: [-0.62, 1.38], elbowR: [-0.42, -0.34, 1], lean: 0.07, head: { tilt: 0.12, dy: -0.05 } }, 0.1],
     [0.43, { hip: [0, 1.33], handR: [-1.0, 3.02], elbowR: [-0.62, 0.05, 1], handL: [0.72, 1.34], yaw: 0.0, lean: -0.07, head: { tilt: -0.08, dy: 0.07 } }, 0.12],
     [0.56, { hip: [0, 1.28], handR: [-0.97, 2.9], elbowR: [-0.62, 0.02, 1], lean: -0.04, head: { tilt: -0.04, dy: 0.03 } }, 0.1],
     // the glasses

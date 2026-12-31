@@ -13,7 +13,7 @@ const key = ([t, turn, far, high, aside, up, fov, roll]) => {
 /** from a to b: softly off, fastest a little before the middle, long to settle */
 const swing = (u) => ((v) => v * v * v * (v * (v * 6 - 15) + 10))(Math.min(1, Math.max(0, u)) ** 0.86);
 const REST = [-40, 2.75, 1.32, 0.04, 1.3, 52, 0],
-  THROW = [13, 3.55, 0.98, 0.5, 0.98, 54, 0],
+  THROW = [13, 3.6, 0.98, 0.37, 0.98, 54, 0],
   PROUD = [6, 3.2, 0.92, 0.33, 1.12, 54, 0];
 const between = (t) => {
   const q = swing((t - 0.72) / 1.0),
