@@ -43,12 +43,12 @@
   }
  },
  "haze": {
-  "from": 60,
-  "depth": 1100,
+  "from": 40,
+  "depth": 420,
   "colour": [
-   0.9,
-   0.8,
-   0.7
+   0.5,
+   0.58,
+   0.95
   ]
  },
  "still": {
@@ -78,7 +78,7 @@
   "h": 1920,
   "fps": 30,
   "seconds": 4.1,
-  "shutter": 0.12
+  "shutter": 0
  },
  "light": {
   "w": 864,
@@ -86,7 +86,7 @@
   "samples": 8,
   "textures": 1024,
   "points": true,
-  "plates": 8,
+  "plates": 10,
   "steady": false
  },
  "lava": {
@@ -95,15 +95,16 @@
   "cool": [
    [
     62.46,
-    0.24,
-    2.76,
-    0.95,
-    2.36,
-    3.05
+    0.62,
+    2.5,
+    1.0,
+    2.4,
+    3.3
    ]
   ],
   "cold": 0.55,
-  "dull": 0.95
+  "dull": 0.95,
+  "tint": 0.7
  },
  "set": {
   "place": "harbour",
@@ -122,7 +123,7 @@
   "rolls": 0,
   "creeps": false,
   "bucket": {
-   "zinc": "#8fa3b8",
+   "zinc": "#2b6fdc",
    "water": [
     0.03,
     0.2,
@@ -209,5 +210,6 @@
    0.45,
    0.4
   ]
- }
+ },
+ "sky": "azure"
 }

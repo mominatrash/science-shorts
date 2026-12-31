@@ -235,7 +235,7 @@ function extras(s, B, m, o, q, P) {
   if (o.bucket) {
     // a zinc bucket with sea water. Three things that travel, all from the middle of its brim: the bucket turns between its two
     // ears, the bail hangs from the hand or falls on the brim, the water is there until it is poured out
-    const zinc = worn(o.bucket.zinc ?? '#aeb6bf', { chips: 0.12, dirt: 0.35, seed: 18, rough: 0.34, metal: 0.85, under: '#6b4a34' }).clone(),
+    const zinc = worn(o.bucket.zinc ?? '#aeb6bf', { chips: 0.12, dirt: 0.35, seed: 18, rough: o.bucket.zinc ? 0.5 : 0.34, metal: o.bucket.zinc ? 0.15 : 0.85, under: '#6b4a34' }).clone(),
       part = (ride, build) => {
         const b = new Builder(),
           g = new THREE.Group();

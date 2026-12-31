@@ -1,25 +1,34 @@
 /**
- * One shot, four phases of about a second each, one flowing into the next: in on his face while the idea comes / round him while he is
- * introduced / fast out for the throw / slowly in again on the black stone and the proud man over it.
- * Said in his own terms: [second, metres before him, metres to his left or right, height, look aside, look height, lens, roll]
+ * One shot: calm on his face while the idea comes / one swing round him while he is introduced, and what he is up against stands behind
+ * him / calm for the throw / in on the proud man, calm again.
+ * Said in his own terms: [second, degrees round him, metres from him, height, look aside, look height, lens, roll]
  */
 const HIM = [61.9, 1.9],
-  N = [-0.61, 0.793], // from him to the camera
-  R = [0.793, 0.61]; // to the right in the picture
-const key = ([t, far, side, high, aside, up, fov, roll]) => [
-  t,
-  [HIM[0] + N[0] * far + R[0] * side, high, HIM[1] + N[1] * far + R[1] * side],
-  [HIM[0] + R[0] * aside, up, HIM[1] + R[1] * aside],
-  fov,
-  roll,
-];
-export const KEYS = [
-  [0.0, 3.55, -0.2, 1.3, 0.02, 1.2, 52, 0],
-  [0.8, 2.62, -0.1, 1.24, 0.03, 1.27, 52, -0.8],
-  [1.6, 2.7, 0.42, 1.16, 0.05, 1.2, 52, 0.8],
-  [2.25, 4.0, 0.35, 1.02, 0.42, 1.0, 54, 0],
-  [3.05, 3.6, 0.1, 0.92, 0.4, 0.98, 54, 0],
-  [4.15, 2.75, -0.15, 0.86, 0.24, 1.16, 54, -1],
-].map(key);
+  FRONT = 127.6; // degrees 0 is here: half right before the wall
+const key = ([t, turn, far, high, aside, up, fov, roll]) => {
+  const a = ((FRONT + turn) * Math.PI) / 180,
+    [x, z] = [Math.cos(a), Math.sin(a)]; // from him to the camera; to the right in the picture is [z, -x]
+  return [t, [HIM[0] + x * far, high, HIM[1] + z * far], [HIM[0] + z * aside, up, HIM[1] - x * aside], fov, roll];
+};
+/** from a to b: softly off, fastest a little before the middle, long to settle */
+const swing = (u) => ((v) => v * v * v * (v * (v * 6 - 15) + 10))(Math.min(1, Math.max(0, u)) ** 0.86);
+const REST = [-40, 2.75, 1.32, 0.04, 1.3, 52, 0],
+  THROW = [13, 3.55, 0.98, 0.5, 0.98, 54, 0],
+  PROUD = [6, 3.0, 0.92, 0.46, 1.08, 54, 0];
+const between = (t) => {
+  const q = swing((t - 0.72) / 1.0),
+    p = swing((t - 2.98) / 0.85);
+  return REST.map((r, i) => {
+    const a = r + (THROW[i] - r) * q;
+    return a + (PROUD[i] - a) * p;
+  });
+};
+export const KEYS = Array.from({ length: 43 }, (_, i) => {
+  const t = i / 10,
+    k = between(t);
+  k[0] += 1.6 * Math.min(t, 0.75) - 1.5 * Math.max(0, Math.min(t, 3) - 1.7); // it never stands quite still
+  k[1] -= 0.16 * Math.min(t, 0.75) + 0.12 * Math.max(0, Math.min(t, 3) - 1.7) + 0.1 * Math.max(0, t - 3.8);
+  return key([t, ...k]);
+});
 export const KICKS = [];
-export const FEEL = { tension: 0.85, hand: 0, crane: true };
+export const FEEL = { tension: 1, hand: 0, crane: true };

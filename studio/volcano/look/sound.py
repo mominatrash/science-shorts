@@ -1,6 +1,6 @@
-"""Sound of the test scene: voice 20.0-23.6 s of the film, real recordings under it at the test's own moments"""
+"""voice 20.0-23.6 s of the film, real recordings under it at the test's own moments"""
 import sys
-K = __import__('os').path.abspath(__file__).split('studio/volcano')[0]
+K = '/home/user/science-shorts/'
 src = open(K + 'studio/volcano/sound.py').read()
 sys.argv = ['sound.py', K + '.claude/skills/cartoon-shorts-kit/lit', '', sys.argv[1]]
 head = src[: src.index('# starts of the takes')].replace('os.path.dirname(os.path.abspath(__file__))', repr(K + 'studio/volcano')).replace('RATE, END = 48000, 51.0', 'RATE, END = 48000, 4.1')
@@ -11,6 +11,7 @@ def ting(f=2350, long=0.7):  # a glint: two soft high notes, no buzz
 bed(out_, 'lava', 0, 4.1, -28, 40, 2200, 0.1, inn=0.15, out=0.3)
 near.put(shape(R['pop'], 200, 6000), 0.45, -19)
 near.put(shape(R['clank'], 300, 4000, 1.15), 0.52, -29, 0.1)
+near.put(shape(R['whoosh'], 90, 1500, 0.75), 0.86, -28, -0.1, 0.2, 0.3)  # the camera goes round him
 near.put(ting(), 1.24, -25, 0.05, 0.004, 0.2)
 near.put(shape(R['cloth'], 150, 4500), 1.6, -25, 0, 0.03, 0.2)
 near.put(shape(R['whoosh'], 90, 2600, 1.0), 1.98, -20, 0.05, 0.08, 0.2)

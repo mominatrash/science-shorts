@@ -34,8 +34,8 @@ const thor = (t: number) =>
     [2.06, { hip: [0.06, 1.3], handL: [1.3, 2.12], yaw: 0.66, lean: 0.24, head: { tilt: 0.12, dy: 0.02 } }, 0.1],
     [2.18, { hip: [0.04, 1.27], handL: [1.26, 2.0], lean: 0.18, head: { tilt: 0.08 } }, 0.12],
     // it bangs: he starts back
-    [2.44, { hip: [-0.08, 1.2], handR: [-0.72, 1.75], handL: [0.74, 1.62], yaw: 0.44, lean: -0.24, head: { tilt: -0.16, dy: 0.05 } }, 0.1],
-    [2.58, { hip: [-0.06, 1.24], handR: [-0.66, 1.62], handL: [0.72, 1.5], lean: -0.17, head: { tilt: -0.1, dy: 0.02 } }, 0.12],
+    [2.44, { hip: [-0.08, 1.2], handR: [-0.72, 1.75], handL: [1.14, 1.74], yaw: 0.44, lean: -0.24, head: { tilt: -0.16, dy: 0.05 } }, 0.1],
+    [2.58, { hip: [-0.06, 1.24], handR: [-0.66, 1.62], handL: [1.1, 1.62], lean: -0.17, head: { tilt: -0.1, dy: 0.02 } }, 0.12],
     // he looks at it
     [2.98, { hip: [0.03, 1.2], handR: [-0.48, 1.3], handL: [0.76, 1.4], yaw: 0.62, lean: 0.16, head: { tilt: 0.12, dy: -0.02 } }, 0.16],
     // it works
@@ -78,7 +78,7 @@ const pail = (t: number) => {
 };
 export const rides = (t: number) => ({ ...berths(t), ...rolls('wall', [], t), ...pail(t) });
 export const glows = (t: number) => {
-  const cold = 1 - ramp(t, HIT, HIT + 0.7);
+  const cold = 1 - ramp(t, HIT, HIT + 0.95);
   return [...ember(t, [[69.0, 0.9, -2.5, 1.5], [69.0, 1.1, 2.5, 1.7], [71.5, 5.5, 0, 1.8]]), ...ember(t + 3, [[62.0, 1.0, 3.5, 0.16 * cold]])];
 };
 
