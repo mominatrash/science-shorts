@@ -31,7 +31,8 @@ def picture(k, f):
     return x
 
 
-filters = 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p'
+# the words are written after the step to video colours: some versions of ffmpeg write white as a grey 235 on RGB pictures
+colours, words_on = 'scale=out_color_matrix=bt709:out_range=tv', ''
 if conf.get('words'):
     beside = os.path.dirname(os.path.abspath(spec))
     words = json.load(open(os.path.join(beside, conf['words']), encoding='utf-8'))
@@ -41,7 +42,8 @@ if conf.get('words'):
         counts = short.together(words, conf.get('together', 1))
     shutil.copy(os.path.realpath(f"{folder}/{takes[0][0]}/pub/{conf['font']}.ttf"), os.path.join(out, 'fonts'))
     open(os.path.join(out, 'words.ass'), 'w', encoding='utf-8').write(short.subtitles(words, conf['font'], conf['size'], conf['seconds'], counts, conf.get('outline', 6)))
-    filters = 'ass=words.ass:fontsdir=fonts,' + filters
+    words_on = ',format=yuv444p,ass=words.ass:fontsdir=fonts'
+filters = colours + words_on + ',format=yuv420p'
 h, w = picture(0, 0).shape[:2]
 colour = '-colorspace bt709 -color_primaries bt709 -color_trc bt709'.split()
 coder = subprocess.Popen(

@@ -1,0 +1,168 @@
+{
+ "props": "volcano",
+ "sun": {
+  "azimuth": -52,
+  "elevation": 30,
+  "strength": 6.0
+ },
+ "exposure": 0.62,
+ "skylight": 1.0,
+ "portrait": {
+  "level": 0.55,
+  "key": [
+   1.5,
+   1.2,
+   0.86
+  ],
+  "fill": [
+   1.35,
+   0.5,
+   0.2
+  ],
+  "from": [
+   -0.7,
+   0.5,
+   0.8
+  ],
+  "against": [
+   0.95,
+   0.1,
+   0.35
+  ],
+  "white": {
+   "level": 0.92,
+   "shade": 0.3,
+   "tint": 0.12,
+   "sides": 0.35
+  },
+  "steam": {
+   "level": 0.7,
+   "shade": 0.6,
+   "tint": 0.35,
+   "sides": 0.5
+  }
+ },
+ "haze": {
+  "from": 60,
+  "depth": 1100,
+  "colour": [
+   0.9,
+   0.8,
+   0.7
+  ]
+ },
+ "still": {
+  "w": 2160,
+  "h": 3840,
+  "samples": 8,
+  "textures": 2048,
+  "fine": 1,
+  "at": 1.0,
+  "camera": {
+   "eye": [
+    59.6,
+    1.35,
+    5.2
+   ],
+   "look": [
+    62.6,
+    1.2,
+    2.2
+   ],
+   "fov": 60,
+   "roll": 0
+  }
+ },
+ "film": {
+  "w": 1080,
+  "h": 1920,
+  "fps": 30,
+  "seconds": 4.1,
+  "shutter": 0.3
+ },
+ "light": {
+  "w": 864,
+  "h": 1536,
+  "samples": 8,
+  "textures": 1024,
+  "points": true,
+  "plates": 8,
+  "steady": false
+ },
+ "lava": {
+  "glow": 0.75,
+  "veins": 0.42,
+  "cool": [
+   [
+    62.46,
+    0.24,
+    2.76,
+    0.95,
+    2.36,
+    3.05
+   ]
+  ]
+ },
+ "set": {
+  "place": "harbour",
+  "level": -1.25,
+  "sea": true,
+  "swell": 1.2,
+  "deep": [
+   0.003,
+   0.017,
+   0.028
+  ],
+  "lava": "wall",
+  "keys": [],
+  "racks": 4,
+  "crates": false,
+  "rolls": 0,
+  "creeps": false,
+  "bucket": true,
+  "stones": [
+   [
+    62.46,
+    0.24,
+    2.76,
+    0.44,
+    0.95
+   ]
+  ]
+ },
+ "shadows": {
+  "half": 26,
+  "centre": [
+   64,
+   4,
+   2
+  ]
+ },
+ "ground": [
+  [
+   50,
+   64
+  ],
+  [
+   -2,
+   6
+  ]
+ ],
+ "water": -1.25,
+ "planar": 1,
+ "puddles": [],
+ "probes": [],
+ "look": {
+  "bold": true,
+  "white": true,
+  "contrast": 0.38,
+  "black": 0.035,
+  "shade": [
+   0.42,
+   0.3,
+   0.62,
+   0.5
+  ],
+  "crisp": 0.35
+ }
+}

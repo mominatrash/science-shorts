@@ -147,7 +147,7 @@ export function boat(s, m, o) {
         B.box(0.05, 0.52, 0.46, glass, e * (w / 2 + 0.012), 1.6, z, 0.01);
       }
     // the page's mark under the middle window, a life ring on each side of it
-    if (o.name) B.put(new THREE.PlaneGeometry(0.96, 0.4), sign(0.96, 0.4, { show: 'logo' }), [0, 0.92, d / 2 + 0.03]);
+    if (o.name) B.put(new THREE.PlaneGeometry(0.96, 0.4), sign(0.96, 0.4), [0, 0.92, d / 2 + 0.03]);
     for (const e of [-1, 1]) {
       B.put(new THREE.TorusGeometry(0.21, 0.06, 12, 36), band, [e * 0.79, 0.94, d / 2 + 0.07]);
       for (let i = 0; i < 4; i++) B.box(0.14, 0.13, 0.135, m.trim, e * 0.79 + 0.21 * Math.cos((i * PI) / 2), 0.94 + 0.21 * Math.sin((i * PI) / 2), d / 2 + 0.07, 0.03, [0, 0, (i * PI) / 2]);

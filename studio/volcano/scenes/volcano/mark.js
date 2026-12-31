@@ -32,7 +32,8 @@ export function mark(c, x, y, w, colour = CREAM, ball = ORANGE) {
   c.imageSmoothingQuality = 'high';
   c.drawImage(k, x - w / 2, y - w / RATIO / 2, w, w / RATIO);
 }
-/** the material of a plate that is w x h metres: the logo or the name ('logo' | 'handle') */
+/** the material of a plate that is w x h metres: the page's name, or its logo ('handle' | 'logo'). The name is the rule, since the logo
+ *  may change one day: the logo stands on the flags and on the clock only */
 export function sign(w, h, { ink = CREAM, paper = NAVY, show = 'handle', glow = 0, rim = true } = {}) {
   const c = document.createElement('canvas'),
     x = c.getContext('2d'),
@@ -54,7 +55,11 @@ export function sign(w, h, { ink = CREAM, paper = NAVY, show = 'handle', glow = 
   x.textAlign = 'center';
   x.textBaseline = 'middle';
   if (show === 'logo') mark(x, W / 2, H / 2, W * 0.74);
-  else if (show === 'handle') x.fillText(HANDLE, W / 2, H * 0.5, W - 90);
+  else if (show === 'handle') {
+    // as large as the plate allows, never squeezed
+    x.font = `800 ${Math.min(150, Math.floor((150 * (W - (rim ? 76 : 40))) / x.measureText(HANDLE).width))}px Cairo, sans-serif`;
+    x.fillText(HANDLE, W / 2, H * 0.5);
+  }
   else ((x.font = '900 210px Cairo, sans-serif'), x.fillText(show, W / 2, H * 0.53, W - 60));
   const map = canvasTex(c);
   return M({ map, roughness: 0.4, ...(glow ? { emissive: lin(1, 1, 1), emissiveMap: map, emissiveIntensity: glow } : {}) });

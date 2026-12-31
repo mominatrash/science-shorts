@@ -132,7 +132,7 @@ function extras(s, B, m, o, q, P) {
         }
     }
   };
-  if (o.racks) rack(B, 6, 53.2, -1.6);
+  if (o.racks) rack(B, o.racks === true ? 6 : o.racks, 53.2, -1.6);
   if (o.shack) {
     // a fish shed that stands in its way
     const b = new Builder(),
@@ -160,7 +160,7 @@ function extras(s, B, m, o, q, P) {
     // a small fire pump, and hoses that run from it to the men
     B.at([57.5, 0.04, 4.4], [0, 0.3, 0], 1, () => {
       P.put(B, 'old_military_compressor', [0, 0, 0], [0, 0, 0], 1.25);
-      B.put(new THREE.PlaneGeometry(0.62, 0.26), sign(0.62, 0.26, { show: 'logo' }), PUMP.sign, [0, 0, 0]);
+      B.put(new THREE.PlaneGeometry(0.62, 0.26), sign(0.62, 0.26), PUMP.sign, [0, 0, 0]);
       // where the hoses leave it: a block of brass with its valves
       const brass = worn('#b98a32', { chips: 0.1, dirt: 0.3, seed: 15, rough: 0.28, metal: 0.9, under: '#4b3a1a' });
       B.box(0.9, 0.16, 0.16, brass, 0.75, 0.16, 0.5, 0.04);
@@ -234,7 +234,9 @@ function extras(s, B, m, o, q, P) {
       b.put(new THREE.TorusGeometry(0.17, 0.011, 8, 36).rotateX(PI / 2), zinc, [0, 0, 0]);
       b.put(new THREE.TorusGeometry(0.152, 0.007, 8, 36).rotateX(PI / 2), zinc, [0, -0.15, 0]);
       for (const e of [-1, 1]) b.cyl(0.016, 0.02, zinc, e * 0.178, 0, 0, [0, 0, PI / 2], 14);
-      b.put(new THREE.PlaneGeometry(0.2, 0.09), sign(0.2, 0.09, { show: 'logo' }), [0, -0.15, 0.158], [-0.14, 0, 0]);
+      // the page's name round its front, on the slant of the zinc
+      const [wide, high, r] = [0.27, 0.066, (y) => 0.1475 + ((y + 0.15) * 0.045) / 0.3 + 0.0035];
+      b.put(new THREE.CylinderGeometry(r(-0.052), r(-0.052 - high), high, 24, 1, true, -wide / 0.32, wide / 0.16), sign(wide, high), [0, -0.052 - high / 2, 0]);
     });
     part('bail', (b) => {
       b.put(new THREE.TorusGeometry(0.178, 0.008, 8, 28, PI).scale(1, 1.15, 1), black, [0, 0, 0]);
@@ -250,7 +252,7 @@ function extras(s, B, m, o, q, P) {
     P.put(b, 'tug', [0, SHIP.y, 0], [0, 0, 0], SHIP.s, { tint: { TugBoatT2Hull: '#ffffff' } });
     for (const e of [-1, 1]) {
       // her name along the wheelhouse, the page's sign beside it
-      b.put(new THREE.PlaneGeometry(1.7, 0.72), sign(1.7, 0.72, { show: 'logo' }), [e * SHIP.side[0], SHIP.side[1] - 1.75, SHIP.side[2]], [0, (e * PI) / 2, 0]);
+      b.put(new THREE.PlaneGeometry(1.7, 0.72), sign(1.7, 0.72), [e * SHIP.side[0], SHIP.side[1] - 1.75, SHIP.side[2]], [0, (e * PI) / 2, 0]);
     }
     deliver(g, b);
     s.add(g);
@@ -344,7 +346,7 @@ function dozer(s, m, P) {
   const L = P.shape('bulldozer', { not: /steering/ }); // it is steered with levers
   for (const [geo, , mat] of L) b.put(boxed(geo, 1.5), looks[mat] ?? looks.black, [0, 0, 0], [0, PI / 2, 0], k);
   // the page's sign on both sides of the hood
-  for (const e of [-1, 1]) b.put(new THREE.PlaneGeometry(1.0, 0.42), sign(1.0, 0.42, { show: 'logo' }), [0.4, 1.78, e > 0 ? 0.655 : -0.555], [0, e > 0 ? 0 : PI, 0]);
+  for (const e of [-1, 1]) b.put(new THREE.PlaneGeometry(1.0, 0.42), sign(1.0, 0.42), [0.4, 1.78, e > 0 ? 0.655 : -0.555], [0, e > 0 ? 0 : PI, 0]);
   g.userData.ride = 'dozer';
   deliver(g, b);
   s.add(g);
