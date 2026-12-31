@@ -76,7 +76,7 @@ Purpose: every row came from a real failure; read it when setting up a project a
 | A sleeper seems to sit | too upright, chest over the blanket, clean pillow behind him | `pose.rests`, head sunk into a pillow that is shaped by it (`physics.md`) |
 | A hand beside the handle it should hold | the thing was put near the hand | the thing leads, the hand follows with `reach()` |
 | The film is sharp, rich and well lit, and still feels cheap or sleepy | the camera drifts evenly: half of the time calm, few rushes; pictures dark and pale | `frame_study.md`: `tour()`, `lit/looks/`, then `camera_rhythm.py` until no line says `look` |
-| A calm part looks like a photograph | the creep is under 0.1 m/s, or goes straight in | 0.15-0.3 m/s at 3 m, more sideways than in |
+| A calm part looks like a photograph | the creep is too small for the distance, or goes straight in | `drift: 1` or `-1` in `tour()`: every second 7 % of the distance, sideways |
 | Fast moves look smeared | motion blur | `film.shutter: 0` |
 | The narrator speaks for somebody whose lips are shut | the line was not given to him | `speech()` in `people/speak.ts` |
 | Steam rises before the water arrives | both start together | time of flight = way / speed of the water |

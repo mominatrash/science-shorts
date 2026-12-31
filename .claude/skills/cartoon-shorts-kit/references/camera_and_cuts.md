@@ -16,7 +16,7 @@ Purpose: the measured lens, framing, camera-move and transition numbers of the t
 ## 2. Movement
 | Technique | Number | How |
 |---|---|---|
-| Continuous drift | dead still ≤ 8 % of the time; already moving on f0; in calm parts 4-10 % of the picture's width per second | `creep` in `tour()`: 0.15-0.3 m/s at 3 m, more sideways than straight in |
+| Continuous drift | dead still ≤ 8 % of the time; already moving on f0; in calm parts 4-10 % of the picture's width per second | `drift` in `tour()`: every second 7 % of the distance, sideways |
 | Rush (push, swing round, dive) | 18-32 per minute; 13 f up, 15 f to settle; then 14-40 f of calm | `tour()`; move the camera, not the fov |
 | Reveal pull-back | 1-3 in the first 6 s; scale ×0.55 to ×0.15 in 14-26 f, 10-20 f ease-out | two keys |
 | Zoom hit | 1-6 per video; +14-26 % in 2-5 f, within ±1 f of the contact | anchored to the word |

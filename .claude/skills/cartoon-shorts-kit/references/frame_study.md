@@ -25,7 +25,7 @@ Our film was already sharp, well lit and full of detail, and still felt cheaper.
 
 ## 2. Camera
 1. **Rush, settle, creep.** It sets off softly, is quick in the middle, takes longer to stop than to start, and then goes on by itself, slowly, for 20-40 f while somebody acts or something is explained. Then the next rush.
-2. **It never stands and it never shakes.** The commonest fault after "too slow" is a calm part that is dead: a creep of 0.02-0.1 m a second is not seen. Take 0.15-0.3 m/s at 3 m, 0.3-0.6 m/s from 8 m on, and more sideways than straight in, so that near and far shift against each other. Only something heavy shakes the picture (a train, a falling block): one picture out, 6-8 back.
+2. **It never stands and it never shakes.** The commonest fault after "too slow" is a calm part that is dead: a creep of 0.02-0.1 m a second is not seen, and from the air even 2 m a second is not. The measure is the distance: **every second about 7 % of the way to what it looks at, sideways,** so that near and far shift against each other (0.2 m at 3 m, 3.5 m at 50 m). `drift: 1` or `-1` in `tour()` does exactly that; 0.5 where something is explained. Only something heavy shakes the picture (a train, a falling block): one picture out, 6-8 back.
 3. **No motion blur** (`film.shutter: 0`). At full speed every stone is sharp. That is most of the "clean" impression.
 4. **One move, one reason:** round a person (60-100° in about 30 f), after a thing that falls or rolls, down to a detail, or back from a detail to show who is there. Pulling back from a detail is how people are introduced.
 5. **The next goal is in the picture already,** small and far away, before the camera goes there. Going round a person turns the background from shade to sun: a new picture without a cut.
@@ -36,8 +36,8 @@ Our film was already sharp, well lit and full of detail, and still felt cheaper.
 ```js
 import { round, tour } from '../../film/tour.mjs';
 export const KEYS = tour([
-  { ...round([2, 1], 88, 2.8, 1.3, 0.1, 1.3), fov: 54, creep: [0.2, 0, -0.1, 0, 0, 0] },                              // on him
-  { at: 1.6, in: 1.0, about: [2, 1], ...round([2, 1], 150, 3.4, 1.1, -0.3, 1.2), fov: 56, creep: [0.05, 0.05, 0.25, 0, 0, 0] }, // round him to the wall behind
+  { ...round([2, 1], 88, 2.8, 1.3, 0.1, 1.3), fov: 54, drift: 1 }, // on him
+  { at: 1.6, in: 1.0, about: [2, 1], ...round([2, 1], 150, 3.4, 1.1, -0.3, 1.2), fov: 56, drift: -1 }, // round him to the wall behind
 ], LEN);
 export const FEEL = { tension: 1, hand: 0, crane: true };
 ```
@@ -82,7 +82,7 @@ The kit does this with a look: `node film.mjs new --scene mine --look day` (or `
 | A sign loses its first letters | the camera was aimed at the person beside it | look at the first and last picture of every calm part: signs whole or out |
 | Plain drafts look dead, or a glow is missing in them | they know no lamps, no glow and no shade | `film.mjs preview` for rhythm and staging; colours are judged on two pictures of every take in the final light |
 | Two people talk and both move | each was animated alone | whoever listens gets one pose, one face, one blink |
-| A calm part looks frozen although a creep is set | the creep goes straight in, or is under 0.1 m/s | section 2, rule 2; measure it |
+| A calm part looks frozen although a creep is set | the creep goes straight in, or is under 5 % of the distance a second | section 2, rule 2; measure it |
 
 ## 7. How to study a film
 `python checkers/camera_rhythm.py VIDEO --sheets folder --csv frames.csv` writes every picture, numbered, 24 to a sheet. Look at all of them, in order, and write down with picture numbers: when does the camera set off and stop, who moves, when does a face change, how many pictures has each effect, what shows the idea. Then put your own film beside it, the same way. Keep the numbers and the rules, never the pictures: other people's shots, characters, words and sounds are not copied.

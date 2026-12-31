@@ -3,12 +3,14 @@
  * measured in references/frame_study.md. In camera.mjs, in place of a hand-made list of keys:
  *     import { round, tour } from '../../film/tour.mjs';
  *     export const KEYS = tour([
- *       { ...round([2, 1], 88, 2.8, 1.3, 0.1, 1.3), fov: 54, creep: [0.3, 0, 0, 0, 0, 0] },
- *       { at: 1.6, in: 1.0, about: [2, 1], ...round([2, 1], 150, 3.4, 1.1, -0.3, 1.2), fov: 56, creep: [0, 0.05, 0.3, 0, 0, 0] },
+ *       { ...round([2, 1], 88, 2.8, 1.3, 0.1, 1.3), fov: 54, drift: 1 },
+ *       { at: 1.6, in: 1.0, about: [2, 1], ...round([2, 1], 150, 3.4, 1.1, -0.3, 1.2), fov: 56, drift: -1 },
  *     ], LEN);
  *     export const FEEL = { tension: 1, hand: 0, crane: true };
  * at: the second it sets off; in: how long it takes (0.8-1.2; 1.5-2 for a flight); eye, look, fov, roll: as in every camera.mjs
- * creep: metres a second by which eye and look go on by themselves, [x, y, z, x, y, z]; without it the camera stands, and that shows
+ * drift: it goes on by itself, sideways round what it looks at: 1 to the right, -1 to the left, at a pace one sees and does not notice (every
+ *     second 7 % of the distance, close up as from the air); 0.5 calmer, for an explanation; without it the camera stands, and that shows
+ * creep: metres a second by which eye and look go on besides, [x, y, z, x, y, z]: in, out, up, or along with somebody who walks
  * about: [x, z]: it goes round this place instead of straight there; turn: +1 or -1 the way round, if not the shorter one
  * over: metres it climbs on the way and comes down again; lean: degrees it leans into the curve
  */
@@ -27,7 +29,9 @@ export const round = ([X, Z], deg, far, high, aside, up) => {
 const mix = (a, b, k) => a + (b - a) * k;
 export function tour(list, seconds, step = 0.1) {
   const own = (s, t) => {
-    const c = s.creep ?? [0, 0, 0, 0, 0, 0],
+    const [dx, dz] = [s.look[0] - s.eye[0], s.look[2] - s.eye[2]],
+      side = (0.07 * (s.drift ?? 0) * Math.hypot(dx, s.look[1] - s.eye[1], dz)) / Math.max(1e-6, Math.hypot(dx, dz)),
+      c = (s.creep ?? [0, 0, 0, 0, 0, 0]).map((q, i) => q + (i === 0 ? -dz * side : i === 2 ? dx * side : 0)),
       on = t - (s.at ?? 0) - 0.7 * (s.in ?? 0); // so that it stands where the list says when it arrives
     return { eye: s.eye.map((x, i) => x + c[i] * on), look: s.look.map((x, i) => x + c[i + 3] * on), fov: s.fov + (s.zoom ?? 0) * on, roll: s.roll ?? 0 };
   };
