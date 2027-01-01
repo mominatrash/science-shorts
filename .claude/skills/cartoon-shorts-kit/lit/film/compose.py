@@ -197,7 +197,8 @@ class Film:
             u = cools[..., None]
             hue = np.where(u < 0.5, (1 - 2 * u) * np.array([2.6, 0.75, 0.05]) + 2 * u * np.array([1.5, 0.13, 0.02]), (2 - 2 * u) * np.array([1.5, 0.13, 0.02]) + (2 * u - 1) * np.array([0.22, 0.02, 0.012]))
             far_on = np.clip(u * 3, 0, 1)
-            shine = shine * (1 - far_on) + far_on * hue * (0.35 + 0.65 * np.clip(k * 1.6, 0, 1)[..., None]) * (lava * (1 - dead))[..., None] * c.get('glow', 1) / 2**self.ev
+            stone = np.clip((cv2.GaussianBlur(amount.astype(np.float32), (0, 0), 3) - 0.14) / 0.1, 0, 1)[..., None]  # a block that was never hot does not turn orange
+            shine = shine * (1 - far_on) + far_on * hue * (0.35 * stone + 0.65 * np.clip(k * 1.6, 0, 1)[..., None]) * (lava * (1 - dead))[..., None] * c.get('glow', 1) / 2**self.ev
         shine = shine.astype(np.float32)
         x = x + shine
         if halo:  # hot air and dust round it take the light

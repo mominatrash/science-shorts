@@ -52,8 +52,8 @@ const DAY = 0.082, // seconds a day takes
   FIRST = 0.1;
 const day = (t: number) => Math.max(1, Math.min(15, 1 + Math.floor((t - FIRST) / DAY)));
 export const glows = (t: number) => {
-  const c = 1 - 0.8 * ramp(t, 4.4, 6.0);
-  return ember(t, [[88, 1.4, 34, 5 * c], [93, 1.4, 50, 5 * c], [78, 1.4, 17, 4 * c], [69.4, 1.2, 2, 1.6 * c]]);
+  const c = (from: number, to: number) => 1 - 0.97 * ramp(t, from, to); // each goes out with the lava beside it
+  return ember(t, [[88, 1.4, 34, 5 * c(4.25, 5.4)], [93, 1.4, 50, 5 * c(4.3, 5.5)], [78, 1.4, 17, 4 * c(4.45, 5.7)], [69.4, 1.2, 2, 1.6 * c(4.7, 6)]]);
 };
 const VENTS: Vent[] = [[86, 28], [90.5, 37], [93, 45], [95.5, 55], [81, 19], [75, 12]].map(([x, z], n) => ({ at: [x, -0.8, z], from: n < 2 ? -9 : 4.0 + 0.1 * n, size: n < 2 ? 2.4 : 3.4, much: 1.3, wind: [0.35, -0.3] }));
 export function act(i: number, t: number): Now {
