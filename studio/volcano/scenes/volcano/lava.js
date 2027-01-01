@@ -399,7 +399,7 @@ function dozer(s, m, P, parked) {
     k = 1.0,
     lamp = M({ color: lin(1, 0.95, 0.8), emissive: lin(1, 0.86, 0.6), emissiveIntensity: 5 }),
     looks = {
-      yellow: worn('#eda41c', { chips: 0.62, dirt: 0.5, seed: 4, rough: 0.34, clear: 0.35 }),
+      yellow: worn('#b88a3a', { chips: 0.68, dirt: 0.72, seed: 4, rough: 0.5, clear: 0.12 }) /* a working machine: dusty ochre, calm beside the lava */,
       black: worn('#2a2a2e', { chips: 0.3, dirt: 0.75, seed: 7, rough: 0.6 }),
       grey: worn('#8b8f95', { chips: 0.5, dirt: 0.55, seed: 9, rough: 0.34, metal: 0.85 }),
       orange: M({ color: lin(1, 0.33, 0.04), emissive: lin(1, 0.3, 0.03), emissiveIntensity: 1.2, roughness: 0.15, clearcoat: 1 }),

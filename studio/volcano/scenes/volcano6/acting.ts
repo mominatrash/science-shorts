@@ -5,7 +5,7 @@
  */
 import { mix, mix2, ramp, sin, V3 } from '../../people/moves';
 import { acts, beats, blink, Now, reach, shiver, start } from '../../people/play';
-import { seated } from '../../people/moves';
+import { onseat } from '../../people/moves';
 import { top } from '../volcano/flows.js';
 import { berths, ember, path } from '../volcano/play';
 import { VENT } from '../volcano/places.js';
@@ -25,14 +25,25 @@ const ground = (x: number, z: number) => top('road', x, z) as number;
 /** how much the ground gives way now */
 const slip = (t: number) => 1.5 * ramp(t, 3.52, 3.74) * (1 - 0.35 * ramp(t, 4.3, 4.8));
 const dozer = (t: number): number[] => {
-  const d = 1.75 * Math.min(t, 3.5) + 0.55 * Math.max(0, t - 3.5),
-    x = 80.6 + d,
+  const d = 1.25 * Math.min(t, 3.5) + 0.75 * Math.max(0, t - 3.5),
+    x = 82.2 + d,
     z = -0.5 + 0.2 * slip(t),
     y = (ground(x + 1, z) + ground(x - 1, z)) / 2,
     pitch = Math.atan2(ground(x + 1.1, z) - ground(x - 1.1, z), 2.2),
     s = slip(t);
   return [x, y + 0.03 + 0.012 * sin(t, 11) - 0.16 * s, z, 0.13 * s * (1 + 0.5 * sin(t, 1.3)) + 0.006 * sin(t, 9), 0.05 * s, pitch + 0.012 * sin(t, 4.3) - 0.1 * s + 0.05 * s * sin(t, 1.7)];
 };
+/** a place in the bulldozer, measured from the middle of its tracks (nose +x) -> in the world */
+const aboard = (t: number, [a, b, c]: number[]): V3 => {
+  const [x, y, z, rx, ry, rz] = dozer(t),
+    turn = (p: number, q: number, w: number) => [p * Math.cos(w) - q * Math.sin(w), p * Math.sin(w) + q * Math.cos(w)],
+    [a1, b1] = turn(a, b, rz),
+    [c1, a2] = turn(c, a1, ry),
+    [b2, c2] = turn(b1, c1, rx);
+  return [x + a2, y + b2, z + c2];
+};
+const SEAT = (1.68 - 1.305) / 0.5, // the seat over the floor of the cab, in his units
+  LEVERS = [[-0.835, 2.02, 0.445], [-0.835, 2.02, -0.405]]; // the two steering levers: his right, his left
 const MID: V3 = [93.1, ground(93.1, PIPE) + 0.42, PIPE],
   SPARE = 0.38; // so far behind the pipe the new piece lies ready on its timbers (scene.json, pipes)
 /** the new piece: it lies ready, is lifted by two, carried over the flanges and let down between them */
@@ -93,6 +104,7 @@ export function act(i: number, t: number): Now {
     ] };
   }
   if (i === 8) {
+    if (t > 1.6 && t < 4.7) return { ...n, ...pane(C, deep(C, aboard(t, LEVERS[1])) - 0.08, a.s!), list: LEVERS.slice(0, t > 3.48 && t < 4.4 ? 1 : 2).map((q) => [...aboard(t, q), CAST[1].s!]) };
     if (holds(t) < 0.98) return { ...n, at: [0, -40, 0] };
     return { ...n, ...pane(C, Math.abs(C.eye[2] - fresh(t)[2]) - 0.24, a.s!), list: [2, 3].flatMap((m) => [-1, 1].map((e) => [...grip(t, m, e), CAST[m].s!])) };
   }
@@ -120,20 +132,21 @@ export function act(i: number, t: number): Now {
     return n;
   }
   if (i === 1) {
-    // the driver on his seat; it goes with the machine
+    // the driver on his seat, feet on the floor of the cab, a hand on each steering lever; all of it goes with the machine
     if (t < 1.5) return { ...n, at: [0, -40, 0] };
-    const [x, y, z, rx, ry, rz] = dozer(t),
-      b = [-1.05, 1.31]; // his feet on the floor of the cab
-    n.at = [x + b[0] * Math.cos(rz) - b[1] * Math.sin(rz), y + b[0] * Math.sin(rz) + b[1] * Math.cos(rz) * Math.cos(rx), z + b[1] * Math.sin(rx)];
-    const s = slip(t);
-    n.pose = acts(seated(P, 1.11), t, [
-      [-1, { handR: [-0.4, 1.94], handL: [0.42, 1.94], lean: 0.03, yaw: 0 }],
-      [3.55, { handR: [-0.72, 2.39], handL: [0.44, 1.89], lean: -0.16, head: { tilt: -0.12 } }, 0.12],
-      [3.95, { handR: [-0.42, 1.94], handL: [0.75, 2.34], lean: 0.16, head: { tilt: 0.14 } }, 0.16],
-      [4.35, { handR: [-0.42, 1.91], handL: [0.42, 1.91], lean: 0.02, head: { tilt: 0, dy: -0.04 } }, 0.2],
+    n.at = aboard(t, [-1.27, 1.305, -0.36]);
+    const s = slip(t),
+      free = ramp(t, 3.5, 3.6) * (1 - ramp(t, 4.24, 4.38)); // the ground gives way: one hand flies to his helmet
+    n.pose = acts(onseat(P, SEAT, -1), t, [
+      [-1, { lean: -0.04, yaw: -0.5, head: { tilt: -0.03 } }],
+      [3.55, { lean: 0.16, yaw: -0.25, head: { tilt: 0.12, dy: 0.02 } }, 0.12],
+      [3.95, { lean: -0.12, yaw: -0.4, head: { tilt: -0.1, dy: 0 } }, 0.16],
+      [4.35, { lean: -0.02, yaw: -0.5, head: { tilt: 0, dy: -0.04 } }, 0.2],
     ]);
-    n.pose.lean += 0.02 * sin(t, 4.3) - rx * 0.6;
-    shiver(n.pose, t, 0.01 + 0.012 * s);
+    n.pose.lean += 0.015 * sin(t, 4.3);
+    shiver(n.pose, t, 0.008 + 0.012 * s);
+    n.pose.handR = reach(n.at, C.eye, aboard(t, LEVERS[0]), 0.5 * a.s!);
+    n.pose.handL = mix2(reach(n.at, C.eye, aboard(t, LEVERS[1]), 0.5 * a.s!), [0.62, 2.72], free);
     beats(t, F, [[0, { eyes: 'open', mouth: 'teeth', brow: 0.7, look: [0.2, 0.4] }], [3.1, { eyes: 'open', mouth: 'line', brow: 0.5, look: [0, 0.5] }], [3.55, { eyes: 'ring', mouth: 'O', browUp: 2, look: [0, 0.8] }], [4.35, { eyes: 'squeeze', mouth: 'teeth', brow: 0.6 }]]);
     return n;
   }

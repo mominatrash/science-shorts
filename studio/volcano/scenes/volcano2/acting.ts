@@ -35,7 +35,7 @@ const ground = (x: number) => (Math.abs(x) > 2.45 ? 0.1 : -0.045 * (x / 2.4) ** 
 const run = (via: Run['via'], a = 0.6, b = 4.2): Run => ({ a, b, via, go: 0.05, halt: 0.05 }); // some 3.6 m in a second: a step takes eight frames
 const WAYS: (Way | Run | null)[] = [
   null,
-  run([[-1.45, 0, -11.6], [-1.0, 0, -7.4], [0.45, 0, -3.1], [0.95, 0, 1.2]]), // both pass on the camera's right side, never between them
+  run([[-1.05, 0, -11.6], [-0.62, 0, -7.4], [0.4, 0, -3.1], [0.95, 0, 1.2]]), // both pass on the camera's right side, never between them
   null,
   [[0, -1.12, 0, -1.6], [2.8, -1.06, 0, -3.9], [9, -1.06, 0, -3.9]], // the only one who walks up the street, towards the fire; he stops for his coffee
   null,
@@ -47,7 +47,7 @@ const WAYS: (Way | Run | null)[] = [
 const hers = (t: number) => {
   const s = along(WAYS[1]!, t),
     her: V3 = [s.at[0], ground(s.at[0]), s.at[2]],
-    boy: V3 = [s.at[0] + 0.74, 0, s.at[2] - 0.22];
+    boy: V3 = [s.at[0] + 0.8, 0, s.at[2] - 0.12];
   boy[1] = ground(boy[0]);
   return { s, boy, hands: [mix(her[0], boy[0], 0.6), 0.86 + 0.03 * Math.sin(4 * Math.PI * cycle(s.way, 0.5, 'flee')), mix(her[2], boy[2], 0.6)] as V3 };
 };
