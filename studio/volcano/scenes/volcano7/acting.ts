@@ -31,7 +31,7 @@ export const glows = (t: number) => {
     w = 1 - ramp(t, SPRAY + 0.15, SPRAY + 0.7);
   return [...ember(t, [[70.6, 1.3, -2.5, 1.7], [69.0, 1.2, 1.5, 0.55 * c], [72.0, 4.2, -4, 1.7]]), ...ember(t + 2, [[DRY[0] - 0.1, 0.85, DRY[2] + 0.1, 0.22], [WET[0], 0.85, WET[2] + 0.1, 0.22 * w]])];
 };
-const NEAR: Jet[] = [{ from: [69.2, 5.4, 6.4], to: [69.67, 1.07, 1.73], high: 0.5, wide: 0.1, on: -0.33, off: 0.58 }]; // it is 1.3 s in the air
+const NEAR: Jet[] = [{ from: [69.2, 5.4, 6.4], to: [69.67, 1.07, 1.73], high: 0.5, wide: 0.1, on: -0.33, off: 0.58, mist: 0.45 }]; // it is 1.3 s in the air
 const HOSE: Jet[] = [{ from: [67.76, 1.0, 3.15], to: [WET[0], 0.7, WET[2] + 0.05], high: 0.04, wide: 0.06, on: SPRAY, off: 4.1 }];
 const FAR: Jet[] = [
   { from: [67, 3.2, 12], to: [71.3, 3.6, 1.6], high: 1.6, wide: 0.1, on: 2.3 },

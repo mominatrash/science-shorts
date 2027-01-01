@@ -70,6 +70,7 @@ Purpose: every row came from a real failure; read it when setting up a project a
 | People stand on the rocks of a mole, barrels hang over the water | things were placed by numbers, the ground under them was not looked at | look at the place from the side and from above; `film.mjs clash` after every change of the set |
 | Feet in the snow or the floor | ankle at height 0 | `ankle()`, `stride()`; `film.mjs clash` |
 | Two bodies, or a body and a thing, overlap | paths planned from above only | `film.mjs clash` after every change of path. Whoever is passed leaves over the edge of the picture |
+| `preview` stops with `FileNotFoundError ... film/4.json` | helpers of an earlier run that was stopped hard still take the pictures | `ps -eo pid,args \| grep compose.py`, stop those of this work folder; since 2.2 they stop by themselves |
 | The driver stands in his cab | `seated()` faces the camera, the seat is beside him | `onseat()` from the front quarter, on the height of the real seat, hands on the levers |
 | A machine shouts louder than the story | clean, strong paint on a large thing | dusty paint (`worn`: dirt 0.7, a muted base colour); the strong colour belongs to the hero of the scene |
 | Sitting looks like squatting | knees out, bottom in the air | `seated` with the height of the seat, or `onfloor`: one leg stretched, back against something |

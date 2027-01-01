@@ -50,7 +50,7 @@ export const onto = ({ eye, at, view, unit }: any) => {
   };
 };
 /** from: the nozzle; v: metres per second; long: how many seconds a drop flies until it hits; on, off: seconds it runs */
-export type Jet = { from: V3; to: V3; high: number; wide?: number; on?: number; off?: number };
+export type Jet = { from: V3; to: V3; high: number; wide?: number; on?: number; off?: number; /** how far the mist flies where it hits: below 1 when somebody stands beside it, so that it never crosses a face */ mist?: number };
 const G = 9.81;
 /** the speed that carries water from a to b with its top `high` metres over the higher of both ends */
 const throwIt = ({ from, to, high }: Jet) => {
@@ -94,9 +94,10 @@ export const jets: Who = {
             life = 0.55 + 0.4 * h1(q),
             u = (((t / life + h1(q * 1.7)) % 1) + 1) % 1,
             a = 6.283 * h1(q * 3.3),
-            d = (0.15 + 1.0 * u) * (w / 0.06) ** 0.5,
+            far = (w / 0.06) ** 0.5 * (j.mist ?? 1),
+            d = (0.15 + 1.0 * u) * far,
             x = put([j.to[0] + Math.cos(a) * d * 0.7, j.to[1] + d * (0.25 + 0.5 * h1(q * 5)), j.to[2] + Math.sin(a) * d * 0.7]);
-          if (x && lands(u * life)) puff(c, x[0], x[1], x[2] * (0.16 + 0.42 * u) * (w / 0.06) ** 0.5, { kind: q, alpha: 0.42 * (1 - u) * soft(0, 0.15, u), dark: [186, 208, 226] });
+          if (x && lands(u * life)) puff(c, x[0], x[1], x[2] * (0.16 + 0.42 * u) * far, { kind: q, alpha: 0.42 * (1 - u) * soft(0, 0.15, u), dark: [186, 208, 226] });
         }
         for (let i = 0; i < 260; i++) {
           const q = i + n * 311 + 5000,
@@ -277,7 +278,7 @@ export const fists: Who = {
     const put = onto(now);
     for (const [x, y, z, k = 1] of now.list ?? []) {
       const p = put([x, y, z]);
-      if (!p) continue;
+      if (!p || k <= 0) continue;
       const r = 0.05 * k * p[2];
       c.beginPath();
       c.ellipse(p[0], p[1], r * 1.04, r * 1.12, 0, 0, 7);

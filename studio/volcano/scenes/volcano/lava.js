@@ -293,7 +293,7 @@ function extras(s, B, m, o, q, P) {
     const b = new Builder(),
       g = new THREE.Group(),
       [W, D, H] = FLATS.size,
-      wall = m.wall('#f0b429'),
+      wall = m.wall('#c9a766'),
       band = m.wall('#dccbaa');
     b.near = 5;
     b.box(W + 0.3, 1.6, D + 0.3, m.plinth, 0, -0.5, 0, 0.02);

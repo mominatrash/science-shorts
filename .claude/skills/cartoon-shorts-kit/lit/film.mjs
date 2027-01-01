@@ -198,6 +198,7 @@ const steps = {
     say(`${ids.length} small pictures`);
     const crew = [0, 1].map((k) => spawn(...python('film/compose.py', [work, 'preview', ids.filter((_, n) => n % 2 === k).join(',')], 1)));
     process.on('exit', () => crew.forEach((p) => p.kill()));
+    for (const s of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(s, () => process.exit(1)); // stopped by hand: the helpers stop too, or they would take the next run's pictures
     await Promise.all([
       draw(work, every === 1 ? null : ids, 2, 1280),
       raster(work, ids, undefined, { ready: (i) => fs.existsSync(jpg(i)), plain: true }),
@@ -263,6 +264,7 @@ const steps = {
       };
     });
     process.on('exit', () => crew.forEach((c) => c.p.kill())); // also when the browser or the disk breaks off
+    for (const s of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(s, () => process.exit(1)); // stopped by hand: the helpers stop too, or they would take the next run's pictures
     const watch = setInterval(
       () => say(`${fs.readdirSync(at('frames')).filter((f) => /^\d+\.png$/.test(f)).length} of ${wanted.length} frames`),
       60000,
