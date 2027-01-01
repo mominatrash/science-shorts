@@ -253,5 +253,166 @@
   "mid": 1.14,
   "edges": true
  },
- "open_level": 0.55
+ "open_level": 0.55,
+ "tries": [
+  {
+   "exposure": 0.8,
+   "haze": {
+    "from": 60,
+    "depth": 1000,
+    "colour": [
+     0.78,
+     0.78,
+     0.82
+    ]
+   },
+   "set": {
+    "place": "harbour",
+    "level": -1.25,
+    "sea": true,
+    "swell": 1.2,
+    "deep": [
+     0.003,
+     0.017,
+     0.028
+    ],
+    "keys": [],
+    "lava": "end",
+    "wide": true,
+    "gauge": [
+     [
+      63.8,
+      38
+     ],
+     [
+      90,
+      38
+     ],
+     "100 m"
+    ]
+   },
+   "look": {
+    "bold": true,
+    "white": true,
+    "contrast": 0.3,
+    "black": 0.02,
+    "shade": [
+     0.34,
+     0.37,
+     0.52,
+     0.15
+    ],
+    "crisp": 0.35,
+    "hold": 0.5,
+    "mid": 1.05,
+    "edges": true
+   }
+  },
+  {
+   "exposure": 0.62,
+   "haze": {
+    "from": 60,
+    "depth": 1100,
+    "colour": [
+     0.84,
+     0.8,
+     0.76
+    ]
+   },
+   "set": {
+    "place": "harbour",
+    "level": -1.25,
+    "sea": true,
+    "swell": 1.2,
+    "deep": [
+     0.003,
+     0.017,
+     0.028
+    ],
+    "keys": [],
+    "lava": "end",
+    "wide": true,
+    "gauge": [
+     [
+      63.8,
+      38
+     ],
+     [
+      90,
+      38
+     ],
+     "100 m"
+    ]
+   },
+   "look": {
+    "bold": true,
+    "white": true,
+    "contrast": 0.24,
+    "black": 0.0,
+    "shade": [
+     0.34,
+     0.37,
+     0.52,
+     0.1
+    ],
+    "crisp": 0.35,
+    "hold": 0.45,
+    "mid": 1.0,
+    "edges": true
+   }
+  },
+  {
+   "exposure": 0.95,
+   "haze": {
+    "from": 60,
+    "depth": 1000,
+    "colour": [
+     0.78,
+     0.78,
+     0.82
+    ]
+   },
+   "set": {
+    "place": "harbour",
+    "level": -1.25,
+    "sea": true,
+    "swell": 1.2,
+    "deep": [
+     0.003,
+     0.017,
+     0.028
+    ],
+    "keys": [],
+    "lava": "end",
+    "wide": true,
+    "gauge": [
+     [
+      63.8,
+      38
+     ],
+     [
+      90,
+      38
+     ],
+     "100 m"
+    ]
+   },
+   "look": {
+    "bold": true,
+    "white": true,
+    "contrast": 0.36,
+    "black": 0.03,
+    "shade": [
+     0.34,
+     0.37,
+     0.52,
+     0.15
+    ],
+    "crisp": 0.35,
+    "hold": 0.5,
+    "mid": 1.0,
+    "edges": true
+   }
+  }
+ ]
 }
