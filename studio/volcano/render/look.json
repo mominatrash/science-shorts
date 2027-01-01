@@ -1,14 +1,34 @@
 {
- "seconds": 15.1,
+ "seconds": 34.3,
  "fps": 30,
  "takes": [
   {
-   "scene": "volcano5",
+   "scene": "volcano1",
    "start": 0
   },
   {
-   "scene": "volcano6",
-   "start": 8.9,
+   "scene": "volcano2",
+   "start": 4.8,
+   "melt": 9
+  },
+  {
+   "scene": "volcano3",
+   "start": 8.45,
+   "melt": 9
+  },
+  {
+   "scene": "volcano4",
+   "start": 14.0,
+   "melt": 9
+  },
+  {
+   "scene": "volcano7",
+   "start": 20.0,
+   "melt": 9
+  },
+  {
+   "scene": "volcano8",
+   "start": 25.1,
    "melt": 9
   }
  ]
