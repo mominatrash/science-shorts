@@ -223,9 +223,35 @@ class Film:
         return light
 
     def home(self, points, f):
-        """what travels (a boat) keeps the light it had where the plates saw it: its points as they lay at 0 s"""
+        """what travels (a boat) keeps the light it had where the plates saw it: its points as they lay at the second light.home"""
         rides = (self.cast or {}).get('rides')
-        return self.shift(points, f, lambda name: pose(rides[0][name])) if rides else points
+        return self.shift(points, f, lambda name: pose(rides[self.at_home(f)][name])) if rides else points
+
+    def at_home(self, f):
+        """light.home: a second, or [[from second, home], ...] when one thing takes another's place (film/trace.mjs, home)"""
+        home, fps = self.conf['light'].get('home', 0), self.conf['film']['fps']
+        steps = home if isinstance(home, list) else [[0, home]]
+        return int([to for i, (start, to) in enumerate(steps) if not i or start * fps <= f + 1e-6][-1] * fps + 0.5)
+
+    def strays(self):
+        """things that are in the picture far from where their light is made: their light would be guessed"""
+        rides, known = (self.cast or {}).get('rides'), tuple(self.conf.get('open', [])) + ('lava',)
+        for name in rides[0] if rides else []:
+            if name.startswith(known):
+                continue
+            seen = []
+            for f, c in enumerate(self.cams):
+                at, eye = np.array(rides[f][name][:3], float), np.array(c['eye'], float)
+                way, look = at - eye, np.array(c['look'], float) - eye
+                far = np.linalg.norm(way)
+                if at[1] < -15 or far > 60 or way @ look < np.cos(np.radians(c['fov'] * 0.6)) * far * np.linalg.norm(look):
+                    continue
+                seen.append((np.linalg.norm(at - np.array(rides[self.at_home(f)][name][:3], float)) / max(far, 1), f))
+            bad = [f for much, f in seen if much > 0.35]
+            if bad:
+                calm = min((f for _, f in seen), key=lambda g: max(np.linalg.norm(np.subtract(rides[f][name][:3], rides[g][name][:3])) for _, f in seen))
+                print(f'  ! "{name}" is in the picture at {bad[0] / self.conf["film"]["fps"]:.1f}-{bad[-1] / self.conf["film"]["fps"]:.1f} s, far from where its light is made. '
+                      f'scene.json: "light": {{"home": {calm / self.conf["film"]["fps"]:.1f}}}, or its name under "open"', flush=True)
 
     def drift(self, f):
         """for the motion blur: where the points of travelling things are a part of a frame later"""
@@ -553,6 +579,7 @@ class Film:
         people_.fit(self.folder, os.path.join(self.work, 'still') + os.sep, c['w'], c['h'], self.cast, self.sun)
 
     def do_choose(self):
+        self.strays()
         part = 4 if os.path.isdir(self.work + '/low') else 1
         l, fps = self.conf['light'], self.conf['film']['fps']
         light_.choose(self.folder, self.cams, self.w // part, self.h // part, self.conf.get('probes', []), l.get('plates', 13), part,

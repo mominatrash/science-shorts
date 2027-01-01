@@ -57,6 +57,12 @@ export async function still(work) {
 
 /** the camera that stands farthest in decides how the floor is laid: the same for every picture of the film */
 const lead = (work) => read(path.join(work, 'film/cams.json')).reduce((a, c) => (c.eye[2] < a.eye[2] ? c : a));
+/** what travels is lit where it stands at the second light.home: 3.2, or [[from second, home], ...] when one thing takes another's place.
+ *  The picture in which everything stands as it does for the light of picture f */
+const home = (c, f = 0) => {
+  const steps = Array.isArray(c.light.home) ? c.light.home : [[0, c.light.home ?? 0]];
+  return Math.floor(steps.filter(([from], i) => !i || from * c.film.fps <= f + 1e-6).at(-1)[1] * c.film.fps + 0.5);
+};
 /** the lamps of every frame that burn: [file for what they see, where] */
 export function lampsOf(work) {
   const { glows } = read(path.join(work, 'film/actors.json'));
@@ -75,7 +81,9 @@ export async function raster(work, ids, note = () => {}, { folder = 'film', part
     cams = read(path.join(work, 'film/cams.json')),
     [w, h] = [c.film.w / part, c.film.h / part],
     lamps = part === 1 && !plain ? lampsOf(work) : null, // a small picture is for choosing the light plates only
-    rides = ((r) => (part === 1 || !r || !c.light.away ? (part === 1 ? r : null) : r.map((q, f) => (f < c.light.away * c.film.fps ? r[0] : Object.fromEntries(Object.keys(q).map((k) => [k, [0, -900, 0, 0, 0, 0]]))))))(read(path.join(work, 'film/actors.json')).rides),
+    all = read(path.join(work, 'film/actors.json')).rides,
+    away = (q) => Object.fromEntries(Object.keys(q).map((k) => [k, [0, -900, 0, 0, 0, 0]])),
+    rides = part === 1 ? all : all?.map((q, f) => (c.light.away && f >= c.light.away * c.film.fps ? away(q) : all[home(c, f)])),
     size = w * h * 8,
     good = (i) =>
       ready(i) ||
@@ -110,6 +118,7 @@ export async function points(work, only = null) {
   const c = read(path.join(work, 'scene.json')),
     out = path.join(work, 'film'),
     places = read(path.join(out, 'points.json')),
+    { rides } = read(path.join(out, 'actors.json')),
     size = 48,
     sides = [[1, 0, 0], [-1, 0, 0], [0, 1, 0.001], [0, -1, 0.001], [0, 0, 1], [0, 0, -1]],
     cams = places.flatMap((p) => sides.map((d) => ({ eye: p, look: p.map((v, k) => v + d[k]), fov: 90, roll: 0, aspect: 1 }))),
@@ -117,7 +126,7 @@ export async function points(work, only = null) {
   for (let tries = 0; missing().length;) {
     const b = await open(work, 'scene.html', out);
     try {
-      await b.page.evaluate((o) => window.init(o), filmSettings(c, cams, { w: size, h: size, lead: lead(work) }));
+      await b.page.evaluate((o) => window.init(o), filmSettings(c, cams, { w: size, h: size, lead: lead(work), lies: cams.map(() => rides?.[home(c)]) }));
       const t = Date.now();
       for (const i of missing()) {
         fs.writeFileSync(`${out}/Q${i}.json`, await b.page.evaluate((i) => window.cam(i), i));
@@ -139,12 +148,14 @@ export async function plates(work, only = null) {
   const c = read(path.join(work, 'scene.json')),
     out = path.join(work, 'film'),
     list = read(path.join(out, 'plates.json')),
-    missing = () => list.map((_, i) => i).filter((i) => (!only || only.includes(i)) && !fs.existsSync(`${out}/L${i}.ok`));
+    { rides } = read(path.join(out, 'actors.json')),
+    missing = () => list.map((_, i) => i).filter((i) => (!only || only.includes(i)) && !fs.existsSync(`${out}/L${i}.ok`)),
+    order = (a, b) => !!list[a].gone - !!list[b].gone || home(c, list[a].f) - home(c, list[b].f);
   for (let tries = 0; missing().length;) {
     const b = await open(work, 'scene.html', out);
     try {
-      await b.page.evaluate((o) => window.init(o), filmSettings(c, list, { w: c.light.w, h: c.light.h, lead: lead(work) }));
-      for (const i of missing().sort((a, b) => !!list[a].gone - !!list[b].gone)) {
+      await b.page.evaluate((o) => window.init(o), filmSettings(c, list, { w: c.light.w, h: c.light.h, lead: lead(work), lies: list.map((q) => rides?.[home(c, q.f)]), first: missing().sort(order)[0] }));
+      for (const i of missing().sort(order)) {
         const t = Date.now();
         fs.writeFileSync(`${out}/L${i}.json`, await b.page.evaluate((i) => window.cam(i), i));
         await trace(b.page, list[i].spp ?? c.light.samples, `L${i}.hdr`);

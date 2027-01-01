@@ -18,11 +18,22 @@ import { WebGLPathTracer } from 'three-gpu-pathtracer';
 import { build } from '@scene/scene.js';
 import { ride } from '../parts/lights.js';
 
+/** the light plates: what travels stands where its light is made (film/trace.mjs, home); says whether anything has moved */
+let LAID = '';
+const lay = (i, s = window.S) => {
+  const now = window.O.lies?.[i],
+    key = now ? JSON.stringify(now) : LAID;
+  if (key === LAID) return false;
+  LAID = key;
+  ride(s, now);
+  return true;
+};
 window.init = async (o) => {
   window.O = o;
   const r = (window.R = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }));
   r.setSize(16, 16);
   const { s, c } = await build(o);
+  lay(o.first ?? 0, s);
   window.S = s;
   window.C = c;
   const p = (window.P = new WebGLPathTracer(r));
@@ -341,6 +352,10 @@ const without = (gone) => {
 };
 window.cam = (i) => {
   const c = O.cams[i];
+  if (O.lies && LAID !== JSON.stringify(O.lies[i] ?? LAID)) {
+    without(false);
+    if (lay(i)) P.setScene(S, C);
+  }
   without(!!c.gone);
   C.fov = c.fov;
   if (c.aspect) C.aspect = c.aspect;

@@ -32,7 +32,8 @@ export function glowLamps(s, list = []) {
 /**
  * Things that travel while the film runs: a boat, a car. Build one round its own middle in a THREE.Group with
  * userData.ride = 'name'; acting.ts says where it is: export const rides = (t) => ({ name: [x, y, z, rx, ry, rz] }), metres
- * and radians. At 0 s it stands where the light plates see it: that light goes with it, the lamps of glows() are worked out anew.
+ * and radians. At the second light.home of scene.json (0 if nothing is said) it stands where the light plates see it: that light goes
+ * with it, the lamps of glows() are worked out anew. Choose a second in the middle of the time it is in the picture.
  */
 export function ride(s, now = {}) {
   s.traverse((x) => {

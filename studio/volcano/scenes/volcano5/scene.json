@@ -83,7 +83,8 @@
   "textures": 1024,
   "points": true,
   "plates": 20,
-  "steady": false
+  "steady": false,
+  "home": [[0, 0], [4.75, 5.8]]
  },
  "lava": {
   "glow": 0.75,

@@ -98,7 +98,7 @@ const BLOCKS: Roll[] = [
 export const rides = (t: number) => ({ ...berths(t), ...rolls('wall', BLOCKS, t), ...pail(t), flats: t < THERE ? [0, -60, 0, 0, 0, 0] : [...FLAT, 0, TURN, 0], parked: t < THERE ? [64.4, 0.05, -9.6, 0, 0.12, 0] : [0, -60, 0, 0, 0, 0] });
 export const glows = (t: number) => {
   const cold = 1 - ramp(t, HIT, HIT + 0.95);
-  return [...ember(t, t < 6.9 ? [[69.0, 0.9, -2.5, 1.5], [69.0, 1.1, 2.5, 1.7], [71.5, 5.5, 0, 1.8]] : [[73.5, 16.5, -6.5, 2.4], [74, 17.5, -11, 2.4], [72.5, 14, -8, 2.0]]), ...ember(t + 3, [[62.0, 1.0, 3.5, 0.16 * cold]])];
+  return [...ember(t, t < 6.9 ? [[69.0, 0.9, -2.5, 1.5], [69.0, 1.1, 2.5, 1.7], [69.1, 5.6, 0.2, 1.5]] : [[73.5, 16.5, -6.5, 2.4], [74, 17.5, -11, 2.4], [72.5, 14, -8, 2.0]]), ...ember(t + 3, [[62.0, 1.0, 3.5, 0.16 * cold]])];
 };
 /** the two nozzles and what they aim at; from WEAK on the water only just leaves them */
 const HITS: [V3, V3, number][] = [
