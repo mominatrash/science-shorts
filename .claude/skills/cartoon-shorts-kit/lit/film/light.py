@@ -17,21 +17,29 @@ def half_height(q):
     return np.tan(np.radians(q['fov'] / 2))
 
 
-def choose(folder, cams, w, h, probes, most=13, part=1, away=None, also=()):
-    """As few plates as will do: every point of every frame must be seen, sharply enough, by at least one of them."""
+def choose(folder, cams, w, h, probes, most=13, part=1, away=None, also=(), home=None):
+    """As few plates as will do: every point of every frame must be seen, sharply enough, by at least one of them.
+    home(points, frame, lacquer): where the points of things that travel lie while the light is made"""
     step, n = 16 // part, len(cams)
-    source = os.path.join(os.path.dirname(folder.rstrip(os.sep)), 'low') + os.sep if part > 1 else folder
+    beside = lambda name: os.path.join(os.path.dirname(folder.rstrip(os.sep)), name) + os.sep
+    source = beside('low') if part > 1 else folder
     frames = list(range(0, n, 3))
     seen_from = {}
     for f in frames:
         cam, _, _, cover, _, dist = read_raster(source, f, w, h, step)
         seen_from[f] = cam, dist, rays(cam, dist.shape[1], dist.shape[0]), cover > 0.5
+    asked = {f: (z, eye_of(c) + d * z[..., None], solid) for f, (c, z, d, solid) in seen_from.items()}
+    if home and part > 1 and os.path.isdir(beside('now')):  # what the film shows, as the plates will know it
+        for f in frames:
+            cam, _, _, cover, lacquer, dist = read_raster(beside('now'), f, w, h, step)
+            points = (eye_of(cam) + rays(cam, dist.shape[1], dist.shape[0]) * dist[..., None]).astype(np.float32)
+            points, free = home(points, f, lacquer)
+            asked[f] = dist, points, (cover > 0.5) & ~free
 
     def sees(g, f):
         """which points of frame f does a plate at frame g show"""
         cg, zg, _, _ = seen_from[g]
-        cf, z, d, solid = seen_from[f]
-        points = eye_of(cf) + d * z[..., None]
+        z, points, solid = asked[f]
         rows, cols = z.shape
         u, depth = project(cg, points, cols, rows)
         far = np.linalg.norm(points - eye_of(cg), axis=-1)
@@ -40,7 +48,7 @@ def choose(folder, cams, w, h, probes, most=13, part=1, away=None, also=()):
         return (np.abs(there - far) < 0.06 * far + 0.03) & (depth > 0) & (coarser < 1.45) & solid
 
     table = {g: [sees(g, f) for f in frames] for g in frames}
-    solid = [seen_from[f][3] for f in frames]
+    solid = [asked[f][2] for f in frames]
     seen = [np.zeros_like(s) for s in solid]
     picked = []
     while len(picked) < most:
@@ -64,10 +72,15 @@ def choose(folder, cams, w, h, probes, most=13, part=1, away=None, also=()):
         if worst[i] <= 1:
             break
         done.add(i)
-        if frames[i] not in picked:
-            picked.append(frames[i])
-            seen = [s | m for m, s in zip(table[frames[i]], seen)]
+        new = lambda g: (table[g][i] & ~seen[i]).sum()
+        g = max(frames, key=lambda g: (new(g), g == frames[i]))
+        if g not in picked and new(g) > 0.3 * (solid[i] & ~seen[i]).sum():  # not for a few cells of a gap that stays
+            picked.append(g)
+            seen = [s | m for m, s in zip(table[g], seen)]
     c = share()
+    dark = [f for f, q in zip(frames, c) if q < 0.94]
+    if dark:
+        print(f'  ! more than 6 % of the pictures {dark[:12]} is seen by no plate, its light will be guessed: what travels there needs its own light.home, or its name under "open"')
     print(f'light plates at frames {sorted(picked)}; seen: mean {np.mean(c):.3f}, worst {min(c):.3f} at frame {frames[int(np.argmin(c))]}')
     # what travels leaves at frame `away`: the plates made later see the place without it. `also`: frames whose view is needed with it too
     gone = lambda g: {'gone': True} if away is not None and g >= away else {}

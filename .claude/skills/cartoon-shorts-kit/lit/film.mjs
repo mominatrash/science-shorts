@@ -31,7 +31,7 @@ import { build } from 'esbuild';
 import { about, draw, heads, people, sheet } from './film/actors.mjs';
 import { pace as stepPace, report } from './film/pace.mjs';
 import { flight, pace } from './film/camera.mjs';
-import { plates, points, raster, still } from './film/trace.mjs';
+import { plates, points, raster, still, survey, travels } from './film/trace.mjs';
 import { clash } from './film/clash.mjs';
 import { cover } from './film/cover.mjs';
 import { dress, KIT, PYTHON } from './setup.mjs';
@@ -236,11 +236,12 @@ const steps = {
     await draw(work, wish ? wanted : null);
     if (!has('film/plates.json')) {
       say('raster pass, every third frame');
-      await raster(
+      await (travels(work) ? survey : raster)(
         work,
         ids.filter((i) => i % 3 === 0),
       );
       compose('choose');
+      for (const d of ['low', 'now']) fs.rmSync(at(d), { recursive: true, force: true });
     }
     say('the light, path traced');
     await plates(work);

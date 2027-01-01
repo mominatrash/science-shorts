@@ -84,6 +84,7 @@ More things `scene.json` knows, all optional:
 | `shafts: {amount, box}` | visible beams of light, only inside the box |
 | `light.plates`, `samples` | at most so many light plates at first (more are added where a gap is left); how finely |
 | `open: ["boat", ...]` | rides (by the first letters of their names) that come out of a hidden place: sun and sky are worked out for them |
+| `light.home: 3.2` | the second at which things that travel stand still for the light plates (0 if nothing is said). Choose the middle of the time such a thing is large in the picture. `[[0, 2.3], [2.6, 3.0], [6.06, 7.3]]`: from each second on another one, for a machine that drives on, or a thing that takes another's place |
 | `light.steady: true` | a lamp or fire that always burns: its light is in the plates, only its flicker is added |
 
 ### 3c. The bolder look
@@ -105,7 +106,7 @@ All of it is optional; a scene without these keys looks like the harbour, pixel 
 
 Things of the set say by themselves when they are there: `userData.show = [from, to]`, `grow`, `gone`, `rust`, `fresh` (seconds; examples in `parts/lights.js` and `parts/camp.js`). Flames and lamps that flicker are `glows(t)` in `acting.ts`.
 
-Things that travel (a boat, a cart, a lift): build the thing round its own middle in a `THREE.Group`, give it `userData.ride = 'boat'`, call `ride(s, acting.rides(t))` in `scene.js` (after `moment`), and let `acting.ts` export `rides(t)` that returns `{ boat: [x, y, z, rx, ry, rz] }`. Whoever stands on it gets his place from the same function, so that he moves with the deck (`aboard` in the example `acting.ts` of a harbour scene is three lines). The light on it is the light where it stood at 0 s: take it a few metres, not into another light.
+Things that travel (a boat, a cart, a lift): build the thing round its own middle in a `THREE.Group`, give it `userData.ride = 'boat'`, call `ride(s, acting.rides(t))` in `scene.js` (after `moment`), and let `acting.ts` export `rides(t)` that returns `{ boat: [x, y, z, rx, ry, rz] }`. Whoever stands on it gets his place from the same function, so that he moves with the deck (`aboard` in the example `acting.ts` of a harbour scene is three lines). The light on it is the light where it stood at the second `light.home`: it may go on a few metres from there, not into another light. The plan (`farm.mjs plan`, or the beginning of `film`) says by name what strays, and in which pictures the light of more than 6 % would be guessed.
 
 `act()` may return for a person: `at` (place), `flip` (turned round), `front` ([x, z], where the body faces), `before` (so many metres nearer to the camera when drawn; below 0: farther), `lift`, `squeeze`, `pose`, `face`, `held`.
 

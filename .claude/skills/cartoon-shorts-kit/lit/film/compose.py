@@ -266,20 +266,24 @@ class Film:
     def under_the_sky(self, light, points, n, f, colour):
         """conf 'open': travelling things that lay where no plate could see them at 0 s (a wake under the quay, a sign that rises out of
         the sea) and are out in the open when they are in the picture: sun and sky, worked out, not looked up"""
-        names = [a for a in (self.cast or {}).get('rides', [{}])[0] if a.startswith(tuple(self.conf.get('open', [])))] if self.conf.get('open') else []
-        if not names:
-            return light
-        self.shift(points[:1, :1], f, lambda name: pose(self.cast['rides'][f][name]))  # reads the boxes
-        for name in names:
-            if name not in self.boxes:
-                continue
-            (lo, hi), now = self.boxes[name], pose(self.cast['rides'][f][name])
-            q = (points - now[:3, 3]) @ now[:3, :3]
-            on = ((q > np.array(lo) - 0.03) & (q < np.array(hi) + 0.03)).all(-1)
+        for on in self.in_the_open(points, f):
             if on.any():
                 light = light.copy()
                 light[on] = self.conf.get('open_level', 1) * (self.sunlight * np.maximum(n[on] @ self.sun, 0)[:, None] + self.dome * (0.5 + 0.5 * n[on][:, 1:2])) * colour[on] / (colour[on] + 0.05)  # like the plates, see prepare() in light.py
         return light
+
+    def in_the_open(self, points, f):
+        """which points belong to the things named in 'open', one thing after the other"""
+        names = tuple(self.conf.get('open', []))
+        rides = (self.cast or {}).get('rides') if names else None
+        if not rides:
+            return
+        self.shift(points[:1, :1], f, lambda name: pose(rides[f][name]))  # reads the boxes
+        for name in rides[f]:
+            if name.startswith(names) and name in self.boxes:
+                (lo, hi), now = self.boxes[name], pose(rides[f][name])
+                q = (points - now[:3, 3]) @ now[:3, :3]
+                yield ((q > np.array(lo) - 0.03) & (q < np.array(hi) + 0.03)).all(-1)
 
     def shift(self, points, f, to):
         """points of travelling things in frame f, as they lie when each thing stands at to(name)"""
@@ -583,7 +587,15 @@ class Film:
         part = 4 if os.path.isdir(self.work + '/low') else 1
         l, fps = self.conf['light'], self.conf['film']['fps']
         light_.choose(self.folder, self.cams, self.w // part, self.h // part, self.conf.get('probes', []), l.get('plates', 13), part,
-                      l['away'] * fps if 'away' in l else None, [round(t * fps) for t in l.get('also', [])])
+                      l['away'] * fps if 'away' in l else None, [round(t * fps) for t in l.get('also', [])], self.from_home if (self.cast or {}).get('rides') else None)
+
+    def from_home(self, points, f, lacquer):
+        """home() for the small pictures, which have their own list of boxes; and which points need no plate"""
+        self.boxes, self.flow = json.load(open(self.work + '/now/rides.json')), lacquer > 0.03
+        free = np.zeros(lacquer.shape, bool)
+        for on in self.in_the_open(points, f):
+            free |= on
+        return self.home(points, f), free
 
     def do_places(self):
         people_.places(self.folder, self.cast)

@@ -75,7 +75,7 @@ const filmSettings = (c, cams, more) =>
  * the quick pass; the browser starts afresh now and then because it keeps the memory of what it has sent
  * ready(i): this picture is finished and its files are tidied away; plain: without what the lamps see
  */
-export async function raster(work, ids, note = () => {}, { folder = 'film', part = 1, plain = false, ready = (i) => part === 1 && fs.existsSync(path.join(work, 'frames', String(i).padStart(4, '0') + '.png')) } = {}) {
+export async function raster(work, ids, note = () => {}, { folder = 'film', part = 1, plain = false, real = false, ready = (i) => part === 1 && fs.existsSync(path.join(work, 'frames', String(i).padStart(4, '0') + '.png')) } = {}) {
   const c = read(path.join(work, 'scene.json')),
     out = path.join(work, folder),
     cams = read(path.join(work, 'film/cams.json')),
@@ -83,7 +83,7 @@ export async function raster(work, ids, note = () => {}, { folder = 'film', part
     lamps = part === 1 && !plain ? lampsOf(work) : null, // a small picture is for choosing the light plates only
     all = read(path.join(work, 'film/actors.json')).rides,
     away = (q) => Object.fromEntries(Object.keys(q).map((k) => [k, [0, -900, 0, 0, 0, 0]])),
-    rides = part === 1 ? all : all?.map((q, f) => (c.light.away && f >= c.light.away * c.film.fps ? away(q) : all[home(c, f)])),
+    rides = part === 1 || real ? all : all?.map((q, f) => (c.light.away && f >= c.light.away * c.film.fps ? away(q) : all[home(c, f)])),
     size = w * h * 8,
     good = (i) =>
       ready(i) ||
@@ -112,6 +112,17 @@ export async function raster(work, ids, note = () => {}, { folder = 'film', part
     }
   }
 }
+
+/** small pictures for choosing the light plates: in `low` everything stands where its light is made, in `now`, if anything travels, as it is */
+export async function survey(work, ids) {
+  await raster(work, ids, undefined, { folder: 'low', part: 4 });
+  if (travels(work)) await raster(work, ids, undefined, { folder: 'now', part: 4, real: true });
+}
+export const travels = (work) => {
+  const c = read(path.join(work, 'scene.json')),
+    { rides } = read(path.join(work, 'film/actors.json'));
+  return !!rides?.some((q, f) => JSON.stringify(q) !== JSON.stringify(rides[home(c, f)]));
+};
 
 /** the light that arrives at every place in film/points.json, from all sides: six small pictures each */
 export async function points(work, only = null) {

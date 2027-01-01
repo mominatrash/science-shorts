@@ -17,7 +17,7 @@ import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { about, draw } from './film/actors.mjs';
 import { flight, pace } from './film/camera.mjs';
-import { plates, points, raster } from './film/trace.mjs';
+import { plates, points, raster, survey } from './film/trace.mjs';
 import { dress, KIT, PYTHON } from './setup.mjs';
 
 const [step, scene, where, list = ''] = process.argv.slice(2),
@@ -60,15 +60,13 @@ const steps = {
     compose(['sizes']);
     compose(['sky']);
     compose(['places']);
-    await raster(
+    await survey(
       work,
       cams.map((_, i) => i).filter((i) => i % 3 === 0),
-      undefined,
-      { folder: 'low', part: 4 },
     );
     say('the camera has been everywhere, small');
     compose(['choose']);
-    fs.rmSync(at('low'), { recursive: true });
+    for (const d of ['low', 'now']) fs.rmSync(at(d), { recursive: true, force: true });
     say(`${read('film/plates.json').length} light plates, ${read('film/points.json').length} places`);
   },
   async light() {
