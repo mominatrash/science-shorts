@@ -18,6 +18,7 @@ What the volcano film and the study of a model film, picture by picture, taught.
 - **People who drive sit** (`onseat`), hands on the levers; the cloud of a splash can be kept small beside a face (`mist`).
 - **`draft --frames`**: a few pictures in plain light, always drawn anew; the farm takes lists of pictures too (`frames 60,98,460-565`).
 - **`set.keys`**: `false` after a lamp's colour, and people throw no shadow in it.
+- **Lava that cools** goes dark in uneven patches, no longer in slanting rows of dots.
 - **`light.home` in `scene.json`**: things that travel are lit where they are large in the picture, not where they stood at 0 s; the plan looks at them where they really are and names what its plates do not see.
 - **`open` in `scene.json`**: things that travel out from a hidden place get sun and sky worked out for them.
 - **A camera that glides**: no hand shake; a small change of the camera keeps the light that is there (`farm.mjs people`).

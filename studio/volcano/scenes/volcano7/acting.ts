@@ -61,11 +61,7 @@ export function act(i: number, t: number): Now {
     ];
     return t < 2.6 ? away : { ...n, ...pane(C, 6.6, a.s!), before: -1.8, t, list };
   }
-  if (i === 9) {
-    // smoke from the cod
-    if (t < 2.6) return away;
-    return { ...n, ...pane(C, deep(C, a.p) , a.s!), t, list: [{ at: [DRY[0] + 0.1, 0.78, DRY[2] - 0.3], size: 0.13, much: 0.9, wind: [-0.1, 0.05] }] };
-  }
+  if (i === 9) return away; // the smoke of the cod: he carries it on his shoulder now, and it stood before his jumper
   if (i === 10) {
     const q = bloom(t, SLATE + 0.16, 0.5);
     return q ? { ...n, at: hand([67.34, 0, 2.45], C.eye, 0.56, 0.0, 0.515, 0.1), glint: q, wide: 0.55 } : away;

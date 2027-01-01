@@ -30,6 +30,21 @@ def pose(p):
     return m
 
 
+def uneven(p):
+    """-0.5..0.5, smooth, without any pattern: a chance value at every corner of a grid one unit wide, and between them a soft way over"""
+    low = np.floor(p).astype(np.int64)
+    f = (p - low).astype(np.float32)
+    f = f * f * (3 - 2 * f)
+    out = np.zeros(len(p), np.float32)
+    for corner in np.ndindex(2, 2, 2):
+        q = (low + corner) % 1024
+        n = (q[:, 0] * 73856093 ^ q[:, 1] * 19349663 ^ q[:, 2] * 83492791) & 0xFFFFFFFF
+        for _ in range(2):
+            n = ((n >> 16) ^ n) * 0x45D9F3B & 0xFFFFFFFF
+        out += np.where(corner, f, 1 - f).prod(1) * (((n >> 16) ^ n) % 65536 / 65536 - 0.5).astype(np.float32)
+    return out
+
+
 class Film:
     def __init__(self, work):
         self.work, self.folder = work, os.path.join(work, 'film') + os.sep
@@ -155,12 +170,14 @@ class Film:
             return x
         dead = np.zeros(heat.shape, np.float32)
         cools = np.zeros(heat.shape, np.float32)  # 0 hot, 1 where the cold is about to arrive: "tint" shows it as colour, orange to dark red
+        p = None
         for a, b, e, r, start, end in c.get('cool', []):
             k = np.clip((t - start) / max(end - start, 1e-3), 0, 1)
             if k <= 0:
                 continue
-            p = points[lava]
-            rough = 0.16 * np.sin(p[:, 0] * 2.3 + 1.1 * p[:, 2]) + 0.12 * np.sin(p[:, 2] * 5.1 - p[:, 1] * 3.7) + 0.08 * np.sin(p[:, 0] * 11.3 + p[:, 1] * 9.1)
+            if p is None:
+                p = points[lava]
+                rough = 0.5 * uneven(p * 0.7) + 0.34 * uneven(p * 1.9 + 7) + 0.16 * uneven(p * 5.3 + 3)  # no sum of waves: it shows as rows of dots
             far = np.linalg.norm(p - np.array([a, b, e], np.float32), axis=1) / (r * np.sqrt(k)) + rough
             q = np.clip((1.05 - far) / 0.3, 0, 1)
             dead[lava] = np.maximum(dead[lava], q * q * (3 - 2 * q))
