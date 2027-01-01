@@ -85,10 +85,6 @@ class Film:
         self.ev = self.conf['exposure'] + (float(np.interp(f, *zip(*keys))) if keys else 0)
         self.flow = lacquer > 0.03 if self.conf.get('lava') else None  # what of the picture is lava
         look = self.conf.get('look', {})
-        home = self.home(points, f)
-        light, unseen = self.world.light(cam, fov, home, dist, cover, normal=unit(normal))
-        light = self.later(self.seams(light, points, dist, cover, fov), points, dist, cover, fov)
-        light = self.under_the_sky(light, points, unit(normal), f, colour)
         reach = lambda q: light_.sunlit(q, self.folder)
         lamps = lamps_.lamps_of(f, self.folder, self.conf, self.cast)
         portrait = self.conf.get('portrait')
@@ -101,8 +97,14 @@ class Film:
                     portrait[name] = {**portrait[name], 'ev': self.ev}
         crowd = people_.people_of(f, cam, self.folder, self.cast, self.lights, self.sun, reach, lamps, portrait)
         n = unit(normal)
-        if self.points:
-            light = self.under_people(light, points, n, cover, dist, lamps, crowd, home)
+
+        def under(home):
+            light, unseen = self.world.light(cam, fov, home, dist, cover, normal=n)
+            light = self.later(self.seams(light, points, dist, cover, fov), points, dist, cover, fov)
+            light = self.under_the_sky(light, points, n, f, colour)
+            return (self.under_people(light, points, n, cover, dist, lamps, crowd, home) if self.points else light), unseen
+
+        light, unseen = self.at_homes(points, f, under)
         light = lamps_.shine(light.astype(np.float32), points, n, cover > 0.3, lamps, crowd)
         # the plates' light is meant for colour + 0.05; a lacquered thing that no plate has seen is as black as it is
         x = light * (colour + (0.05 * (1 - 0.8 * lacquer[..., None]) if self.conf.get('late') else 0.05))
@@ -181,7 +183,8 @@ class Film:
             far = np.linalg.norm(p - np.array([a, b, e], np.float32), axis=1) / (r * np.sqrt(k)) + rough
             q = np.clip((1.05 - far) / 0.3, 0, 1)
             dead[lava] = np.maximum(dead[lava], q * q * (3 - 2 * q))
-            cools[lava] = np.maximum(cools[lava], np.clip((1.05 + c.get('tint', 0) - far) / max(c.get('tint', 0), 1e-3), 0, 1))
+            if end > 0:  # what was cold before the film began has no glowing rim left
+                cools[lava] = np.maximum(cools[lava], np.clip((1.05 + c.get('tint', 0) - far) / max(c.get('tint', 0), 1e-3), 0, 1))
         # wet black at first, then the pale grey of cold rock
         grey = np.array([0.105, 0.104, 0.109], np.float32) * (0.75 + 0.5 * np.minimum(colour.mean(-1, keepdims=True) * 9, 1))
         x = x + light * (grey * c.get('cold', 1) - 0.6 * colour) * (c.get('dull', 0.62) * dead * lava)[..., None]
@@ -239,16 +242,30 @@ class Film:
             light = light * (1 - k[..., None]) + 2**even * k[..., None]
         return light
 
-    def home(self, points, f):
+    def home(self, points, f, to=None):
         """what travels (a boat) keeps the light it had where the plates saw it: its points as they lay at the second light.home"""
         rides = (self.cast or {}).get('rides')
-        return self.shift(points, f, lambda name: pose(rides[self.at_home(f)][name])) if rides else points
+        return self.shift(points, f, lambda name: pose(rides[self.at_home(f) if to is None else to][name])) if rides else points
 
     def at_home(self, f):
         """light.home: a second, or [[from second, home], ...] when one thing takes another's place (film/trace.mjs, home)"""
+        return self.homes(f)[-1][0]
+
+    def homes(self, f):
+        """[[home, how much], ...]: two of them while one light goes over into the next, [from second, home, seconds it takes]"""
         home, fps = self.conf['light'].get('home', 0), self.conf['film']['fps']
-        steps = home if isinstance(home, list) else [[0, home]]
-        return int([to for i, (start, to) in enumerate(steps) if not i or start * fps <= f + 1e-6][-1] * fps + 0.5)
+        steps = [s for i, s in enumerate(home if isinstance(home, list) else [[0, home]]) if not i or s[0] * fps <= f + 1e-6]
+        frame, (start, to, *long) = (lambda s: int(s * fps + 0.5)), steps[-1]
+        k = min(1, (f / fps - start) / long[0]) if long and len(steps) > 1 else 1
+        return [[frame(steps[-2][1]), 1 - k * k * (3 - 2 * k)], [frame(to), k * k * (3 - 2 * k)]] if k < 1 else [[frame(to), 1]]
+
+    def at_homes(self, points, f, under):
+        """under(points at home) -> light, unseen; the mean of two while light.home changes"""
+        light, unseen = 0, 0
+        for to, much in self.homes(f):
+            a, b = under(self.home(points, f, to))
+            light, unseen = light + a * np.float32(much), unseen + b * much
+        return light, unseen
 
     def strays(self):
         """things that are in the picture far from where their light is made: their light would be guessed"""
@@ -417,11 +434,13 @@ class Film:
         d, eye = rays(cam, self.w, self.h), eye_of(cam)
         points, n = (eye + d * dist[..., None]).astype(np.float32), unit(normal)
         self.flow = lava > 0.03 if self.conf.get('lava') else None
-        home = self.home(points, f)
-        light, _ = self.world.light(cam, self.cams[f]['fov'], home, dist, cover)
-        light = self.under_the_sky(self.seams(light, points, dist, cover, self.cams[f]['fov']), points, n, f, colour)
-        if self.points:
-            light = self.under_people(light, points, n, cover, dist, lamps, crowd, home)
+
+        def under(home):
+            light, unseen = self.world.light(cam, self.cams[f]['fov'], home, dist, cover)
+            light = self.under_the_sky(self.seams(light, points, dist, cover, self.cams[f]['fov']), points, n, f, colour)
+            return (self.under_people(light, points, n, cover, dist, lamps, crowd, home) if self.points else light), unseen
+
+        light, _ = self.at_homes(points, f, under)
         light = lamps_.shine(light.astype(np.float32), points, n, cover > 0.3, lamps, crowd)
         x = light * (colour + 0.05)
         if self.conf.get('lava'):

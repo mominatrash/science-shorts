@@ -75,7 +75,11 @@ export const rides = (t: number) => {
     fresh: fresh(t),
   };
 };
-export const glows = (t: number) => ember(t, t < 1.9 ? [[84, 1.0, 17, 2.4], [80, 2.4, 13, 2.2], [76, 1.5, 11, 1.8], [90, 1.2, 24, 1.8]] : [[90.5, 8.6, 5.2, 1.3], [96, 8.8, 5.4, 1.3], [88, 8.4, -5.2, 1.4], [94, 8.7, -5.6, 1.2]]);
+export const glows = (t: number) => {
+  // those by the ship fade while the camera flies over the lava to the others
+  const [near, over] = [1 - ramp(t, 1.8, 2.15), ramp(t, 1.45, 1.85)];
+  return ember(t, [[84, 1.0, 17, 2.4 * near], [80, 2.4, 13, 2.2 * near], [76, 1.5, 11, 1.8 * near], [90, 1.2, 24, 1.8 * near], [90.5, 8.6, 5.2, 1.3 * over], [96, 8.8, 5.4, 1.3 * over], [88, 8.4, -5.2, 1.4 * over], [94, 8.7, -5.6, 1.2 * over]]);
+};
 
 // the muzzle of the cannon: it looks the way the water flies (scene.json, ship.aim)
 const GUN: V3 = [72.04, 3.913, 19.94],

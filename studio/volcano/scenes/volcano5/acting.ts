@@ -98,7 +98,12 @@ const BLOCKS: Roll[] = [
 export const rides = (t: number) => ({ ...berths(t), ...rolls('wall', BLOCKS, t), ...pail(t), flats: t < THERE ? [0, -60, 0, 0, 0, 0] : [...FLAT, 0, TURN, 0], parked: t < THERE ? [64.4, 0.05, -9.6, 0, 0.12, 0] : [0, -60, 0, 0, 0, 0] });
 export const glows = (t: number) => {
   const cold = 1 - ramp(t, HIT, HIT + 0.95);
-  return [...ember(t, t < 6.9 ? [[69.0, 0.9, -2.5, 1.5], [69.0, 1.1, 2.5, 1.7], [69.1, 5.6, 0.2, 1.5]] : [[73.5, 16.5, -6.5, 2.4], [74, 17.5, -11, 2.4], [72.5, 14, -8, 2.0]]), ...ember(t + 3, [[62.0, 1.0, 3.5, 0.16 * cold]])];
+  // the camera goes up past the house: the lamps below fade out of its sight, those above are there before they are seen
+  const [low, high] = [1 - ramp(t, 7.0, 7.4), ramp(t, 6.3, 6.7)];
+  return [
+    ...ember(t, [[68.4, 2.3, -2.5, 1.5 * low], [69.0, 1.1, 2.5, 1.7 * low], [69.1, 5.6, 0.2, 1.5 * low], [71.7, 17.2, -6.2, 2.4 * high], [74, 17.5, -11, 2.4 * high], [72.5, 14, -8, 2.0 * high]]),
+    ...ember(t + 3, [[62.0, 1.0, 3.5, 0.16 * cold]]),
+  ];
 };
 /** the two nozzles and what they aim at; from WEAK on the water only just leaves them */
 const HITS: [V3, V3, number][] = [

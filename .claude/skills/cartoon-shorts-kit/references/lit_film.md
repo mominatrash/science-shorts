@@ -84,7 +84,7 @@ More things `scene.json` knows, all optional:
 | `shafts: {amount, box}` | visible beams of light, only inside the box |
 | `light.plates`, `samples` | at most so many light plates at first (more are added where a gap is left); how finely |
 | `open: ["boat", ...]` | rides (by the first letters of their names) that come out of a hidden place: sun and sky are worked out for them |
-| `light.home: 3.2` | the second at which things that travel stand still for the light plates (0 if nothing is said). Choose the middle of the time such a thing is large in the picture. `[[0, 2.3], [2.6, 3.0], [6.06, 7.3]]`: from each second on another one, for a machine that drives on, or a thing that takes another's place |
+| `light.home: 3.2` | the second at which things that travel stand still for the light plates (0 if nothing is said). Choose the middle of the time such a thing is large in the picture. `[[0, 2.3], [2.6, 3.0, 0.5], [6.06, 7.3]]`: from each second on another one, for a machine that drives on, or a thing that takes another's place. A third number is the seconds it takes to go over from one to the other: always give one (0.5) if the thing is in the picture then, or its light jumps |
 | `light.steady: true` | a lamp or fire that always burns: its light is in the plates, only its flicker is added |
 
 ### 3c. The bolder look
