@@ -174,6 +174,7 @@ const steps = {
       wish = option('frames'),
       ids = wish ? these(wish, all) : all.filter((i) => i % 15 === 0);
     await draw(work, wish ? ids : null);
+    for (const i of wish ? ids : []) for (const e of ['a8', 'json', 'n16', 'g3']) fs.rmSync(at(`film/${i}.${e}`), { force: true }); // asked for by number: the world may have changed since
     await raster(work, ids);
     compose('draft', [ids.join(',')]);
     say('done: ' + at('film/draft'));

@@ -50,7 +50,7 @@ Purpose: the measured timing rules for poses, faces, emotions and contact with t
 - The set covers the character in 3-6 shots per video (bars, furniture, glass).
 - **Grip:** the hand on top of the 3D object, 0 px gap, thumb in front; the object casts a shadow. 4-9 hand-held objects per video.
 - What is touched moves within ≤ 2 f. A hit = 1-2 f flash + a mark within ≤ 6 f + debris until the end of the shot.
-- Nothing floats or passes through (hands, props, chairs). Seated (`seated`, `onfloor`): bottom on the seat, never a squat, back on the backrest, feet on the floor. ≥ 0.3 m clearance from furniture.
+- Nothing floats or passes through (hands, props, chairs). Seated (`seated`, `onseat`, `onfloor`): bottom on the seat, never a squat, back on the backrest, feet on the floor. ≥ 0.3 m clearance from furniture.
 - Extras: 2-6 per group shot, all facing front, changing every 9-18 f, reacting in 4-8 f; one pass per scene, never reappearing; ≤ 1.3 m/s.
 - Dust only for big events, never on every step.
 

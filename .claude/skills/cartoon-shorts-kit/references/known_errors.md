@@ -70,6 +70,8 @@ Purpose: every row came from a real failure; read it when setting up a project a
 | People stand on the rocks of a mole, barrels hang over the water | things were placed by numbers, the ground under them was not looked at | look at the place from the side and from above; `film.mjs clash` after every change of the set |
 | Feet in the snow or the floor | ankle at height 0 | `ankle()`, `stride()`; `film.mjs clash` |
 | Two bodies, or a body and a thing, overlap | paths planned from above only | `film.mjs clash` after every change of path. Whoever is passed leaves over the edge of the picture |
+| The driver stands in his cab | `seated()` faces the camera, the seat is beside him | `onseat()` from the front quarter, on the height of the real seat, hands on the levers |
+| A machine shouts louder than the story | clean, strong paint on a large thing | dusty paint (`worn`: dirt 0.7, a muted base colour); the strong colour belongs to the hero of the scene |
 | Sitting looks like squatting | knees out, bottom in the air | `seated` with the height of the seat, or `onfloor`: one leg stretched, back against something |
 | Somebody leaning sinks into the floor | the body was lowered | roll him over the supporting hand |
 | Something feels off, nobody can say what | a thing floats, comes out of nowhere, or a hand holds nothing | the questions of `physics.md` on a sheet of every fifth picture |

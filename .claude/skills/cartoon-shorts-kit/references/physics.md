@@ -39,6 +39,7 @@ the air: they may not know what it was, but the picture feels off. This page is 
 
 ## People on and in things
 
+- **Who drives sits.** Body on the seat, seen from the front quarter (about 40° off the side), thighs forward, shins before the seat, feet on the floor, hands on the wheel or the levers: `onseat()` and `reach()`. Take the heights of seat, floor and levers from the model itself, not by eye, and choose the camera so that no post of the cab crosses his face. `seated()` is for somebody who faces the camera; beside a seat seen from the side he looks as if he stood.
 - **Who lies must look lying:** the head sunk in the pillow and tilted with it, the body flat, only a little of the chest to be seen over the blanket. A man whose shirt stands upright over the blanket sits. `pose.rests` = height of the mattress in his units: nothing of him is drawn below it.
 - **Soft things take the form of what lies on them.** Build the pillow from the head: push every point of it out of the ball of the head, let the rest swell and crease (`pillow()` in `studio/volcano/scenes/volcano/room.js`). The blanket is a height field over chest, legs and feet with folds pulled from them, its edge hangs over. A clean, separate cushion behind a head looks like a stone.
 - When he sits up he comes off the pillow: move him forward (a hand's breadth), or his elbow goes into it.

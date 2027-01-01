@@ -278,6 +278,25 @@ export const seated = (P: Pose, seat: number, aside = 0.06, swing = 0): Pose => 
   kneeR: 0.7,
   kneeL: -0.7,
 });
+/**
+ * Sitting on a seat, seen from the side or from the front quarter (a driver, somebody at a table): the thighs go forward to `side`
+ * (1 right, -1 left on the picture), the shins hang before the seat, both feet stand on the floor. `seat`: its height over the floor in
+ * figure units. Put his place at the edge of the seat that is nearest to the camera, on the floor.
+ */
+export const onseat = (P: Pose, seat: number, side = 1, thigh = 0.5): Pose => ({
+  ...P,
+  hip: [P.hip[0], seat],
+  sits: 1,
+  hips: 0.12 * side,
+  thigh,
+  shin: Math.max(0.34, seat - 0.12),
+  footR: [P.hip[0] + side * (thigh + (side < 0 ? 0.3 : 0.1)), 0],
+  footL: [P.hip[0] + side * (thigh + (side < 0 ? 0.08 : 0.32)), 0],
+  kneeR: -side,
+  kneeL: -side,
+  turnR: 0.9 * side,
+  turnL: 0.9 * side,
+});
 /** Sitting on the floor, seen from the side: the body rests on it, both knees are drawn up, the feet stand on `side` (1 right, -1 left) */
 export const onfloor = (P: Pose, side = 1, reach = 0.95): Pose => ({
   ...P,
