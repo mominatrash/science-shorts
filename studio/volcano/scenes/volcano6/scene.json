@@ -5,7 +5,7 @@
   "elevation": 34,
   "strength": 6.0
  },
- "exposure": 1.1,
+ "exposure": 0.85,
  "skylight": 1.0,
  "portrait": {
   "level": 0.55,
@@ -43,13 +43,9 @@
   }
  },
  "haze": {
-  "from": 45,
-  "depth": 620,
-  "colour": [
-   0.74,
-   0.76,
-   0.83
-  ]
+  "from": 60,
+  "depth": 1000,
+  "colour": [0.78, 0.78, 0.82]
  },
  "still": {
   "w": 2160,
@@ -199,11 +195,7 @@
   "level": -1.25,
   "sea": true,
   "swell": 1.2,
-  "deep": [
-   0.003,
-   0.021,
-   0.038
-  ],
+  "deep": [0.003, 0.017, 0.028],
   "keys": [],
   "lava": "road",
   "wide": true,
@@ -264,23 +256,18 @@
   "bold": true,
   "white": true,
   "contrast": 0.28,
-  "black": 0.025,
-  "shade": [
-   0.34,
-   0.37,
-   0.52,
-   0.22
-  ],
+  "black": 0.015,
+  "shade": [0.34, 0.37, 0.52, 0.15],
   "crisp": 0.35,
-  "hold": 0.62,
-  "mid": 1.14,
+  "hold": 0.5,
+  "mid": 1.08,
   "edges": true
  },
- "open_level": 0.55,
+ "open_level": 0.46,
  "air": {
   "from": 5,
   "depth": 9,
-  "most": 0.13,
+  "most": 0.07,
   "colour": [
    0.76,
    0.6,

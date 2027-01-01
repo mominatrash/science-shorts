@@ -16,6 +16,7 @@
  "sky": "night",
  "skylight": 1.9,
  "exposure": 1.1,
+ "expose": [[20, 0], [38, 0.45], [80, 0.45], [98, 0.12]],
  "warm": 1,
  "portrait": {
   "level": [
