@@ -31,7 +31,7 @@ const dozer = (t: number): number[] => {
     y = (ground(x + 1, z) + ground(x - 1, z)) / 2,
     pitch = Math.atan2(ground(x + 1.1, z) - ground(x - 1.1, z), 2.2),
     s = slip(t);
-  return [x, y + 0.03 + 0.012 * sin(t, 11) - 0.16 * s, z, 0.13 * s * (1 + 0.5 * sin(t, 1.3)) + 0.006 * sin(t, 9), 0.05 * s, pitch + 0.012 * sin(t, 4.3) - 0.1 * s + 0.05 * s * sin(t, 1.7)];
+  return [x, y + 0.03 + 0.012 * sin(t, 11) - 0.16 * s, z, 0.09 * s * (1 + 0.4 * sin(t, 1.3)) + 0.006 * sin(t, 9), 0.05 * s, pitch + 0.012 * sin(t, 4.3) - 0.1 * s + 0.05 * s * sin(t, 1.7)];
 };
 /** a place in the bulldozer, measured from the middle of its tracks (nose +x) -> in the world */
 const aboard = (t: number, [a, b, c]: number[]): V3 => {
@@ -139,11 +139,12 @@ export function act(i: number, t: number): Now {
       free = ramp(t, 3.5, 3.6) * (1 - ramp(t, 4.24, 4.38)); // the ground gives way: one hand flies to his helmet
     n.pose = acts(onseat(P, SEAT, -1), t, [
       [-1, { lean: -0.04, yaw: -0.5, head: { tilt: -0.03 } }],
-      [3.55, { lean: 0.16, yaw: -0.25, head: { tilt: 0.12, dy: 0.02 } }, 0.12],
-      [3.95, { lean: -0.12, yaw: -0.4, head: { tilt: -0.1, dy: 0 } }, 0.16],
+      [3.55, { lean: 0.03, yaw: -0.35, head: { tilt: 0.1, dy: 0.02 } }, 0.12],
+      [3.95, { lean: -0.07, yaw: -0.45, head: { tilt: -0.08, dy: 0 } }, 0.16],
       [4.35, { lean: -0.02, yaw: -0.5, head: { tilt: 0, dy: -0.04 } }, 0.2],
     ]);
-    n.pose.lean += 0.015 * sin(t, 4.3);
+    const up = reach(n.at, C.eye, aboard(t, [-1.27, 2.755, -0.36]), 0.5 * a.s!); // he tips with his seat: a body that stays upright slides behind the cab's side
+    n.pose.lean += 0.015 * sin(t, 4.3) + Math.atan2(up[0], up[1]);
     shiver(n.pose, t, 0.008 + 0.012 * s);
     n.pose.handR = reach(n.at, C.eye, aboard(t, LEVERS[0]), 0.5 * a.s!);
     n.pose.handL = mix2(reach(n.at, C.eye, aboard(t, LEVERS[1]), 0.5 * a.s!), [0.62, 2.72], free);
