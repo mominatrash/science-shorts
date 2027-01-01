@@ -17,10 +17,10 @@ RING = [(np.cos(a) * r, np.sin(a) * r) for r, n, o in ((0.45, 4, 0.4), (1.0, 8, 
 
 class Lamp:
     """at: its place; power: light at one metre; known: how much of it the plates hold; size: its radius in metres;
-    aim, cone: where a spotlight points, and its half angle in degrees"""
+    aim, cone: where a spotlight points, and its half angle in degrees; people: do they throw shadows in it"""
 
-    def __init__(self, at, power, known=0, file=None, size=0.04, aim=None, cone=None):
-        self.at, self.size = np.array(at, np.float32), size
+    def __init__(self, at, power, known=0, file=None, size=0.04, aim=None, cone=None, people=True):
+        self.at, self.size, self.people = np.array(at, np.float32), size, people
         self.power = np.array(power, np.float32)
         self.known = np.zeros(3, np.float32) + np.array(known, np.float32)
         self.seen = None
@@ -72,9 +72,9 @@ def lamps_of(frame, folder, conf, cast):
             known = np.array(rows[0][i][3:]) * unit if conf['light'].get('steady') else 0
             if max(q[3:]) > 0 or np.max(known) > 0:
                 out.append(Lamp(q[:3], np.array(q[3:]) * unit, known, f'{folder}{frame}.g{i}'))
-    for i, (at, aim, radius, angle, colour) in enumerate(conf['set'].get('keys') or []):
+    for i, (at, aim, radius, angle, colour, *people) in enumerate(conf['set'].get('keys') or []):
         power = np.array(colour) / np.pi
-        out.append(Lamp(at, power, power, f'{folder}key{i}', radius, aim, angle))
+        out.append(Lamp(at, power, power, f'{folder}key{i}', radius, aim, angle, not people or people[0]))
     return out
 
 
@@ -83,7 +83,7 @@ def shine(light, points, n, solid, lamps, crowd):
     for q in lamps:
         near = None
         shade = np.ones(solid.shape, np.float32)
-        for p in crowd:
+        for p in crowd if q.people else []:
             shade = shade * (1 - p.shade_of(points, q.at, q.size))
         fixed = np.abs(q.power - q.known).max() < 1e-5
         need = solid & (shade < 0.995) if fixed else solid

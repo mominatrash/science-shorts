@@ -466,7 +466,6 @@ export async function isle(s, add, m, taken, gone, { port = true, free = () => f
       [x, y, z] = lens[i];
     things(b, P, m, rnd(40 + i), {}).car(kinds[i % kinds.length], [0, 0, 0], 0);
     for (const e of [-1, 1]) (b.ball(0.13, headM, e * x, y, z, [1, 1, 0.4]), b.ball(0.07, tailM, e * x, y, -z - 0.1, [1, 1, 0.4]));
-    if (!day) b.put(new THREE.PlaneGeometry(4.4, 11).rotateX(-PI / 2), T.glow, [0, 0.12, 6.6]);
     g.userData.ride = 'car' + i;
     deliver(g, b);
     g.position.set(0, -9, 0);
