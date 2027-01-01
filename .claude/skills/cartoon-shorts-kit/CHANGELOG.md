@@ -16,7 +16,7 @@ What the volcano film and the study of a model film, picture by picture, taught.
 - **Water and steam** (`people/water.ts`): jets that fly their parabola and tear, splash, clouds of steam, the plume of a volcano; `deep` keeps them clear of people and machines.
 - **Subtitles in cards** of two or three words, by rule (`--together`) or by hand (`--cards`), with an outline of your choice.
 - **People who drive sit** (`onseat`), hands on the levers; the cloud of a splash can be kept small beside a face (`mist`).
-- **`draft --frames`**: a few pictures in plain light, always drawn anew; the farm takes lists of pictures too (`frames 460-565,600-700`).
+- **`draft --frames`**: a few pictures in plain light, always drawn anew; the farm takes lists of pictures too (`frames 60,98,460-565`).
 - **`open` in `scene.json`**: things that travel out from a hidden place get sun and sky worked out for them.
 - **A camera that glides**: no hand shake; a small change of the camera keeps the light that is there (`farm.mjs people`).
 - **One-shot camera**: down from the sky to the people and up again; motion blur (`film.shutter`).

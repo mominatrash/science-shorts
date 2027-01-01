@@ -73,6 +73,7 @@ Purpose: every row came from a real failure; read it when setting up a project a
 | `preview` stops with `FileNotFoundError ... film/4.json` | helpers of an earlier run that was stopped hard still take the pictures | `ps -eo pid,args \| grep compose.py`, stop those of this work folder; since 2.2 they stop by themselves |
 | The driver stands in his cab | `seated()` faces the camera, the seat is beside him | `onseat()` from the front quarter, on the height of the real seat, hands on the levers |
 | A machine shouts louder than the story | clean, strong paint on a large thing | dusty paint (`worn`: dirt 0.7, a muted base colour); the strong colour belongs to the hero of the scene |
+| Calm in the draft, garish in the film | plain light has no glow of lava or fire | a dozen pictures in the final light first; lower `exposure` and `air`, never new light for that (`frame_study.md` 1) |
 | Sitting looks like squatting | knees out, bottom in the air | `seated` with the height of the seat, or `onfloor`: one leg stretched, back against something |
 | Somebody leaning sinks into the floor | the body was lowered | roll him over the supporting hand |
 | Something feels off, nobody can say what | a thing floats, comes out of nowhere, or a hand holds nothing | the questions of `physics.md` on a sheet of every fifth picture |

@@ -95,7 +95,7 @@ All of it is optional; a scene without these keys looks like the harbour, pixel 
 | `look.white` | heads keep their own white, whatever the exposure of the place |
 | `look.contrast`, `black`, `crisp` | how strong the S-curve is (0.24 is the harbour's); the level that becomes black; sharpening |
 | `look.shade: [r, g, b, much]` | the colour dark parts lean to and how much: navy, about 0.2; more turns the picture violet |
-| `look.hold`, `mid` | how far bright areas are held back (0.45 is the harbour's); lifts the middle tones (1.06 by night, 1.14 by day) |
+| `look.hold`, `mid` | how far bright areas are held back (0.45 is the harbour's); lifts the middle tones (1.06 by night, 1.08 by day) |
 | `look.edges` | no dark or bright stitches along the edge of near things |
 | `portrait.white`, `portrait.steam` | how heads, and steam or spray, are lit: `level`, `shade` (0-1, how much of the turn from light to dark they show), `sides` (how much warm and cool side differ), `tint` (0-1, how much of the place's colour they take) |
 | `haze` | `from` and `depth` in metres, `colour`: a soft grey-blue by day, dark navy by night |

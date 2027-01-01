@@ -1,18 +1,18 @@
 {
  "haze": {
-  "from": 45,
-  "depth": 620,
-  "colour": [0.74, 0.76, 0.83]
+  "from": 60,
+  "depth": 1000,
+  "colour": [0.78, 0.78, 0.82]
  },
  "look": {
   "bold": true,
   "white": true,
   "contrast": 0.28,
-  "black": 0.025,
-  "shade": [0.34, 0.37, 0.52, 0.22],
+  "black": 0.015,
+  "shade": [0.34, 0.37, 0.52, 0.15],
   "crisp": 0.35,
-  "hold": 0.62,
-  "mid": 1.14,
+  "hold": 0.5,
+  "mid": 1.08,
   "edges": true
  },
  "portrait": {
