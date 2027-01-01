@@ -43,7 +43,7 @@ export const onto = ({ eye, at, view, unit }: any) => {
     D = deep(at);
   return (p: number[]): [number, number, number] | null => {
     const z = deep(p);
-    if (z < 0.25) return null;
+    if (z < 0.25 || D <= 0) return null; // it, or the pane itself, lies behind the camera
     const k = D / z,
       q = [0, 1, 2].map((i) => eye[i] + (p[i] - eye[i]) * k - at[i]);
     return [(-q[0] * view[1] + q[2] * view[0]) / unit, -q[1] / unit, k / unit];
