@@ -77,3 +77,27 @@ lighthouse, Lora: https://sketchfab.com/3d-models/dab98033118949728804bfc5f4076b
 Dog, Yury Misiyuk: https://sketchfab.com/3d-models/a89b49b3d9c647a8805d8d5287f47f48
 
 بقية المجسمات من Poly Haven والأصوات من Freesound، كلها CC0 وما تحتاج ذكر.
+
+## انستغرام وتيك توك · الكابشن مع الحقوق المختصرة (أقل من 2200 حرف)
+
+كيف جزيرة وقفت الحمم بموية البحر؟ 🌋🌊
+
+في يناير 1973 تنشقت الأرض بجزيرة هيماي بآيسلندا، وصارت الحمم تمشي على الميناء اللي عايشين منه.
+
+ليش الموية نفعت؟
+
+1️⃣ الصخر يوصل الحرارة ببطء شديد. قشرة الحمم تبرد، بس داخلها يبقى مشتعل شهور وسنين.
+
+2️⃣ لما ترش عليها موية كثيرة وبشكل مستمر، تنزل بالشقوق وتتحول لبخار، والبخار ياخذ معه كمية كبيرة من الحرارة. عشان كذا صارت تبرد أسرع من 50 إلى 100 مرة.
+
+3️⃣ المقدمة إذا بردت صارت جدار صخر، والحمم اللي وراها تتكدس وتوقف بدل ما تكمل.
+
+ضخوا أكثر من 7 مليون متر مكعب من موية البحر، وبقى الميناء مفتوح لليوم 🚢
+
+والأحلى؟ بعد ما خلص البركان، استخدموا حرارة الحمم نفسها عشان يسخنون بيوتهم 🏠🔥
+
+لو كنت من أهل الجزيرة، كنت بترجع تعيش فيها؟ 👇
+
+#قصص_حقيقية #آيسلندا #براكين #هل_تعلم #مزولة
+
+3D models (changed), from sketchfab.com, CC BY 4.0 (creativecommons.org/licenses/by/4.0): D8 Tractor, Chatham Dockyard Winch 2 by artfletch; Bulldozer by vsevolod2105; Rastar 3200 tugboat by Brout; Fisher boat, Ford Model B Pickup by Batuhan13; Trawler by JasperTobias; Cargo ship by hungry_drifter; Low Poly Car - Chevrolet C10 Pickup 1963 by ROH3D; VW T1 by joop.hermans; Beetle/Fusca (Version 1) by soujagah; Lada Riva 1986 by pinokio21; Eugene MK6 '65 - Low poly model by Daniel Zhabotinsky; 1938 Vairogs V8 flatbed truck (Ford based) by Libau Media; ZIL 131 by danieljorge435; Zil 131 AC 40 by Phobos; ZiL-130 by nghesiyeubuom97; Tractor by le0tard; Forklift, Wooden Boat Remake by Ethian74; Vintage Bicycle by VladNeko; Bicycle by Lyskilde; Wheelbarrow by Alex; Swing by Bijay; Playground by Tetiana_Andronova; Sheep, Seagull by hendrikReyneke; Sheep by Froggreen; Seagull by Bwinji Shamutete; Old Rowboat by TooManyDemons; Fishing boat by Pabooklas; Yak12 by manilov.ap; Herring by Amy Scott-Murray; Medieval Anchor (Free) by wolfgar74; Snowman - Low Poly by Bharad; lighthouse by Lora; Dog by Yury Misiyuk.
