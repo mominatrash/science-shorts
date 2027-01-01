@@ -62,7 +62,7 @@ def main():
             work[take] += [('points', i, 0.03) for i in range(len(read('film', 'points.json')))]
     else:
         machines = int(sys.argv[3])
-        parts = [tuple(map(int, p.split('-'))) for p in sys.argv[4].split(',')] if len(sys.argv) > 4 else [(0, math.inf)]
+        parts = [(int(p.split('-')[0]), int(p.split('-')[-1])) for p in sys.argv[4].split(',')] if len(sys.argv) > 4 else [(0, math.inf)]
         for take, first, n in takes:
             work[take] = [('frames', f, 1) for f in range(n) if any(a <= first + f <= b for a, b in parts)]
     return spread(work, machines)

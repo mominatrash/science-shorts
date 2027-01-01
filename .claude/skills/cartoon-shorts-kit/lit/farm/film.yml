@@ -78,8 +78,8 @@ jobs:
       - id: s
         env: { N: "${{ needs.base.outputs.machines || 20 }}" }
         run: |
-          if [ -d plans ]; then echo "light=$(python3 $LIT/farm/share.py light $FILM/takes.json plans $N)" >> $GITHUB_OUTPUT; fi
-          echo "frames=$(python3 $LIT/farm/share.py frames $FILM/takes.json $N ${{ needs.base.outputs.frames }})" >> $GITHUB_OUTPUT
+          if [ -d plans ]; then light=$(python3 $LIT/farm/share.py light $FILM/takes.json plans $N); echo "light=$light" >> $GITHUB_OUTPUT; fi
+          frames=$(python3 $LIT/farm/share.py frames $FILM/takes.json $N ${{ needs.base.outputs.frames }}); echo "frames=$frames" >> $GITHUB_OUTPUT
   light:
     name: light ${{ matrix.job.take }} ${{ matrix.job.i }}
     needs: [base, share]
