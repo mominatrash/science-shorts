@@ -1,5 +1,5 @@
-machines 20
+machines 4
 do frames
-from 53062363512
-frames 0-40,306-429
-# 2027-01-01T03:18:45Z
+from 53074449389
+frames 1053-1097
+# 2027-01-01T03:19:32Z

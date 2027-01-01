@@ -108,22 +108,23 @@ const steps = {
     compose(['around']);
   },
   async frames() {
-    const missing = () => numbers.filter((i) => !fs.existsSync(at('frames', String(i).padStart(4, '0') + '.png')));
+    const ids = numbers.filter((i) => i < read('film/cams.json').length); // a list of takes may be longer than its last take
+    const missing = () => ids.filter((i) => !fs.existsSync(at('frames', String(i).padStart(4, '0') + '.png')));
     for (const f of fs.readdirSync(at('frames'))) if (!/^\d+\.png$/.test(f)) fs.rmSync(at('frames', f));
-    await draw(work, numbers);
+    await draw(work, ids);
     say('people drawn');
     const crew = [0, 1].map(() => {
-      const p = spawn(PYTHON, [path.join(KIT, 'film/compose.py'), work, 'frames', numbers.join(','), '--wait', '--tidy'], env(2));
+      const p = spawn(PYTHON, [path.join(KIT, 'film/compose.py'), work, 'frames', ids.join(','), '--wait', '--tidy'], env(2));
       return { p, done: new Promise((ok, no) => p.on('exit', (c) => (c === 0 ? ok() : no(new Error('a worker stopped: see above'))))) };
     });
     try {
-      await Promise.all([raster(work, numbers), ...crew.map((c) => c.done)]);
+      await Promise.all([raster(work, ids), ...crew.map((c) => c.done)]);
     } catch (e) {
       crew.forEach((c) => c.p.kill());
       throw e;
     }
     if (missing().length) throw new Error('frames missing: ' + missing().slice(0, 10));
-    say(`${numbers.length} frames`);
+    say(`${ids.length} frames`);
   },
 };
 await steps[step]();
